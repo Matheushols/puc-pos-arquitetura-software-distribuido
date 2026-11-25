@@ -64,7 +64,6 @@ final class ArticClient
         $body = curl_exec($handle);
         $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         $error = curl_error($handle);
-        curl_close($handle);
 
         if (!is_string($body)) {
             throw ApiException::unreachable($url, $error);
