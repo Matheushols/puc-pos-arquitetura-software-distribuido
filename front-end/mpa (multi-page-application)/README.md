@@ -20,6 +20,7 @@ O objetivo do projeto não é a galeria em si: é demonstrar, em código execut�
 - [Direção visual](#direção-visual)
 - [Acessibilidade e SEO](#acessibilidade-e-seo)
 - [Como executar](#como-executar)
+- [Testes](#testes)
 - [Como comprovar que é um MPA](#como-comprovar-que-é-um-mpa)
 - [Vantagens e custos desta arquitetura](#vantagens-e-custos-desta-arquitetura)
 - [Escopo](#escopo)
@@ -416,6 +417,29 @@ Abra `http://localhost:8000`. É só isso: sem banco para migrar, sem `.env` par
 No Windows, o PHP baixado de windows.php.net não traz certificados raiz para o cURL e toda chamada HTTPS falha (a aplicação responde 502). Baixe o [cacert.pem](https://curl.se/ca/cacert.pem) e aponte `curl.cainfo` para ele no `php.ini`. Pacotes como XAMPP e Laragon já vêm configurados.
 
 Com Apache, aponte o DocumentRoot para `public/` e garanta `AllowOverride All` para que o `.htaccess` valha.
+
+---
+
+## Testes
+
+Testes unitários com PHPUnit 11, sem acesso à rede:
+
+```bash
+composer install
+composer test
+```
+
+| Suíte | O que garante |
+|---|---|
+| `tests/Core` | Casamento de rotas e parâmetro `{id}`, leitura segura da query, cache com expiração e escrita atômica, layout, parciais e escape |
+| `tests/Http` | Colchetes literais nas chaves e valores codificados; falha de conexão vira `ApiException` |
+| `tests/Model` | Normalização do JSON, URL IIIF, proporção da imagem, limpeza do `description`, janela de paginação |
+| `tests/Repository` | Contrato de parâmetros enviado à API, teto de 40 páginas, JSON inválido |
+| `tests/Controller` | Título e metadados por página, filtros na URL da paginação, departamento fora da lista, página inválida, 404, 502 e ausência de `<script>` |
+
+O repositório e os controllers são testados com respostas fixas gravadas no cache sob a URL exata que a aplicação deve pedir, e o cliente aponta para uma porta local fechada. Se o código montar uma URL diferente do contrato, o teste tenta a rede e falha.
+
+O `phpunit.xml` trata warnings, notices e deprecations como falha, o que cobre o critério de pronto sobre avisos do PHP.
 
 ---
 
