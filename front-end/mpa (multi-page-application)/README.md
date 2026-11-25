@@ -127,14 +127,14 @@ Escolhida por três motivos: é pública de verdade (não exige cadastro, chave 
 | Cache | arquivos em `storage/cache` | Demonstra a camada sem exigir Redis ou banco |
 | JavaScript no cliente | **nenhum** | É a prova da arquitetura |
 
-Requisitos de ambiente: PHP 8.2 ou superior com as extensões `curl` e `json` habilitadas. Nada além disso.
+Requisitos de ambiente: PHP 8.2 ou superior com as extensões `curl`, `json` e `mbstring` habilitadas. Nada além disso.
 
 ---
 
 ## Estrutura de pastas
 
 ```
-acervo/
+front-end/mpa (multi-page-application)/
 ├── public/                     # única pasta exposta pelo servidor web
 │   ├── index.php               # front controller
 │   ├── .htaccess               # reescrita de URL (Apache)
@@ -153,6 +153,7 @@ acervo/
 │   │   └── ApiException.php
 │   ├── Repository/
 │   │   └── ArtworkRepository.php
+│   ├── helpers.php             # atalho e() para escape de saída
 │   ├── Model/
 │   │   ├── Artwork.php         # objeto de domínio
 │   │   └── SearchResult.php    # obras + total + página + total de páginas
@@ -403,14 +404,16 @@ Nenhum desses itens exige JavaScript, e é esse o argumento: o MPA entrega SEO e
 ## Como executar
 
 ```bash
-git clone https://github.com/<usuario>/acervo-mpa-php.git
-cd acervo-mpa-php
+git clone https://github.com/Matheushols/puc-pos-arquitetura-software-distribuido.git
+cd "puc-pos-arquitetura-software-distribuido/front-end/mpa (multi-page-application)"
 
 composer install          # opcional: só registra o autoload PSR-4
 php -S localhost:8000 -t public
 ```
 
 Abra `http://localhost:8000`. É só isso: sem banco para migrar, sem `.env` para preencher, sem chave para pedir. A única exigência é acesso à internet para alcançar a API.
+
+No Windows, o PHP baixado de windows.php.net não traz certificados raiz para o cURL e toda chamada HTTPS falha (a aplicação responde 502). Baixe o [cacert.pem](https://curl.se/ca/cacert.pem) e aponte `curl.cainfo` para ele no `php.ini`. Pacotes como XAMPP e Laragon já vêm configurados.
 
 Com Apache, aponte o DocumentRoot para `public/` e garanta `AllowOverride All` para que o `.htaccess` valha.
 
