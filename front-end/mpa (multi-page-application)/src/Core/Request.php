@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Acervo\Core;
+
+final class Request
+{
+    /**
+     * @param array<string, mixed> $query
+     */
+    private function __construct(
+        private readonly string $method,
+        private readonly string $path,
+        private readonly array $query,
+    ) {
+    }
+
+    public static function fromGlobals(): self
+    {
+        $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        $path = '/' . trim(rawurldecode(is_string($uriPath) ? $uriPath : '/'), '/');
+
+        return new self(
+            strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+            $path,
+            $_GET,
+        );
+    }
+
+    public function method(): string
+    {
+        return $this->method;
+    }
+
+    public function path(): string
+    {
+        return $this->path;
+    }
+
+    /**
+     * Lê um parâmetro de consulta como texto. Arrays e outros tipos
+     * injetados na URL (?q[]=x) são descartados.
+     */
+    public function query(string $key, string $default = ''): string
+    {
+        $value = $this->query[$key] ?? $default;
+
+        return is_string($value) ? trim($value) : $default;
+    }
+}
