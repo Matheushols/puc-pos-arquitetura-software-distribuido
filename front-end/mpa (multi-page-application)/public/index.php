@@ -31,10 +31,10 @@ if (is_file($root . '/vendor/autoload.php')) {
     require $root . '/src/helpers.php';
 
     spl_autoload_register(static function (string $class) use ($root): void {
-        $prefix = 'Acervo\';
+        $prefix = 'Acervo\\';
 
         if (str_starts_with($class, $prefix)) {
-            $file = $root . '/src/' . str_replace('\', '/', substr($class, strlen($prefix))) . '.php';
+            $file = $root . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
 
             if (is_file($file)) {
                 require $file;
