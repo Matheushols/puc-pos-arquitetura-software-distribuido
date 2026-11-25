@@ -1,0 +1,19 @@
+{
+    "name": "acervo/mpa-php",
+    "description": "Galeria do acervo do Art Institute of Chicago demonstrando a arquitetura MPA (Multi Page Application).",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Acervo\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    }
+}
