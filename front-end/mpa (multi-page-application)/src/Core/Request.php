@@ -19,13 +19,20 @@ final class Request
     public static function fromGlobals(): self
     {
         $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-        $path = '/' . trim(rawurldecode(is_string($uriPath) ? $uriPath : '/'), '/');
 
-        return new self(
-            strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-            $path,
+        return self::create(
+            $_SERVER['REQUEST_METHOD'] ?? 'GET',
+            rawurldecode(is_string($uriPath) ? $uriPath : '/'),
             $_GET,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     */
+    public static function create(string $method, string $path, array $query = []): self
+    {
+        return new self(strtoupper($method), '/' . trim($path, '/'), $query);
     }
 
     public function method(): string
