@@ -278,6 +278,8 @@ O IIIF entrega a largura pedida. Use 400 px na grade, 1200 px na ficha e no dest
 
 O campo `thumbnail.lqip` traz uma miniatura embutida em base64: aplicada como `background-image` do contêiner da imagem, ela preenche o espaço enquanto a foto carrega, sem uma linha de JavaScript.
 
+> **Limitação conhecida (novembro de 2026).** O servidor IIIF em `www.artic.edu` está atrás de uma verificação anti-bot do Cloudflare. Abrir a URL da imagem direto no navegador funciona após a verificação, mas um `<img>` embutido em outro site recebe 403 e não carrega. A API JSON (`api.artic.edu`) não é afetada. Enquanto isso durar, a interface cai no placeholder LQIP: o CSS usa `img::after`, que só é renderizado em imagens que falharam, para cobrir o texto alternativo com a miniatura embutida. O `alt` continua disponível para leitores de tela.
+
 ### Departamentos
 
 Lista fechada para o filtro, definida em `config.php` e validada no controller (nunca repasse para a API o que veio do usuário sem conferir):
