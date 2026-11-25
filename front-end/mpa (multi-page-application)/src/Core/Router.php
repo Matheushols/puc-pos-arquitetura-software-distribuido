@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Acervo\Core;
 
 /**
- * Roteamento no servidor: a URL é resolvida aqui, antes de qualquer HTML existir.
+ * Server-side routing: the URL is resolved here, before any HTML exists.
  */
 final class Router
 {
@@ -43,7 +43,7 @@ final class Router
     }
 
     /**
-     * Converte "/obras/{id}" em "#^/obras/(?P<id>\d+)$#".
+     * Converts "/obras/{id}" into "#^/obras/(?P<id>\d+)$#".
      */
     private function compile(string $pattern): string
     {

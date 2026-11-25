@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Acervo\Http;
 
 /**
- * Cliente HTTP da API do Art Institute of Chicago. A chamada parte do servidor,
- * nunca do navegador.
+ * HTTP client for the Art Institute of Chicago API. The call is made by the server,
+ * never by the browser.
  */
 final class ArticClient
 {
@@ -20,8 +20,8 @@ final class ArticClient
     }
 
     /**
-     * Monta a URL codificando apenas os valores: os colchetes das chaves
-     * (query[bool][must]...) precisam chegar literais à API.
+     * Builds the URL encoding only the values: the brackets in the keys
+     * (query[bool][must]...) must reach the API literally.
      *
      * @param array<string, string|int> $params
      */

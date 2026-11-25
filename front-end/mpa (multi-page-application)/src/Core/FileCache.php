@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Acervo\Core;
 
 /**
- * Cache em disco com expiração por tempo. Evita repetir chamadas idênticas à API,
- * já que num MPA é o servidor quem paga o custo de cada navegação.
+ * Disk cache with time-based expiration. Avoids repeating identical API calls,
+ * since in an MPA the server pays the cost of every navigation.
  */
 final class FileCache
 {
@@ -30,8 +30,8 @@ final class FileCache
     }
 
     /**
-     * Escrita atômica: grava num arquivo temporário e renomeia, para que uma
-     * requisição concorrente nunca leia um conteúdo pela metade.
+     * Atomic write: writes to a temporary file and renames it, so a concurrent
+     * request never reads half-written content.
      */
     public function set(string $key, string $value): void
     {

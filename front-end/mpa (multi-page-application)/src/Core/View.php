@@ -7,12 +7,12 @@ namespace Acervo\Core;
 use RuntimeException;
 
 /**
- * Renderiza uma página dentro do layout e devolve o documento HTML completo.
+ * Renders a page inside the layout and returns the complete HTML document.
  */
 final class View
 {
     /**
-     * @param array<string, mixed> $shared variáveis disponíveis em todo template
+     * @param array<string, mixed> $shared variables available to every template
      */
     public function __construct(
         private readonly string $directory,

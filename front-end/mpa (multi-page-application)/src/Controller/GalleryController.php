@@ -91,7 +91,7 @@ final class GalleryController
     }
 
     /**
-     * Só repassa à API um departamento da lista fechada; qualquer outro valor é ignorado.
+     * Only forwards a department from the closed list to the API; any other value is ignored.
      */
     private function validDepartment(string $department): ?string
     {

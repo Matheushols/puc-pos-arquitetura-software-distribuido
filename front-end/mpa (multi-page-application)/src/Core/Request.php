@@ -39,8 +39,8 @@ final class Request
     }
 
     /**
-     * Lê um parâmetro de consulta como texto. Arrays e outros tipos
-     * injetados na URL (?q[]=x) são descartados.
+     * Reads a query parameter as text. Arrays and other types
+     * injected through the URL (?q[]=x) are discarded.
      */
     public function query(string $key, string $default = ''): string
     {

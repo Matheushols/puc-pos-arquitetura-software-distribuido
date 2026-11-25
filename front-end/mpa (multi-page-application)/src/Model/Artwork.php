@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Acervo\Model;
 
 /**
- * Obra do acervo já normalizada: a view nunca toca no JSON cru da API.
+ * Normalized collection artwork: the view never touches the raw API JSON.
  */
 final readonly class Artwork
 {
@@ -71,7 +71,7 @@ final readonly class Artwork
     }
 
     /**
-     * Pede ao servidor IIIF a largura exata em vez de redimensionar no CSS.
+     * Requests the exact width from the IIIF server instead of resizing in CSS.
      */
     public function imageUrl(int $width): ?string
     {
@@ -130,7 +130,7 @@ final readonly class Artwork
     }
 
     /**
-     * Só aceita a miniatura embutida se for uma imagem em base64, pois ela vai para o CSS.
+     * Only accepts the embedded thumbnail if it is a base64 image, since it ends up in CSS.
      */
     private static function placeholder(mixed $value): ?string
     {
@@ -140,7 +140,7 @@ final readonly class Artwork
     }
 
     /**
-     * O campo description chega em HTML: as tags são removidas e os parágrafos preservados.
+     * The description field arrives as HTML: tags are stripped and paragraphs preserved.
      *
      * @return list<string>
      */

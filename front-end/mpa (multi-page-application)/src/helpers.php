@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Escapa um valor para interpolação segura em HTML. Toda saída de template passa por aqui.
+ * Escapes a value for safe interpolation into HTML. Every template output goes through here.
  */
 function e(string|int|float|null $value): string
 {

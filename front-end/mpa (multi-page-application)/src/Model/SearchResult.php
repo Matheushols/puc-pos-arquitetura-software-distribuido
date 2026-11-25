@@ -33,7 +33,7 @@ final readonly class SearchResult
     }
 
     /**
-     * Janela de números de página centrada na atual, sem ultrapassar os limites.
+     * Window of page numbers centered on the current one, without exceeding the bounds.
      *
      * @return list<int>
      */

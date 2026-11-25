@@ -11,7 +11,7 @@ use Acervo\Model\Artwork;
 use Acervo\Model\SearchResult;
 
 /**
- * Traduz os parâmetros da aplicação para os da API e devolve objetos de domínio.
+ * Translates application parameters into API parameters and returns domain objects.
  */
 final class ArtworkRepository
 {
@@ -65,7 +65,7 @@ final class ArtworkRepository
     }
 
     /**
-     * Obras incorporadas mais recentemente ao acervo, das que têm imagem.
+     * Most recently added artworks in the collection, among those with an image.
      *
      * @return list<Artwork>
      * @throws ApiException
@@ -83,7 +83,7 @@ final class ArtworkRepository
     }
 
     /**
-     * @throws ApiException quando a API está indisponível
+     * @throws ApiException when the API is unavailable
      */
     public function find(int $id): ?Artwork
     {
