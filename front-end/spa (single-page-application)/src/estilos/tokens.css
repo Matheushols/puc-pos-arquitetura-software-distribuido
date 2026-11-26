@@ -1,0 +1,35 @@
+/* Design tokens: the single source of truth for color, type and spacing. */
+:root {
+  --fundo: #0f1a21;
+  --painel: #16242d;
+  --painel-elevado: #1c2d38;
+  --linha: #243744;
+  --texto: #e8eef1;
+  --texto-suave: #8fa3ae;
+  --acento: #4ba3c7;
+
+  /* Magnitude is the only saturated color in the interface. */
+  --m-baixa: #6e8a99;
+  --m-media: #e0b84c;
+  --m-alta: #e07a3c;
+  --m-severa: #d1453b;
+
+  --fonte: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.8125rem;
+  --texto-md: 0.9375rem;
+  --texto-lg: 1.125rem;
+  --texto-xl: 1.5rem;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+
+  --raio: 6px;
+  --altura-cabecalho: 3.25rem;
+  --largura-filtros: 15rem;
+  --largura-detalhe: 23rem;
+}
