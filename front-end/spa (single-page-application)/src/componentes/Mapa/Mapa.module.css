@@ -1,0 +1,41 @@
+.mapa {
+  width: 100%;
+  height: 100%;
+  background: var(--fundo);
+}
+
+.alternativa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--espaco-5);
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+/* MapLibre's controls, restyled to the dark panel. */
+.mapa :global(.maplibregl-ctrl-group) {
+  background: var(--painel);
+  border: 1px solid var(--linha);
+  box-shadow: none;
+}
+
+.mapa :global(.maplibregl-ctrl-group button + button) {
+  border-top: 1px solid var(--linha);
+}
+
+.mapa :global(.maplibregl-ctrl-icon) {
+  filter: invert(0.85);
+}
+
+.mapa :global(.maplibregl-ctrl-attrib) {
+  background: color-mix(in srgb, var(--fundo) 80%, transparent);
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.mapa :global(.maplibregl-ctrl-attrib a) {
+  color: var(--texto);
+}
