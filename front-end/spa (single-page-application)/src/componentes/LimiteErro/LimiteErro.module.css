@@ -1,0 +1,28 @@
+.erro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 32rem;
+  margin: 15vh auto 0;
+  padding: var(--espaco-5);
+}
+
+.erro p {
+  color: var(--texto-suave);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.acoes button {
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--acento);
+  border: 0;
+  border-radius: var(--raio);
+  color: var(--fundo);
+  font-weight: 600;
+  cursor: pointer;
+}
