@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react';
 
 const NOME_APLICACAO = 'Epicentro';
 
+/* On the very first document load the browser already put focus at the top;
+   only client-side navigations need focus moved by hand. */
+let cargaInicial = true;
+
 /**
  * Client-side navigation neither updates the title nor moves focus.
  * This hook restores both: the title for history, focus for keyboard users.
@@ -15,6 +19,10 @@ export function useTituloEFoco<T extends HTMLElement>(titulo: string, chaveFoco:
   }, [titulo]);
 
   useEffect(() => {
+    if (cargaInicial) {
+      cargaInicial = false;
+      return;
+    }
     referencia.current?.focus({ preventScroll: true });
   }, [chaveFoco]);
 
