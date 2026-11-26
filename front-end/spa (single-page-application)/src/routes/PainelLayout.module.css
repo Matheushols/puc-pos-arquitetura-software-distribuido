@@ -1,0 +1,186 @@
+.aplicacao {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/*
+ * Grid areas drive every breakpoint. Wide screens: filters | map+list | detail.
+ * Narrow screens: stacked, and an open event covers the list while the map
+ * shrinks to a strip at the top.
+ */
+.painel {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'filtros'
+    'mapa'
+    'lista';
+  grid-template-rows: auto 42vh auto;
+}
+
+.painel[data-com-detalhe='true'] {
+  grid-template-areas:
+    'filtros'
+    'mapa'
+    'detalhe';
+  grid-template-rows: auto 26vh auto;
+}
+
+.painel[data-com-detalhe='true'] .lista {
+  display: none;
+}
+
+.painel[data-com-detalhe='false'] .detalhe {
+  display: none;
+}
+
+.filtros {
+  grid-area: filtros;
+  background: var(--painel);
+  border-bottom: 1px solid var(--linha);
+}
+
+.alternarFiltros {
+  width: 100%;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: transparent;
+  border: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.alternarFiltros::after {
+  content: ' ▾';
+  color: var(--texto-suave);
+}
+
+.alternarFiltros[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
+.conteudoFiltros {
+  display: none;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: 0 var(--espaco-4) var(--espaco-5);
+}
+
+.filtros[data-aberto='true'] .conteudoFiltros {
+  display: flex;
+}
+
+.mapa {
+  grid-area: mapa;
+  position: relative;
+  min-height: 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.mapaCarregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.lista {
+  grid-area: lista;
+  min-height: 0;
+  background: var(--painel);
+}
+
+.lista:focus {
+  outline: none;
+}
+
+.resumo {
+  padding: var(--espaco-3) var(--espaco-4) 0;
+}
+
+.tituloLista {
+  font-size: var(--texto-md);
+}
+
+.periodo {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.detalhe {
+  grid-area: detalhe;
+  min-height: 0;
+  background: var(--painel);
+}
+
+/* Tablet: filters become a sidebar, the main column scrolls inside itself. */
+@media (min-width: 768px) {
+  .aplicacao {
+    height: 100vh;
+  }
+
+  .painel {
+    min-height: 0;
+    grid-template-columns: var(--largura-filtros) minmax(0, 1fr);
+    grid-template-areas:
+      'filtros mapa'
+      'filtros lista';
+    grid-template-rows: minmax(0, 52fr) minmax(0, 48fr);
+  }
+
+  .painel[data-com-detalhe='true'] {
+    grid-template-areas:
+      'filtros mapa'
+      'filtros detalhe';
+    grid-template-rows: minmax(0, 32fr) minmax(0, 68fr);
+  }
+
+  .filtros {
+    overflow-y: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--linha);
+  }
+
+  .alternarFiltros {
+    display: none;
+  }
+
+  .conteudoFiltros {
+    display: flex;
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+
+  .lista,
+  .detalhe {
+    overflow-y: auto;
+  }
+}
+
+/* Wide: the side panel is a permanent third column and the list stays visible. */
+@media (min-width: 1200px) {
+  .painel,
+  .painel[data-com-detalhe='true'] {
+    grid-template-columns: var(--largura-filtros) minmax(0, 1fr) var(--largura-detalhe);
+    grid-template-areas:
+      'filtros mapa detalhe'
+      'filtros lista detalhe';
+    grid-template-rows: minmax(0, 52fr) minmax(0, 48fr);
+  }
+
+  .painel[data-com-detalhe='true'] .lista {
+    display: block;
+  }
+
+  .painel[data-com-detalhe='false'] .detalhe {
+    display: block;
+  }
+
+  .detalhe {
+    border-left: 1px solid var(--linha);
+  }
+}

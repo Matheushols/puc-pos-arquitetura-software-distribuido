@@ -10,8 +10,13 @@ let cargaInicial = true;
  * Client-side navigation neither updates the title nor moves focus.
  * This hook restores both: the title for history, focus for keyboard users.
  * `chaveFoco` re-triggers focus when the view changes inside the same component.
+ * `idAlternativo` names an element to focus when the heading is hidden by the layout.
  */
-export function useTituloEFoco<T extends HTMLElement>(titulo: string, chaveFoco: string = '') {
+export function useTituloEFoco<T extends HTMLElement>(
+  titulo: string,
+  chaveFoco: string = '',
+  idAlternativo?: string,
+) {
   const referencia = useRef<T>(null);
 
   useEffect(() => {
@@ -23,8 +28,11 @@ export function useTituloEFoco<T extends HTMLElement>(titulo: string, chaveFoco:
       cargaInicial = false;
       return;
     }
-    referencia.current?.focus({ preventScroll: true });
-  }, [chaveFoco]);
+    const alvo = referencia.current;
+    const visivel = alvo !== null && alvo.offsetParent !== null;
+    const destino = visivel || !idAlternativo ? alvo : document.getElementById(idAlternativo);
+    destino?.focus({ preventScroll: true });
+  }, [chaveFoco, idAlternativo]);
 
   return referencia;
 }
