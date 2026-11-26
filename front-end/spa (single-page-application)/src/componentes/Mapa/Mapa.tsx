@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Map as MapaLibre, NavigationControl, type GeoJSONSource, type MapLayerMouseEvent } from 'maplibre-gl';
+import {
+  Map as MapaLibre,
+  NavigationControl,
+  setWorkerUrl,
+  type GeoJSONSource,
+  type MapLayerMouseEvent,
+} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import urlTrabalhadorMapa from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { Sismo } from '../../api/tipos';
 import { CAMADA_SELECIONADO, CAMADA_SISMOS, FONTE_SISMOS, camadaSelecionado, camadaSismos } from './camadas';
 import { paraColecaoMapa } from './geojson';
 import estilos from './Mapa.module.css';
+
+// MapLibre locates its worker relative to its own bundle, which breaks once
+// Vite pre-bundles it. Handing over the URL explicitly works in dev and build.
+setWorkerUrl(urlTrabalhadorMapa);
 
 const ESTILO_MAPA = 'https://tiles.openfreemap.org/styles/dark';
 const ENQUADRAMENTO_INICIAL = { center: [-30, 15] as [number, number], zoom: 1.3 };
