@@ -1,0 +1,32 @@
+.figura {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4) var(--espaco-2);
+  border-bottom: 1px solid var(--linha);
+}
+
+.legenda {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--texto-xs);
+  color: var(--texto-suave);
+}
+
+.grafico {
+  height: 6.5rem;
+}
+
+.dica {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--painel-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  font-size: var(--texto-xs);
+  color: var(--texto-suave);
+}
+
+.dica strong {
+  color: var(--texto);
+  font-size: var(--texto-sm);
+}
