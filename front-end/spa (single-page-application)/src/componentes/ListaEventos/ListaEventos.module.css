@@ -1,0 +1,131 @@
+.contenedor {
+  min-width: 0;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--painel);
+  border-bottom: 1px solid var(--linha);
+  color: var(--texto-suave);
+  font-weight: 500;
+  text-align: left;
+}
+
+.linha td,
+.linha th {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--linha);
+  vertical-align: middle;
+  text-align: left;
+  font-weight: 400;
+}
+
+.linha:hover {
+  background: var(--painel-elevado);
+}
+
+.selecionada {
+  background: color-mix(in srgb, var(--acento) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--acento);
+}
+
+.selecionada:hover {
+  background: color-mix(in srgb, var(--acento) 18%, transparent);
+}
+
+/* The only motion in the list: a new row lights up once. */
+.nova {
+  animation: acender 2.4s ease-out;
+}
+
+@keyframes acender {
+  from {
+    background: color-mix(in srgb, var(--acento) 32%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.celulaMagnitude {
+  width: 4rem;
+}
+
+.celulaLocal {
+  min-width: 0;
+}
+
+.celulaNumero {
+  width: 5.5rem;
+  white-space: nowrap;
+  color: var(--texto-suave);
+  text-align: right !important;
+}
+
+.link {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--acento);
+}
+
+.marcaAlerta,
+.marcaAutomatico {
+  display: inline-block;
+  margin-left: var(--espaco-2);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.marcaAlerta {
+  color: var(--m-alta);
+}
+
+.marcaAutomatico {
+  color: var(--texto-suave);
+}
+
+.mais {
+  display: flex;
+  justify-content: center;
+  padding: var(--espaco-4);
+}
+
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+}
+
+.linhaEsqueleto {
+  display: grid;
+  grid-template-columns: 4rem 1fr 5.5rem 5.5rem;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border-bottom: 1px solid var(--linha);
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.dica {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
