@@ -1,0 +1,37 @@
+.selo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0.125rem var(--espaco-2);
+  border-radius: var(--raio);
+  border: 1px solid currentColor;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.normal {
+  font-size: var(--texto-sm);
+}
+
+.grande {
+  min-width: 4.5rem;
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: var(--texto-xl);
+}
+
+.baixa {
+  color: var(--m-baixa);
+}
+
+.media {
+  color: var(--m-media);
+}
+
+.alta {
+  color: var(--m-alta);
+}
+
+.severa {
+  color: var(--m-severa);
+}

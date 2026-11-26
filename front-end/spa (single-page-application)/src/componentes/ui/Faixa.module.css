@@ -1,0 +1,15 @@
+.faixa {
+  padding: var(--espaco-2) var(--espaco-4);
+  font-size: var(--texto-sm);
+  border-bottom: 1px solid var(--linha);
+}
+
+.aviso {
+  background: color-mix(in srgb, var(--m-media) 12%, var(--painel));
+  color: var(--texto);
+}
+
+.info {
+  background: var(--painel);
+  color: var(--texto-suave);
+}

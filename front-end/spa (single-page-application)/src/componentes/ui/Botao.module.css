@@ -1,0 +1,32 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio);
+  border: 1px solid var(--linha);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.discreto {
+  background: transparent;
+  color: var(--texto);
+}
+
+.discreto:hover {
+  background: var(--painel-elevado);
+}
+
+.primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--fundo);
+  font-weight: 600;
+}
+
+.primario:hover {
+  filter: brightness(1.08);
+}
