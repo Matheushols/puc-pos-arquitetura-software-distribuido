@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import maplibregl, { type GeoJSONSource, type Map as MapaLibre, type MapLayerMouseEvent } from 'maplibre-gl';
+import { Map as MapaLibre, NavigationControl, type GeoJSONSource, type MapLayerMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Sismo } from '../../api/tipos';
 import { CAMADA_SELECIONADO, CAMADA_SISMOS, FONTE_SISMOS, camadaSelecionado, camadaSismos } from './camadas';
@@ -50,14 +50,14 @@ export default function Mapa({ sismos, idSelecionado }: Props) {
   useEffect(() => {
     if (semWebGl || !contenedor.current) return;
 
-    const instancia = new maplibregl.Map({
+    const instancia = new MapaLibre({
       container: contenedor.current,
       style: ESTILO_MAPA,
       ...ENQUADRAMENTO_INICIAL,
       attributionControl: { compact: false },
       dragRotate: false,
     });
-    instancia.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    instancia.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     instancia.touchZoomRotate.disableRotation();
 
     instancia.on('load', () => {
