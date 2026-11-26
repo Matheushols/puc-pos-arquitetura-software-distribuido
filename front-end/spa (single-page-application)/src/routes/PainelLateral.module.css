@@ -1,0 +1,93 @@
+.conteudo,
+.vazio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5) var(--espaco-6);
+}
+
+.vazio {
+  padding-top: var(--espaco-6);
+}
+
+.fechar {
+  align-self: flex-start;
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+}
+
+.fechar:hover {
+  color: var(--texto);
+}
+
+.titulo {
+  font-size: var(--texto-xl);
+}
+
+.tituloVazio {
+  font-size: var(--texto-lg);
+}
+
+.dica,
+.suave {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.destaque {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.legendaMagnitude {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.avisoLimiar,
+.avisoAutomatico {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio);
+  font-size: var(--texto-sm);
+}
+
+.avisoLimiar {
+  background: color-mix(in srgb, var(--m-alta) 14%, transparent);
+  border-left: 3px solid var(--m-alta);
+}
+
+.avisoAutomatico {
+  background: var(--painel-elevado);
+  color: var(--texto-suave);
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--linha);
+  font-size: var(--texto-sm);
+}
+
+.item dt {
+  color: var(--texto-suave);
+}
+
+.item dd {
+  margin: 0;
+}
+
+.externo {
+  align-self: flex-start;
+  font-size: var(--texto-sm);
+}
