@@ -1,0 +1,85 @@
+.ficha {
+  position: sticky;
+  top: 2rem;
+}
+
+.titulo {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-stretch: 115%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.legenda {
+  margin-block: 0.75rem 1.5rem;
+  color: var(--tinta-suave);
+  font-size: 1.125rem;
+}
+
+.texto {
+  max-width: var(--measure);
+  margin-bottom: 1rem;
+}
+
+.subtitulo {
+  margin-block: 2rem 0.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fonte {
+  margin-top: 2rem;
+}
+
+.fatos {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--tinta);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.linha dt {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.termos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.termo {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--linha);
+  color: var(--tinta);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.termo:hover {
+  border-color: var(--cobalto);
+  color: var(--cobalto);
+}
+
+@media (max-width: 900px) {
+  .ficha {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
