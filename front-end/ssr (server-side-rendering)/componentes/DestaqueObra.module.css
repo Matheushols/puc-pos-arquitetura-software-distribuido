@@ -1,0 +1,39 @@
+.destaque {
+  padding-block: clamp(2rem, 6vw, 4.5rem);
+}
+
+.interno {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+/* Asymmetric mat: a larger bottom margin, like a museum frame. */
+.passePartout {
+  display: block;
+  padding: clamp(14px, 3vw, 36px) clamp(14px, 3vw, 36px) clamp(36px, 7vw, 88px);
+  background: #fff;
+  border: 1px solid var(--linha);
+}
+
+.titulo {
+  max-width: 16ch;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-stretch: 118%;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.legenda {
+  margin-block: 1rem 1.75rem;
+  color: var(--tinta-suave);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 900px) {
+  .interno {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
