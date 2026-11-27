@@ -1,0 +1,39 @@
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--linha);
+}
+
+.paginas {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.pagina,
+.passo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--linha);
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pagina:hover,
+.passo:hover {
+  border-color: var(--tinta);
+}
+
+.pagina[aria-current="page"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}

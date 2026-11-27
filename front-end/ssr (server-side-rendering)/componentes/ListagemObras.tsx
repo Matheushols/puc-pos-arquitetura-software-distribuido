@@ -2,6 +2,7 @@ import CabecalhoSecao from "@/componentes/CabecalhoSecao";
 import FiltrosAplicados from "@/componentes/FiltrosAplicados";
 import FormularioBusca from "@/componentes/FormularioBusca";
 import GradeObras from "@/componentes/GradeObras";
+import Paginacao from "@/componentes/Paginacao";
 import { buscarObras } from "@/lib/artic";
 import { lerFiltros, temFiltroAplicado, tituloListagem, type ParametrosUrl } from "@/lib/filtros";
 import { formatarNumero } from "@/lib/texto";
@@ -38,7 +39,10 @@ export default async function ListagemObras({ parametros }: { parametros: Promis
             <p>Tente um termo mais curto ou remova o filtro de departamento.</p>
           </div>
         ) : (
-          <GradeObras obras={resultado.obras} />
+          <>
+            <GradeObras obras={resultado.obras} />
+            <Paginacao filtros={filtros} resultado={resultado} />
+          </>
         )}
       </section>
     </>
