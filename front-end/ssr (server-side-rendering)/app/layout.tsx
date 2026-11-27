@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import Cabecalho from "@/componentes/Cabecalho";
+import FocoNaNavegacao from "@/componentes/FocoNaNavegacao";
 import RevelacaoSemScript from "@/componentes/RevelacaoSemScript";
 import Rodape from "@/componentes/Rodape";
 import { DESCRICAO_APLICACAO, NOME_APLICACAO } from "@/lib/site";
@@ -43,6 +44,10 @@ export default function LayoutRaiz({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Rodape />
+        {/* Reads the URL, which is per request on dynamic routes; it renders nothing. */}
+        <Suspense fallback={null}>
+          <FocoNaNavegacao />
+        </Suspense>
       </body>
     </html>
   );

@@ -74,6 +74,13 @@
   }
 }
 
+/* An infinite pulse squeezed to 0.01ms by the global reduced-motion rule would flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .bloco {
+    animation: none;
+  }
+}
+
 @media (max-width: 900px) {
   .grade {
     columns: 3 180px;

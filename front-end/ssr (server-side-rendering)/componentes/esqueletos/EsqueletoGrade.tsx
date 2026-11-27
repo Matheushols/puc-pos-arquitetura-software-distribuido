@@ -7,7 +7,8 @@ const ALTURAS_CARTOES = ["18rem", "13rem", "16rem", "12rem", "15rem", "19rem", "
 
 export default function EsqueletoGrade({ rotulo = "Carregando obras" }: { rotulo?: string }) {
   return (
-    <div data-esqueleto role="status" aria-label={rotulo}>
+    <div data-esqueleto role="status">
+      <span className="visually-hidden">{rotulo}…</span>
       <AvisoSemScript />
       <div className={estilos.faixaBusca} />
       <div className={`container ${estilos.secao}`}>

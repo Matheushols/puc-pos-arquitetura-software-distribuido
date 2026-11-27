@@ -6,7 +6,8 @@ const LINHAS_FICHA = 6;
 
 export default function EsqueletoFicha() {
   return (
-    <div data-esqueleto role="status" aria-label="Carregando obra" className={`container ${estilos.ficha}`}>
+    <div data-esqueleto role="status" className={`container ${estilos.ficha}`}>
+      <span className="visually-hidden">Carregando obra…</span>
       <AvisoSemScript />
       <span className={`${estilos.bloco} ${estilos.imagemFicha}`} />
       <div>

@@ -42,6 +42,11 @@
   color: var(--tinta);
 }
 
+/* Cobalt on the dark band is only 2.2:1; the light outline keeps focus visible. */
+.faixa :focus-visible {
+  outline-color: var(--papel);
+}
+
 .formulario :global(.button) {
   min-height: 3rem;
 }
