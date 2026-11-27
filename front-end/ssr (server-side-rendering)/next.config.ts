@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  images: {
+    remotePatterns: [new URL("https://www.artic.edu/iiif/2/**")],
+  },
 };
 
 export default nextConfig;

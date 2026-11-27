@@ -1,0 +1,27 @@
+.cartao {
+  display: block;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.imagem {
+  display: block;
+  margin-bottom: 0.7rem;
+}
+
+.cartao:hover .titulo {
+  color: var(--cobalto);
+  text-decoration: underline;
+}
+
+.titulo {
+  display: block;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.legenda {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}

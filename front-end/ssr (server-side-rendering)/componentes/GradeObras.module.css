@@ -1,0 +1,23 @@
+/* Contact sheet: CSS columns preserve each image's real proportion. */
+
+.grade {
+  columns: 4 220px;
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.item {
+  break-inside: avoid;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (max-width: 900px) {
+  .grade {
+    columns: 3 180px;
+  }
+}
+
+@media (max-width: 560px) {
+  .grade {
+    columns: 2;
+  }
+}
