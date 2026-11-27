@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import ConteudoInicio from "@/componentes/ConteudoInicio";
+import { buscarDestaqueDoDia } from "@/lib/destaque";
+import { metadadosInicio } from "@/lib/metadados";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return metadadosInicio(await buscarDestaqueDoDia());
+}
 
 export default function Inicio() {
   return (

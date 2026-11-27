@@ -6,6 +6,9 @@
 
 import "server-only";
 
+import { cache } from "react";
+
+import { lerIdObra } from "@/lib/identificador";
 import { OBRAS_POR_PAGINA, PAGINA_MAXIMA } from "@/lib/limites";
 import { extrairParagrafos, normalizarLista, normalizarTexto } from "@/lib/texto";
 import type { MiniaturaApi, ObraApi, RespostaBuscaApi, RespostaObraApi } from "@/tipos/api";
@@ -75,7 +78,13 @@ export function montarUrlApi(caminho: string, parametros: ParametrosApi): string
   return pares.length === 0 ? `${URL_BASE_API}/${caminho}` : `${URL_BASE_API}/${caminho}?${pares.join("&")}`;
 }
 
-async function requisitar(url: string): Promise<unknown> {
+/*
+ * The timeout signal opts fetch out of the framework's automatic memoization,
+ * so React's cache() restores it: generateMetadata and the page ask for the
+ * same URL within one request and the API is called only once. The URL is the
+ * key because it is a primitive; filter objects would never compare equal.
+ */
+const requisitar = cache(async function requisitar(url: string): Promise<unknown> {
   let resposta: Response;
 
   try {
@@ -93,7 +102,7 @@ async function requisitar(url: string): Promise<unknown> {
   }
 
   return resposta.json();
-}
+});
 
 function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
@@ -247,4 +256,10 @@ export async function buscarFicha(id: number): Promise<FichaObra | null> {
   const obra = normalizarObra(data);
 
   return obra === null ? null : normalizarFicha(obra, data);
+}
+
+export async function buscarFichaPorSegmento(segmento: string): Promise<FichaObra | null> {
+  const id = lerIdObra(segmento);
+
+  return id === null ? null : buscarFicha(id);
 }

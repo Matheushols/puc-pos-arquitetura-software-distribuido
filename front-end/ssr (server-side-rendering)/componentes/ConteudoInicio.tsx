@@ -1,24 +1,17 @@
 import Link from "next/link";
-import { connection } from "next/server";
 
 import CabecalhoSecao from "@/componentes/CabecalhoSecao";
 import DestaqueObra from "@/componentes/DestaqueObra";
 import FormularioBusca from "@/componentes/FormularioBusca";
 import GradeObras from "@/componentes/GradeObras";
-import { buscarFicha, buscarRecentes } from "@/lib/artic";
-import { idObraDoDia, QUANTIDADE_RECENTES } from "@/lib/destaque";
+import { buscarRecentes } from "@/lib/artic";
+import { buscarDestaqueDoDia, QUANTIDADE_RECENTES } from "@/lib/destaque";
 import { FILTROS_VAZIOS } from "@/lib/filtros";
 
 import estilos from "./ConteudoInicio.module.css";
 
 export default async function ConteudoInicio() {
-  // The artwork of the day depends on the current date, so it is decided per request.
-  await connection();
-
-  const [destaque, recentes] = await Promise.all([
-    buscarFicha(idObraDoDia(new Date())),
-    buscarRecentes(QUANTIDADE_RECENTES),
-  ]);
+  const [destaque, recentes] = await Promise.all([buscarDestaqueDoDia(), buscarRecentes(QUANTIDADE_RECENTES)]);
 
   return (
     <>
