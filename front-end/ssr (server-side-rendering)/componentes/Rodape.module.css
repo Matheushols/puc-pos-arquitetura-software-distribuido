@@ -1,0 +1,20 @@
+.rodape {
+  margin-top: 3rem;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.9375rem;
+}
+
+.interno {
+  display: grid;
+  gap: 0.4rem;
+  padding-block: 2rem;
+}
+
+.rodape a {
+  color: inherit;
+}
+
+.rodape :focus-visible {
+  outline-color: var(--papel);
+}

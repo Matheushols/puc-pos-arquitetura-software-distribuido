@@ -1,0 +1,23 @@
+.menu {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding-block: 0.25rem;
+  border-bottom: 3px solid transparent;
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  border-bottom-color: var(--linha);
+}
+
+.link[aria-current="page"] {
+  border-bottom-color: var(--sinal);
+}

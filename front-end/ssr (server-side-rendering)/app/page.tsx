@@ -1,7 +1,7 @@
 export default function Inicio() {
   return (
-    <main>
-      <h1>Acervo</h1>
-    </main>
+    <section className="container">
+      <h1>Acervo do Art Institute of Chicago</h1>
+    </section>
   );
 }

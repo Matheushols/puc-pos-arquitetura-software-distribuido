@@ -1,0 +1,18 @@
+/*
+ * Copied verbatim from the MPA project (public/assets/css/style.css).
+ * Any divergence between the two repositories invalidates the visual comparison.
+ */
+
+:root {
+    --papel: #ECEDE8;
+    --tinta: #1B2B34;
+    --tinta-suave: #5D6B72;
+    --linha: #CDD0C8;
+    --cobalto: #1F4FD8;
+    --sinal: #C8372A;
+
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --measure: 68ch;
+    --gutter: clamp(16px, 4vw, 48px);
+    --container: 1320px;
+}

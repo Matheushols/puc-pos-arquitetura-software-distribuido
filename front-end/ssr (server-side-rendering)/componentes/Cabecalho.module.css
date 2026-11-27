@@ -1,0 +1,22 @@
+.cabecalho {
+  border-bottom: 1px solid var(--linha);
+}
+
+.interno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+}
+
+.marca {
+  color: var(--tinta);
+  font-size: 1.5rem;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
