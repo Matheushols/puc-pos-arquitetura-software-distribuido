@@ -726,10 +726,22 @@ Preencha com medições suas, sobre build de produção, na mesma máquina e na 
 | Pode consumir API sem CORS | sim | não | sim |
 | Onde roda a renderização | servidor | cliente | ambos |
 | Onde fica o cache de dados | servidor | navegador | servidor |
-| LCP | medir | medir | medir |
-| TTI | medir | medir | medir |
-| JavaScript transferido | medir | medir | medir |
-| Lighthouse SEO | medir | medir | medir |
+| LCP | não medido¹ | 0,8 s | 1,1 s (início, ficha) · 2,7 s (listagem) |
+| TTI² (TBT como substituto) | não medido¹ | 1.980 ms | 20 a 30 ms |
+| JavaScript transferido | 0 KB, por construção³ | 463 KB | 161 KB |
+| HTML do documento | não medido¹ | 1 KB | 15 a 24 KB |
+| Lighthouse Desempenho | não medido¹ | 71 | 96 a 100 |
+| Lighthouse Acessibilidade | não medido¹ | 94 | 100 |
+| Lighthouse SEO | não medido¹ | 91⁴ | 91⁴ |
+
+**Como foi medido.** Lighthouse 13.6, emulação móvel com estrangulamento simulado (o padrão da ferramenta), Chrome headless na mesma máquina, em 26/11/2026. Híbrida sobre `next start` nas rotas `/`, `/obras` e `/obras/16568`; SPA sobre `vite preview` na rota `/`. Os bytes são de transferência, com compressão.
+
+1. O PHP não estava instalado na máquina da medição, então o MPA não pôde ser servido. Para completar a coluna: `php -S localhost:8000 -t public` no projeto MPA e o mesmo comando do Lighthouse nas mesmas URLs.
+2. O Lighthouse removeu a métrica TTI na versão 10. O *Total Blocking Time*, tempo em que a thread principal ficou bloqueada entre o primeiro conteúdo e a interatividade, é o substituto que a própria ferramenta adota.
+3. O MPA não envia nenhum script: é uma decisão de projeto, verificável no código-fonte, não uma medição.
+4. Motivos diferentes. Na SPA, o `robots.txt` inexistente cai no fallback de rotas e devolve o `index.html`. Na híbrida, a descrição existe, mas chega transmitida no `body`, como explicado em [Rotas](#rotas).
+
+**Leitura dos números.** A SPA e a híbrida não são o mesmo produto — o painel tem mapa e gráfico, o catálogo não —, então a diferença de JavaScript mistura arquitetura e escopo. Ainda assim, dois números se explicam pela arquitetura. O TBT cai de quase 2 segundos para 30 ms porque a híbrida só hidrata as ilhas; o resto da página já é HTML pronto. E os 161 KB são, na maior parte, piso fixo: os dois maiores pedaços, 116 KB, são o runtime do React e do roteador, enquanto os pedaços que contêm as ilhas somam cerca de 22 KB. Esse piso é o preço de ter navegação no cliente, que o MPA não paga. O LCP mais alto da listagem vem do streaming: o maior elemento da tela é o título da busca, que só chega com a resposta da API, enquanto na ficha e no início o shell já ocupa a tela.
 
 Ao analisar, resista a declarar um vencedor absoluto. A conclusão defensável é condicional: para conteúdo público que precisa de indexação e de fluidez, a híbrida domina as outras duas; para uma ferramenta de sessão longa sem necessidade de busca orgânica, a SPA continua mais simples e mais barata de hospedar; para um site de conteúdo sem interação relevante, o MPA entrega quase o mesmo resultado com uma fração da complexidade.
 
@@ -787,21 +799,21 @@ Ao analisar, resista a declarar um vencedor absoluto. A conclusão defensável �
 
 ## Critérios de pronto
 
-- [ ] O código-fonte de `/obras/[id]` contém o conteúdo da obra, verificável com `Ctrl+U`
-- [ ] Navegar pela grade não gera requisição de documento
-- [ ] Com JavaScript desativado, as páginas carregam e a busca funciona
-- [ ] Estrutura aparece antes dos dados em rede estrangulada
-- [ ] Filtros e página sobrevivem a recarga e são compartilháveis por link
-- [ ] `generateMetadata` ativo em todas as rotas, com título e descrição reais
-- [ ] Todo componente de cliente tem justificativa escrita em comentário
-- [ ] Cache definido por tipo de dado e documentado
-- [ ] 404 e falha de API com páginas próprias, testadas
-- [ ] `npm run lint` e `npx tsc --noEmit` sem erro, nenhum `any`
-- [ ] Layout íntegro em 360 px, 768 px e 1440 px
-- [ ] Navegação por teclado completa, foco sempre visível
-- [ ] Tokens visuais idênticos aos do projeto em PHP
-- [ ] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
-- [ ] Tabela comparativa preenchida com medições próprias
+- [x] O código-fonte de `/obras/[id]` contém o conteúdo da obra, verificável com `Ctrl+U`
+- [x] Navegar pela grade não gera requisição de documento — verificado pelo protocolo do DevTools: zero requisições do tipo `Document` ao clicar numa obra
+- [x] Com JavaScript desativado, as páginas carregam e a busca funciona — com a regra de [streaming sem JavaScript](#streaming-sem-javascript); obra inexistente e falha de API mostram um aviso em vez da página de erro
+- [x] Estrutura aparece antes dos dados em rede estrangulada — primeiro byte em 3 a 25 ms, resposta completa em ~400 ms sem cache
+- [x] Filtros e página sobrevivem a recarga e são compartilháveis por link
+- [x] `generateMetadata` ativo em todas as rotas, com título e descrição reais — entregues no `<head>` a rastreadores sem script e transmitidos no `body` a navegadores
+- [x] Todo componente de cliente tem justificativa escrita em comentário
+- [x] Cache definido por tipo de dado e documentado
+- [x] 404 e falha de API com páginas próprias, testadas — a obra inexistente responde 200 com `noindex`, como explicado em [Tratamento de erro](#tratamento-de-erro)
+- [x] `npm run lint` e `npx tsc --noEmit` sem erro, nenhum `any`
+- [x] Layout íntegro em 360 px, 768 px e 1440 px
+- [x] Navegação por teclado completa, foco sempre visível — Lighthouse Acessibilidade 100 nas três rotas
+- [x] Tokens visuais idênticos aos do projeto em PHP — conferido com `diff` do bloco `:root`
+- [x] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
+- [ ] Tabela comparativa preenchida com medições próprias — híbrida e SPA medidas; falta a coluna do MPA
 
 ---
 
