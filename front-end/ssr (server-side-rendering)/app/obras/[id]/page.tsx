@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import EsqueletoFicha from "@/componentes/esqueletos/EsqueletoFicha";
 import FichaCompleta from "@/componentes/FichaCompleta";
 import { buscarFichaPorSegmento } from "@/lib/artic";
 import { metadadosFicha, metadadosPagina } from "@/lib/metadados";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PropriedadesPaginaObra): Prom
 
 export default function PaginaObra({ params }: PropriedadesPaginaObra) {
   return (
-    <Suspense fallback={<p className="container">Carregando obra…</p>}>
+    <Suspense fallback={<EsqueletoFicha />}>
       <FichaCompleta parametros={params} />
     </Suspense>
   );

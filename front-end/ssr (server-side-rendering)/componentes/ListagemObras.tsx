@@ -3,6 +3,7 @@ import FiltrosAplicados from "@/componentes/FiltrosAplicados";
 import FormularioBusca from "@/componentes/FormularioBusca";
 import GradeObras from "@/componentes/GradeObras";
 import Paginacao from "@/componentes/Paginacao";
+import TrechoTransmitido from "@/componentes/TrechoTransmitido";
 import { buscarObras } from "@/lib/artic";
 import { lerFiltros, temFiltroAplicado, tituloListagem, type ParametrosUrl } from "@/lib/filtros";
 import { formatarNumero } from "@/lib/texto";
@@ -22,7 +23,7 @@ export default async function ListagemObras({ parametros }: { parametros: Promis
   const resultado = await buscarObras(filtros);
 
   return (
-    <>
+    <TrechoTransmitido>
       {/* The key remounts the uncontrolled fields when the URL changes on a client navigation. */}
       <FormularioBusca key={`${filtros.termo}|${filtros.departamento}`} filtros={filtros} />
 
@@ -45,6 +46,6 @@ export default async function ListagemObras({ parametros }: { parametros: Promis
           </>
         )}
       </section>
-    </>
+    </TrechoTransmitido>
   );
 }

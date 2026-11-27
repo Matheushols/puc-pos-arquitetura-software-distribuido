@@ -1,0 +1,91 @@
+.bloco {
+  display: block;
+  background: var(--linha);
+  animation: pulso 1.4s ease-in-out infinite;
+}
+
+.faixaBusca {
+  height: 8.5rem;
+  background: var(--tinta);
+}
+
+.secao {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--tinta);
+}
+
+.titulo {
+  width: min(22rem, 60%);
+  height: 2.4rem;
+}
+
+.contagem {
+  width: 7rem;
+  height: 1.2rem;
+}
+
+.grade {
+  columns: 4 220px;
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.cartao {
+  break-inside: avoid;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.linhaTexto {
+  height: 1rem;
+  margin-top: 0.7rem;
+}
+
+.linhaCurta {
+  width: 60%;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.imagemFicha {
+  aspect-ratio: 1 / 1;
+}
+
+.tituloFicha {
+  width: 80%;
+  height: 3rem;
+  margin-bottom: 1.5rem;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 900px) {
+  .grade {
+    columns: 3 180px;
+  }
+
+  .ficha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .grade {
+    columns: 2;
+  }
+}

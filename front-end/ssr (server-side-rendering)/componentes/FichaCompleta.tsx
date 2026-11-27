@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import FichaMetadados from "@/componentes/FichaMetadados";
 import MolduraImagem from "@/componentes/MolduraImagem";
+import TrechoTransmitido from "@/componentes/TrechoTransmitido";
 import { buscarFichaPorSegmento } from "@/lib/artic";
 import { LARGURA_FICHA } from "@/lib/imagem";
 
@@ -17,22 +18,24 @@ export default async function FichaCompleta({ parametros }: { parametros: Promis
   }
 
   return (
-    <article className={`container ${estilos.ficha}`}>
-      <figure className={estilos.midia}>
-        {ficha.imagem === null ? (
-          <p className={estilos.semImagem}>Reprodução indisponível para esta obra.</p>
-        ) : (
-          <MolduraImagem
-            imagem={ficha.imagem}
-            largura={LARGURA_FICHA}
-            textoAlternativo={ficha.titulo}
-            tamanhos={TAMANHOS_FICHA}
-            temPrioridade
-          />
-        )}
-      </figure>
+    <TrechoTransmitido>
+      <article className={`container ${estilos.ficha}`}>
+        <figure className={estilos.midia}>
+          {ficha.imagem === null ? (
+            <p className={estilos.semImagem}>Reprodução indisponível para esta obra.</p>
+          ) : (
+            <MolduraImagem
+              imagem={ficha.imagem}
+              largura={LARGURA_FICHA}
+              textoAlternativo={ficha.titulo}
+              tamanhos={TAMANHOS_FICHA}
+              temPrioridade
+            />
+          )}
+        </figure>
 
-      <FichaMetadados ficha={ficha} />
-    </article>
+        <FichaMetadados ficha={ficha} />
+      </article>
+    </TrechoTransmitido>
   );
 }

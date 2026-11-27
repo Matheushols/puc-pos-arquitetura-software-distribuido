@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
 
 import Cabecalho from "@/componentes/Cabecalho";
+import RevelacaoSemScript from "@/componentes/RevelacaoSemScript";
 import Rodape from "@/componentes/Rodape";
 import { DESCRICAO_APLICACAO, NOME_APLICACAO } from "@/lib/site";
 
@@ -33,6 +34,7 @@ export default function LayoutRaiz({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={archivo.variable}>
       <body>
+        <RevelacaoSemScript />
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo
         </a>

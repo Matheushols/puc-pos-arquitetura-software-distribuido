@@ -4,6 +4,7 @@ import CabecalhoSecao from "@/componentes/CabecalhoSecao";
 import DestaqueObra from "@/componentes/DestaqueObra";
 import FormularioBusca from "@/componentes/FormularioBusca";
 import GradeObras from "@/componentes/GradeObras";
+import TrechoTransmitido from "@/componentes/TrechoTransmitido";
 import { buscarRecentes } from "@/lib/artic";
 import { buscarDestaqueDoDia, QUANTIDADE_RECENTES } from "@/lib/destaque";
 import { FILTROS_VAZIOS } from "@/lib/filtros";
@@ -14,7 +15,7 @@ export default async function ConteudoInicio() {
   const [destaque, recentes] = await Promise.all([buscarDestaqueDoDia(), buscarRecentes(QUANTIDADE_RECENTES)]);
 
   return (
-    <>
+    <TrechoTransmitido>
       {destaque !== null && destaque.imagem !== null && <DestaqueObra obra={destaque} imagem={destaque.imagem} />}
 
       <FormularioBusca filtros={FILTROS_VAZIOS} />
@@ -25,6 +26,6 @@ export default async function ConteudoInicio() {
         </CabecalhoSecao>
         <GradeObras obras={recentes} />
       </section>
-    </>
+    </TrechoTransmitido>
   );
 }

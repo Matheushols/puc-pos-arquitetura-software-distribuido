@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import EsqueletoGrade from "@/componentes/esqueletos/EsqueletoGrade";
 import ListagemObras from "@/componentes/ListagemObras";
 import { buscarObras } from "@/lib/artic";
 import { lerFiltros, tituloListagem, type ParametrosUrl } from "@/lib/filtros";
@@ -18,7 +19,7 @@ export async function generateMetadata({ searchParams }: PropriedadesPaginaObras
 
 export default function PaginaObras({ searchParams }: PropriedadesPaginaObras) {
   return (
-    <Suspense fallback={<p className="container">Carregando obras…</p>}>
+    <Suspense fallback={<EsqueletoGrade />}>
       <ListagemObras parametros={searchParams} />
     </Suspense>
   );
