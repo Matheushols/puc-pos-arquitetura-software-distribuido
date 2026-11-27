@@ -6,6 +6,7 @@
 
 import "server-only";
 
+import { cacheLife } from "next/cache";
 import { cache } from "react";
 
 import { lerIdObra } from "@/lib/identificador";
@@ -198,7 +199,7 @@ function parametrosBusca({ termo, departamento, pagina }: FiltrosBusca): Paramet
   return parametros;
 }
 
-export async function buscarObras(filtros: FiltrosBusca): Promise<ResultadoBusca> {
+async function consultarObras(filtros: FiltrosBusca): Promise<ResultadoBusca> {
   const url = montarUrlApi("artworks/search", parametrosBusca(filtros));
   const resposta = await requisitar(url);
 
@@ -217,7 +218,30 @@ export async function buscarObras(filtros: FiltrosBusca): Promise<ResultadoBusca
   };
 }
 
+// The unfiltered listing changes little but is not immutable, so it is kept for minutes.
+async function consultarObrasSemTermo(departamento: string | null, pagina: number): Promise<ResultadoBusca> {
+  "use cache";
+  cacheLife("minutes");
+
+  return consultarObras({ termo: "", departamento, pagina });
+}
+
+/*
+ * A free-text search is never cached: the space of terms is too large for an
+ * entry to be reused before it expires. Only the listing without a term is.
+ */
+export async function buscarObras(filtros: FiltrosBusca): Promise<ResultadoBusca> {
+  if (filtros.termo !== "") {
+    return consultarObras(filtros);
+  }
+
+  return consultarObrasSemTermo(filtros.departamento, filtros.pagina);
+}
+
 export async function buscarRecentes(limite: number): Promise<Obra[]> {
+  "use cache";
+  cacheLife("minutes");
+
   const url = montarUrlApi("artworks/search", {
     limit: limite,
     fields: CAMPOS_LISTA,
@@ -229,8 +253,15 @@ export async function buscarRecentes(limite: number): Promise<Obra[]> {
   return ehObjeto(resposta) ? normalizarObras((resposta as RespostaBuscaApi).data) : [];
 }
 
-// Returns null for a missing artwork; any other failure propagates to the error boundary.
+/*
+ * Collection metadata rarely changes, so a detail is kept for hours. The null of
+ * a missing artwork is cached too; any other failure throws, and a thrown error
+ * is never stored, so the next request retries the API.
+ */
 export async function buscarFicha(id: number): Promise<FichaObra | null> {
+  "use cache";
+  cacheLife("hours");
+
   let resposta: unknown;
 
   try {
