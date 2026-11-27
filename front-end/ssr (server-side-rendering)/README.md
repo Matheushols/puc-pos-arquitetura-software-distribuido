@@ -139,11 +139,16 @@ A regra: **componente de servidor é o padrão; componente de cliente é exceç�
 | Página da listagem, página da obra, página inicial | Servidor | Buscam dados e produzem conteúdo indexável. Zero JavaScript enviado. |
 | Grade de obras, ficha de metadados, cabeçalho, rodapé | Servidor | São marcação a partir de dados. Não têm interação. |
 | Campo de busca e filtro de departamento | Servidor, dentro de um `<form>` | O formulário navega por `GET`, exatamente como no projeto em PHP. Não precisa de JavaScript. |
-| Botão de alternar densidade da grade | Cliente | Guarda preferência e reage a clique. |
-| Visualizador de imagem ampliada | Cliente | Precisa de teclado, foco e gesto. |
-| Indicador de navegação em curso | Cliente | Depende do estado de transição do roteador. |
+| Botão de alternar densidade da grade | Cliente (`AlternadorDensidade`) | Guarda preferência e reage a clique. A grade continua de servidor, passada como `children`: só os dois botões são hidratados. |
+| Visualizador de imagem ampliada | Cliente (`VisualizadorImagem`) | Precisa de teclado, foco e gesto. Usa `<dialog>` nativo, que já prende o foco e fecha com Esc. |
+| Indicador de navegação em curso | Cliente (`IndicadorNavegacao`) | Depende do estado de transição do roteador (`useLinkStatus`). |
+| Item ativo do menu | Cliente (`MenuPrincipal`) | O layout persiste entre navegações e nunca é re-renderizado no servidor; só o roteador no navegador sabe a rota atual. |
+| Foco após navegação | Cliente (`FocoNaNavegacao`) | Foco é estado do navegador. Sem ele, o teclado recomeçava do cabeçalho a cada clique. |
+| Limite de erro (`error.tsx`) | Cliente | Exigência do framework: limite de erro é recurso do React no navegador, e o "tentar de novo" roda lá. |
 
-Repare numa consequência interessante: o formulário de busca continua sendo um `<form method="GET">` comum, igual ao do projeto em PHP. A diferença é que o roteador intercepta a navegação resultante e troca só o conteúdo. **O mesmo HTML, comportamento diferente** — e ele continua funcionando se o JavaScript falhar, o que o painel em React não conseguia.
+Repare numa consequência interessante: o formulário de busca continua sendo um `<form method="GET">` comum, igual ao do projeto em PHP — é o que o componente `next/form` renderiza. A diferença é que o roteador intercepta a navegação resultante e troca só o conteúdo. **O mesmo HTML, comportamento diferente** — e ele continua funcionando se o JavaScript falhar, o que o painel em React não conseguia.
+
+Cada componente de cliente traz, no topo do arquivo, um comentário com a justificativa. São 5 de 26 na pasta `componentes`, mais o `error.tsx`. Três componentes de marcação pura (`ListaMenu`, `MolduraImagem`, `Mensagem`) são usados dos dois lados: renderizados no servidor quando importados por um componente de servidor, e incluídos no pacote do cliente quando importados por um de cliente.
 
 ---
 
@@ -154,7 +159,7 @@ Repare numa consequência interessante: o formulário de busca continua sendo um
 | Dados das obras | Servidor, no momento da renderização | Não existe "estado" de dados no cliente: a página é recalculada no servidor quando os parâmetros mudam |
 | Busca, departamento, página | Query string, lida pelo componente de servidor | O servidor precisa dela para renderizar. Guardar no cliente quebraria a renderização inicial |
 | Obra selecionada | Segmento de rota (`/obras/[id]`) | Precisa de URL própria, indexável e compartilhável |
-| Densidade da grade | Estado local do componente de cliente, com persistência | Preferência visual, irrelevante para o servidor |
+| Densidade da grade | `localStorage`, lido com `useSyncExternalStore` | Preferência visual, irrelevante para o servidor. O valor padrão é usado no servidor e na hidratação, então o HTML nunca diverge |
 
 Compare com o painel em React, onde havia uma camada inteira de cache de dados no cliente. Aqui ela desaparece: **o servidor é a fonte da verdade e o cache dele é explícito**. Essa é a simplificação mais subestimada da arquitetura híbrida, e vale destacar na defesa.
 
@@ -199,6 +204,14 @@ O que **não** entra, e o motivo: biblioteca de estado global, porque não há e
 - **O gerador de projeto mudou os padrões.** `create-next-app` hoje entrega App Router, TypeScript, Tailwind e ESLint. Este projeto **recusa o Tailwind** e usa CSS Modules, para manter os mesmos tokens visuais do projeto em PHP — responda de acordo no assistente de criação.
 - **Compilador do React disponível.** Ele memoriza componentes automaticamente. Ative e registre no README se notar diferença; não otimize à mão antes de medir.
 
+Pontos encontrados durante a implementação, na versão instalada (16.4.6):
+
+- **`partialPrefetching`.** O gerador já liga `cacheComponents` e `partialPrefetching` juntos. Com eles, o roteador pré-carrega um único "App Shell" por rota, reaproveitado por todos os links que apontam para ela, e o conteúdo que depende de `params` ou `searchParams` é resolvido depois do clique.
+- **Dado de requisição fora de `Suspense` quebra o build.** Ler `searchParams`, `params`, `usePathname()` numa rota dinâmica ou chamar `new Date()` sem `Suspense` ou `connection()` não é aviso: o `next build` falha. É a forma como o framework obriga a separar o que é shell do que é requisição.
+- **`error.tsx` recebe `retry`, não mais `reset`.** E a prop `priority` do componente de imagem foi substituída por `preload`.
+- **A documentação acompanha o pacote** em `node_modules/next/dist/docs/`. Foi a referência usada aqui.
+- **Compilador do React ligado** desde o primeiro commit. Nenhum `useMemo` ou `useCallback` foi escrito à mão; o efeito dele não foi medido isoladamente.
+
 Quando precisar de referência, use a documentação oficial da versão instalada, não artigos de blog.
 
 ---
@@ -231,48 +244,75 @@ Duas regras que resolvem a maioria das dúvidas:
 
 ## Estrutura de pastas
 
+Cada componente tem um CSS Module com o mesmo nome ao lado; eles foram omitidos da árvore.
+
 ```
-acervo-ssr/
+ssr (server-side-rendering)/
 ├── app/
-│   ├── layout.tsx                   # layout raiz: html, head, cabeçalho, rodapé
-│   ├── page.tsx                     # rota /
-│   ├── globals.css
+│   ├── layout.tsx                   # layout raiz: fonte, cabeçalho, main, rodapé
+│   ├── page.tsx                     # rota / — obra do dia e entradas recentes
+│   ├── globals.css                  # reset e base, importa os tokens
 │   ├── loading.tsx                  # esqueleto global de carregamento
-│   ├── error.tsx                    # limite de erro do cliente
-│   ├── not-found.tsx                # 404
+│   ├── error.tsx                    # limite de erro (cliente): falha da API
+│   ├── not-found.tsx                # 404 da raiz
 │   ├── obras/
 │   │   ├── page.tsx                 # rota /obras — lista, busca, paginação
-│   │   ├── loading.tsx              # esqueleto específico da grade
+│   │   ├── loading.tsx              # esqueleto da grade
 │   │   └── [id]/
 │   │       ├── page.tsx             # rota /obras/[id] — ficha da obra
+│   │       ├── loading.tsx          # esqueleto da ficha
 │   │       └── not-found.tsx        # obra inexistente
 │   └── sobre/
 │       └── page.tsx                 # rota /sobre — a arquitetura explicada
 ├── componentes/
+│   ├── Cabecalho.tsx                # servidor
+│   ├── ListaMenu.tsx                # marcação do menu, compartilhada
+│   ├── MenuPrincipal.tsx            # cliente: item ativo
+│   ├── Rodape.tsx                   # servidor
+│   ├── ConteudoInicio.tsx           # servidor, assíncrono: destaque e recentes
+│   ├── DestaqueObra.tsx             # servidor: herói com passe-partout
+│   ├── ListagemObras.tsx            # servidor, assíncrono: lê a URL e busca
+│   ├── FormularioBusca.tsx          # servidor, next/form → <form method="GET">
+│   ├── FiltrosAplicados.tsx         # servidor
+│   ├── CabecalhoSecao.tsx           # servidor
 │   ├── GradeObras.tsx               # servidor
 │   ├── CartaoObra.tsx               # servidor
-│   ├── FormularioBusca.tsx          # servidor, <form method="GET">
 │   ├── Paginacao.tsx                # servidor
+│   ├── FichaCompleta.tsx            # servidor, assíncrono: busca e notFound()
 │   ├── FichaMetadados.tsx           # servidor
-│   ├── Cabecalho.tsx                # servidor
-│   ├── Rodape.tsx                   # servidor
-│   ├── IndicadorNavegacao.tsx       # cliente
+│   ├── MolduraImagem.tsx            # imagem com miniatura embutida de fundo
+│   ├── Mensagem.tsx                 # corpo das páginas de 404 e erro
+│   ├── TrechoTransmitido.tsx        # marca a raiz do conteúdo transmitido
+│   ├── RevelacaoSemScript.tsx       # regra <noscript> que revela o streaming
 │   ├── AlternadorDensidade.tsx      # cliente
 │   ├── VisualizadorImagem.tsx       # cliente
+│   ├── IndicadorNavegacao.tsx       # cliente
+│   ├── FocoNaNavegacao.tsx          # cliente
 │   └── esqueletos/
 │       ├── EsqueletoGrade.tsx
-│       └── EsqueletoFicha.tsx
+│       ├── EsqueletoFicha.tsx
+│       └── AvisoSemScript.tsx       # aviso quando a fronteira falhou sem JS
 ├── lib/
-│   ├── artic.ts                     # busca na API e normalização
-│   ├── imagem.ts                    # montagem de URL do IIIF
-│   └── departamentos.ts             # lista fechada para o filtro
+│   ├── artic.ts                     # busca na API, normalização e cache
+│   ├── imagem.ts                    # montagem de URL do IIIF e proporção
+│   ├── departamentos.ts             # lista fechada para o filtro
+│   ├── filtros.ts                   # validação da query string e título
+│   ├── paginacao.ts                 # janela de páginas e URL com filtros
+│   ├── identificador.ts             # validação do id do segmento
+│   ├── destaque.ts                  # obra do dia
+│   ├── ficha.ts                     # linhas da ficha técnica
+│   ├── metadados.ts                 # título, descrição e Open Graph por rota
+│   ├── densidade.ts                 # preferência no localStorage (cliente)
+│   ├── texto.ts                     # normalização, HTML da descrição, números
+│   ├── limites.ts                   # itens por página e página máxima
+│   └── site.ts                      # nome, descrição e itens do menu
 ├── tipos/
 │   ├── api.ts                       # formato cru da resposta da API
-│   └── dominio.ts                   # Obra, ResultadoBusca
+│   └── dominio.ts                   # Obra, FichaObra, ResultadoBusca, FiltrosBusca
 ├── estilos/
 │   └── tokens.css                   # mesmos tokens do projeto em PHP
 ├── public/
-│   └── favicon.svg
+│   └── favicon.svg                  # o mesmo do projeto em PHP
 ├── next.config.ts
 ├── tsconfig.json
 ├── eslint.config.mjs
@@ -287,11 +327,11 @@ Convenção que organiza tudo: **a pasta `app` contém apenas roteamento e compo
 
 | Caminho | Tipo | Observação |
 |---|---|---|
-| `/` | Servidor | Obra em destaque e entradas recentes |
-| `/obras` | Servidor | Busca, filtro e paginação por query string |
-| `/obras/[id]` | Servidor | Ficha completa, com metadados gerados por obra |
-| `/sobre` | Servidor | A arquitetura explicada dentro do produto |
-| qualquer outro | — | 404 |
+| `/` | Servidor, shell estático + streaming | Obra em destaque e entradas recentes |
+| `/obras` | Servidor, shell estático + streaming | Busca, filtro e paginação por query string |
+| `/obras/[id]` | Servidor, shell estático + streaming | Ficha completa, com metadados gerados por obra |
+| `/sobre` | Servidor, estática | A arquitetura explicada dentro do produto. Sem dado externo, é pré-renderizada inteira no build |
+| qualquer outro | Estática | 404 |
 
 Parâmetros de consulta aceitos em `/obras`, idênticos aos do projeto em PHP:
 
@@ -302,6 +342,8 @@ Parâmetros de consulta aceitos em `/obras`, idênticos aos do projeto em PHP:
 | `pagina` | inteiro de 1 a 40 | `1` |
 
 Cada rota exporta `generateMetadata`, de modo que título, descrição e Open Graph sejam montados no servidor a partir dos dados reais da obra ou da busca. É isso que devolve ao projeto a indexação que o painel em React havia perdido — e, diferente de inserir meta tags por JavaScript, funciona para rastreador que não executa script.
+
+**Onde os metadados chegam depende de quem pede.** Como as rotas transmitem, o Next também transmite os metadados: para um navegador, `<title>`, descrição e Open Graph vêm no fim do `body`, junto com o conteúdo. Para os rastreadores que ele reconhece como incapazes de executar script (`facebookexternalhit`, entre outros), ele segura a resposta e os coloca no `<head>`. Verificado com `curl` trocando o `User-Agent`. O Googlebot é tratado como navegador, porque executa JavaScript. A consequência visível é o Lighthouse acusar "meta description ausente": ele se identifica como navegador e procura no `<head>`. Isso foi registrado, e não contornado, porque tratar todo agente como rastreador limitado faria cada resposta esperar a API e eliminaria o streaming.
 
 ---
 
@@ -363,18 +405,41 @@ Peça 400 px na grade e 1200 px na ficha. O campo `thumbnail.lqip` traz uma mini
 
 Configure os domínios de imagem em `next.config.ts` para poder usar o componente de imagem do framework, que cuida de dimensionamento e carregamento diferido.
 
+> **Limitação herdada do projeto MPA (novembro de 2026).** O servidor IIIF em `www.artic.edu` está atrás de uma verificação anti-bot do Cloudflare que responde 403 tanto a uma `<img>` embutida em outro site quanto a uma requisição de servidor. Duas consequências aqui:
+>
+> - O otimizador de imagens do Next roda no servidor, então também recebe 403. O domínio está em `images.remotePatterns`, mas as imagens usam `unoptimized`: o navegador pede ao IIIF a largura exata, como no projeto MPA. Quando o bloqueio cair, remover essa prop em `MolduraImagem.tsx` liga a otimização.
+> - Enquanto isso, a interface cai na miniatura embutida (`thumbnail.lqip`), com a mesma técnica do MPA: a moldura tem a miniatura de fundo e o `img::after`, que só existe em imagem que falhou, a cobre.
+>
+> Note a diferença em relação à API JSON: proxiar pelo servidor resolveu o CORS da API, mas não resolve o IIIF, porque o bloqueio é por verificação de bot e não por origem.
+
 ---
 
 ## Estratégia de cache
 
 No Next 16 nada é cacheado sem que você peça. Esta é a decisão de cache do projeto, e ela deve ser documentada porque é onde a arquitetura híbrida ganha ou perde.
 
-| Dado | Tratamento | Justificativa |
+| Dado | Tratamento | Onde | Justificativa |
+|---|---|---|---|
+| Ficha de uma obra | `'use cache'` + `cacheLife('hours')` | `buscarFicha` | Metadados de acervo mudam raramente. É o caso mais claro de cache. A obra inexistente (`null`) também é guardada; erro de API nunca é. |
+| Listagem sem busca | `'use cache'` + `cacheLife('minutes')` | `consultarObrasSemTermo` | Muda pouco, mas não é imutável. A chave é departamento e página. |
+| Entradas recentes | `'use cache'` + `cacheLife('minutes')` | `buscarRecentes` | Mesma lógica da listagem sem busca. |
+| Listagem com termo de busca | Sem cache | `consultarObras` | O espaço de combinações é grande demais para valer armazenamento. |
+| Lista de departamentos | Constante no código | `lib/departamentos.ts` | Lista fechada, não justifica requisição. |
+| Mesma URL na mesma requisição | `cache()` do React | `requisitar` | Ver abaixo. |
+
+**A escolha de nível.** O cache foi posto na função de dados, não na página. Assim a mesma entrada atende a ficha, o `generateMetadata` da ficha e o destaque da página inicial, que pedem a mesma obra por caminhos diferentes. Cachear a página inteira evitaria também o trabalho de renderizar, mas obrigaria a tratar à parte a obra do dia, que depende da data.
+
+**Memoização por requisição.** O `fetch` do Next memoiza chamadas idênticas dentro de uma renderização — exceto quando recebe um `signal`, e o tempo limite usa `AbortSignal.timeout`. Sem tratamento, `generateMetadata` e a página fariam duas chamadas à API para a mesma busca com termo. A função `requisitar` é envolvida em `cache()` do React com a URL como chave; objetos de filtro não serviriam como chave, porque dois objetos iguais nunca são o mesmo objeto.
+
+**Efeito medido** sobre `next start`, tempo total da resposta, mesma máquina:
+
+| Requisição | Primeira | Segunda |
 |---|---|---|
-| Ficha de uma obra | Cache longo, da ordem de horas | Metadados de acervo mudam raramente. É o caso mais claro de cache. |
-| Listagem sem busca | Cache curto, da ordem de minutos | Muda pouco, mas não é imutável. |
-| Listagem com termo de busca | Sem cache | O espaço de combinações é grande demais para valer armazenamento. |
-| Lista de departamentos | Constante no código | Lista fechada, não justifica requisição. |
+| `/obras/111628` (ficha) | 410 ms | 32 ms |
+| `/obras?departamento=Textiles` (sem termo) | 320 ms | 28 ms |
+| `/obras?q=bauhaus` (com termo, sem cache) | 310 ms | 208 ms |
+
+A segunda busca com termo ainda vai à API; a pequena queda vem da conexão já aberta, não de cache.
 
 Duas observações que valem registro no trabalho:
 
@@ -392,6 +457,31 @@ O layout e o cabeçalho não dependem de dado externo, então não há motivo pa
 
 Isto é o que nenhuma das duas arquiteturas anteriores faz. O projeto em PHP esperava a API para então enviar a página inteira de uma vez; o painel em React enviava uma página vazia e preenchia depois. Aqui a página chega em partes, em ordem de importância.
 
+Medido com `curl` sobre `next start`: o primeiro byte de `/obras/16568` sai em 3 a 25 ms, enquanto a resposta completa, sem cache, leva cerca de 400 ms. O shell — layout, menu e esqueleto — é pré-renderizado no build (o `next build` marca as rotas com ◐, *Partial Prerender*), e o conteúdo é transmitido no mesmo documento quando a API responde.
+
+Cada página tem **uma única fronteira** `Suspense`, no fim do `main`, e o componente assíncrono dentro dela é quem lê a URL e busca os dados. Na listagem, o formulário fica dentro da fronteira, porque precisa dos valores atuais da busca. A razão de ser uma só fronteira está na seção seguinte.
+
+### Streaming sem JavaScript
+
+O streaming tem uma dependência escondida. O React envia o esqueleto no lugar, depois anexa o conteúdo real no fim do `body`, dentro de um `<div hidden id="S:n">`, e um script inline troca os dois. Sem JavaScript, o conteúdo está no HTML — o `Ctrl+U` e os buscadores o veem — mas fica escondido atrás de um esqueleto que pulsa para sempre.
+
+Isso contradiz o critério "funciona sem JavaScript", e foi encontrado testando, não lendo. A solução está em `RevelacaoSemScript.tsx`: uma regra CSS dentro de `<noscript>`, portanto aplicada só quando não há script, que esconde o esqueleto e mostra o segmento marcado com `data-trecho-transmitido`. Como o `body` é uma coluna flex, `order` coloca o segmento entre o `main` e o rodapé, onde o esqueleto estava. Isso só é verdade porque cada página transmite por uma única fronteira no fim do `main`.
+
+Dois detalhes que custaram tentativa:
+
+- **O marcador precisa estar dentro do componente assíncrono, não em volta dele.** Com pré-renderização parcial, o que fica fora do componente que aguarda dados já pertence ao shell; o conteúdo real chega num segundo segmento. Por isso `TrechoTransmitido` é a raiz do retorno de `ListagemObras`, `FichaCompleta` e `ConteudoInicio`.
+- **Quando a fronteira falha no servidor, não há segmento.** `notFound()` ou erro de API fazem o React delegar a interface de fallback ao navegador, que sem script não a monta. Nesse caso o esqueleto mostra um aviso (`AvisoSemScript`) com link de volta, em vez de pulsar.
+
+A técnica depende do formato que o React usa para fronteiras pendentes. Se uma atualização mudar esse formato, quem navega sem JavaScript volta a ver o esqueleto; quem tem JavaScript não é afetado.
+
+### O menu também é uma fronteira
+
+O item ativo do menu precisa da rota atual, que numa rota dinâmica como `/obras/[id]` só existe por requisição. O `next build` falha se `usePathname()` ou `useSelectedLayoutSegment()` forem lidos fora de `Suspense` nessas rotas. O menu fica então dentro de `Suspense`, com o próprio menu sem item ativo como fallback: os links funcionam desde o shell, e só o sublinhado vermelho espera a requisição. Sem JavaScript, o menu aparece sem item marcado nas rotas dinâmicas.
+
+### Obra do dia
+
+A obra em destaque muda com a data, e Cache Components não aceita `new Date()` durante a pré-renderização sem uma decisão explícita. `buscarDestaqueDoDia` chama `connection()` antes, adiando a escolha para a requisição em vez de congelar no build o destaque daquele dia. A lista curada de ids é a mesma do projeto MPA, então os dois mostram a mesma obra no mesmo dia.
+
 ### Tratamento de erro
 
 | Situação | Tratamento |
@@ -400,7 +490,11 @@ Isto é o que nenhuma das duas arquiteturas anteriores faz. O projeto em PHP esp
 | API fora do ar ou lenta demais | `error.tsx` do segmento, mantendo cabeçalho e navegação utilizáveis |
 | Rota inexistente | `not-found.tsx` da raiz |
 
-Defina um tempo limite explícito na chamada à API. Sem ele, uma API lenta prende a renderização no servidor e a página não chega.
+Defina um tempo limite explícito na chamada à API. Sem ele, uma API lenta prende a renderização no servidor e a página não chega. Aqui são 8 segundos, o mesmo valor do projeto MPA.
+
+**O custo do streaming no código de status.** A rota inexistente (`/qualquer-coisa`) responde 404, porque a `not-found.tsx` da raiz é estática. Já a obra inexistente (`/obras/999999999`) responde **200**: o status sai junto com o shell, antes de a API dizer que a obra não existe. O Next compensa injetando `<meta name="robots" content="noindex">`, de modo que o buscador não indexa a página de erro. É uma troca consciente: um id que não é inteiro positivo nem chega à API, e a alternativa — esperar a API antes de responder — eliminaria o streaming da ficha, que é a rota mais visitada.
+
+**Falha de API testada** trocando temporariamente a URL base por um domínio inexistente: a `error.tsx` aparece com cabeçalho e menu funcionando, e o botão "Tentar de novo" chama `retry()`.
 
 ### Validação de entrada
 
@@ -409,6 +503,8 @@ Os parâmetros de consulta vêm da URL e são entrada não confiável, mesmo num
 ### Tipagem da fronteira
 
 `tipos/api.ts` descreve a resposta crua, com campos opcionais marcados como tal. `tipos/dominio.ts` descreve o que a aplicação usa. Uma função de normalização em `lib/artic.ts` converte entre os dois. Nenhum componente deve tocar no formato cru: assim, mudança na API se resolve em um arquivo.
+
+`lib/artic.ts` importa `server-only`. Se um componente de cliente a importar por engano, o build falha, em vez de levar a chamada para o navegador — onde, de todo modo, a API não responderia.
 
 Nenhum `any` no projeto. Quando o tipo não for conhecido, use `unknown` e estreite.
 
@@ -434,6 +530,8 @@ Tipografia: **Archivo**, uma família só, explorada no eixo de largura — tít
 Layout: herói com passe-partout assimétrico na página inicial; grade em colunas, sem cartão e sem canto arredondado, preservando a proporção real de cada imagem; ficha em duas colunas assimétricas.
 
 Copie `estilos/tokens.css` do projeto em PHP sem alteração. Divergência de valor entre os dois repositórios é defeito.
+
+O arquivo foi copiado byte a byte do bloco `:root` do MPA. A única diferença está em como a fonte chega: o MPA carrega a Archivo do Google Fonts em tempo de execução; aqui ela vem de `next/font`, baixada no build e servida pelo próprio servidor, com o eixo de largura preservado. Como o `next/font` dá à família um nome gerado, o `body` usa `var(--fonte-archivo), var(--font)`: o token continua intacto e serve de cadeia de fallback.
 
 ---
 
@@ -563,21 +661,22 @@ Cada linha é um commit. A ordem importa: ela mantém o projeto executável do i
 
 ## Como executar
 
+Requer Node 20.9 ou superior (desenvolvido com Node 24).
+
 ```bash
-git clone https://github.com/<usuario>/acervo-ssr-next.git
-cd acervo-ssr-next
+cd "front-end/ssr (server-side-rendering)"
 
 npm install
 npm run dev
 ```
 
-Abra `http://localhost:3000`. Não há `.env` para preencher nem chave para solicitar: a única exigência é acesso à internet.
+Abra `http://localhost:3000`. Não há `.env` para preencher nem chave para solicitar: a única exigência é acesso à internet — inclusive no build, porque a fonte Archivo é baixada e embutida nele.
 
 ```bash
 npm run build      # build de produção
 npm start          # executa a build, que é como se deve medir desempenho
 npm run lint
-npx tsc --noEmit
+npx tsc --noEmit   # também disponível como npm run typecheck
 ```
 
 Meça sempre sobre `npm start`, nunca sobre o servidor de desenvolvimento: ele não representa o comportamento de produção.
