@@ -1,0 +1,63 @@
+.faixa {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding-block: 1.75rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.formulario label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.formulario input,
+.formulario select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(236, 237, 232, 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: var(--papel);
+}
+
+.formulario input::placeholder {
+  color: rgba(236, 237, 232, 0.6);
+}
+
+.formulario select option {
+  color: var(--tinta);
+}
+
+.formulario :global(.button) {
+  min-height: 3rem;
+}
+
+@media (max-width: 900px) {
+  .formulario {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .campoTermo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

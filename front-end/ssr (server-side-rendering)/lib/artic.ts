@@ -6,6 +6,7 @@
 
 import "server-only";
 
+import { OBRAS_POR_PAGINA, PAGINA_MAXIMA } from "@/lib/limites";
 import { extrairParagrafos, normalizarLista, normalizarTexto } from "@/lib/texto";
 import type { MiniaturaApi, ObraApi, RespostaBuscaApi, RespostaObraApi } from "@/tipos/api";
 import type { FichaObra, FiltrosBusca, Imagem, Obra, ResultadoBusca } from "@/tipos/dominio";
@@ -15,10 +16,6 @@ const URL_BASE_API = "https://api.artic.edu/api/v1";
 const IDENTIFICACAO_CLIENTE = "Acervo SSR (projeto academico PUC)";
 
 const TEMPO_LIMITE_MS = 8000;
-
-export const OBRAS_POR_PAGINA = 12;
-
-export const PAGINA_MAXIMA = 40;
 
 const CAMPOS_LISTA = "id,title,artist_title,date_display,image_id,thumbnail";
 
@@ -193,10 +190,7 @@ function parametrosBusca({ termo, departamento, pagina }: FiltrosBusca): Paramet
 }
 
 export async function buscarObras(filtros: FiltrosBusca): Promise<ResultadoBusca> {
-  const url = montarUrlApi(
-    "artworks/search",
-    parametrosBusca(filtros),
-  );
+  const url = montarUrlApi("artworks/search", parametrosBusca(filtros));
   const resposta = await requisitar(url);
 
   if (!ehObjeto(resposta)) {

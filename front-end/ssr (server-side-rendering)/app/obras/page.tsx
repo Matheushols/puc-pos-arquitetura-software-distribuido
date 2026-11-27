@@ -1,17 +1,12 @@
 import { Suspense } from "react";
 
 import ListagemObras from "@/componentes/ListagemObras";
+import type { ParametrosUrl } from "@/lib/filtros";
 
-import estilos from "./page.module.css";
-
-const PRIMEIRA_PAGINA = { termo: "", departamento: null, pagina: 1 };
-
-export default function PaginaObras() {
+export default function PaginaObras({ searchParams }: { searchParams: Promise<ParametrosUrl> }) {
   return (
-    <section className={`container ${estilos.secao}`}>
-      <Suspense fallback={<p>Carregando obras…</p>}>
-        <ListagemObras filtros={PRIMEIRA_PAGINA} titulo="Obras" />
-      </Suspense>
-    </section>
+    <Suspense fallback={<p className="container">Carregando obras…</p>}>
+      <ListagemObras parametros={searchParams} />
+    </Suspense>
   );
 }
