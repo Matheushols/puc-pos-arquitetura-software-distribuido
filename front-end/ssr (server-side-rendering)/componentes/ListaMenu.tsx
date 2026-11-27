@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import IndicadorNavegacao from "@/componentes/IndicadorNavegacao";
 import { ITENS_MENU } from "@/lib/site";
 
 import estilos from "./ListaMenu.module.css";
@@ -17,6 +18,7 @@ export default function ListaMenu({ segmentoAtivo }: { segmentoAtivo: string | n
               aria-current={item.segmento === segmentoAtivo ? "page" : undefined}
             >
               {item.rotulo}
+              <IndicadorNavegacao />
             </Link>
           </li>
         ))}

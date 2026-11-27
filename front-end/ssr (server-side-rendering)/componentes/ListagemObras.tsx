@@ -1,3 +1,4 @@
+import AlternadorDensidade from "@/componentes/AlternadorDensidade";
 import CabecalhoSecao from "@/componentes/CabecalhoSecao";
 import FiltrosAplicados from "@/componentes/FiltrosAplicados";
 import FormularioBusca from "@/componentes/FormularioBusca";
@@ -41,7 +42,9 @@ export default async function ListagemObras({ parametros }: { parametros: Promis
           </div>
         ) : (
           <>
-            <GradeObras obras={resultado.obras} />
+            <AlternadorDensidade>
+              <GradeObras obras={resultado.obras} />
+            </AlternadorDensidade>
             <Paginacao filtros={filtros} resultado={resultado} />
           </>
         )}

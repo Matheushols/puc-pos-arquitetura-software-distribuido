@@ -27,6 +27,7 @@ body:has(> div[hidden] > [data-trecho-transmitido]) [data-esqueleto] { display: 
 body > div[hidden]:has(> [data-trecho-transmitido]) { display: block !important; order: 1; flex: 1; }
 body:has(> div[hidden] > [data-trecho-transmitido]) > main { flex: none; }
 body > footer { order: 2; }
+[data-somente-script] { display: none !important; }
 `;
 
 export default function RevelacaoSemScript() {

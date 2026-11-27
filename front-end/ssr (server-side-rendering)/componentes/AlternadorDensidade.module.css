@@ -1,0 +1,27 @@
+.controles {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.opcao {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--linha);
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  border-color: var(--tinta);
+}
+
+.opcao[aria-pressed="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}

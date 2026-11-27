@@ -8,6 +8,8 @@ export const LARGURA_GRADE = 400;
 
 export const LARGURA_FICHA = 1200;
 
+export const LARGURA_AMPLIADA = 2400;
+
 // Asks the IIIF server for the exact width instead of resizing a larger file in CSS.
 export function montarUrlImagem(imagem: Imagem, largura: number): string {
   return `${URL_BASE_IIIF}/${encodeURIComponent(imagem.id)}/full/${largura},/0/default.jpg`;

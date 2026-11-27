@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import IndicadorNavegacao from "@/componentes/IndicadorNavegacao";
 import MolduraImagem from "@/componentes/MolduraImagem";
 import { LARGURA_GRADE } from "@/lib/imagem";
 import { legendaDe } from "@/lib/texto";
@@ -26,6 +27,7 @@ export default function CartaoObra({ obra }: { obra: Obra }) {
       )}
       <span className={estilos.titulo}>{obra.titulo}</span>
       {legenda !== "" && <span className={estilos.legenda}>{legenda}</span>}
+      <IndicadorNavegacao />
     </Link>
   );
 }

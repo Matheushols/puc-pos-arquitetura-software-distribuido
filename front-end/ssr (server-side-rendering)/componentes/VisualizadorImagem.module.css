@@ -1,0 +1,95 @@
+.gatilho {
+  position: relative;
+  display: block;
+  color: var(--tinta);
+  cursor: zoom-in;
+}
+
+.dica {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.35rem 0.7rem;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dialogo {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.dialogo::backdrop {
+  background: rgba(27, 43, 52, 0.85);
+}
+
+.dialogo[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--gutter);
+  border-bottom: 1px solid rgba(236, 237, 232, 0.2);
+}
+
+.instrucoes {
+  font-size: 0.9375rem;
+}
+
+.fechar {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--papel);
+  background: transparent;
+  color: var(--papel);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialogo :focus-visible {
+  outline-color: var(--papel);
+}
+
+/* Scrollable stage: the zoomed image overflows and is panned by scroll or touch. */
+.palco {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: var(--gutter);
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.alternarZoom {
+  display: block;
+  width: min(100%, 70vh);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.palco[data-ampliada="true"] {
+  place-items: start;
+}
+
+.palco[data-ampliada="true"] .alternarZoom {
+  width: 200%;
+  max-width: none;
+  cursor: zoom-out;
+}

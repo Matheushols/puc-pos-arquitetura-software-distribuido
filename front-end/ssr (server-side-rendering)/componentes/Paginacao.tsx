@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import IndicadorNavegacao from "@/componentes/IndicadorNavegacao";
 import { janelaPaginas, montarUrlListagem, TAMANHO_JANELA_PAGINAS } from "@/lib/paginacao";
 import type { FiltrosBusca, ResultadoBusca } from "@/tipos/dominio";
 
@@ -22,6 +23,7 @@ export default function Paginacao({ filtros, resultado }: PropriedadesPaginacao)
       {pagina > 1 && (
         <Link className={estilos.passo} href={montarUrlListagem(filtros, pagina - 1)} rel="prev">
           Anterior
+          <IndicadorNavegacao />
         </Link>
       )}
 
@@ -35,6 +37,7 @@ export default function Paginacao({ filtros, resultado }: PropriedadesPaginacao)
             ) : (
               <Link className={estilos.pagina} href={montarUrlListagem(filtros, numero)} aria-label={`Página ${numero}`}>
                 {numero}
+                <IndicadorNavegacao />
               </Link>
             )}
           </li>
@@ -44,6 +47,7 @@ export default function Paginacao({ filtros, resultado }: PropriedadesPaginacao)
       {pagina < totalPaginas && (
         <Link className={estilos.passo} href={montarUrlListagem(filtros, pagina + 1)} rel="next">
           Próxima
+          <IndicadorNavegacao />
         </Link>
       )}
     </nav>

@@ -1,0 +1,28 @@
+/* Always rendered and only faded in, so a pending link never shifts the layout. */
+.barra {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: 100%;
+  height: 3px;
+  background: var(--cobalto);
+  opacity: 0;
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.barra[data-pendente="true"] {
+  opacity: 1;
+  animation: avancar 1.2s ease-out forwards;
+}
+
+@keyframes avancar {
+  from {
+    transform: scaleX(0.1);
+  }
+
+  to {
+    transform: scaleX(0.85);
+  }
+}
