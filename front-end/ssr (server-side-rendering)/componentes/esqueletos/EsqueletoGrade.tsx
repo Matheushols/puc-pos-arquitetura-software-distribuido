@@ -1,3 +1,5 @@
+import AvisoSemScript from "./AvisoSemScript";
+
 import estilos from "./Esqueleto.module.css";
 
 // Uneven heights hint at the real contact sheet, where each image keeps its proportion.
@@ -6,6 +8,7 @@ const ALTURAS_CARTOES = ["18rem", "13rem", "16rem", "12rem", "15rem", "19rem", "
 export default function EsqueletoGrade({ rotulo = "Carregando obras" }: { rotulo?: string }) {
   return (
     <div data-esqueleto role="status" aria-label={rotulo}>
+      <AvisoSemScript />
       <div className={estilos.faixaBusca} />
       <div className={`container ${estilos.secao}`}>
         <div className={estilos.cabecalho}>

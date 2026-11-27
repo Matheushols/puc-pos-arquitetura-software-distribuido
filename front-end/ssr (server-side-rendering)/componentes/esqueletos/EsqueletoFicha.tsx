@@ -1,3 +1,5 @@
+import AvisoSemScript from "./AvisoSemScript";
+
 import estilos from "./Esqueleto.module.css";
 
 const LINHAS_FICHA = 6;
@@ -5,6 +7,7 @@ const LINHAS_FICHA = 6;
 export default function EsqueletoFicha() {
   return (
     <div data-esqueleto role="status" aria-label="Carregando obra" className={`container ${estilos.ficha}`}>
+      <AvisoSemScript />
       <span className={`${estilos.bloco} ${estilos.imagemFicha}`} />
       <div>
         <span className={`${estilos.bloco} ${estilos.tituloFicha}`} />

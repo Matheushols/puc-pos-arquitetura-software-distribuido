@@ -1,0 +1,24 @@
+.mensagem {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.titulo {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-stretch: 118%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.texto {
+  margin-bottom: 1.5rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
