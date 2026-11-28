@@ -547,7 +547,7 @@ Roteiro para a defesa:
 
 ## Comparação entre as quatro arquiteturas
 
-Preencha com medições suas, sobre build de produção, na mesma máquina e condição de rede. **Esta tabela é a conclusão da série.**
+Medições sobre build de produção, na mesma máquina. **Esta tabela é a conclusão da série.** As colunas MPA, SPA e Híbrida repetem os números registrados no README do projeto SSR; a coluna Estática foi medida para este projeto.
 
 | Critério | MPA (PHP) | SPA (React) | Híbrida (Next) | Estática (Gatsby) |
 |---|---|---|---|---|
@@ -560,9 +560,21 @@ Preencha com medições suas, sobre build de produção, na mesma máquina e con
 | Pode ir para o GitHub Pages | não | sim | não | sim |
 | Dado sempre atualizado | sim | sim | sim | **não, até o próximo build** |
 | Pode consumir API sem CORS | sim | não | sim | sim |
-| LCP | medir | medir | medir | medir |
-| JavaScript transferido | medir | medir | medir | medir |
-| Lighthouse SEO | medir | medir | medir | medir |
+| Requisições à API durante a visita | a cada página | a cada consulta | a cada página no servidor | **nenhuma** |
+| LCP | não medido¹ | 0,8 s | 1,1 s a 2,7 s | 56 ms² |
+| JavaScript transferido | 0 KB³ | 463 KB | 161 KB | 71 KB |
+| HTML do documento | não medido¹ | 1 KB | 15 a 24 KB | 6,7 KB (28 KB descomprimido) |
+| Lighthouse Desempenho | não medido¹ | 71 | 96 a 100 | a medir⁴ |
+| Lighthouse SEO | não medido¹ | 91 | 91 | a medir⁴ |
+
+**Como foi medido, na coluna Estática.** `npm run build` seguido de `npm run serve`, rota `/`, Chrome em 27/11/2026. Bytes de transferência com compressão brotli, lidos da Resource Timing API com cache desligado. O JavaScript soma os quatro arquivos carregados: runtime do webpack (1,7 KB), framework React (45 KB), aplicação Gatsby (20 KB) e o componente da página (4,5 KB). A aba Rede confirma zero requisições a `api.github.com`.
+
+1. O PHP não estava instalado na máquina da medição; ver o README do projeto SSR.
+2. Medido no navegador sem estrangulamento de CPU e rede, por isso **não é comparável** aos números das outras colunas, que vêm do Lighthouse com emulação móvel. O elemento do LCP é o título da abertura, que já está no HTML.
+3. O MPA não envia script algum, por construção.
+4. Para completar: com `npm run serve` no ar, `npx lighthouse http://localhost:9000/ --view`. Use o mesmo modo das outras colunas, emulação móvel padrão.
+
+**Leitura dos números.** Os 71 KB são quase todos piso fixo: 65 KB são React e o runtime do Gatsby, enviados para hidratar uma página cuja única parte interativa é a tabela. É o custo, registrado na seção [Stack](#stack), de usar um gerador baseado em React; um gerador que não hidrata entregaria esta mesma página com 0 KB, como o MPA.
 
 A linha que mais ensina é a do dado atualizado. A geração estática ganha em quase tudo e perde exatamente onde importa decidir: **ela troca frescor por velocidade.** Para uma vitrine de projetos, é uma troca excelente. Para o painel sísmico, seria inaceitável. A mesma arquitetura, dois veredictos opostos — e saber explicar isso é o que o trabalho avalia.
 
@@ -631,7 +643,7 @@ A linha que mais ensina é a do dado atualizado. A geração estática ganha em 
 - [ ] `gatsby build` sem avisos; `npm run lint` sem erro
 - [ ] Publicado no GitHub Pages, com `pathPrefix` correto
 - [ ] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
-- [ ] Tabela das quatro arquiteturas preenchida com medições próprias
+- [ ] Tabela das quatro arquiteturas preenchida com medições próprias (falta o Lighthouse da coluna Estática)
 
 ---
 
