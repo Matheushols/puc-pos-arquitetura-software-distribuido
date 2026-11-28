@@ -2,6 +2,7 @@ import { graphql } from "gatsby";
 import Cabecalho from "../componentes/Cabecalho";
 import FaixaAbertura from "../componentes/FaixaAbertura";
 import GraficoEixos from "../componentes/GraficoEixos";
+import Metadados from "../componentes/Metadados";
 import SecaoProjetos from "../componentes/SecaoProjetos";
 import Rodape from "../componentes/Rodape";
 import TabelaComparativa from "../componentes/TabelaComparativa";
@@ -86,5 +87,7 @@ export const query = graphql`
     }
   }
 `;
+
+export const Head = () => <Metadados />;
 
 export default PaginaInicial;

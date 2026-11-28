@@ -77,3 +77,10 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.pagina-avulsa {
+  display: grid;
+  align-content: center;
+  gap: var(--espaco-4);
+  min-height: 100vh;
+}

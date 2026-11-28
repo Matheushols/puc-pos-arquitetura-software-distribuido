@@ -5,6 +5,9 @@ module.exports = {
   jsxRuntime: "automatic",
   siteMetadata: {
     titulo: "Arquiteturas de Front-end",
+    descricao:
+      "Quatro arquiteturas de front-end para o mesmo problema: MPA, SPA, SSR e geração estática, comparadas por onde e quando o HTML é produzido.",
+    siteUrl: "https://matheushols.github.io",
   },
   plugins: [
     {
