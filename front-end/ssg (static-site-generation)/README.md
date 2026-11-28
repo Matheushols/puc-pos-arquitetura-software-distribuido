@@ -120,29 +120,34 @@ O passo 3 é onde a arquitetura se define: **a consulta externa acontece uma vez
 
 **GitHub REST API** — `https://api.github.com`
 
-Verificado sem nenhuma credencial: resposta 200, limite de **60 requisições por hora por IP**, e o endpoint de repositório devolve tudo que a página precisa.
+Sem nenhuma credencial, o limite é de **60 requisições por hora por IP**.
+
+**A série é um monorepo.** Os quatro projetos moram no mesmo repositório, `Matheushols/puc-pos-arquitetura-software-distribuido`, cada um numa pasta de `front-end/`. Por isso o build faz dois tipos de consulta:
 
 ```
-GET https://api.github.com/repos/{usuario}/{repositorio}
+GET https://api.github.com/repos/{usuario}/{repositorio}                         # uma vez
+GET https://api.github.com/repos/{usuario}/{repositorio}/commits?path={pasta}&per_page=1   # uma por projeto
 ```
 
 Campos utilizados:
 
-| Campo | Uso na página |
-|---|---|
-| `full_name` | identificação do repositório |
-| `description` | linha de apoio do card |
-| `stargazers_count` | número exibido no card |
-| `forks_count` | número exibido no card |
-| `language` | etiqueta de linguagem principal |
-| `pushed_at` | data do último commit, formatada em português |
-| `html_url` | destino do link |
+| Campo | Origem | Uso na página |
+|---|---|---|
+| `full_name` | repositório | identificação |
+| `description` | repositório | guardado no nó |
+| `stargazers_count` | repositório | número exibido na faixa |
+| `forks_count` | repositório | número exibido na faixa |
+| `language` | repositório | guardado no nó |
+| `html_url` e `default_branch` | repositório | link para a pasta do projeto |
+| `commit.committer.date` | commits da pasta | data do último commit **daquele projeto**, formatada em português |
 
-O build faz uma requisição por projeto da série. Com quatro repositórios, são quatro requisições — daria para rodar quinze builds numa hora antes de esbarrar no limite. **Nenhum token é necessário**, e o projeto não tem `.env`.
+Estrelas e forks são do repositório inteiro, então se repetem nas quatro faixas; a data do último commit é por pasta. A etiqueta de linguagem vem do Markdown (`stack`), porque a linguagem que a API informa é a do monorepo inteiro, não a de cada projeto.
 
-Dois cuidados que entram no código:
+São cinco requisições por build — daria para rodar doze builds numa hora antes de esbarrar no limite. **Nenhum token é necessário**, e o projeto não tem `.env`. **O repositório precisa ser público**: privado, a API responde 404 e as faixas saem sem números.
 
-**O build não pode quebrar por causa da API.** Se o GitHub estiver fora do ar ou o limite for atingido, o `gatsby-node.js` deve registrar um aviso e seguir com os dados ausentes, exibindo o card sem os números. Build que falha por dependência externa é fragilidade desnecessária numa arquitetura cujo propósito é não depender de rede em produção.
+Dois cuidados que entram no código, em `fontes/github.js`:
+
+**O build não quebra por causa da API.** Erro de rede, tempo limite de 10 s, limite de requisições ou resposta não 2xx viram aviso no log (`reporter.warn`) e dado ausente. Cada pasta falha isoladamente. A faixa sem dados mostra "Dados do GitHub indisponíveis neste build". Build que falha por dependência externa é fragilidade desnecessária numa arquitetura cujo propósito é não depender de rede em produção.
 
 **O cabeçalho `User-Agent` é obrigatório.** A API do GitHub recusa requisições sem ele.
 
@@ -156,6 +161,10 @@ A separação é deliberada e vale explicar na defesa: **a API fornece dado, o M
 
 O Gatsby expõe as duas origens pela mesma camada GraphQL, e a página consulta as duas na mesma query sem saber de onde cada coisa veio. É a característica mais distintiva do Gatsby, e o material da disciplina a destaca.
 
+A junção é declarada no schema, em `gatsby-node.js`: o campo `repositorio` do frontmatter aponta para o nó `RepositorioGithub` cuja `pasta` é igual à `pasta` do Markdown (`@link(by: "pasta", from: "pasta")`). Se a API falhou, o nó não existe e o campo vem `null`.
+
+As linhas da tabela comparativa ficam no frontmatter de `conteudo/pagina/comparacao.md` como dado estruturado (`colunas` e `linhas`), e não como tabela Markdown, porque o destaque de coluna precisa saber a que coluna cada célula pertence.
+
 ---
 
 ## Stack
@@ -165,10 +174,13 @@ O Gatsby expõe as duas origens pela mesma camada GraphQL, e a página consulta 
 | Gerador | Gatsby 5 | É o gerador estático que a disciplina ensina |
 | Biblioteca | React 18 | Exigência do Gatsby 5 |
 | Dados | `gatsby-node.js` com `fetch` nativo | Cria nós a partir da API no momento do build |
-| Conteúdo | `gatsby-source-filesystem` e transformador de Markdown | Lê `conteudo/` e expõe via GraphQL |
-| Imagens | `gatsby-plugin-image` | Formatos modernos e dimensões corretas, resolvidos no build |
+| Conteúdo | `gatsby-source-filesystem` e `gatsby-transformer-remark` | Lê `conteudo/` e expõe via GraphQL |
 | Estilo | CSS Modules com variáveis | Sem dependência extra, escopo por componente |
+| Fontes | `@fontsource/sora` e `@fontsource/inter`, só o subconjunto latino | Servidas pelo próprio site: a página funciona sem nenhuma rede externa na visita |
+| Qualidade | ESLint 9 com regras de React e hooks | `npm run lint` antes de cada commit |
 | Publicação | GitHub Pages via GitHub Actions | Hospedagem estática, que é o que esta arquitetura permite |
+
+Não há `gatsby-plugin-image`: a página não tem capturas de tela, e instalar o plugin sem imagem para processar seria dependência morta. Ele volta a fazer sentido junto da evolução "capturas de tela dos quatro projetos".
 
 **Uma observação honesta sobre a escolha da ferramenta.** O Gatsby está em manutenção lenta: segue na versão 5, com publicação mais recente em junho de 2026, enquanto alternativas do mesmo nicho lançam versões a cada poucas semanas. A escolha aqui segue o material da disciplina, e isso é uma razão legítima num trabalho acadêmico. Saber dizer isso em voz alta na apresentação — que você conhece o estado do ecossistema e escolheu conscientemente — vale mais do que fingir que a questão não existe.
 
@@ -188,7 +200,7 @@ O Gatsby expõe as duas origens pela mesma camada GraphQL, e a página consulta 
 | CSS Module | Mesmo nome do componente | `CardProjeto.module.css` |
 | Variável e função | Português, camelCase | `projetosOrdenados`, `buscarRepositorio` |
 | Componente | Português, PascalCase | `GraficoEixos` |
-| Constante de módulo | SCREAMING_SNAKE_CASE | `REPOSITORIOS_DA_SERIE` |
+| Constante de módulo | SCREAMING_SNAKE_CASE | `PASTAS_DA_SERIE` |
 | Booleano | Prefixo que indique estado | `temDados`, `estaAtivo` |
 | Tipo de nó no GraphQL | PascalCase, singular | `RepositorioGithub` |
 
@@ -199,42 +211,51 @@ Regra que resolve a maioria das dúvidas: **uma língua por identificador.** Nom
 ## Estrutura de pastas
 
 ```
-arquiteturas-frontend/
-├── conteudo/
-│   ├── projetos/
-│   │   ├── 01-mpa.md
-│   │   ├── 02-spa.md
-│   │   ├── 03-ssr.md
-│   │   └── 04-ssg.md
-│   └── pagina/
-│       ├── abertura.md
-│       └── comparacao.md
-├── src/
-│   ├── pages/
-│   │   ├── index.jsx              # a landing page
-│   │   └── 404.jsx
-│   ├── componentes/
-│   │   ├── GraficoEixos.jsx       # o herói, SVG gerado no build
-│   │   ├── CardProjeto.jsx
-│   │   ├── TabelaComparativa.jsx  # ilha interativa
-│   │   ├── FaixaAbertura.jsx
-│   │   ├── Cabecalho.jsx
-│   │   └── Rodape.jsx
-│   ├── estilos/
-│   │   ├── tokens.css
-│   │   └── global.css
-│   └── utils/
-│       ├── formatarData.js
-│       └── eixos.js               # posição de cada arquitetura no gráfico
-├── static/
-│   └── favicon.svg
-├── gatsby-config.js
-├── gatsby-node.js                 # busca na API do GitHub e cria os nós
-├── .github/workflows/publicar.yml
-└── README.md
+puc-pos-arquitetura-software-distribuido/       # o monorepo da série
+├── .github/workflows/publicar.yml              # na raiz, porque o GitHub só lê workflows dali
+└── front-end/ssg (static-site-generation)/
+    ├── conteudo/
+    │   ├── projetos/
+    │   │   ├── 01-mpa.md
+    │   │   ├── 02-spa.md
+    │   │   ├── 03-ssr.md
+    │   │   └── 04-ssg.md
+    │   └── pagina/
+    │       ├── abertura.md
+    │       └── comparacao.md                   # linhas da tabela no frontmatter
+    ├── fontes/
+    │   └── github.js                           # consultas à API, roda só no build
+    ├── src/
+    │   ├── pages/
+    │   │   ├── index.jsx                       # a landing page e sua única consulta
+    │   │   └── 404.jsx
+    │   ├── componentes/
+    │   │   ├── GraficoEixos.jsx                # o herói, SVG gerado no build
+    │   │   ├── ArquiteturaNoGrafico.jsx        # ponto, rótulo e ligação de cada arquitetura
+    │   │   ├── SecaoProjetos.jsx
+    │   │   ├── CardProjeto.jsx
+    │   │   ├── TabelaComparativa.jsx           # a única ilha interativa
+    │   │   ├── FaixaAbertura.jsx
+    │   │   ├── Cabecalho.jsx
+    │   │   ├── Rodape.jsx
+    │   │   └── Metadados.jsx                   # título, descrição e Open Graph
+    │   ├── estilos/
+    │   │   ├── tokens.css
+    │   │   └── global.css
+    │   └── utils/
+    │       ├── formatarData.js
+    │       └── eixos.js                        # posição de cada arquitetura, nas duas orientações
+    ├── static/
+    │   └── favicon.svg
+    ├── gatsby-config.js
+    ├── gatsby-node.js                          # schema e criação dos nós do GitHub
+    ├── gatsby-browser.js                       # fontes e estilos globais
+    ├── gatsby-ssr.js                           # lang="pt-BR" no HTML
+    ├── eslint.config.mjs
+    └── README.md
 ```
 
-Convenção que organiza tudo: **`conteudo/` é editável sem tocar em código.** Acrescentar um projeto à vitrine deve ser criar um arquivo Markdown e rodar o build, nada além disso.
+Convenção que organiza tudo: **`conteudo/` é editável sem tocar em código.** Mudar texto, descrição ou linha da tabela é editar Markdown e rodar o build. Acrescentar um quinto projeto pede, além do Markdown, duas linhas de código: a pasta em `PASTAS_DA_SERIE` (`gatsby-node.js`) e a posição do ponto em `POSICOES_POR_ARQUITETURA` (`utils/eixos.js`). As duas são deliberadas: a lista de pastas consultadas fica no código, e a geometria do gráfico não é conteúdo.
 
 ---
 
@@ -252,12 +273,26 @@ A ideia: a página inteira é organizada pela oposição **servidor e cliente**,
 | `--dia` | `#EDEFF2` | campo claro, lado cliente |
 | `--tinta` | `#161C30` | texto sobre campo claro |
 | `--tinta-clara` | `#E8EBF0` | texto sobre campo escuro |
-| `--suave` | `#6B7489` | texto secundário sobre claro |
+| `--suave` | `#5F687C` | texto secundário sobre claro |
 | `--suave-escuro` | `#8A93A8` | texto secundário sobre escuro |
-| `--linha` | `#C9CFD8` | divisórias de um pixel |
+| `--linha` | `#C9CFD8` | divisórias de um pixel sobre claro |
+| `--linha-escura` | `#2C3550` | divisórias de um pixel sobre escuro |
 | `--ouro` | `#F2A516` | acento único: estado atual, links, foco de teclado |
 
 O ouro aparece pouco e sempre com função. Se houver mais de três ocorrências visíveis na mesma dobra, alguma delas é decoração e deve sair.
+
+Contraste conferido pela fórmula do WCAG:
+
+| Par | Razão |
+|---|---|
+| `--tinta` sobre `--dia` | 14,67 : 1 |
+| `--tinta-clara` sobre `--noite` | 14,14 : 1 |
+| `--suave` sobre `--dia` | 4,85 : 1 |
+| `--suave-escuro` sobre `--noite` | 5,49 : 1 |
+| `--ouro` sobre `--noite` | 8,18 : 1 |
+| `--ouro` sobre `--dia` | 1,79 : 1 |
+
+O `--suave` original, `#6B7489`, dava 4,06 : 1 e foi escurecido. O ouro sobre o campo claro não chega aos 3 : 1 exigidos de um indicador de foco, então ali ele nunca aparece sozinho: links são texto `--tinta` com sublinhado ouro, e o anel de foco ouro ganha um halo `--noite` em volta.
 
 ### Tipografia
 
@@ -286,12 +321,13 @@ Medida de linha abaixo de 70 caracteres. Nada em caixa alta.
 │ ░░░ campo claro ░░░                                          │
 │                                                              │
 │   01 ─────────────────────────────┐                          │
-│      MPA · PHP                    │  ★ 12  ·  PHP            │
-│      descrição em uma frase       │  último commit há 3 dias │
-│                                   │  ver repositório         │
+│      MPA · PHP                    │  ★ 12   3 forks          │
+│      Acervo                       │  último commit em        │
+│      descrição em uma frase       │  12 de novembro de 2026  │
+│                                   │  ver no repositório      │
 │                                                              │
 │   02 ─────────────────────────────┐                          │
-│      SPA · React                  │  ★ 8   ·  TypeScript     │
+│      SPA · React                  │  ★ 12   3 forks          │
 │      ...                                                     │
 ├──────────────────────────────────────────────────────────────┤
 │   tabela comparativa, largura total                          │
@@ -300,7 +336,9 @@ Medida de linha abaixo de 70 caracteres. Nada em caixa alta.
 └──────────────────────────────────────────────────────────────┘
 ```
 
-Os cards de projeto não são caixas iguais com canto arredondado e sombra — esse é o visual genérico de qualquer página de produto. São **faixas de largura total**, numeradas porque a série tem ordem real, com uma régua horizontal separando o texto à esquerda dos dados do GitHub à direita. A numeração aqui é informação: os projetos foram feitos nesta sequência e um depende conceitualmente do anterior.
+Os cards de projeto não são caixas iguais com canto arredondado e sombra — esse é o visual genérico de qualquer página de produto. São **faixas de largura total**, numeradas porque a série tem ordem real, com uma régua separando o texto à esquerda dos dados do GitHub à direita. A numeração aqui é informação: os projetos foram feitos nesta sequência e um depende conceitualmente do anterior.
+
+A data do último commit é absoluta ("em 12 de novembro de 2026"), não relativa ("há 3 dias"). Uma data relativa calculada no build ficaria errada a cada dia sem build novo — numa página estática, o texto não pode depender de quando é lido.
 
 ### Movimento
 
@@ -308,7 +346,9 @@ Um só momento, no carregamento: os eixos do gráfico se desenham e os quatro po
 
 ### Responsividade
 
-Acima de 900 px, as faixas de projeto usam duas colunas e o gráfico ocupa a largura do conteúdo. Abaixo disso, tudo empilha e o gráfico ganha uma versão vertical, com os eixos trocados — não uma versão encolhida, que ficaria ilegível.
+Acima de 900 px, as faixas de projeto usam duas colunas ao lado da numeração (texto e dados do GitHub, separados por régua vertical) e o gráfico ocupa a largura do conteúdo. Abaixo disso, os dados descem para baixo do texto e o gráfico ganha uma versão vertical, com os eixos trocados: "quando" passa para a horizontal e "onde" para a vertical — não uma versão encolhida, que ficaria ilegível. As duas versões do SVG saem no HTML e uma media query escolhe qual mostrar, sem esperar JavaScript medir a tela. A tabela comparativa ganha rolagem horizontal, numa região focável pelo teclado.
+
+Conferido em 360 px, 768 px e 1440 px.
 
 ---
 
@@ -341,9 +381,9 @@ O SSR aparece duas vezes ligado por uma linha, porque é a única que ocupa dois
 
 O SSG é o único acima da faixa de tempo de requisição — produzido antes de existir visitante. É o argumento deste projeto, desenhado.
 
-Implementação: **SVG escrito à mão no componente**, com as posições vindas de `utils/eixos.js`. Gerado no build, sem JavaScript no cliente, sem biblioteca de gráfico. Cada ponto é um link âncora para a faixa do projeto correspondente, e o ponto do projeto atual recebe o ouro.
+Implementação: **SVG escrito à mão no componente**, com as posições vindas de `utils/eixos.js`. Gerado no build, sem JavaScript no cliente, sem biblioteca de gráfico. Cada ponto é um link âncora para a faixa do projeto correspondente, e o ponto do projeto atual recebe o ouro. Os rótulos (`SSG`, `Gatsby`) vêm do Markdown; só a geometria mora em `eixos.js`. A linha tracejada "o visitante chega aqui" separa o build do resto.
 
-Acessibilidade: o SVG leva `role="img"` e um `<title>` e `<desc>` que descrevem a disposição em texto; a mesma informação aparece na tabela comparativa logo abaixo, de modo que nada depende só do gráfico.
+Acessibilidade: o SVG leva um `<title>` e um `<desc>` que descrevem a disposição em texto, e a mesma informação aparece na tabela comparativa logo abaixo, de modo que nada depende só do gráfico. O papel é `role="group"`, e não `role="img"`: `img` torna os filhos apresentacionais e esconderia os links dos pontos dos leitores de tela.
 
 ---
 
@@ -364,13 +404,13 @@ A data do último build no rodapé não é detalhe decorativo: é a prova visív
 
 ### Criação dos nós a partir da API
 
-Em `gatsby-node.js`, no gancho de fonte de dados: percorra a lista de repositórios da série, faça uma requisição por repositório, e crie um nó por resultado. Trate falha individualmente — um repositório que não responde não derruba o build.
+Em `gatsby-node.js`, no gancho `sourceNodes`: busca o repositório da série uma vez, depois a data do último commit de cada pasta, e cria um nó `RepositorioGithub` por pasta. A lógica de rede fica em `fontes/github.js`, separada do gancho. Falha é tratada individualmente — uma pasta que não responde não derruba o build nem apaga os dados das outras.
 
-A lista de repositórios é uma constante no código, não vem de lugar nenhum. São quatro e são seus.
+O repositório e a lista de pastas são constantes no código (`REPOSITORIO_DA_SERIE` e `PASTAS_DA_SERIE`), não vêm de lugar nenhum. São quatro e são suas. Os tipos do schema são declarados explicitamente em `createSchemaCustomization`, para que a consulta continue válida mesmo num build em que a API não devolveu nada.
 
 ### Consultas GraphQL
 
-A página faz **uma consulta** que traz, de uma vez, o Markdown dos projetos e os nós do GitHub, unidos pelo nome do repositório. Evite consulta por componente: fragmentar a consulta espalha a dependência de dados e dificulta enxergar o que a página precisa.
+A página faz **uma consulta** que traz, de uma vez, o Markdown dos projetos, o texto da abertura, a tabela comparativa, a data do build e os nós do GitHub, unidos pela pasta do projeto. Evite consulta por componente: fragmentar a consulta espalha a dependência de dados e dificulta enxergar o que a página precisa. A exceção é `Metadados.jsx`, que usa `useStaticQuery` para ler o `siteMetadata` porque é compartilhado pela página inicial e pela 404.
 
 ### A ilha interativa
 
@@ -382,7 +422,13 @@ Se houver captura de tela dos projetos, use `gatsby-plugin-image`, que resolve d
 
 ### Metadados
 
-Título, descrição e Open Graph definidos no `gatsby-config.js` e injetados na página. Como tudo é estático, o que o buscador recebe é exatamente o que você escreveu — sem a ressalva que o projeto em SPA precisou fazer.
+Título, descrição e endereço definidos no `siteMetadata` do `gatsby-config.js` e escritos no `<head>` pela Head API do Gatsby, em `Metadados.jsx`: título, descrição, canônico, favicon, Open Graph e cartão do Twitter. O `lang="pt-BR"` do documento vem do `gatsby-ssr.js`. Como tudo é estático, o que o buscador recebe é exatamente o que você escreveu — sem a ressalva que o projeto em SPA precisou fazer.
+
+Não há `og:image`: a maioria das redes não aceita SVG como imagem de prévia, e a página não tem imagem rasterizada. Fica como evolução, junto das capturas de tela.
+
+### Datas e hidratação
+
+As datas são formatadas com fuso fixo, `America/Sao_Paulo`. A formatação roda duas vezes — no build e na hidratação, no navegador de quem visita —, e com o fuso do visitante as duas poderiam divergir, o que o React acusa como erro de hidratação.
 
 ---
 
@@ -497,18 +543,20 @@ Cada linha é um commit. A ordem mantém o projeto buildando do início ao fim.
 ## Como executar
 
 ```bash
-git clone https://github.com/<usuario>/arquiteturas-frontend.git
-cd arquiteturas-frontend
+git clone https://github.com/Matheushols/puc-pos-arquitetura-software-distribuido.git
+cd "puc-pos-arquitetura-software-distribuido/front-end/ssg (static-site-generation)"
 
 npm install
 npm run develop
 ```
 
-Abra `http://localhost:8000`. Não há `.env` nem chave a solicitar: a única exigência é acesso à internet durante o build, para alcançar a API do GitHub.
+Abra `http://localhost:8000`. Requer Node 18 a 25. Não há `.env` nem chave a solicitar: a única exigência é acesso à internet durante o build, para alcançar a API do GitHub. Sem internet, o build conclui assim mesmo, com aviso, e as faixas saem sem números.
 
 ```bash
-npm run build     # gera public/
-npm run serve     # serve a pasta gerada, que é o que vai ao ar
+npm run build        # gera public/
+npm run serve        # serve a pasta gerada em http://localhost:9000, que é o que vai ao ar
+npm run build:pages  # build com o prefixo de caminho do GitHub Pages
+npm run clean        # apaga .cache/ e public/
 npm run lint
 ```
 
@@ -520,12 +568,15 @@ Para enxergar a arquitetura com clareza, abra a pasta `public/` depois do build 
 
 ## Deploy
 
-**GitHub Pages**, por GitHub Actions. O fluxo: a Action instala as dependências, roda `gatsby build` e publica a pasta `public/`.
+**GitHub Pages**, por GitHub Actions, em `.github/workflows/publicar.yml` na raiz do monorepo. O fluxo: a Action entra na pasta do projeto, instala as dependências com `npm ci`, roda o lint, roda `npm run build:pages` e publica a pasta `public/`.
 
-Dois pontos de configuração:
+Pontos de configuração:
 
-- Se o repositório não for o repositório raiz do seu usuário, defina `pathPrefix` no `gatsby-config.js` e rode o build com a opção correspondente, senão os caminhos dos arquivos quebram.
-- Agende a Action para rodar também em intervalo fixo, além de a cada push. Assim os números do GitHub se atualizam sozinhos de tempos em tempos — e isso **é** a demonstração do ciclo de vida do SSG: o dado só muda quando há um build novo.
+- O repositório não é o repositório raiz do usuário, então o `gatsby-config.js` define `pathPrefix: "/puc-pos-arquitetura-software-distribuido"`, aplicado só pelo `build:pages` (`gatsby build --prefix-paths`). Sem isso, os caminhos dos arquivos quebram.
+- A Action roda a cada push que toque a pasta do projeto ou o próprio workflow, sob demanda, e **toda segunda-feira às 9h UTC**. O agendamento faz os números do GitHub se atualizarem sozinhos — e isso **é** a demonstração do ciclo de vida do SSG: o dado só muda quando há um build novo.
+- No GitHub, em *Settings → Pages*, a fonte precisa ser **GitHub Actions**. O repositório precisa ser público, tanto para o Pages gratuito quanto para a API devolver os números sem token.
+
+Publicada, a página fica em `https://matheushols.github.io/puc-pos-arquitetura-software-distribuido/`.
 
 Vale registrar o contraste: o projeto em Next não pode ser publicado aqui, porque precisa de um processo em execução. Esta página pode, porque não precisa de nada.
 
@@ -630,19 +681,19 @@ A linha que mais ensina é a do dado atualizado. A geração estática ganha em 
 
 ## Critérios de pronto
 
-- [ ] `public/index.html` contém o conteúdo e os números do GitHub, verificável em editor de texto
-- [ ] Nenhuma requisição a `api.github.com` durante a visita, verificável na aba Rede
-- [ ] A página funciona com a internet desligada, servida localmente
-- [ ] O build não quebra quando a API do GitHub falha
-- [ ] Data do último build visível no rodapé
-- [ ] Gráfico com alternativa textual e versão vertical em telas estreitas
-- [ ] Apenas um componente interativo em toda a página
-- [ ] Layout íntegro em 360 px, 768 px e 1440 px
-- [ ] Navegação por teclado completa, foco sempre visível em `--ouro`
-- [ ] Contraste conferido nos dois campos de cor
-- [ ] `gatsby build` sem avisos; `npm run lint` sem erro
+- [ ] `public/index.html` contém o conteúdo e os números do GitHub, verificável em editor de texto (o conteúdo, sim; os números dependem de o repositório ser público)
+- [x] Nenhuma requisição a `api.github.com` durante a visita, verificável na aba Rede
+- [ ] A página funciona com a internet desligada, servida localmente (nenhum recurso externo é carregado; falta o teste com a rede desligada)
+- [x] O build não quebra quando a API do GitHub falha
+- [x] Data do último build visível no rodapé
+- [x] Gráfico com alternativa textual e versão vertical em telas estreitas
+- [x] Apenas um componente interativo em toda a página
+- [x] Layout íntegro em 360 px, 768 px e 1440 px
+- [x] Navegação por teclado completa, foco sempre visível em `--ouro`
+- [x] Contraste conferido nos dois campos de cor
+- [ ] `gatsby build` sem avisos; `npm run lint` sem erro (lint limpo; o build avisa enquanto o repositório for privado, e o Node 24 imprime um aviso de depreciação do `punycode` vindo de dependência do Gatsby)
 - [ ] Publicado no GitHub Pages, com `pathPrefix` correto
-- [ ] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
+- [x] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
 - [ ] Tabela das quatro arquiteturas preenchida com medições próprias (falta o Lighthouse da coluna Estática)
 
 ---
