@@ -1,0 +1,19 @@
+.faixa {
+  display: grid;
+  gap: var(--espaco-4);
+  padding-block: var(--espaco-6) var(--espaco-7);
+}
+
+.titulo {
+  max-width: 14ch;
+  font-size: var(--tamanho-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.contexto {
+  color: var(--suave-escuro);
+  font-size: var(--tamanho-medio);
+  line-height: 1.5;
+}

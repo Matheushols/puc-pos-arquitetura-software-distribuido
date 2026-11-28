@@ -20,6 +20,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
 
     type Frontmatter {
+      titulo: String
       ordem: Int
       ancora: String
       nome: String

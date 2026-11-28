@@ -1,0 +1,36 @@
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-4);
+  border-bottom: 1px solid var(--linha-escura);
+}
+
+.marca {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.navegacao {
+  display: flex;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+}
+
+.navegacao a {
+  color: var(--suave-escuro);
+  text-decoration: none;
+  transition: color var(--duracao-curta) ease;
+}
+
+.navegacao a:hover,
+.navegacao a:focus-visible {
+  color: var(--tinta-clara);
+}
