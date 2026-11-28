@@ -1,0 +1,92 @@
+.grafico {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.eixo {
+  stroke: var(--suave-escuro);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: desenhar 400ms ease-out both;
+}
+
+.chegada {
+  stroke: var(--suave-escuro);
+  stroke-width: 1;
+  stroke-dasharray: 6 6;
+}
+
+.tituloDoEixo,
+.rotuloDoEixo,
+.rotuloDaChegada,
+.stackDoPonto {
+  font-family: var(--fonte-texto);
+  fill: var(--suave-escuro);
+}
+
+.tituloDoEixo,
+.rotuloDaChegada {
+  font-size: 15px;
+}
+
+.rotuloDoEixo {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.rotuloDoPonto {
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--tinta-clara);
+}
+
+.stackDoPonto {
+  font-size: 16px;
+}
+
+.ponto {
+  fill: var(--tinta-clara);
+  transition: fill var(--duracao-curta) ease;
+}
+
+.pontoAtual {
+  fill: var(--ouro);
+}
+
+.ligacao {
+  stroke: var(--tinta-clara);
+  stroke-width: 2;
+}
+
+/* Points appear one by one, once, right after the axes; the whole entrance stays under 1s. */
+.arquitetura {
+  animation: aparecer 200ms ease-out both;
+  animation-delay: calc(300ms + var(--ordem) * 120ms);
+}
+
+.arquitetura:hover .ponto,
+.arquitetura:focus-visible .ponto {
+  fill: var(--ouro);
+}
+
+@keyframes desenhar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eixo,
+  .arquitetura {
+    animation: none;
+  }
+}

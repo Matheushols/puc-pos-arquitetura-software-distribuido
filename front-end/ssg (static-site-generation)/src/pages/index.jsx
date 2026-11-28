@@ -1,25 +1,31 @@
 import { graphql } from "gatsby";
 import Cabecalho from "../componentes/Cabecalho";
 import FaixaAbertura from "../componentes/FaixaAbertura";
+import GraficoEixos from "../componentes/GraficoEixos";
 
 const PaginaInicial = ({ data }) => {
   const { site, abertura, projetos } = data;
+  const arquiteturas = projetos.nodes.map(({ frontmatter }) => frontmatter);
 
   return (
     <>
       <div className="campo-escuro">
         <Cabecalho tituloDoSite={site.siteMetadata.titulo} />
-        <main>
-          <FaixaAbertura titulo={abertura.frontmatter.titulo} textoHtml={abertura.html} />
-        </main>
       </div>
-      <ol>
-        {projetos.nodes.map(({ id, frontmatter }) => (
-          <li key={id}>
-            {frontmatter.arquitetura} · {frontmatter.nome}
-          </li>
-        ))}
-      </ol>
+      <main>
+        <div className="campo-escuro">
+          <FaixaAbertura titulo={abertura.frontmatter.titulo} textoHtml={abertura.html}>
+            <GraficoEixos arquiteturas={arquiteturas} />
+          </FaixaAbertura>
+        </div>
+        <ol>
+          {projetos.nodes.map(({ id, frontmatter }) => (
+            <li key={id}>
+              {frontmatter.arquitetura} · {frontmatter.nome}
+            </li>
+          ))}
+        </ol>
+      </main>
     </>
   );
 };
