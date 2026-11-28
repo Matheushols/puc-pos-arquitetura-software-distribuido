@@ -7,7 +7,7 @@ export default [
   { ignores: ["public/", ".cache/", "node_modules/"] },
   js.configs.recommended,
   {
-    files: ["gatsby-config.js", "gatsby-node.js"],
+    files: ["gatsby-config.js", "gatsby-node.js", "fontes/**/*.js"],
     languageOptions: { sourceType: "commonjs", globals: globals.node },
   },
   {

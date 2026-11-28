@@ -28,6 +28,12 @@ export const query = graphql`
           arquitetura
           stack
           pasta
+          repositorio {
+            estrelas
+            forks
+            ultimoCommit
+            url
+          }
         }
         html
       }
