@@ -7,11 +7,11 @@ export default [
   { ignores: ["public/", ".cache/", "node_modules/"] },
   js.configs.recommended,
   {
-    files: ["gatsby-*.js"],
+    files: ["gatsby-config.js", "gatsby-node.js"],
     languageOptions: { sourceType: "commonjs", globals: globals.node },
   },
   {
-    files: ["src/**/*.{js,jsx}"],
+    files: ["src/**/*.{js,jsx}", "gatsby-browser.js", "gatsby-ssr.js"],
     plugins: { react, "react-hooks": reactHooks },
     languageOptions: {
       sourceType: "module",
