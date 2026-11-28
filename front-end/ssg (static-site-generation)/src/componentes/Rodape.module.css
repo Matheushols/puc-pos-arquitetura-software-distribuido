@@ -1,0 +1,14 @@
+.rodape {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-5);
+  font-size: var(--tamanho-pequeno);
+}
+
+.build {
+  color: var(--tinta-clara);
+}
+
+.creditos {
+  color: var(--suave-escuro);
+}

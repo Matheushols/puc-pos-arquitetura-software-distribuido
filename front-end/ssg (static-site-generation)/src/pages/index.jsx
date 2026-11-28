@@ -3,10 +3,11 @@ import Cabecalho from "../componentes/Cabecalho";
 import FaixaAbertura from "../componentes/FaixaAbertura";
 import GraficoEixos from "../componentes/GraficoEixos";
 import SecaoProjetos from "../componentes/SecaoProjetos";
+import Rodape from "../componentes/Rodape";
 import TabelaComparativa from "../componentes/TabelaComparativa";
 
 const PaginaInicial = ({ data }) => {
-  const { site, abertura, projetos, comparacao } = data;
+  const { site, siteBuildMetadata, abertura, projetos, comparacao } = data;
   const arquiteturas = projetos.nodes.map(({ frontmatter }) => frontmatter);
 
   return (
@@ -28,6 +29,7 @@ const PaginaInicial = ({ data }) => {
           linhas={comparacao.frontmatter.linhas}
         />
       </main>
+      <Rodape momentoDoBuild={siteBuildMetadata.buildTime} />
     </>
   );
 };
@@ -38,6 +40,9 @@ export const query = graphql`
       siteMetadata {
         titulo
       }
+    }
+    siteBuildMetadata {
+      buildTime
     }
     abertura: markdownRemark(fileAbsolutePath: { regex: "/conteudo/pagina/abertura.md$/" }) {
       frontmatter {
