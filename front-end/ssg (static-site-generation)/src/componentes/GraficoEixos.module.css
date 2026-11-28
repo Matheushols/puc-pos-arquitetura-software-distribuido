@@ -5,6 +5,29 @@
   overflow: visible;
 }
 
+.retrato {
+  display: none;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+/* The portrait chart is drawn at a smaller scale, so its smallest texts grow to stay legible. */
+.retrato .tituloDoEixo,
+.retrato .rotuloDaChegada,
+.retrato .stackDoPonto {
+  font-size: 17px;
+}
+
+@media (max-width: 899px) {
+  .paisagem {
+    display: none;
+  }
+
+  .retrato {
+    display: block;
+  }
+}
+
 .eixo {
   stroke: var(--suave-escuro);
   stroke-width: 1.5;

@@ -19,8 +19,13 @@
   font-size: var(--tamanho-pequeno);
 }
 
+.rolagem {
+  overflow-x: auto;
+}
+
 .tabela {
   width: 100%;
+  min-width: 40rem;
   border-collapse: collapse;
   font-size: var(--tamanho-pequeno);
   text-align: left;
