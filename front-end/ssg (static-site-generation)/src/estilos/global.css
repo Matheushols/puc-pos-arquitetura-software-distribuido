@@ -64,6 +64,29 @@ a {
   color: var(--tinta);
 }
 
+/* Gold alone reaches only 1.8:1 against the light field, so there the gold ring
+   gets a dark halo that keeps the focus indicator above the 3:1 minimum. */
+.campo-claro :focus-visible {
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--noite);
+}
+
+.pular-para-conteudo {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  z-index: 1;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--ouro);
+  color: var(--noite);
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+
+.pular-para-conteudo:focus-visible {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -83,4 +106,9 @@ a {
   align-content: center;
   gap: var(--espaco-4);
   min-height: 100vh;
+}
+
+/* Targets focused only programmatically (skip link destination) need no ring. */
+[tabindex="-1"]:focus {
+  outline: none;
 }

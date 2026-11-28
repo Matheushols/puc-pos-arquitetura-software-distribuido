@@ -13,10 +13,13 @@ const PaginaInicial = ({ data }) => {
 
   return (
     <>
+      <a className="pular-para-conteudo" href="#conteudo-principal">
+        Pular para o conteúdo
+      </a>
       <div className="campo-escuro">
         <Cabecalho tituloDoSite={site.siteMetadata.titulo} />
       </div>
-      <main>
+      <main id="conteudo-principal" tabIndex={-1}>
         <div className="campo-escuro">
           <FaixaAbertura titulo={abertura.frontmatter.titulo} textoHtml={abertura.html}>
             <GraficoEixos arquiteturas={arquiteturas} />

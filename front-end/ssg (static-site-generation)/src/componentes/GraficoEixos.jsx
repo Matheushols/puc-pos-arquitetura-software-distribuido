@@ -111,7 +111,7 @@ const Arquitetura = ({ orientacao, ancora, arquitetura, stack, ordem }) => {
   const estaAtual = ancora === ARQUITETURA_ATUAL;
 
   return (
-    <a href={`#${ancora}`} className={estilos.arquitetura} style={{ "--ordem": ordem }} aria-label={`${arquitetura} com ${stack}`}>
+    <a href={`#${ancora}`} className={estilos.arquitetura} style={{ "--ordem": ordem }} aria-label={`${arquitetura} com ${stack}: ir para o projeto`}>
       {temDoisMomentos && <LigacaoEntrePontos pontos={pontos} />}
       {pontos.map((ponto) => (
         <PontoArquitetura key={`${ponto.x}-${ponto.y}`} ponto={ponto} arquitetura={arquitetura} stack={stack} estaAtual={estaAtual} />
@@ -120,11 +120,29 @@ const Arquitetura = ({ orientacao, ancora, arquitetura, stack, ordem }) => {
   );
 };
 
+const DESCRICAO_DO_GRAFICO =
+  "Plano com duas dimensões: onde o HTML é produzido, no servidor ou no cliente, e quando, no build, na requisição ou durante a navegação. " +
+  "SSG, com Gatsby, é a única produzida no build, antes de o visitante chegar. MPA, com PHP, é produzida no servidor a cada requisição. " +
+  "SSR, com Next.js, ocupa dois pontos ligados: servidor na requisição e cliente na navegação. SPA, com React, é produzida no cliente durante a navegação. " +
+  "A mesma informação está na tabela comparativa.";
+
+// role="img" would hide the point links from assistive technology, so the chart is a
+// named group: title and description summarise it, and each point stays a real link.
 const Plano = ({ orientacao, arquiteturas }) => {
   const { largura, altura } = ORIENTACOES[orientacao].dimensoes;
+  const idDoTitulo = `grafico-titulo-${orientacao}`;
+  const idDaDescricao = `grafico-descricao-${orientacao}`;
 
   return (
-    <svg className={`${estilos.grafico} ${estilos[orientacao]}`} viewBox={`0 0 ${largura} ${altura}`}>
+    <svg
+      className={`${estilos.grafico} ${estilos[orientacao]}`}
+      viewBox={`0 0 ${largura} ${altura}`}
+      role="group"
+      aria-labelledby={idDoTitulo}
+      aria-describedby={idDaDescricao}
+    >
+      <title id={idDoTitulo}>Onde e quando cada arquitetura produz o HTML</title>
+      <desc id={idDaDescricao}>{DESCRICAO_DO_GRAFICO}</desc>
       <Eixos orientacao={orientacao} />
       <ChegadaDoVisitante orientacao={orientacao} />
       {arquiteturas.map((arquitetura) => (
