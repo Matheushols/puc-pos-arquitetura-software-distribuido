@@ -43,10 +43,11 @@ exports.createSchemaCustomization = ({ actions }) => {
 };
 
 // The GitHub API is queried here, once per build; no visitor ever triggers a request to it.
-exports.sourceNodes = async ({ actions, createNodeId, createContentDigest }) => {
+exports.sourceNodes = async ({ actions, createNodeId, createContentDigest, reporter }) => {
   const dadosDaSerie = await buscarDadosDaSerie({
     repositorio: REPOSITORIO_DA_SERIE,
     pastas: PASTAS_DA_SERIE,
+    aoFalhar: (mensagem) => reporter.warn(mensagem),
   });
 
   dadosDaSerie.forEach((dadosDaPasta) => {
