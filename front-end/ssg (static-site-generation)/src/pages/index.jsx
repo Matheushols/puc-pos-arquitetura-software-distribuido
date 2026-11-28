@@ -3,9 +3,10 @@ import Cabecalho from "../componentes/Cabecalho";
 import FaixaAbertura from "../componentes/FaixaAbertura";
 import GraficoEixos from "../componentes/GraficoEixos";
 import SecaoProjetos from "../componentes/SecaoProjetos";
+import TabelaComparativa from "../componentes/TabelaComparativa";
 
 const PaginaInicial = ({ data }) => {
-  const { site, abertura, projetos } = data;
+  const { site, abertura, projetos, comparacao } = data;
   const arquiteturas = projetos.nodes.map(({ frontmatter }) => frontmatter);
 
   return (
@@ -20,6 +21,12 @@ const PaginaInicial = ({ data }) => {
           </FaixaAbertura>
         </div>
         <SecaoProjetos projetos={projetos.nodes} />
+        <TabelaComparativa
+          titulo={comparacao.frontmatter.titulo}
+          textoHtml={comparacao.html}
+          colunas={comparacao.frontmatter.colunas}
+          linhas={comparacao.frontmatter.linhas}
+        />
       </main>
     </>
   );
@@ -60,6 +67,17 @@ export const query = graphql`
         }
         html
       }
+    }
+    comparacao: markdownRemark(fileAbsolutePath: { regex: "/conteudo/pagina/comparacao.md$/" }) {
+      frontmatter {
+        titulo
+        colunas
+        linhas {
+          criterio
+          valores
+        }
+      }
+      html
     }
   }
 `;

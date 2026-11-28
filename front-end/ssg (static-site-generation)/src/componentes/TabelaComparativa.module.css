@@ -1,0 +1,65 @@
+.secao {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-6);
+  border-top: 1px solid var(--linha);
+}
+
+.titulo {
+  font-size: var(--tamanho-grande);
+}
+
+.texto {
+  color: var(--tinta);
+}
+
+.instrucao {
+  margin-top: var(--espaco-3);
+  color: var(--suave);
+  font-size: var(--tamanho-pequeno);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tamanho-pequeno);
+  text-align: left;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--linha);
+  vertical-align: top;
+  transition: background-color var(--duracao-curta) ease;
+}
+
+.tabela tbody th {
+  font-weight: 500;
+}
+
+.botao {
+  padding: var(--espaco-1) 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.botao:hover,
+.botao[aria-pressed="true"] {
+  border-bottom-color: var(--ouro);
+}
+
+.destacada {
+  background: var(--noite);
+  color: var(--tinta-clara);
+}
+
+.tabela .destacada {
+  border-bottom-color: var(--linha-escura);
+}

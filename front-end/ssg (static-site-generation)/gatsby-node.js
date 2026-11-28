@@ -28,6 +28,13 @@ exports.createSchemaCustomization = ({ actions }) => {
       stack: String
       pasta: String
       repositorio: ${TIPO_REPOSITORIO} @link(by: "pasta", from: "pasta")
+      colunas: [String!]
+      linhas: [LinhaComparativa!]
+    }
+
+    type LinhaComparativa {
+      criterio: String!
+      valores: [String!]!
     }
 
     type ${TIPO_REPOSITORIO} implements Node {
