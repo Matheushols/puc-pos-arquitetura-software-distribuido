@@ -1,0 +1,54 @@
+.rotuloDoPonto {
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--tinta-clara);
+}
+
+.stackDoPonto {
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  fill: var(--suave-escuro);
+}
+
+/* The portrait chart is drawn at a smaller scale, so the stack label grows to stay legible. */
+.retrato .stackDoPonto {
+  font-size: 17px;
+}
+
+.ponto {
+  fill: var(--tinta-clara);
+  transition: fill var(--duracao-curta) ease;
+}
+
+.pontoAtual {
+  fill: var(--ouro);
+}
+
+.ligacao {
+  stroke: var(--tinta-clara);
+  stroke-width: 2;
+}
+
+/* Points appear one by one, once, right after the axes; the whole entrance stays under 1s. */
+.arquitetura {
+  animation: aparecer 200ms ease-out both;
+  animation-delay: calc(300ms + var(--ordem) * 120ms);
+}
+
+.arquitetura:hover .ponto,
+.arquitetura:focus-visible .ponto {
+  fill: var(--ouro);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arquitetura {
+    animation: none;
+  }
+}
