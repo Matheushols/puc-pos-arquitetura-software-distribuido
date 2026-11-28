@@ -1,0 +1,58 @@
+name: Publicar vitrine SSG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/ssg (static-site-generation)/**"
+      - ".github/workflows/publicar.yml"
+  # A scheduled rebuild is how the GitHub numbers get refreshed: in a static site,
+  # data only changes when a new build runs.
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: "front-end/ssg (static-site-generation)"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "front-end/ssg (static-site-generation)/package-lock.json"
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build:pages
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "front-end/ssg (static-site-generation)/public"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v4
