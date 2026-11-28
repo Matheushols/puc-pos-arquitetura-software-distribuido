@@ -1,0 +1,84 @@
+.faixa {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding-block: var(--espaco-5);
+  border-top: 1px solid var(--linha);
+  scroll-margin-top: var(--espaco-4);
+}
+
+.numero {
+  grid-row: span 2;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tamanho-grande);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.texto {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.arquitetura {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  color: var(--suave);
+}
+
+.nome {
+  font-size: var(--tamanho-grande);
+}
+
+.descricao {
+  color: var(--tinta);
+}
+
+.dados {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--linha);
+  font-size: var(--tamanho-pequeno);
+}
+
+.numeros {
+  display: flex;
+  gap: var(--espaco-4);
+  font-size: var(--tamanho-medio);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.legenda,
+.indisponivel {
+  color: var(--suave);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 400;
+}
+
+.link {
+  justify-self: start;
+  font-weight: 500;
+}
+
+@media (min-width: 900px) {
+  .faixa {
+    grid-template-columns: 4rem minmax(0, 2fr) minmax(14rem, 1fr);
+  }
+
+  .numero {
+    grid-row: auto;
+  }
+
+  /* The vertical rule separates authored text from data fetched at build time. */
+  .dados {
+    padding-top: 0;
+    padding-left: var(--espaco-4);
+    border-top: none;
+    border-left: 1px solid var(--linha);
+  }
+}

@@ -2,6 +2,7 @@ import { graphql } from "gatsby";
 import Cabecalho from "../componentes/Cabecalho";
 import FaixaAbertura from "../componentes/FaixaAbertura";
 import GraficoEixos from "../componentes/GraficoEixos";
+import SecaoProjetos from "../componentes/SecaoProjetos";
 
 const PaginaInicial = ({ data }) => {
   const { site, abertura, projetos } = data;
@@ -18,13 +19,7 @@ const PaginaInicial = ({ data }) => {
             <GraficoEixos arquiteturas={arquiteturas} />
           </FaixaAbertura>
         </div>
-        <ol>
-          {projetos.nodes.map(({ id, frontmatter }) => (
-            <li key={id}>
-              {frontmatter.arquitetura} · {frontmatter.nome}
-            </li>
-          ))}
-        </ol>
+        <SecaoProjetos projetos={projetos.nodes} />
       </main>
     </>
   );

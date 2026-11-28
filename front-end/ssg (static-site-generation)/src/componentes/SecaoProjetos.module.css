@@ -1,0 +1,8 @@
+.secao {
+  padding-block: var(--espaco-6);
+}
+
+.titulo {
+  margin-bottom: var(--espaco-5);
+  font-size: var(--tamanho-grande);
+}
