@@ -150,3 +150,21 @@ body {
   font-size: 0.75rem;
   line-height: 1.4;
 }
+
+.regiao-chegou {
+  animation: chegada var(--duracao-entrada) ease-out both;
+  animation-delay: calc(var(--ordem-de-chegada, 0) * var(--atraso-entre-modulos));
+}
+
+@keyframes chegada {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .regiao-chegou {
+    animation: none;
+  }
+}

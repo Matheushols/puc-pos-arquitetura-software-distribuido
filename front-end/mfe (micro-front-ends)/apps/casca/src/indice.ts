@@ -4,6 +4,7 @@ import "./layout/estilos.css";
 import { iniciarBarramento } from "./barramento";
 import { exibirDataDeHoje } from "./layout/barra";
 import { iniciarModoCostura } from "./layout/costura";
+import { animarChegadaDosModulos } from "./layout/entrada";
 import { registrarModulos } from "./registro";
 
 const dataDeHoje = document.querySelector<HTMLTimeElement>("#data-de-hoje");
@@ -17,6 +18,8 @@ if (dataDeHoje) {
 if (interruptorDaCostura) {
   iniciarModoCostura(interruptorDaCostura);
 }
+
+animarChegadaDosModulos(document.querySelectorAll<HTMLElement>(".regiao"));
 
 // Before registering, so no event dispatched during a mount is missed.
 iniciarBarramento();
