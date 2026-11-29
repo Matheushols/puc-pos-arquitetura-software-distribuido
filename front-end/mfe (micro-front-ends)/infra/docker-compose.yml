@@ -1,0 +1,59 @@
+# Seven applications, one network. No service depends_on another: each slice
+# comes up, fails and restarts on its own, which is the point of the architecture.
+name: mirante
+
+x-saude: &saude
+  interval: 15s
+  timeout: 3s
+  retries: 3
+  start_period: 10s
+
+services:
+  casca:
+    build:
+      context: ..
+      dockerfile: apps/casca/Dockerfile
+    ports: ["4000:4000"]
+
+  acervo-front:
+    build:
+      context: ..
+      dockerfile: apps/acervo-front/Dockerfile
+    ports: ["4101:4101"]
+
+  acervo-servico:
+    build: ../apps/acervo-servico
+    ports: ["4201:4201"]
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4201/saude"]
+
+  sismos-front:
+    build:
+      context: ..
+      dockerfile: apps/sismos-front/Dockerfile
+    ports: ["4102:4102"]
+
+  sismos-servico:
+    build: ../apps/sismos-servico
+    ports: ["4202:4202"]
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4202/saude"]
+
+  clima-front:
+    build:
+      context: ..
+      dockerfile: apps/clima-front/Dockerfile
+    ports: ["4103:4103"]
+
+  clima-servico:
+    build: ../apps/clima-servico
+    ports: ["4203:4203"]
+    healthcheck:
+      <<: *saude
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4203/saude', timeout=2)"
