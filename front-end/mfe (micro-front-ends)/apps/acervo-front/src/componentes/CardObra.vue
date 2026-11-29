@@ -79,6 +79,7 @@ const ficha = computed(() =>
         rel="noreferrer"
       >
         Ver no Art Institute of Chicago
+        <span class="acervo-somente-leitor">(abre em nova aba)</span>
       </a>
     </div>
   </article>
