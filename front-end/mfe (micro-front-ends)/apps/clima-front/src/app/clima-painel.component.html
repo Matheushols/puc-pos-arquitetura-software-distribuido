@@ -1,0 +1,57 @@
+<h2 id="clima-titulo">Clima</h2>
+
+@if (previsao(); as previsao) {
+  <div class="clima-agora" aria-live="polite">
+    <p class="clima-temperatura">{{ previsao.atual.temperatura }}°</p>
+    <p class="clima-condicao">{{ previsao.atual.condicao }}</p>
+    <p class="clima-lugar">{{ lugar() }}</p>
+  </div>
+
+  <dl class="clima-detalhes">
+    <div>
+      <dt>Máxima e mínima</dt>
+      <dd>{{ previsao.hoje.maxima }}° / {{ previsao.hoje.minima }}°</dd>
+    </div>
+    <div>
+      <dt>Sensação térmica</dt>
+      <dd>{{ previsao.atual.sensacaoTermica }}°</dd>
+    </div>
+    <div>
+      <dt>Umidade</dt>
+      <dd>{{ previsao.atual.umidade }}%</dd>
+    </div>
+    <div>
+      <dt>Vento</dt>
+      <dd>{{ previsao.atual.ventoKmH }} km/h</dd>
+    </div>
+  </dl>
+} @else if (estado().situacao === 'carregando') {
+  <p class="clima-espera">Consultando a previsão…</p>
+}
+
+@switch (estado().situacao) {
+  @case ('erro') {
+    <p class="clima-erro" role="alert">
+      O serviço de clima não respondeu{{ previsao() ? '; exibindo a última leitura.' : '.' }}
+    </p>
+  }
+  @case ('nao-encontrada') {
+    <p class="clima-erro" role="alert">Nenhuma cidade encontrada com esse nome.</p>
+  }
+}
+
+<form class="clima-busca" (submit)="buscarCidade($event)">
+  <label for="clima-cidade">Outra cidade</label>
+  <div>
+    <input
+      id="clima-cidade"
+      name="cidade"
+      type="search"
+      minlength="2"
+      maxlength="80"
+      autocomplete="address-level2"
+      placeholder="Ex.: Lisboa"
+    />
+    <button type="submit">Ver</button>
+  </div>
+</form>

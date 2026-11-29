@@ -1,0 +1,18 @@
+/* Only used by the standalone page; inside the shell, the shell owns the document. */
+@import "@mirante/tokens/fontes.css";
+@import "@mirante/tokens/tokens.css";
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-base);
+  line-height: 1.5;
+}
+
+.clima-isolado {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}

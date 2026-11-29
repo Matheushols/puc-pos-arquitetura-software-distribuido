@@ -1,0 +1,122 @@
+/* Emulated encapsulation already scopes these rules to this component. */
+:host {
+  --dono: var(--dono-clima);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  height: 100%;
+  padding: var(--espaco-5);
+  background: var(--painel);
+  border: var(--borda);
+  border-top: var(--regua-dono) solid var(--dono);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--titulo-modulo);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+p {
+  margin: 0;
+}
+
+.clima-agora {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  padding-block: var(--espaco-3);
+}
+
+.clima-temperatura {
+  font-family: var(--fonte-titulo);
+  font-size: var(--numero-destaque);
+  line-height: 0.9;
+}
+
+.clima-condicao {
+  font-size: var(--texto-medio);
+}
+
+.clima-lugar,
+.clima-espera {
+  color: var(--suave);
+}
+
+.clima-detalhes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: var(--borda);
+}
+
+.clima-detalhes div {
+  padding: var(--espaco-3) 0;
+  border-bottom: var(--borda);
+}
+
+.clima-detalhes dt {
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+}
+
+.clima-detalhes dd {
+  margin: 0;
+}
+
+.clima-erro {
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--erro);
+  color: var(--erro);
+}
+
+.clima-busca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin-top: auto;
+}
+
+.clima-busca label {
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+}
+
+.clima-busca div {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+input,
+button {
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--painel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--tinta);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
