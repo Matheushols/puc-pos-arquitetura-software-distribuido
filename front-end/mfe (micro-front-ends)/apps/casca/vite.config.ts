@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 const encaminhamento = {
   "/api/acervo": process.env.SERVICO_ACERVO ?? "http://localhost:4201",
   "/api/sismos": process.env.SERVICO_SISMOS ?? "http://localhost:4202",
+  "/api/clima": process.env.SERVICO_CLIMA ?? "http://localhost:4203",
 };
 
 export default defineConfig({

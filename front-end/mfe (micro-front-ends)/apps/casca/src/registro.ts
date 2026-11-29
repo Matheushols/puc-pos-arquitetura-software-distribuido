@@ -4,6 +4,7 @@ import { registerApplication, start } from "single-spa";
 const regioes: Record<string, string> = {
   "@mirante/acervo-front": "regiao-acervo",
   "@mirante/sismos-front": "regiao-sismos",
+  "@mirante/clima-front": "regiao-clima",
 };
 
 interface MapaDeImportacao {

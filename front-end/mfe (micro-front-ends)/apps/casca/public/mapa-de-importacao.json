@@ -1,6 +1,7 @@
 {
   "imports": {
     "@mirante/acervo-front": "http://localhost:4101/acervo-front.js",
-    "@mirante/sismos-front": "http://localhost:4102/sismos-front.js"
+    "@mirante/sismos-front": "http://localhost:4102/sismos-front.js",
+    "@mirante/clima-front": "http://localhost:4103/main.js"
   }
 }
