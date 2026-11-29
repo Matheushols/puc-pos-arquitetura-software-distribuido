@@ -111,3 +111,42 @@ body {
     padding-inline: var(--espaco-4);
   }
 }
+
+.interruptor-costura {
+  min-height: 2rem;
+  padding: 0 var(--espaco-3);
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--painel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--texto-pequeno);
+  cursor: pointer;
+}
+
+.interruptor-costura[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--painel);
+}
+
+/* Stitch mode: every slice root declares data-modulo, data-framework and data-versao. */
+.costura [data-modulo] {
+  position: relative;
+  outline: 2px dashed var(--dono, var(--tinta));
+  outline-offset: 5px;
+}
+
+.costura [data-modulo]::before {
+  content: attr(data-modulo) " · " attr(data-framework) " · v" attr(data-versao);
+  position: absolute;
+  top: -0.85rem;
+  right: var(--espaco-4);
+  z-index: 1;
+  padding: 0.1rem var(--espaco-2);
+  background: var(--dono, var(--tinta));
+  color: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
