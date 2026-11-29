@@ -35,7 +35,9 @@ export class ClimaPainelComponent {
   protected readonly lugar = computed(() => {
     const localidade = this.previsao()?.localidade;
     if (!localidade) return '';
-    return [localidade.nome, localidade.estado].filter(Boolean).join(', ');
+    // Capitals often repeat their own name as the state ("Tóquio, Tóquio").
+    const estado = localidade.estado === localidade.nome ? null : localidade.estado;
+    return [localidade.nome, estado ?? localidade.pais].filter(Boolean).join(', ');
   });
 
   constructor() {
