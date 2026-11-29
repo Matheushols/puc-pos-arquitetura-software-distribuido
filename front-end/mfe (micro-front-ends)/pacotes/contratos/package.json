@@ -1,0 +1,15 @@
+{
+  "name": "@mirante/contratos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Contrato dos eventos do barramento do Mirante: nomes e formato dos dados, nunca comportamento",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["index.js", "index.d.ts"],
+  "license": "MIT"
+}
