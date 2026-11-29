@@ -1,5 +1,6 @@
-import { Component, VERSION, computed, inject } from '@angular/core';
+import { Component, VERSION, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { eventos, type LocalidadeAlterada } from '@mirante/contratos';
 import { version as versaoPublicada } from '../../package.json';
 import { ClimaService } from './clima.service';
 
@@ -26,11 +27,30 @@ export class ClimaPainelComponent {
   });
   protected readonly previsao = computed(() => this.estado().previsao);
 
+  // Polling returns a fresh object every time; only a different place is news.
+  private readonly localidade = computed(() => this.previsao()?.localidade, {
+    equal: (a, b) => a?.latitude === b?.latitude && a?.longitude === b?.longitude,
+  });
+
   protected readonly lugar = computed(() => {
     const localidade = this.previsao()?.localidade;
     if (!localidade) return '';
     return [localidade.nome, localidade.estado].filter(Boolean).join(', ');
   });
+
+  constructor() {
+    effect(() => {
+      const localidade = this.localidade();
+      if (localidade) this.anunciarLocalidade(localidade);
+    });
+  }
+
+  /** Fire and forget: this slice neither knows nor cares who listens. */
+  private anunciarLocalidade({ nome, latitude, longitude }: LocalidadeAlterada): void {
+    window.dispatchEvent(
+      new CustomEvent(eventos.localidadeAlterada, { detail: { nome, latitude, longitude } }),
+    );
+  }
 
   protected buscarCidade(evento: SubmitEvent): void {
     evento.preventDefault();

@@ -15,6 +15,7 @@
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
+    "@mirante/contratos": "file:../../pacotes/contratos",
     "@mirante/tokens": "file:../../pacotes/tokens",
     "rxjs": "~7.8.0",
     "single-spa-angular": "^22.0.1",
