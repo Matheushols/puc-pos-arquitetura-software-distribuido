@@ -2,6 +2,7 @@ import { registerApplication, start } from "single-spa";
 
 /** Where each slice lands in the layout. The shell knows regions, never what a slice does. */
 const regioes: Record<string, string> = {
+  "@mirante/acervo-front": "regiao-acervo",
   "@mirante/sismos-front": "regiao-sismos",
 };
 
