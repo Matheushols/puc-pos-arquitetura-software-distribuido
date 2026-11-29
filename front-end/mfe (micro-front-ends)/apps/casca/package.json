@@ -11,6 +11,7 @@
     "tipos": "tsc --noEmit"
   },
   "dependencies": {
+    "@mirante/contratos": "file:../../pacotes/contratos",
     "@mirante/tokens": "file:../../pacotes/tokens",
     "single-spa": "^6.0.3"
   },
