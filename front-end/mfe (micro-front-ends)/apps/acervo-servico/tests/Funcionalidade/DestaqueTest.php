@@ -18,7 +18,7 @@ class DestaqueTest extends TestCase
             'medium_display' => 'Oil on canvas',
             'place_of_origin' => 'France',
             'image_id' => 'abc-123',
-            'thumbnail' => ['width' => 3000, 'height' => 2000, 'alt_text' => 'Pessoas num parque'],
+            'thumbnail' => ['width' => 3000, 'height' => 2000, 'alt_text' => 'Pessoas num parque', 'lqip' => 'data:image/gif;base64,R0lG'],
         ]]];
     }
 
@@ -30,6 +30,7 @@ class DestaqueTest extends TestCase
             ->assertOk()
             ->assertJsonPath('titulo', 'A Sunday on La Grande Jatte')
             ->assertJsonPath('imagem.endereco', 'https://www.artic.edu/iiif/2/abc-123/full/843,/0/default.jpg')
+            ->assertJsonPath('imagem.miniatura', 'data:image/gif;base64,R0lG')
             ->assertJsonPath('destaqueDe', '2026-11-28')
             ->assertJsonMissingPath('thumbnail');
     }

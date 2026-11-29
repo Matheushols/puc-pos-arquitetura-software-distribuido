@@ -85,6 +85,9 @@ class ArtInstitute
                 'largura' => $miniatura['width'] ?? null,
                 'altura' => $miniatura['height'] ?? null,
                 'descricao' => $miniatura['alt_text'] ?? null,
+                // Tiny embedded preview: the IIIF server sits behind a bot check that may
+                // refuse the full image, and the front needs something to show instead.
+                'miniatura' => $miniatura['lqip'] ?? null,
             ],
             'endereco' => "https://www.artic.edu/artworks/{$obra['id']}",
             'destaqueDe' => $dia->format('Y-m-d'),
