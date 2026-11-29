@@ -1,0 +1,79 @@
+name: Mirante · Sismos
+
+# Runs only when this slice (or the contract it compiles in) changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/sismos-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/sismos-servico/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+      - ".github/workflows/mirante-sismos.yml"
+  pull_request:
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/sismos-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/sismos-servico/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: mirante-sismos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAIZ: "front-end/mfe (micro-front-ends)"
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        aplicacao: [sismos-front, sismos-servico]
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/${{ matrix.aplicacao }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.RAIZ }}/apps/${{ matrix.aplicacao }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  publicar:
+    needs: verificar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - imagem: sismos-front
+            contexto: .
+            dockerfile: apps/sismos-front/Dockerfile
+          - imagem: sismos-servico
+            contexto: apps/sismos-servico
+            dockerfile: apps/sismos-servico/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - id: dono
+        run: echo "nome=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.RAIZ }}/${{ matrix.contexto }}
+          file: ${{ env.RAIZ }}/${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:latest
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:${{ github.sha }}

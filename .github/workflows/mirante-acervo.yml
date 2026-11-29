@@ -1,0 +1,90 @@
+name: Mirante · Acervo
+
+# Runs only when this slice changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/acervo-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/acervo-servico/**"
+      - ".github/workflows/mirante-acervo.yml"
+  pull_request:
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/acervo-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/acervo-servico/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: mirante-acervo-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAIZ: "front-end/mfe (micro-front-ends)"
+
+jobs:
+  verificar-front:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/acervo-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.RAIZ }}/apps/acervo-front/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  verificar-servico:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/acervo-servico
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+
+  publicar:
+    needs: [verificar-front, verificar-servico]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - imagem: acervo-front
+            contexto: .
+            dockerfile: apps/acervo-front/Dockerfile
+          - imagem: acervo-servico
+            contexto: apps/acervo-servico
+            dockerfile: apps/acervo-servico/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - id: dono
+        run: echo "nome=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.RAIZ }}/${{ matrix.contexto }}
+          file: ${{ env.RAIZ }}/${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:latest
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:${{ github.sha }}

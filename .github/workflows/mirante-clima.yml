@@ -1,0 +1,92 @@
+name: Mirante · Clima
+
+# Runs only when this slice (or the contract it compiles in) changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/clima-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/clima-servico/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+      - ".github/workflows/mirante-clima.yml"
+  pull_request:
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/clima-front/**"
+      - "front-end/mfe (micro-front-ends)/apps/clima-servico/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: mirante-clima-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAIZ: "front-end/mfe (micro-front-ends)"
+
+jobs:
+  verificar-front:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/clima-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.RAIZ }}/apps/clima-front/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  verificar-servico:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/clima-servico
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ${{ env.RAIZ }}/apps/clima-servico/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+
+  publicar:
+    needs: [verificar-front, verificar-servico]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - imagem: clima-front
+            contexto: .
+            dockerfile: apps/clima-front/Dockerfile
+          - imagem: clima-servico
+            contexto: apps/clima-servico
+            dockerfile: apps/clima-servico/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - id: dono
+        run: echo "nome=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.RAIZ }}/${{ matrix.contexto }}
+          file: ${{ env.RAIZ }}/${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:latest
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-${{ matrix.imagem }}:${{ github.sha }}

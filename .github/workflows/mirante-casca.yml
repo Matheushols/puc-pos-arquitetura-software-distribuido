@@ -1,0 +1,69 @@
+name: Mirante · Casca
+
+# Runs only when this slice (or the shared packages it bundles) changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/casca/**"
+      - "front-end/mfe (micro-front-ends)/infra/nginx.conf"
+      - "front-end/mfe (micro-front-ends)/pacotes/tokens/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+      - ".github/workflows/mirante-casca.yml"
+  pull_request:
+    paths:
+      - "front-end/mfe (micro-front-ends)/apps/casca/**"
+      - "front-end/mfe (micro-front-ends)/infra/nginx.conf"
+      - "front-end/mfe (micro-front-ends)/pacotes/tokens/**"
+      - "front-end/mfe (micro-front-ends)/pacotes/contratos/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: mirante-casca-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAIZ: "front-end/mfe (micro-front-ends)"
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.RAIZ }}/apps/casca
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.RAIZ }}/apps/casca/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  publicar:
+    needs: verificar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: dono
+        run: echo "nome=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.RAIZ }}
+          file: ${{ env.RAIZ }}/apps/casca/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-casca:latest
+            ghcr.io/${{ steps.dono.outputs.nome }}/mirante-casca:${{ github.sha }}
