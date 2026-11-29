@@ -1,0 +1,12 @@
+{
+  "name": "@mirante/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Variaveis CSS compartilhadas pelas fatias do Mirante: valores, nunca comportamento",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./fontes.css": "./fontes.css"
+  },
+  "files": ["tokens.css", "fontes.css", "fontes"],
+  "license": "MIT"
+}

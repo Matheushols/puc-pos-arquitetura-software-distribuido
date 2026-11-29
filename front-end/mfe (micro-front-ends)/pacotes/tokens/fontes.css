@@ -1,0 +1,16 @@
+/* Self-hosted so no slice depends on a third-party font CDN at runtime. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fontes/instrument-serif-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fontes/instrument-sans-latin-wght-normal.woff2") format("woff2");
+}

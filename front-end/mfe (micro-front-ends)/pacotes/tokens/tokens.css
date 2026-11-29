@@ -1,0 +1,43 @@
+/*
+ * The only code shared across slices. Values only: changing a token must never
+ * force a slice to change its own code, just to pick up a new look.
+ */
+:root {
+  --fundo: #f4f5f7;
+  --painel: #ffffff;
+  --tinta: #1a1d21;
+  --suave: #636b74;
+  --linha: #dce0e5;
+  --acento: #0f6b52;
+  --erro: #a3271f;
+
+  /* Ownership colors: used only on the 3px rule on top of each slice's panel. */
+  --dono-acervo: #8a4fd1;
+  --dono-sismos: #c2410c;
+  --dono-clima: #0e7490;
+
+  --fonte-titulo: "Instrument Serif", "Times New Roman", serif;
+  --fonte-texto: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --texto-pequeno: 0.8125rem;
+  --texto-base: 0.9375rem;
+  --texto-medio: 1.125rem;
+  --titulo-modulo: 2rem;
+  --numero-destaque: 4.5rem;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+
+  --borda: 1px solid var(--linha);
+  --regua-dono: 3px;
+  --medida-texto: 68ch;
+  --largura-maxima: 72rem;
+
+  --duracao-entrada: 420ms;
+  --atraso-entre-modulos: 120ms;
+}
