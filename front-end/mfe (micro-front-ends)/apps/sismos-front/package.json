@@ -11,6 +11,7 @@
     "tipos": "tsc -b"
   },
   "dependencies": {
+    "@mirante/contratos": "file:../../pacotes/contratos",
     "@mirante/tokens": "file:../../pacotes/tokens",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

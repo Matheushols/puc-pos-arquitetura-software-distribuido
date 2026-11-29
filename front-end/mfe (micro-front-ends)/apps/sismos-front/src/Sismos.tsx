@@ -5,6 +5,7 @@ import { ListaSismos } from "./componentes/ListaSismos";
 import { MapaSismos } from "./componentes/MapaSismos";
 import { formatarTempoDecorrido } from "./formatacao";
 import { useAgora } from "./useAgora";
+import { useLocalidadeAnunciada } from "./useLocalidadeAnunciada";
 import { useSismos } from "./useSismos";
 
 const filtroInicial: Filtro = { magnitude: "2.5", janela: "dia" };
@@ -16,7 +17,7 @@ export function Sismos() {
   const [mostrarTodos, setMostrarTodos] = useState(false);
   const { estado, tentarDeNovo } = useSismos(filtro);
   const agora = useAgora();
-  const centro = null;
+  const centro = useLocalidadeAnunciada();
 
   const sismos = estado.dados?.sismos ?? [];
   const sismosVisiveis = mostrarTodos ? sismos : sismos.slice(0, itensVisiveis);
