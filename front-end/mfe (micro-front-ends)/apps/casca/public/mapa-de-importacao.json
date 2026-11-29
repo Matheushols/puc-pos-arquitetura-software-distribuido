@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@mirante/sismos-front": "http://localhost:4102/sismos-front.js"
+  }
+}

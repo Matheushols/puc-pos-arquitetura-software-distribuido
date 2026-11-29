@@ -11,10 +11,12 @@
     "tipos": "tsc --noEmit"
   },
   "dependencies": {
-    "@mirante/tokens": "file:../../pacotes/tokens"
+    "@mirante/tokens": "file:../../pacotes/tokens",
+    "single-spa": "^6.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
