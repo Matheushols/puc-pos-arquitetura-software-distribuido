@@ -168,3 +168,31 @@ body {
     animation: none;
   }
 }
+
+.aviso-de-falha {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espaco-1);
+  height: 100%;
+  min-height: 12rem;
+  margin: 0;
+  padding: var(--espaco-5);
+  background: var(--painel);
+  border: 1px dashed var(--suave);
+  color: var(--suave);
+}
+
+.aviso-de-falha p {
+  margin: 0;
+}
+
+.aviso-de-falha-titulo {
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-medio);
+}
+
+.aviso-de-falha-geral {
+  grid-column: 1 / -1;
+}

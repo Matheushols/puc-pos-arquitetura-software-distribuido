@@ -1,4 +1,5 @@
-import { registerApplication, start } from "single-spa";
+import { addErrorHandler, registerApplication, start } from "single-spa";
+import { exibirFalhaNaRegiao } from "./layout/falha";
 
 /** Where each slice lands in the layout. The shell knows regions, never what a slice does. */
 const regioes: Record<string, string> = {
@@ -21,8 +22,12 @@ async function lerMapaDeImportacao(): Promise<MapaDeImportacao> {
   return resposta.json();
 }
 
+function regiaoDo(nome: string): HTMLElement | null {
+  return document.getElementById(regioes[nome] ?? "");
+}
+
 function registrarModulo(nome: string, endereco: string): void {
-  const regiao = document.getElementById(regioes[nome]);
+  const regiao = regiaoDo(nome);
   if (!regiao) return;
 
   registerApplication({
@@ -33,7 +38,20 @@ function registrarModulo(nome: string, endereco: string): void {
   });
 }
 
+/**
+ * A slice that fails to download, bootstrap or mount is marked broken by single-spa
+ * and skipped; the others keep running. The shell only fills the hole it left.
+ */
+function isolarFalhas(): void {
+  addErrorHandler((erro) => {
+    console.error(`Mirante: o modulo ${erro.appOrParcelName} falhou`, erro);
+    const regiao = regiaoDo(erro.appOrParcelName);
+    if (regiao) exibirFalhaNaRegiao(regiao);
+  });
+}
+
 export async function registrarModulos(): Promise<void> {
+  isolarFalhas();
   const { imports } = await lerMapaDeImportacao();
 
   for (const [nome, endereco] of Object.entries(imports)) {
