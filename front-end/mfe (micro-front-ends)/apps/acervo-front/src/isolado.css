@@ -1,0 +1,15 @@
+/* Only used by the standalone page; inside the shell, the shell owns the document. */
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-base);
+  line-height: 1.5;
+}
+
+.acervo-isolado {
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}

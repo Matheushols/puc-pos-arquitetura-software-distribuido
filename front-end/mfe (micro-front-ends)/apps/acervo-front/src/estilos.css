@@ -1,0 +1,166 @@
+/* Every rule hangs off .acervo so this slice never styles anything it does not own. */
+.acervo {
+  --dono: var(--dono-acervo);
+  padding: var(--espaco-5);
+  background: var(--painel);
+  border: var(--borda);
+  border-top: var(--regua-dono) solid var(--dono);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+}
+
+.acervo-rotulo {
+  margin: 0 0 var(--espaco-4);
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+  font-weight: 500;
+}
+
+.acervo-obra {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+.acervo-moldura {
+  position: relative;
+  margin: 0;
+  max-height: 32rem;
+  background-color: var(--fundo);
+  background-size: cover;
+  background-position: center;
+}
+
+.acervo-moldura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.acervo-aviso {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--painel);
+  border-top: var(--borda);
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+}
+
+.acervo-somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.acervo-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  max-width: var(--medida-texto);
+}
+
+.acervo-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.02;
+}
+
+.acervo-artista {
+  margin: 0;
+  color: var(--suave);
+}
+
+.acervo-ficha {
+  margin: var(--espaco-3) 0 0;
+  border-top: var(--borda);
+}
+
+.acervo-ficha div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) 0;
+  border-bottom: var(--borda);
+}
+
+.acervo-ficha dt {
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+}
+
+.acervo-ficha dd {
+  margin: 0;
+}
+
+.acervo-link {
+  align-self: flex-start;
+  margin-top: var(--espaco-2);
+  color: var(--tinta);
+  text-underline-offset: 0.2em;
+}
+
+.acervo :focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.acervo-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--erro);
+  color: var(--erro);
+}
+
+.acervo-erro p {
+  margin: 0;
+}
+
+.acervo button {
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: var(--borda);
+  border-radius: 0;
+  background: var(--painel);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.acervo-esqueleto {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--espaco-6);
+}
+
+.acervo-esqueleto-imagem,
+.acervo-esqueleto-texto {
+  background: var(--fundo);
+}
+
+.acervo-esqueleto-imagem {
+  aspect-ratio: 4 / 3;
+}
+
+.acervo-esqueleto-texto {
+  height: 8rem;
+}
+
+@media (max-width: 900px) {
+  .acervo-obra,
+  .acervo-esqueleto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-4);
+  }
+}
