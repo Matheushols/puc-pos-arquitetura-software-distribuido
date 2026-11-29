@@ -25,10 +25,15 @@ function ItemSismo({ sismo, centro, agora }: { sismo: Sismo; centro: Centro | nu
 
   return (
     <li className="sismos-item">
-      <span className="sismos-magnitude">{formatarMagnitude(sismo.magnitude)}</span>
+      <span className="sismos-magnitude">
+        <span className="sismos-somente-leitor">Magnitude </span>
+        <span aria-hidden="true">{formatarMagnitude(sismo.magnitude)}</span>
+        <span className="sismos-somente-leitor">{formatarMagnitude(sismo.magnitude).slice(2)}</span>
+      </span>
       <span className="sismos-local">
         <a href={sismo.endereco} target="_blank" rel="noreferrer">
           {lugar}
+          <span className="sismos-somente-leitor"> (abre o USGS em nova aba)</span>
         </a>
         <span className="sismos-detalhe">{detalhes.join(" · ")}</span>
       </span>
