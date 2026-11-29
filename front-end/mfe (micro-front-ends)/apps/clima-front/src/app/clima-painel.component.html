@@ -2,7 +2,10 @@
 
 @if (previsao(); as previsao) {
   <div class="clima-agora" aria-live="polite">
-    <p class="clima-temperatura">{{ previsao.atual.temperatura }}°</p>
+    <p class="clima-temperatura">
+      <span aria-hidden="true">{{ previsao.atual.temperatura }}°</span>
+      <span class="clima-somente-leitor">{{ previsao.atual.temperatura }} graus Celsius</span>
+    </p>
     <p class="clima-condicao">{{ previsao.atual.condicao }}</p>
     <p class="clima-lugar">{{ lugar() }}</p>
   </div>
