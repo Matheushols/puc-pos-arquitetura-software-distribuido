@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Painel diario composto por tres micro front-ends independentes." />
+    <meta name="theme-color" content="#f4f5f7" />
+    <title>Mirante</title>
+  </head>
+  <body>
+    <a class="pular-para-conteudo" href="#painel">Pular para o painel</a>
+
+    <header class="barra">
+      <div class="barra-interna">
+        <span class="marca">Mirante</span>
+        <div class="barra-acoes">
+          <time class="data-de-hoje" id="data-de-hoje"></time>
+        </div>
+      </div>
+    </header>
+
+    <main class="painel" id="painel" tabindex="-1">
+      <h1 class="somente-leitor-de-tela">Painel do dia</h1>
+      <div class="regiao regiao-larga" id="regiao-acervo"></div>
+      <div class="regiao" id="regiao-sismos"></div>
+      <div class="regiao" id="regiao-clima"></div>
+    </main>
+
+    <script type="module" src="/src/indice.ts"></script>
+  </body>
+</html>
