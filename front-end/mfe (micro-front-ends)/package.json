@@ -1,0 +1,9 @@
+{
+  "name": "mirante",
+  "private": true,
+  "description": "Monorepo do Mirante: cada pasta em apps/ instala, constroi e publica sozinha",
+  "scripts": {
+    "subir": "docker compose -f infra/docker-compose.yml up --build",
+    "descer": "docker compose -f infra/docker-compose.yml down"
+  }
+}
