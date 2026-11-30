@@ -1,0 +1,50 @@
+.resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.titulo {
+  font-size: 18px;
+}
+
+.linhas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.linhas div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.linhas dt {
+  color: var(--texto-suave);
+}
+
+.linhas dd {
+  margin: 0;
+}
+
+.total {
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--borda);
+  font-size: 20px;
+}
+
+.total dt {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 13px;
+}

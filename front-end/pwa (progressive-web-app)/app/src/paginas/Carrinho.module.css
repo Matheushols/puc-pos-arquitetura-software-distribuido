@@ -1,0 +1,61 @@
+.carrinho {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+.itens {
+  min-width: 0;
+}
+
+.titulo {
+  font-size: 24px;
+  margin-bottom: var(--espaco-2);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--borda);
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.vazio p {
+  color: var(--texto-suave);
+}
+
+.voltar {
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.esqueleto {
+  height: 320px;
+}
+
+@media (min-width: 1024px) {
+  .carrinho {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: var(--espaco-6);
+  }
+
+  .carrinho > aside {
+    position: sticky;
+    top: calc(var(--altura-cabecalho) + var(--espaco-5));
+  }
+}
