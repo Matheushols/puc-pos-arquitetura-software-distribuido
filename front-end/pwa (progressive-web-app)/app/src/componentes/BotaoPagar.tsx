@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ItemCarrinho } from '../carrinho/reducer';
+import { useOnline } from '../hooks/useOnline';
 import { ErroPagamento, iniciarPagamento, type ProblemaItem } from '../servicos/pagamento';
 import estilos from './BotaoPagar.module.css';
 
@@ -24,7 +25,27 @@ function descreverFalha(erro: unknown, itens: ItemCarrinho[]): string {
   }
 }
 
+/*
+ * The cart is the user's promise and can wait for the network; payment is a
+ * commitment with a third party and cannot be simulated. Offline the button
+ * stays visible but disabled, with the reason right below it.
+ */
+function PagamentoOffline() {
+  return (
+    <div className={estilos.pagamento}>
+      <button type="button" className={estilos.botao} disabled aria-describedby="aviso-pagamento-offline">
+        Ir para o pagamento
+      </button>
+      <p id="aviso-pagamento-offline" className={estilos.offline}>
+        <strong>O pagamento precisa de conexão.</strong> Seu carrinho está guardado neste aparelho e a compra pode ser
+        retomada assim que a conexão voltar.
+      </p>
+    </div>
+  );
+}
+
 export function BotaoPagar({ itens }: { itens: ItemCarrinho[] }) {
+  const estaOnline = useOnline();
   const [estaEnviando, setEstaEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
 
@@ -37,6 +58,8 @@ export function BotaoPagar({ itens }: { itens: ItemCarrinho[] }) {
     window.addEventListener('pageshow', restaurar);
     return () => window.removeEventListener('pageshow', restaurar);
   }, []);
+
+  if (!estaOnline) return <PagamentoOffline />;
 
   const pagar = async () => {
     setEstaEnviando(true);

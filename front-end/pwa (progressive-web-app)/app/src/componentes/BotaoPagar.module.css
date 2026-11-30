@@ -18,7 +18,22 @@
 }
 
 .botao:disabled {
-  opacity: 0.7;
+  background: var(--superficie-alta);
+  color: var(--texto-suave);
+  border: 1px solid var(--borda);
+}
+
+.offline {
+  padding: var(--espaco-3);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font-size: 14px;
+}
+
+.offline strong {
+  display: block;
+  margin-bottom: var(--espaco-1);
 }
 
 .falha {
