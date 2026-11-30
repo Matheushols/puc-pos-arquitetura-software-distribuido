@@ -4,7 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Bazar: loja instalável que continua navegável sem conexão." />
+    <meta name="theme-color" content="#0E1117" />
     <title>Bazar</title>
+    <script>
+      // Runs before the first paint: an explicit choice wins, otherwise the
+      // system preference; midnight is the default.
+      (function () {
+        var escolhido = null;
+        try {
+          escolhido = localStorage.getItem('bazar-tema');
+        } catch (erro) {}
+        var prefereClaro = window.matchMedia('(prefers-color-scheme: light)').matches;
+        var tema = escolhido === 'claro' || escolhido === 'midnight' ? escolhido : prefereClaro ? 'claro' : 'midnight';
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
   </head>
   <body>
     <div id="raiz"></div>
