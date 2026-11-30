@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { GradeProdutos } from '../componentes/GradeProdutos';
+import { IndisponivelOffline } from '../componentes/IndisponivelOffline';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { Trilha } from '../componentes/Trilha';
 import { TrilhoFiltros } from '../componentes/TrilhoFiltros';
 import { useCategorias } from '../hooks/useCategorias';
 import { useRecurso } from '../hooks/useRecurso';
-import { ErroCatalogo, listarPorCategoria } from '../servicos/catalogo';
+import { ErroCatalogo, ehSemConexao, listarPorCategoria } from '../servicos/catalogo';
 import type { Ordenacao } from '../tipos/dominio';
 import { aplicarFiltros, calcularFaixaPreco, type FiltrosListagem } from '../utilitarios/filtrarProdutos';
 import { traduzirCategoria } from '../utilitarios/traducoes';
@@ -70,7 +71,9 @@ export function Categoria() {
             )}
           </div>
 
-          {produtos.situacao === 'erro' ? (
+          {produtos.situacao === 'erro' && ehSemConexao(produtos.erro) ? (
+            <IndisponivelOffline titulo="Categoria indisponível sem conexão" aoReconectar={produtos.tentarDeNovo} />
+          ) : produtos.situacao === 'erro' ? (
             <MensagemErro
               titulo={
                 produtos.erro instanceof ErroCatalogo && produtos.erro.motivo === 'nao-encontrado'

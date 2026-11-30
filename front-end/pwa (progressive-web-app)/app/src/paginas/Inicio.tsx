@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router';
 import { GradeProdutos } from '../componentes/GradeProdutos';
+import { IndisponivelOffline } from '../componentes/IndisponivelOffline';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { Paginacao } from '../componentes/Paginacao';
 import { TrilhoFiltros } from '../componentes/TrilhoFiltros';
 import { useCategorias } from '../hooks/useCategorias';
 import { useRecurso } from '../hooks/useRecurso';
-import { listarProdutos } from '../servicos/catalogo';
+import { ehSemConexao, listarProdutos } from '../servicos/catalogo';
 import estilos from './Listagem.module.css';
 
 function lerPagina(valor: string | null): number {
@@ -33,7 +34,9 @@ export function Inicio() {
             <p className={estilos.contagem}>{destaques.dados.total} produtos no catálogo</p>
           )}
         </div>
-        {destaques.situacao === 'erro' ? (
+        {destaques.situacao === 'erro' && ehSemConexao(destaques.erro) ? (
+          <IndisponivelOffline titulo="Esta página ainda não foi guardada" aoReconectar={destaques.tentarDeNovo} />
+        ) : destaques.situacao === 'erro' ? (
           <MensagemErro
             titulo="Não foi possível carregar os produtos"
             descricao="O catálogo não respondeu. Tente de novo em instantes."

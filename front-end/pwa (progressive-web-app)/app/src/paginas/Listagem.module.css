@@ -45,3 +45,12 @@
     gap: var(--espaco-6);
   }
 }
+
+.aviso {
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--texto-suave);
+  border-radius: var(--raio);
+  font-size: 14px;
+}

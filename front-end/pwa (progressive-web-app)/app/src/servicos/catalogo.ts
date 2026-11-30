@@ -75,6 +75,10 @@ interface CategoriaApi {
   slug: string;
 }
 
+export function ehSemConexao(erro: unknown): boolean {
+  return erro instanceof ErroCatalogo && erro.motivo === 'sem-conexao';
+}
+
 async function buscarJson<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
   let resposta: Response;
   try {

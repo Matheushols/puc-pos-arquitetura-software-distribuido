@@ -1,0 +1,43 @@
+.quadro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  max-width: 640px;
+  padding: var(--espaco-6) var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.titulo {
+  font-size: 22px;
+}
+
+.texto {
+  color: var(--texto-suave);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.principal,
+.secundaria {
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.principal {
+  background: var(--acao);
+  color: var(--sobre-acao);
+}
+
+.secundaria {
+  border: 1px solid var(--borda);
+}

@@ -1,11 +1,12 @@
 import { useParams } from 'react-router';
 import { BlocoCompra } from '../componentes/BlocoCompra';
 import { Galeria } from '../componentes/Galeria';
+import { IndisponivelOffline } from '../componentes/IndisponivelOffline';
 import { ListaAvaliacoes } from '../componentes/ListaAvaliacoes';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { Trilha } from '../componentes/Trilha';
 import { useRecurso } from '../hooks/useRecurso';
-import { ErroCatalogo, obterProduto } from '../servicos/catalogo';
+import { ErroCatalogo, ehSemConexao, obterProduto } from '../servicos/catalogo';
 import type { Produto as ProdutoDominio } from '../tipos/dominio';
 import { traduzirCategoria } from '../utilitarios/traducoes';
 import estilos from './Produto.module.css';
@@ -69,6 +70,14 @@ export function Produto() {
 
   if (produto.situacao === 'carregando') return <FichaEsqueleto />;
   if (produto.situacao === 'pronto') return <Ficha produto={produto.dados} />;
+
+  if (ehSemConexao(produto.erro)) {
+    return <IndisponivelOffline
+        titulo="Produto indisponível sem conexão"
+        aoReconectar={produto.tentarDeNovo}
+        ehTituloDaPagina
+      />;
+  }
 
   const naoExiste = produto.erro instanceof ErroCatalogo && produto.erro.motivo === 'nao-encontrado';
   return naoExiste ? (
