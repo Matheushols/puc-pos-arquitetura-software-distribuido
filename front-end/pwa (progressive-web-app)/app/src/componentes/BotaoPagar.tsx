@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ItemCarrinho } from '../carrinho/reducer';
 import { ErroPagamento, iniciarPagamento, type ProblemaItem } from '../servicos/pagamento';
 import estilos from './BotaoPagar.module.css';
@@ -27,6 +27,16 @@ function descreverFalha(erro: unknown, itens: ItemCarrinho[]): string {
 export function BotaoPagar({ itens }: { itens: ItemCarrinho[] }) {
   const [estaEnviando, setEstaEnviando] = useState(false);
   const [falha, setFalha] = useState<string | null>(null);
+
+  // Coming back from Stripe with the browser's back button restores this page
+  // from the back-forward cache, still showing "opening". Reset it.
+  useEffect(() => {
+    const restaurar = (evento: PageTransitionEvent) => {
+      if (evento.persisted) setEstaEnviando(false);
+    };
+    window.addEventListener('pageshow', restaurar);
+    return () => window.removeEventListener('pageshow', restaurar);
+  }, []);
 
   const pagar = async () => {
     setEstaEnviando(true);

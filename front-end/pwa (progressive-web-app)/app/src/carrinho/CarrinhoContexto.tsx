@@ -42,16 +42,21 @@ export function ProvedorCarrinho({ children }: { children: ReactNode }) {
     gravarItens(estado.itens).catch(avisarFalhaDePersistencia);
   }, [estado]);
 
-  const valor = useMemo<ValorCarrinho>(
+  // dispatch never changes, so the actions are created once. Pages can then
+  // list them as effect dependencies without re-running on every cart change.
+  const acoes = useMemo(
     () => ({
-      itens: estado.itens,
-      estaCarregado: estado.estaCarregado,
-      adicionar: (produto, quantidade) => despachar({ tipo: 'adicionar', produto, quantidade }),
-      remover: (id) => despachar({ tipo: 'remover', id }),
-      alterarQuantidade: (id, quantidade) => despachar({ tipo: 'alterar-quantidade', id, quantidade }),
+      adicionar: (produto: ResumoProduto, quantidade: number) => despachar({ tipo: 'adicionar', produto, quantidade }),
+      remover: (id: number) => despachar({ tipo: 'remover', id }),
+      alterarQuantidade: (id: number, quantidade: number) => despachar({ tipo: 'alterar-quantidade', id, quantidade }),
       limpar: () => despachar({ tipo: 'limpar' }),
     }),
-    [estado],
+    [],
+  );
+
+  const valor = useMemo<ValorCarrinho>(
+    () => ({ ...acoes, itens: estado.itens, estaCarregado: estado.estaCarregado }),
+    [acoes, estado],
   );
 
   return <CarrinhoContexto value={valor}>{children}</CarrinhoContexto>;

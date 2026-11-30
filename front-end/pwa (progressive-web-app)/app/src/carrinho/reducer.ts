@@ -89,7 +89,7 @@ export function reducerCarrinho(estado: EstadoCarrinho, acao: AcaoCarrinho): Est
     case 'alterar-quantidade':
       return alterarQuantidade(estado, acao.id, acao.quantidade);
     case 'limpar':
-      return { ...estado, itens: [] };
+      return estado.itens.length === 0 ? estado : { ...estado, itens: [] };
     case 'carregar':
       return carregar(estado, acao.itens);
   }
