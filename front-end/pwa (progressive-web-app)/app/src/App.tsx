@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { ProvedorCarrinho } from './carrinho/CarrinhoContexto';
 import { Layout } from './componentes/Layout';
 import { Busca } from './paginas/Busca';
 import { Categoria } from './paginas/Categoria';
@@ -7,15 +8,17 @@ import { Produto } from './paginas/Produto';
 
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Inicio />} />
-          <Route path="categoria/:slug" element={<Categoria />} />
-          <Route path="busca" element={<Busca />} />
-          <Route path="produto/:id" element={<Produto />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ProvedorCarrinho>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Inicio />} />
+            <Route path="categoria/:slug" element={<Categoria />} />
+            <Route path="busca" element={<Busca />} />
+            <Route path="produto/:id" element={<Produto />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ProvedorCarrinho>
   );
 }

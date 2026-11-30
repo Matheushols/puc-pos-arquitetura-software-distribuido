@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { BarraBusca } from './BarraBusca';
+import { IndicadorCarrinho } from './IndicadorCarrinho';
 import estilos from './Cabecalho.module.css';
 
 export function Cabecalho() {
@@ -11,6 +12,9 @@ export function Cabecalho() {
         </Link>
         <div className={estilos.busca}>
           <BarraBusca />
+        </div>
+        <div className={estilos.acoes}>
+          <IndicadorCarrinho />
         </div>
       </div>
     </header>

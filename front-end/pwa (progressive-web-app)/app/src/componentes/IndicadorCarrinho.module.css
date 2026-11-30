@@ -1,0 +1,42 @@
+.indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.indicador:hover {
+  border-color: var(--texto-suave);
+}
+
+.icone {
+  flex: none;
+}
+
+.contador {
+  min-width: 1.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pulso {
+  animation: pulso 320ms ease-out;
+}
+
+@keyframes pulso {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.45);
+    color: var(--acao);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,47 @@
+.compra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.linha {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.quantidade select {
+  height: 48px;
+  padding: 0 var(--espaco-3);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.botao {
+  flex: 1;
+  height: 48px;
+  padding: 0 var(--espaco-5);
+  background: var(--acao);
+  color: var(--sobre-acao);
+  border: 0;
+  border-radius: var(--raio);
+  font-weight: 800;
+}
+
+.botao:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.botao:disabled {
+  background: var(--superficie-alta);
+  color: var(--texto-suave);
+  border: 1px solid var(--borda);
+}
+
+.aviso {
+  min-height: 1.5em;
+  color: var(--texto-suave);
+  font-size: 13px;
+}

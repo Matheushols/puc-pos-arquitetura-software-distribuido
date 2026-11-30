@@ -1,6 +1,7 @@
 import type { Produto } from '../tipos/dominio';
 import { formatarPreco } from '../utilitarios/formatarPreco';
 import { ehEntregaExpressa } from '../utilitarios/traducoes';
+import { BotaoAdicionar } from './BotaoAdicionar';
 import { SeloDesconto } from './SeloDesconto';
 import estilos from './BlocoCompra.module.css';
 
@@ -37,6 +38,8 @@ export function BlocoCompra({ produto }: { produto: Produto }) {
           <dd>{produto.garantia}</dd>
         </div>
       </dl>
+
+      <BotaoAdicionar produto={produto} />
     </aside>
   );
 }
