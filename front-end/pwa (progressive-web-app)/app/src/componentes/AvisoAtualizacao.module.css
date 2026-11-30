@@ -1,0 +1,49 @@
+/* Discreet: bottom corner, never covering the header or the purchase button. */
+.aviso {
+  position: fixed;
+  right: var(--espaco-4);
+  bottom: var(--espaco-4);
+  left: var(--espaco-4);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.principal,
+.secundaria {
+  padding: 6px var(--espaco-3);
+  border-radius: var(--raio);
+  font-weight: 700;
+}
+
+.principal {
+  background: var(--acao);
+  color: var(--sobre-acao);
+  border: 0;
+}
+
+.secundaria {
+  background: none;
+  border: 1px solid var(--borda);
+}
+
+@media (min-width: 768px) {
+  .aviso {
+    left: auto;
+    max-width: 420px;
+  }
+}

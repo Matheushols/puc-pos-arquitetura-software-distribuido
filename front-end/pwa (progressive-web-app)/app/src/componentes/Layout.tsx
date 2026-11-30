@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { AvisoAtualizacao } from './AvisoAtualizacao';
 import { Cabecalho } from './Cabecalho';
 import estilos from './Layout.module.css';
 
@@ -12,6 +13,7 @@ export function Layout() {
       <main id="conteudo" className={estilos.principal} tabIndex={-1}>
         <Outlet />
       </main>
+      <AvisoAtualizacao />
     </>
   );
 }
