@@ -1,0 +1,39 @@
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.texto {
+  font-size: 14px;
+}
+
+.acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.principal,
+.secundaria {
+  padding: 6px var(--espaco-3);
+  border-radius: var(--raio);
+  font-weight: 700;
+}
+
+.principal {
+  background: var(--acao);
+  color: var(--sobre-acao);
+  border: 0;
+}
+
+.secundaria {
+  background: none;
+  border: 1px solid var(--borda);
+}
