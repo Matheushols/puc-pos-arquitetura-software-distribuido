@@ -30,6 +30,7 @@ O objetivo do projeto não é a loja: é demonstrar, em código executável, a *
 - [Plano de tarefas](#plano-de-tarefas)
 - [Como executar](#como-executar)
 - [Roteiro de testes no navegador](#roteiro-de-testes-no-navegador)
+- [Resultados dos testes](#resultados-dos-testes)
 - [Como comprovar que é um PWA](#como-comprovar-que-é-um-pwa)
 - [Vantagens e custos desta arquitetura](#vantagens-e-custos-desta-arquitetura)
 - [Escopo](#escopo)
@@ -264,11 +265,12 @@ O serviço busca cada produto na API e calcula o total do lado dele. Se o preço
 |---|---|
 | `POST /api/checkout` | Recebe os itens, recalcula, cria a sessão e devolve a URL |
 | `POST /api/webhook` | Recebe eventos do Stripe, com verificação de assinatura |
+| `GET /api/checkout/sessao/:id` | Diz se a sessão foi concluída, para a tela de sucesso não limpar o carrinho de quem só digitou a URL |
 | `GET /api/saude` | Verificação de disponibilidade |
 
 ### Retorno e confirmação
 
-O redirecionamento de volta leva a `/checkout/sucesso`. **Essa volta não é prova de pagamento** — o usuário pode digitar a URL. A confirmação real vem do webhook `checkout.session.completed`, com a assinatura verificada. A tela de sucesso limpa o carrinho e mostra o resumo; o registro de que o pedido foi pago vem do webhook.
+O redirecionamento de volta leva a `/checkout/sucesso`. **Essa volta não é prova de pagamento** — o usuário pode digitar a URL. A confirmação real vem do webhook `checkout.session.completed`, com a assinatura verificada. A tela de sucesso consulta a sessão no serviço e só limpa o carrinho quando o Stripe diz que ela foi concluída; o registro de que o pedido foi pago vem do webhook.
 
 Localmente, use a CLI do Stripe para encaminhar os eventos para a sua máquina.
 
@@ -286,7 +288,7 @@ Qualquer data futura de validade, qualquer CVC, qualquer CEP. Ambos os resultado
 
 ## Segurança
 
-- **Chaves.** `sk_test_` só no serviço, lida de variável de ambiente. `pk_test_` pode ir ao cliente, mas também por variável de ambiente, nunca escrita no código. `.env` no `.gitignore` desde o primeiro commit, com um `.env.example` sem valores.
+- **Chaves.** `sk_test_` só no serviço, lida de variável de ambiente; o serviço recusa subir com uma chave que não seja de teste. A chave publicável não é usada: o redirecionamento vai para a URL da sessão devolvida pelo serviço, sem Stripe.js no cliente. Uma chave a menos no navegador é uma chave a menos para vazar. `.env` no `.gitignore` desde o primeiro commit, com um `.env.example` sem valores.
 - **Se uma chave vazar para o histórico**, rotacione no painel do Stripe. Remover o arquivo num commit seguinte não resolve: o valor continua no histórico.
 - **Webhook com assinatura verificada.** Endpoint de webhook sem verificação aceita qualquer requisição forjada.
 - **Validação de entrada.** Quantidade inteira e positiva, com teto; identificador numérico; carrinho com limite de itens.
@@ -312,7 +314,9 @@ Qualquer data futura de validade, qualquer CVC, qualquer CEP. Ambos os resultado
 | Chave de cache | `bazar-<tipo>-v<n>` | `bazar-imagens-v1` |
 | Pasta raiz das aplicações | `app/` e `servico/` | — |
 
-A versão no nome do cache não é detalhe: é o que permite invalidar um cache inteiro numa atualização. Subir o número é a forma mais simples e confiável de descartar conteúdo velho.
+A versão no nome do cache não é detalhe: é o que permite invalidar um cache inteiro numa atualização. Subir o número é a forma mais simples e confiável de descartar conteúdo velho. Os nomes ficam em `app/src/pwa/nomesCache.ts`, compartilhados entre a configuração do service worker e a busca offline.
+
+A exceção é o precache do shell, que o Workbox nomeia `bazar-precache-v2-<escopo>`: ali a invalidação é por arquivo, com o hash de revisão de cada entrada, e não precisa de número manual.
 
 ---
 
@@ -323,6 +327,7 @@ bazar/
 ├── app/                                 # PWA em React
 │   ├── public/
 │   │   ├── manifest.webmanifest
+│   │   ├── offline.html                 # fallback das rotas que exigem rede
 │   │   └── icones/                      # 192, 512 e mascarável
 │   ├── src/
 │   │   ├── paginas/
@@ -350,7 +355,10 @@ bazar/
 │   │   │   └── persistencia.ts          # IndexedDB
 │   │   ├── servicos/
 │   │   │   ├── catalogo.ts              # DummyJSON
+│   │   │   ├── cacheOffline.ts          # lê o Cache Storage para busca offline
 │   │   │   └── pagamento.ts             # chama o serviço
+│   │   ├── pwa/
+│   │   │   └── nomesCache.ts            # nomes versionados dos caches
 │   │   ├── hooks/
 │   │   │   ├── useOnline.ts
 │   │   │   └── useInstalacao.ts
@@ -364,10 +372,13 @@ bazar/
 ├── servico/                             # Express + Stripe
 │   ├── src/
 │   │   ├── indice.ts
+│   │   ├── aplicacao.ts                 # monta o Express com dependências injetáveis
 │   │   ├── rotas/
 │   │   │   ├── checkout.ts
 │   │   │   └── webhook.ts
-│   │   └── catalogo.ts                  # recalcula preços
+│   │   ├── catalogo.ts                  # recalcula preços
+│   │   ├── validacao.ts                 # esquema do pedido e limites
+│   │   └── stripe.ts
 │   └── .env.example
 │
 └── README.md
@@ -627,7 +638,7 @@ npm run dev              # porta 3001
 
 ```bash
 cd app
-cp .env.example .env     # preencha VITE_STRIPE_PUBLISHABLE_KEY e VITE_API_URL
+cp .env.example .env     # VITE_API_URL pode ficar vazio: dev e preview fazem proxy de /api
 npm install
 npm run dev              # porta 5173
 ```
@@ -647,6 +658,16 @@ cd app && npm run build && npm run preview
 ```
 
 `localhost` é a única origem sem HTTPS em que o service worker registra.
+
+**Testes automatizados**, nos dois pacotes:
+
+```bash
+npm test             # vitest
+npm run lint
+npm run typecheck
+```
+
+Em produção, o host precisa servir `index.html` para rotas desconhecidas (inclusive `/checkout/*`, que o service worker deixa ir à rede) e encaminhar `/api` ao serviço.
 
 ---
 
@@ -690,6 +711,48 @@ Execute na build de produção servida localmente, com as ferramentas do desenvo
 **Atualização**
 
 19. Altere algo visível, rode a build de novo e recarregue: o aviso de versão nova aparece e, após recarregar, o conteúdo novo é exibido.
+
+---
+
+## Resultados dos testes
+
+Registro da execução de 29/11/2026, sobre a build de produção (`npm run build && npm run preview`) no Chrome.
+
+### Automatizados
+
+| Pacote | Suíte | Resultado |
+|---|---|---|
+| `app` | reducer do carrinho, reconciliação, filtros | 14 de 14 passam |
+| `servico` | checkout e webhook | 7 de 7 passam |
+
+**Teste de fraude de preço** (`servico/src/checkout.test.ts`): o corpo enviado é `{"itens":[{"id":78,"quantidade":1,"preco":0.01,"precoCentavos":1}]}`. A sessão criada no Stripe recebe `unit_amount: 199999`, o preço do catálogo. Os campos de preço são descartados pelo esquema antes de chegar ao cálculo. A mesma suíte cobre quantidade fracionada, negativa, identificador em texto, linhas repetidas somando acima do teto e estoque insuficiente.
+
+**Webhook** (`servico/src/webhook.test.ts`): evento assinado com o segredo correto é aceito e registra o pedido pago; o mesmo evento assinado com outro segredo é recusado com 400.
+
+### No navegador
+
+| Verificação | Resultado |
+|---|---|
+| Service worker registrado e ativo | Ok |
+| Shell no precache | 12 entradas, 374 KiB; fontes fora do precache, em cache próprio |
+| Controle da página já na primeira visita | Ok, após a correção com `clientsClaim` |
+| Catálogo, ficha e imagens entram nos caches `bazar-catalogo-v1`, `bazar-produtos-v1` e `bazar-imagens-v1` | Ok |
+| Servidor da aplicação desligado: `/carrinho` abre do cache, com o item salvo | Ok |
+| Servidor desligado: `/checkout/sucesso` mostra a página offline própria, não o erro do navegador | Ok |
+| Carrinho em IndexedDB, sobrevivendo à recarga | Ok |
+| Evento `offline`: barra no topo, pagamento desabilitado com explicação | Ok |
+| Nova build com a aba aberta: aviso de versão nova; "Recarregar" ativa o worker novo e mantém o carrinho | Ok |
+| Serviço sem chave do Stripe: botão de pagar mostra aviso e preserva o carrinho | Ok |
+| Alternância de tema, gravada em `localStorage` | Ok |
+| Contraste das cores funcionais nos dois temas | Medido; corrigido em `fix(a11y)` |
+
+### Pendentes de execução manual
+
+Dependem de algo que a automação deste registro não tinha. Ficam para a demonstração:
+
+- Passos 13 a 17 do roteiro (pagamento real em modo de teste e `stripe listen`): exigem `STRIPE_SECRET_KEY` e a CLI do Stripe.
+- Modo Offline da aba Rede das ferramentas do desenvolvedor, cortando também o DummyJSON. Acima, o corte foi do servidor da aplicação e o evento `offline` foi simulado na página.
+- Instalação em janela própria e layout em 360 px, 768 px e 1440 px.
 
 ---
 
