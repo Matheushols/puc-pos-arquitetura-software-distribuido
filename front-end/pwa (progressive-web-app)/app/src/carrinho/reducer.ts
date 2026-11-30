@@ -20,15 +20,17 @@ export interface ItemCarrinho {
 
 export interface EstadoCarrinho {
   itens: ItemCarrinho[];
+  estaCarregado: boolean;
 }
 
 export type AcaoCarrinho =
   | { tipo: 'adicionar'; produto: ResumoProduto; quantidade: number }
   | { tipo: 'remover'; id: number }
   | { tipo: 'alterar-quantidade'; id: number; quantidade: number }
-  | { tipo: 'limpar' };
+  | { tipo: 'limpar' }
+  | { tipo: 'carregar'; itens: ItemCarrinho[] };
 
-export const CARRINHO_VAZIO: EstadoCarrinho = { itens: [] };
+export const CARRINHO_VAZIO: EstadoCarrinho = { itens: [], estaCarregado: false };
 
 export function limitarQuantidade(quantidade: number, estoque: number): number {
   const teto = Math.min(QUANTIDADE_MAXIMA_POR_ITEM, Math.max(estoque, 0));
@@ -53,11 +55,12 @@ function adicionar(estado: EstadoCarrinho, produto: ResumoProduto, quantidade: n
     if (estado.itens.length >= LIMITE_ITENS_CARRINHO) return estado;
     const inicial = limitarQuantidade(quantidade, produto.estoque);
     if (inicial === 0) return estado;
-    return { itens: [...estado.itens, paraItem(produto, inicial)] };
+    return { ...estado, itens: [...estado.itens, paraItem(produto, inicial)] };
   }
 
   const somada = limitarQuantidade(existente.quantidade + quantidade, produto.estoque);
   return {
+    ...estado,
     itens: estado.itens.map((item) => (item.id === produto.id ? paraItem(produto, somada) : item)),
   };
 }
@@ -66,7 +69,15 @@ function alterarQuantidade(estado: EstadoCarrinho, id: number, quantidade: numbe
   const itens = estado.itens
     .map((item) => (item.id === id ? { ...item, quantidade: limitarQuantidade(quantidade, item.estoque) } : item))
     .filter((item) => item.quantidade > 0);
-  return { itens };
+  return { ...estado, itens };
+}
+
+// Items added in the few milliseconds before the saved cart is read are kept,
+// on top of what was saved.
+function carregar(estado: EstadoCarrinho, salvos: ItemCarrinho[]): EstadoCarrinho {
+  const idsAtuais = new Set(estado.itens.map((item) => item.id));
+  const preservados = salvos.filter((item) => !idsAtuais.has(item.id));
+  return { itens: [...preservados, ...estado.itens].slice(0, LIMITE_ITENS_CARRINHO), estaCarregado: true };
 }
 
 export function reducerCarrinho(estado: EstadoCarrinho, acao: AcaoCarrinho): EstadoCarrinho {
@@ -74,11 +85,13 @@ export function reducerCarrinho(estado: EstadoCarrinho, acao: AcaoCarrinho): Est
     case 'adicionar':
       return adicionar(estado, acao.produto, acao.quantidade);
     case 'remover':
-      return { itens: estado.itens.filter((item) => item.id !== acao.id) };
+      return { ...estado, itens: estado.itens.filter((item) => item.id !== acao.id) };
     case 'alterar-quantidade':
       return alterarQuantidade(estado, acao.id, acao.quantidade);
     case 'limpar':
-      return CARRINHO_VAZIO;
+      return { ...estado, itens: [] };
+    case 'carregar':
+      return carregar(estado, acao.itens);
   }
 }
 
