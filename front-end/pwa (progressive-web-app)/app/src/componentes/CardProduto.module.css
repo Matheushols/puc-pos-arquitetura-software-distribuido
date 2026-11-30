@@ -36,12 +36,6 @@
   object-fit: contain;
 }
 
-.selo {
-  position: absolute;
-  top: var(--espaco-2);
-  left: var(--espaco-2);
-}
-
 .corpo {
   display: flex;
   flex-direction: column;
@@ -62,9 +56,22 @@
 
 .precos {
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 2.6em;
+}
+
+.linhaPreco {
+  display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: var(--espaco-2);
+  gap: 0 var(--espaco-2);
+}
+
+.desconto {
+  color: var(--oferta-texto);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .preco {
@@ -73,7 +80,7 @@
 
 .original {
   color: var(--texto-suave);
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 

@@ -3,7 +3,7 @@ import type { ResumoProduto } from '../tipos/dominio';
 import { formatarPreco } from '../utilitarios/formatarPreco';
 import { calcularPrecoOriginal } from '../utilitarios/montarVitrine';
 import { ehEntregaExpressa } from '../utilitarios/traducoes';
-import { SeloDesconto, temDescontoRelevante } from './SeloDesconto';
+import { temDescontoRelevante } from './SeloDesconto';
 import estilos from './CardProduto.module.css';
 
 function Detalhe({ produto }: { produto: ResumoProduto }) {
@@ -40,21 +40,25 @@ export function CardProduto({ produto }: { produto: ResumoProduto }) {
             height={300}
             className={estilos.imagem}
           />
-          <span className={estilos.selo}>
-            <SeloDesconto percentual={produto.percentualDesconto} />
-          </span>
         </div>
         <div className={estilos.corpo}>
           <h3 className={estilos.titulo}>{produto.titulo}</h3>
-          <p className={estilos.precos}>
-            <span className={`preco ${estilos.preco}`}>{formatarPreco(produto.precoCentavos)}</span>
+          {/* Marketplace reading order: the old price small on top, then the
+              price as the heaviest element with the discount beside it. */}
+          <div className={estilos.precos}>
             {mostraPrecoOriginal && (
               <s className={estilos.original}>
                 <span className="visualmente-oculto">Preço original </span>
                 {formatarPreco(calcularPrecoOriginal(produto.precoCentavos, produto.percentualDesconto))}
               </s>
             )}
-          </p>
+            <p className={estilos.linhaPreco}>
+              <span className={`preco ${estilos.preco}`}>{formatarPreco(produto.precoCentavos)}</span>
+              {mostraPrecoOriginal && (
+                <span className={estilos.desconto}>{Math.round(produto.percentualDesconto)}% OFF</span>
+              )}
+            </p>
+          </div>
           <Detalhe produto={produto} />
         </div>
       </Link>
