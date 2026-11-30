@@ -746,11 +746,22 @@ Registro da execução de 29/11/2026, sobre a build de produção (`npm run buil
 | Alternância de tema, gravada em `localStorage` | Ok |
 | Contraste das cores funcionais nos dois temas | Medido; corrigido em `fix(a11y)` |
 
+### Pagamento, modo de teste
+
+Com `STRIPE_SECRET_KEY` de teste no serviço, pela interface da loja até o Checkout hospedado do Stripe.
+
+| Cenário | Resultado |
+|---|---|
+| `4242 4242 4242 4242` | Volta para `/checkout/sucesso`; a tela confirma a sessão no serviço, mostra o total cobrado pelo Stripe (US$ 899,99) e esvazia o carrinho |
+| `4000 0000 0000 9995` | O Stripe recusa no próprio formulário; ao voltar, `/checkout/cancelado` informa que nada foi cobrado e o carrinho continua com o item |
+| `4000 0025 0000 3155` | O Stripe abre o desafio 3D Secure; após completar, a compra é confirmada como no primeiro cenário |
+| Fraude de preço contra o Stripe real | `POST /api/checkout` com `"preco": 0.01` e `"precoCentavos": 1` criou a sessão com total recalculado de 199999 centavos, registrado no log do serviço |
+
 ### Pendentes de execução manual
 
 Dependem de algo que a automação deste registro não tinha. Ficam para a demonstração:
 
-- Passos 13 a 17 do roteiro (pagamento real em modo de teste e `stripe listen`): exigem `STRIPE_SECRET_KEY` e a CLI do Stripe.
+- Passo 15 do roteiro (`checkout.session.completed` chegando pelo `stripe listen`): exige a CLI do Stripe. A verificação de assinatura está coberta pelo teste automatizado do webhook.
 - Modo Offline da aba Rede das ferramentas do desenvolvedor, cortando também o DummyJSON. Acima, o corte foi do servidor da aplicação e o evento `offline` foi simulado na página.
 - Instalação em janela própria e layout em 360 px, 768 px e 1440 px.
 
