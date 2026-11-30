@@ -1,0 +1,106 @@
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  height: 100%;
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.cartao:hover {
+  border-color: var(--texto-suave);
+}
+
+.cartao:hover .ver {
+  text-decoration: underline;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rotulo {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chamada {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.desconto {
+  color: var(--oferta-texto);
+}
+
+.detalhe {
+  margin-top: var(--espaco-1);
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.ver {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+/* Three products fanned out, the first in front. */
+.imagens {
+  position: relative;
+  flex: none;
+  width: 132px;
+  height: 96px;
+}
+
+.imagens img {
+  position: absolute;
+  top: 8px;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+}
+
+.imagens img:nth-child(1) {
+  right: 0;
+  z-index: 3;
+}
+
+.imagens img:nth-child(2) {
+  right: 26px;
+  z-index: 2;
+}
+
+.imagens img:nth-child(3) {
+  right: 52px;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -68,3 +68,36 @@ export function escolherImagensDeCategoria(produtos: ResumoProduto[]): Map<strin
 export function calcularPrecoOriginal(precoCentavos: number, percentualDesconto: number): number {
   return Math.round(precoCentavos / (1 - percentualDesconto / 100));
 }
+
+export interface PromocaoCategoria {
+  categoria: string;
+  maiorDesconto: number;
+  quantidadeEmOferta: number;
+  imagens: string[];
+}
+
+const LIMIAR_OFERTA = 15;
+const IMAGENS_POR_PROMOCAO = 3;
+
+// Categories ranked by how many real offers they hold, so the promo cards
+// point to where the discounts actually are.
+export function resumirPromocoesPorCategoria(produtos: ResumoProduto[], quantidade = 3): PromocaoCategoria[] {
+  const porCategoria = new Map<string, ResumoProduto[]>();
+  for (const produto of produtos.filter(emEstoque)) {
+    if (produto.percentualDesconto < LIMIAR_OFERTA) continue;
+    porCategoria.set(produto.categoria, [...(porCategoria.get(produto.categoria) ?? []), produto]);
+  }
+
+  return [...porCategoria]
+    .map(([categoria, emOferta]) => {
+      const ordenados = [...emOferta].sort(porDesconto);
+      return {
+        categoria,
+        maiorDesconto: Math.floor(ordenados[0]?.percentualDesconto ?? 0),
+        quantidadeEmOferta: ordenados.length,
+        imagens: ordenados.slice(0, IMAGENS_POR_PROMOCAO).map((produto) => produto.miniatura),
+      };
+    })
+    .sort((a, b) => b.quantidadeEmOferta - a.quantidadeEmOferta || b.maiorDesconto - a.maiorDesconto)
+    .slice(0, quantidade);
+}

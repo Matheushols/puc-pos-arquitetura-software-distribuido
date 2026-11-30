@@ -3,6 +3,7 @@ import type { ResumoProduto } from '../tipos/dominio';
 import {
   QUANTIDADE_DESTAQUES,
   escolherImagensDeCategoria,
+  resumirPromocoesPorCategoria,
   selecionarDestaques,
   selecionarEntregaExpressa,
   selecionarOfertas,
@@ -70,5 +71,19 @@ describe('escolherImagensDeCategoria', () => {
       criarProduto(2, { categoria: 'beauty', avaliacao: 5 }),
     ];
     expect(escolherImagensDeCategoria(produtos).get('beauty')).toBe('https://exemplo/2.webp');
+  });
+});
+
+describe('resumirPromocoesPorCategoria', () => {
+  it('ordena categorias pela quantidade de ofertas e ignora descontos pequenos', () => {
+    const produtos = [
+      criarProduto(1, { categoria: 'beauty', percentualDesconto: 16 }),
+      criarProduto(2, { categoria: 'beauty', percentualDesconto: 18.7 }),
+      criarProduto(3, { categoria: 'laptops', percentualDesconto: 19 }),
+      criarProduto(4, { categoria: 'tops', percentualDesconto: 5 }),
+    ];
+    const promocoes = resumirPromocoesPorCategoria(produtos);
+    expect(promocoes.map((promocao) => promocao.categoria)).toEqual(['beauty', 'laptops']);
+    expect(promocoes[0]).toMatchObject({ maiorDesconto: 18, quantidadeEmOferta: 2 });
   });
 });

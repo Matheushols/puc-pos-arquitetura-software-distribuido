@@ -1,15 +1,21 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+import { AtalhosCategorias } from '../componentes/AtalhosCategorias';
 import { CarrosselDestaques } from '../componentes/CarrosselDestaques';
+import { FaixaVantagens } from '../componentes/FaixaVantagens';
 import { GradeProdutos } from '../componentes/GradeProdutos';
 import { IndisponivelOffline } from '../componentes/IndisponivelOffline';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { Paginacao } from '../componentes/Paginacao';
 import { Prateleira } from '../componentes/Prateleira';
+import { PromocoesCategoria } from '../componentes/PromocoesCategoria';
+import { useCategorias } from '../hooks/useCategorias';
 import { useRecurso } from '../hooks/useRecurso';
 import { ehSemConexao, listarProdutos, listarVitrine } from '../servicos/catalogo';
 import type { ResumoProduto } from '../tipos/dominio';
 import {
+  escolherImagensDeCategoria,
+  resumirPromocoesPorCategoria,
   selecionarDaCategoria,
   selecionarDestaques,
   selecionarEntregaExpressa,
@@ -32,6 +38,8 @@ function montarVitrine(produtos: ResumoProduto[]) {
     avaliados: selecionarMaisBemAvaliados(produtos),
     smartphones: selecionarDaCategoria(produtos, 'smartphones'),
     notebooks: selecionarDaCategoria(produtos, 'laptops'),
+    promocoes: resumirPromocoesPorCategoria(produtos),
+    imagensCategorias: escolherImagensDeCategoria(produtos),
   };
 }
 
@@ -68,6 +76,7 @@ function TodosOsProdutos() {
 
 export function Inicio() {
   const catalogo = useRecurso('vitrine', listarVitrine);
+  const categorias = useCategorias();
   const produtos = catalogo.situacao === 'pronto' ? catalogo.dados : undefined;
   const vitrine = useMemo(() => (produtos ? montarVitrine(produtos) : undefined), [produtos]);
 
@@ -87,6 +96,8 @@ export function Inicio() {
     <div className={estilos.inicio}>
       <h1 className="visualmente-oculto">Bazar: ofertas e destaques</h1>
       <CarrosselDestaques produtos={vitrine?.destaques} />
+      <FaixaVantagens />
+      {vitrine && <PromocoesCategoria promocoes={vitrine.promocoes} />}
       <Prateleira
         id="ofertas"
         titulo="Ofertas do dia"
@@ -94,6 +105,7 @@ export function Inicio() {
         produtos={vitrine?.ofertas}
         enderecoVerTodos="/ofertas"
       />
+      {vitrine && categorias && <AtalhosCategorias categorias={categorias} imagens={vitrine.imagensCategorias} />}
       <Prateleira
         id="expressa"
         titulo="Chega amanhã"
