@@ -390,7 +390,8 @@ bazar/
 
 | Caminho | Página | Offline |
 |---|---|---|
-| `/` | Início: categorias e destaques | Sim, se já visitada |
+| `/` | Início: carrossel de destaques, promoções, prateleiras e atalhos de categoria | Sim, se já visitada |
+| `/ofertas` | Todos os produtos com 15% ou mais de desconto | Sim, se o início já foi visitado |
 | `/categoria/:slug` | Listagem com filtros | Sim, se já visitada |
 | `/busca?q=` | Resultado da busca | Parcial, sobre o cache |
 | `/produto/:id` | Ficha com galeria e compra | Sim, se já visitada |
@@ -466,6 +467,10 @@ A escolha tem motivo arquitetural, não só estético: num PWA, tudo que é prec
 │              │  └────────┘ └────────┘ └────────┘ └────────┘ │
 └──────────────┴───────────────────────────────────────────────┘
 ```
+
+A página inicial segue a mesma lógica: carrossel de destaques, faixa de vantagens, cards de promoção por categoria, prateleiras horizontais (ofertas do dia, entrega em 24 horas, mais bem avaliados, categorias) e atalhos de categoria com imagem. Tudo sai de uma única requisição com o resumo do catálogo inteiro (cerca de 60 KB), cortada em prateleiras no cliente. Como o service worker guarda essa resposta, a vitrine inteira também abre offline.
+
+O carrossel não passa sozinho. Setas, pontos, toque e trackpad comandam a rolagem nativa com `scroll-snap`; movimento automático contrariaria a regra de movimento abaixo e atrapalharia teclado e leitor de tela.
 
 Card sem canto arredondado exagerado e sem sombra difusa: borda de um pixel e separação por espaço. Em tema escuro, sombra não funciona — a separação tem que vir de borda e de diferença de superfície, e é por isso que `--superficie` existe separada de `--fundo`.
 
