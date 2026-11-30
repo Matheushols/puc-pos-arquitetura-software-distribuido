@@ -161,6 +161,13 @@ export async function listarProdutos(
   };
 }
 
+// The whole catalog summary (about 60 KB) in one request. The home page cuts
+// every shelf out of it, and one cached response keeps the page usable offline.
+export async function listarVitrine(sinal?: AbortSignal): Promise<ResumoProduto[]> {
+  const lista = await buscarJson<ListaProdutosApi>(`/products?limit=0&select=${CAMPOS_RESUMO}`, { signal: sinal });
+  return lista.products.map(paraResumo);
+}
+
 export async function listarPorCategoria(slug: string, sinal?: AbortSignal): Promise<ResumoProduto[]> {
   // Categories hold a few dozen items at most, so the whole set comes at once
   // and the price filter runs locally, also offline.

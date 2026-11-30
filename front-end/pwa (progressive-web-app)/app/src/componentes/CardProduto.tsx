@@ -1,13 +1,10 @@
 import { Link } from 'react-router';
 import type { ResumoProduto } from '../tipos/dominio';
 import { formatarPreco } from '../utilitarios/formatarPreco';
+import { calcularPrecoOriginal } from '../utilitarios/montarVitrine';
 import { ehEntregaExpressa } from '../utilitarios/traducoes';
 import { SeloDesconto, temDescontoRelevante } from './SeloDesconto';
 import estilos from './CardProduto.module.css';
-
-function calcularPrecoOriginal(precoCentavos: number, percentualDesconto: number): number {
-  return Math.round(precoCentavos / (1 - percentualDesconto / 100));
-}
 
 function Detalhe({ produto }: { produto: ResumoProduto }) {
   if (produto.disponibilidade === 'esgotado') {
