@@ -7,6 +7,7 @@ import {
   calcularSubtotalCentavos,
   contarUnidades,
   reducerCarrinho,
+  temItemBloqueado,
   type EstadoCarrinho,
 } from './reducer';
 
@@ -73,5 +74,49 @@ describe('reducerCarrinho', () => {
     );
     expect(contarUnidades(estado.itens)).toBe(4);
     expect(calcularSubtotalCentavos(estado.itens)).toBe(2_998);
+  });
+});
+
+describe('reconciliacao', () => {
+  const base = adicionar(CARRINHO_VAZIO, criarProduto(1, { precoCentavos: 1_000 }), 3);
+
+  it('atualiza o preco e sinaliza a mudanca sem alterar a quantidade', () => {
+    const estado = reducerCarrinho(base, {
+      tipo: 'reconciliar',
+      conferencias: [{ id: 1, atual: { precoCentavos: 1_200, estoque: 50 } }],
+    });
+    expect(estado.itens[0]).toMatchObject({
+      precoCentavos: 1_200,
+      quantidade: 3,
+      aviso: { tipo: 'preco-alterado', precoAnteriorCentavos: 1_000 },
+    });
+    expect(temItemBloqueado(estado.itens)).toBe(false);
+  });
+
+  it('mantem o aviso de preco ate o usuario dispensar', () => {
+    const conferencia = { id: 1, atual: { precoCentavos: 1_200, estoque: 50 } };
+    const primeira = reducerCarrinho(base, { tipo: 'reconciliar', conferencias: [conferencia] });
+    const segunda = reducerCarrinho(primeira, { tipo: 'reconciliar', conferencias: [conferencia] });
+    expect(segunda.itens[0]?.aviso?.tipo).toBe('preco-alterado');
+
+    const dispensado = reducerCarrinho(segunda, { tipo: 'dispensar-aviso', id: 1 });
+    expect(dispensado.itens[0]?.aviso).toBeUndefined();
+  });
+
+  it('bloqueia o pagamento quando o estoque nao cobre a quantidade', () => {
+    const estado = reducerCarrinho(base, {
+      tipo: 'reconciliar',
+      conferencias: [{ id: 1, atual: { precoCentavos: 1_000, estoque: 2 } }],
+    });
+    expect(estado.itens[0]?.aviso).toEqual({ tipo: 'estoque-insuficiente', disponivel: 2 });
+    expect(temItemBloqueado(estado.itens)).toBe(true);
+
+    const ajustado = reducerCarrinho(estado, { tipo: 'alterar-quantidade', id: 1, quantidade: 2 });
+    expect(ajustado.itens[0]?.aviso).toBeUndefined();
+  });
+
+  it('sinaliza produto que saiu do catalogo', () => {
+    const estado = reducerCarrinho(base, { tipo: 'reconciliar', conferencias: [{ id: 1, atual: null }] });
+    expect(estado.itens[0]?.aviso).toEqual({ tipo: 'fora-de-venda' });
   });
 });

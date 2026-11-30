@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ItemCarrinho } from '../carrinho/reducer';
+import { temItemBloqueado, type ItemCarrinho } from '../carrinho/reducer';
 import { useOnline } from '../hooks/useOnline';
 import { ErroPagamento, iniciarPagamento, type ProblemaItem } from '../servicos/pagamento';
 import estilos from './BotaoPagar.module.css';
@@ -60,6 +60,19 @@ export function BotaoPagar({ itens }: { itens: ItemCarrinho[] }) {
   }, []);
 
   if (!estaOnline) return <PagamentoOffline />;
+
+  if (temItemBloqueado(itens)) {
+    return (
+      <div className={estilos.pagamento}>
+        <button type="button" className={estilos.botao} disabled aria-describedby="aviso-itens-bloqueados">
+          Ir para o pagamento
+        </button>
+        <p id="aviso-itens-bloqueados" className={estilos.offline}>
+          Alguns itens mudaram desde que foram adicionados. Ajuste os itens sinalizados para seguir.
+        </p>
+      </div>
+    );
+  }
 
   const pagar = async () => {
     setEstaEnviando(true);

@@ -47,6 +47,28 @@
   font-weight: 500;
 }
 
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin-top: var(--espaco-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bloqueio {
+  color: var(--oferta);
+}
+
+.entendi {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .controles {
   grid-area: controles;
   display: flex;

@@ -176,6 +176,28 @@ export async function buscarProdutos(termo: string, sinal?: AbortSignal): Promis
   return lista.products.map(paraResumo);
 }
 
+export interface SituacaoAtualProduto {
+  id: number;
+  precoCentavos: number;
+  estoque: number;
+}
+
+/*
+ * Fresh price and stock for cart reconciliation. no-store makes the service
+ * worker let the request through untouched and skips the HTTP cache too: a
+ * cached answer here would defeat the whole check. Null means the product no
+ * longer exists.
+ */
+export async function consultarSituacaoAtual(id: number): Promise<SituacaoAtualProduto | null> {
+  try {
+    const produto = await buscarJson<ProdutoApi>(`/products/${id}?select=price,stock`, { cache: 'no-store' });
+    return { id, precoCentavos: converterParaCentavos(produto.price), estoque: produto.stock };
+  } catch (erro) {
+    if (erro instanceof ErroCatalogo && erro.motivo === 'nao-encontrado') return null;
+    throw erro;
+  }
+}
+
 export async function obterProduto(id: number, sinal?: AbortSignal): Promise<Produto> {
   const produto = await buscarJson<ProdutoApi>(`/products/${id}`, { signal: sinal });
   return paraProduto(produto);
