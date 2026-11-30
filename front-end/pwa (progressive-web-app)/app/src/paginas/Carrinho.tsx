@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { BotaoPagar } from '../componentes/BotaoPagar';
 import { LinhaCarrinho } from '../componentes/LinhaCarrinho';
 import { ResumoCarrinho } from '../componentes/ResumoCarrinho';
 import { Trilha } from '../componentes/Trilha';
@@ -41,7 +42,9 @@ export function Carrinho() {
               ))}
             </ul>
           </section>
-          <ResumoCarrinho itens={itens} />
+          <ResumoCarrinho itens={itens}>
+            <BotaoPagar itens={itens} />
+          </ResumoCarrinho>
         </div>
       )}
     </>

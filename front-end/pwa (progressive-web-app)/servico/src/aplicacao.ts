@@ -1,14 +1,19 @@
 import express, { type ErrorRequestHandler } from 'express';
+import { criarRotaCheckout, type DependenciasCheckout } from './rotas/checkout.js';
 
-// Built apart from indice.ts so tests can exercise routes without opening a
-// port.
-export function criarAplicacao() {
+export type DependenciasAplicacao = DependenciasCheckout;
+
+// Built apart from indice.ts so tests can exercise routes with fakes and
+// without opening a fixed port.
+export function criarAplicacao(dependencias: DependenciasAplicacao) {
   const aplicacao = express();
   aplicacao.disable('x-powered-by');
 
   aplicacao.get('/api/saude', (_pedido, resposta) => {
-    resposta.json({ situacao: 'ok' });
+    resposta.json({ situacao: 'ok', pagamento: dependencias.stripe ? 'configurado' : 'sem-chave' });
   });
+
+  aplicacao.use('/api/checkout', criarRotaCheckout(dependencias));
 
   aplicacao.use('/api', (_pedido, resposta) => {
     resposta.status(404).json({ erro: 'Rota não encontrada' });

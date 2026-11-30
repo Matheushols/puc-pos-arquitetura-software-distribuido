@@ -1,0 +1,36 @@
+.pagamento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.botao {
+  height: 48px;
+  background: var(--acao);
+  color: var(--sobre-acao);
+  border: 0;
+  border-radius: var(--raio);
+  font-weight: 800;
+}
+
+.botao:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.botao:disabled {
+  opacity: 0.7;
+}
+
+.falha {
+  padding: var(--espaco-3);
+  background: var(--superficie-alta);
+  border: 1px solid var(--oferta);
+  border-radius: var(--raio);
+  font-size: 14px;
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 12px;
+  text-align: center;
+}
