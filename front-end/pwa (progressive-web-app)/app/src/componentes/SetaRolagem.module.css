@@ -1,0 +1,40 @@
+/* Arrows sit over the track edges. Touch screens scroll with the finger, so
+   below tablet width they are hidden. */
+.seta {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+  color: var(--texto);
+}
+
+.seta:hover:not(:disabled) {
+  border-color: var(--texto-suave);
+}
+
+.seta:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.esquerda {
+  left: -14px;
+}
+
+.direita {
+  right: -14px;
+}
+
+@media (min-width: 768px) {
+  .seta {
+    display: grid;
+  }
+}

@@ -7,6 +7,7 @@ import { Carrinho } from './paginas/Carrinho';
 import { Categoria } from './paginas/Categoria';
 import { Inicio } from './paginas/Inicio';
 import { Offline } from './paginas/Offline';
+import { Ofertas } from './paginas/Ofertas';
 import { Produto } from './paginas/Produto';
 import { Sucesso } from './paginas/Sucesso';
 
@@ -19,6 +20,7 @@ export function App() {
             <Route index element={<Inicio />} />
             <Route path="categoria/:slug" element={<Categoria />} />
             <Route path="busca" element={<Busca />} />
+            <Route path="ofertas" element={<Ofertas />} />
             <Route path="produto/:id" element={<Produto />} />
             <Route path="carrinho" element={<Carrinho />} />
             <Route path="offline" element={<Offline />} />

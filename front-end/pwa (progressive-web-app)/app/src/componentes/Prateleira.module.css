@@ -1,0 +1,79 @@
+.prateleira {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5) var(--espaco-4);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.titulo {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.descricao {
+  margin-top: 2px;
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.verTodos {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.janela {
+  position: relative;
+}
+
+/* Positioned so the visually hidden labels inside it (position: absolute)
+   are clipped by the track instead of widening the whole page. */
+.trilho {
+  position: relative;
+  display: flex;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 2px;
+  scrollbar-width: none;
+}
+
+.trilho::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cards inside a shelf sit on the shelf surface, so they take the raised
+   tone to stay separate from it. */
+.item {
+  flex: 0 0 158px;
+  display: flex;
+  scroll-snap-align: start;
+}
+
+.item > * {
+  flex: 1;
+  background: var(--fundo);
+}
+
+@media (min-width: 768px) {
+  .prateleira {
+    padding: var(--espaco-5);
+  }
+
+  .item {
+    flex-basis: 196px;
+  }
+}

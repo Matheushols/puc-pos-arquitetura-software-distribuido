@@ -1,0 +1,204 @@
+.carrossel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.janela {
+  position: relative;
+}
+
+/* Positioned so the visually hidden labels inside it (position: absolute)
+   are clipped by the track instead of widening the whole page. */
+.trilho {
+  position: relative;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-snap-align: start;
+}
+
+.texto {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+}
+
+.chamada {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.precos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.original {
+  color: var(--texto-suave);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.linhaPreco {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.preco {
+  font-size: clamp(30px, 4.5vw, 44px);
+  line-height: 1;
+}
+
+.desconto {
+  color: var(--oferta-texto);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.envio {
+  margin-top: var(--espaco-1);
+  color: var(--entrega-texto);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.principal,
+.secundaria {
+  padding: 12px var(--espaco-5);
+  border-radius: var(--raio);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.principal {
+  background: var(--acao-fundo);
+  color: var(--sobre-acao);
+}
+
+.principal:hover {
+  filter: brightness(0.9);
+}
+
+.secundaria {
+  border: 1px solid var(--borda);
+}
+
+.secundaria:hover {
+  border-color: var(--texto-suave);
+}
+
+/* A neutral spotlight behind the product: depth without adding a colour
+   that would carry no meaning. */
+.moldura {
+  order: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-4);
+  background: radial-gradient(circle at center, var(--superficie-alta) 0%, var(--superficie) 70%);
+}
+
+.imagem {
+  width: min(240px, 70%);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.pontos {
+  display: flex;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+/* 24px hit area around an 8px dot. */
+.ponto {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.ponto::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--borda);
+}
+
+.ponto[aria-current='true']::after {
+  inset: 7px;
+  background: var(--texto);
+}
+
+.esqueleto {
+  height: 520px;
+  border-radius: 10px;
+}
+
+@media (min-width: 768px) {
+  .slide {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    min-height: 360px;
+  }
+
+  .texto {
+    order: 1;
+    padding: var(--espaco-6) 56px;
+  }
+
+  .moldura {
+    order: 2;
+  }
+
+  .imagem {
+    width: min(300px, 80%);
+  }
+
+  .esqueleto {
+    height: 400px;
+  }
+}
