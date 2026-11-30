@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Layout } from './componentes/Layout';
+import { Categoria } from './paginas/Categoria';
 import { Inicio } from './paginas/Inicio';
 
 export function App() {
@@ -8,6 +9,7 @@ export function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Inicio />} />
+          <Route path="categoria/:slug" element={<Categoria />} />
         </Route>
       </Routes>
     </BrowserRouter>

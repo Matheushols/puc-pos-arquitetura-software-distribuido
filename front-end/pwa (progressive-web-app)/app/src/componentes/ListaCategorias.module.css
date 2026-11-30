@@ -1,0 +1,79 @@
+.navegacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.titulo {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+}
+
+/* Narrow screens scroll the categories sideways instead of pushing the grid
+   below a column of 24 links. */
+.lista {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0 0 var(--espaco-2);
+  list-style: none;
+  overflow-x: auto;
+}
+
+.item {
+  display: block;
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.item:hover {
+  border-color: var(--texto-suave);
+}
+
+.ativo {
+  border-color: var(--acao);
+  font-weight: 700;
+}
+
+.esqueleto {
+  flex: 0 0 96px;
+  height: 30px;
+}
+
+@media (min-width: 1024px) {
+  .lista {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .item {
+    padding: 6px var(--espaco-2);
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  .item:hover {
+    background: var(--superficie-alta);
+  }
+
+  .ativo {
+    border-left-color: var(--acao);
+    background: var(--superficie-alta);
+  }
+
+  .esqueleto {
+    flex: none;
+    height: 22px;
+    margin: 6px 0;
+  }
+}

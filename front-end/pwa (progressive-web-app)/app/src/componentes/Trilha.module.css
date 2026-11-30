@@ -1,0 +1,31 @@
+.trilha {
+  margin-bottom: var(--espaco-4);
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista a {
+  color: var(--texto-suave);
+}
+
+.lista a:hover {
+  color: var(--texto);
+}
+
+.lista [aria-current] {
+  color: var(--texto);
+  font-weight: 500;
+}
+
+.separador {
+  margin-right: var(--espaco-1);
+}

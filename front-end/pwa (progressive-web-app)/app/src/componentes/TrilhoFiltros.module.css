@@ -1,0 +1,63 @@
+.trilho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.rotulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.rotulo :global(.preco) {
+  color: var(--texto);
+}
+
+.selecao {
+  padding: var(--espaco-2);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.faixa {
+  width: 100%;
+  accent-color: var(--acao);
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 14px;
+}
+
+.opcao input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--acao);
+}
+
+@media (min-width: 1024px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}

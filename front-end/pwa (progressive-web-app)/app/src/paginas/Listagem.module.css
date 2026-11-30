@@ -1,0 +1,47 @@
+/* Shared layout for every listing page: filter rail on the left, grid on the
+   right, stacked on narrow screens. */
+.listagem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+}
+
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.titulo {
+  font-size: 22px;
+}
+
+.contagem {
+  color: var(--texto-suave);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vazio {
+  padding: var(--espaco-6) var(--espaco-4);
+  color: var(--texto-suave);
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+@media (min-width: 1024px) {
+  .listagem {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--espaco-6);
+  }
+}
