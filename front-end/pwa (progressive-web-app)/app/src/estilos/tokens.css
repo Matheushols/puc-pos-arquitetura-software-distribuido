@@ -1,0 +1,50 @@
+/*
+ * Both themes share the same token names; only the values change. Components
+ * never read a raw colour, so switching theme is a single attribute swap on
+ * <html> with no runtime cost.
+ */
+:root,
+[data-tema='midnight'] {
+  color-scheme: dark;
+  --fundo: #0e1117;
+  --superficie: #161b24;
+  --superficie-alta: #1e2531;
+  --borda: #2a3240;
+  --texto: #e6eaf0;
+  --texto-suave: #94a0b2;
+}
+
+[data-tema='claro'] {
+  color-scheme: light;
+  --fundo: #f4f6f9;
+  --superficie: #ffffff;
+  --superficie-alta: #ffffff;
+  --borda: #dfe4ec;
+  --texto: #0e1117;
+  --texto-suave: #5a6578;
+}
+
+:root {
+  /* Functional colours: each one carries a single meaning in both themes. */
+  --acao: #7c5cff;
+  --oferta: #ff5a5f;
+  --entrega: #2ed47a;
+  --avaliacao: #ffb224;
+
+  /* Text placed on top of a functional colour. */
+  --sobre-acao: #ffffff;
+  --sobre-funcional: #0e1117;
+
+  --fonte: 'Manrope Variable', system-ui, sans-serif;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+
+  --raio: 6px;
+  --largura-maxima: 1360px;
+  --altura-cabecalho: 64px;
+}
