@@ -6,7 +6,14 @@
   border-bottom: 1px solid var(--borda);
 }
 
+/* The search row spans the full width; the line under it does too. */
+.cabecalho > .conteudo {
+  max-width: none;
+  padding-inline: max(var(--espaco-4), calc((100% - var(--largura-maxima)) / 2 + var(--espaco-4)));
+}
+
 .conteudo {
+  border-bottom: 1px solid var(--borda);
   display: flex;
   align-items: center;
   flex-wrap: wrap;

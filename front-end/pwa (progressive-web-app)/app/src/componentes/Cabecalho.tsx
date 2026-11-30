@@ -3,6 +3,7 @@ import { AlternadorTema } from './AlternadorTema';
 import { AvisoOffline } from './AvisoOffline';
 import { BarraBusca } from './BarraBusca';
 import { IndicadorCarrinho } from './IndicadorCarrinho';
+import { NavegacaoPrincipal } from './NavegacaoPrincipal';
 import estilos from './Cabecalho.module.css';
 
 export function Cabecalho() {
@@ -21,6 +22,7 @@ export function Cabecalho() {
           <IndicadorCarrinho />
         </div>
       </div>
+      <NavegacaoPrincipal />
     </header>
   );
 }

@@ -64,4 +64,6 @@
   --raio: 6px;
   --largura-maxima: 1360px;
   --altura-cabecalho: 64px;
+  /* Search row plus the category bar: what sticky blocks must clear. */
+  --altura-cabecalho-total: 116px;
 }

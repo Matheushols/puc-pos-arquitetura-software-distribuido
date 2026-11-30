@@ -56,6 +56,6 @@
 
   .carrinho > aside {
     position: sticky;
-    top: calc(var(--altura-cabecalho) + var(--espaco-5));
+    top: calc(var(--altura-cabecalho-total) + var(--espaco-5));
   }
 }
