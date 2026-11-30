@@ -1,0 +1,86 @@
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+}
+
+.vitrine,
+.informacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  min-width: 0;
+}
+
+/* Narrow screens: the gallery's children join the main grid so the purchase
+   block sits right after the images, before the reviews. */
+.vitrine {
+  display: contents;
+}
+
+.informacoes {
+  order: 2;
+}
+
+.vitrine > :last-child {
+  order: 3;
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+.marca {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.titulo {
+  font-size: 26px;
+}
+
+.descricao {
+  color: var(--texto-suave);
+  max-width: 70ch;
+}
+
+.esqueletoImagem {
+  aspect-ratio: 1;
+}
+
+.esqueletoTitulo {
+  height: 32px;
+  width: 70%;
+}
+
+.esqueletoTexto {
+  height: 64px;
+}
+
+.esqueletoBloco {
+  height: 220px;
+}
+
+/* Wide screens: gallery left, purchase block right and pinned while the
+   reviews scroll past. */
+@media (min-width: 1024px) {
+  .ficha {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--espaco-6);
+    align-items: start;
+  }
+
+  .vitrine {
+    display: flex;
+  }
+
+  .informacoes {
+    position: sticky;
+    top: calc(var(--altura-cabecalho) + var(--espaco-5));
+  }
+}

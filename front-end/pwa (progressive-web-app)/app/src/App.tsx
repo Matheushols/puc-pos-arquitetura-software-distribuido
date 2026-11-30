@@ -3,6 +3,7 @@ import { Layout } from './componentes/Layout';
 import { Busca } from './paginas/Busca';
 import { Categoria } from './paginas/Categoria';
 import { Inicio } from './paginas/Inicio';
+import { Produto } from './paginas/Produto';
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
           <Route index element={<Inicio />} />
           <Route path="categoria/:slug" element={<Categoria />} />
           <Route path="busca" element={<Busca />} />
+          <Route path="produto/:id" element={<Produto />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -1,0 +1,54 @@
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.linhaPreco {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.preco {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.detalhes div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+  font-size: 14px;
+}
+
+.detalhes dt {
+  color: var(--texto-suave);
+}
+
+.detalhes dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.disponivel {
+  color: var(--entrega);
+}
+
+.indisponivel {
+  color: var(--oferta);
+}
