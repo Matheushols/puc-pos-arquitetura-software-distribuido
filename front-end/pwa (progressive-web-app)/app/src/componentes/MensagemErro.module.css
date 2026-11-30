@@ -1,0 +1,27 @@
+.mensagem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.titulo {
+  font-size: 18px;
+}
+
+.descricao {
+  color: var(--texto-suave);
+  max-width: 60ch;
+}
+
+.botao {
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-alta);
+  font-weight: 700;
+}
