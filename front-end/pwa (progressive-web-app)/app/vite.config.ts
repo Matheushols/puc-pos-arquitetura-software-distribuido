@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { RuntimeCaching } from 'workbox-build';
-import { NOMES_CACHE } from './src/pwa/nomesCache';
+import { NOMES_CACHE } from './src/pwa/nomesCache.ts';
 
 // The checkout service runs on its own port. Proxying /api keeps the app and
 // the service on the same origin, so no CORS is needed and the service worker
@@ -118,6 +118,10 @@ export default defineConfig({
         // the store opens instantly and offline.
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         cleanupOutdatedCaches: true,
+        // The first worker takes control of the page that installed it, so
+        // the catalog browsed on the very first visit is already cached.
+        // Updates are unaffected: a new worker still waits for the user.
+        clientsClaim: true,
         // Every navigation inside the app is answered with the cached shell,
         // and React renders the route. Payment routes are excluded: the return
         // from Stripe must reach the network, never a cached page.
