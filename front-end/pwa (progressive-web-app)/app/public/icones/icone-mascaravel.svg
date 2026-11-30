@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background and artwork shrunk into the central 80% safe zone,
+       so any mask shape the launcher applies keeps the whole bag visible. -->
+  <rect width="512" height="512" fill="#0E1117"/>
+  <g transform="translate(256 256) scale(0.78) translate(-256 -276)">
+    <path d="M158 200h196a20 20 0 0 1 20 18l16 160a20 20 0 0 1-20 22H142a20 20 0 0 1-20-22l16-160a20 20 0 0 1 20-18Z" fill="#7C5CFF"/>
+    <path d="M206 250v-74a50 50 0 0 1 100 0v74" fill="none" stroke="#E6EAF0" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="206" cy="252" r="14" fill="#0E1117"/>
+    <circle cx="306" cy="252" r="14" fill="#0E1117"/>
+  </g>
+</svg>

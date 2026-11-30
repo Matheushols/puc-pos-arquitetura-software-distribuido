@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "Bazar",
+  "short_name": "Bazar",
+  "description": "Loja instalável que continua navegável sem conexão, com carrinho persistente.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0E1117",
+  "theme_color": "#0E1117",
+  "categories": ["shopping"],
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-mascaravel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Carrinho",
+      "short_name": "Carrinho",
+      "description": "Abrir o carrinho, também sem conexão",
+      "url": "/carrinho",
+      "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
