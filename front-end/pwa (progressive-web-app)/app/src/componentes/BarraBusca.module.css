@@ -1,0 +1,34 @@
+.formulario {
+  display: flex;
+  width: 100%;
+}
+
+.campo {
+  flex: 1;
+  min-width: 0;
+  padding: 10px var(--espaco-3);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-right: 0;
+  border-radius: var(--raio) 0 0 var(--raio);
+}
+
+.campo::placeholder {
+  color: var(--texto-suave);
+}
+
+.campo:focus-visible {
+  outline-offset: -2px;
+}
+
+.botao {
+  padding: 0 var(--espaco-4);
+  background: var(--superficie-alta);
+  border: 1px solid var(--borda);
+  border-radius: 0 var(--raio) var(--raio) 0;
+  font-weight: 700;
+}
+
+.botao:hover {
+  border-color: var(--texto-suave);
+}

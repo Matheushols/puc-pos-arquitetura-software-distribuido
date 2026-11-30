@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Layout } from './componentes/Layout';
+import { Busca } from './paginas/Busca';
 import { Categoria } from './paginas/Categoria';
 import { Inicio } from './paginas/Inicio';
 
@@ -10,6 +11,7 @@ export function App() {
         <Route element={<Layout />}>
           <Route index element={<Inicio />} />
           <Route path="categoria/:slug" element={<Categoria />} />
+          <Route path="busca" element={<Busca />} />
         </Route>
       </Routes>
     </BrowserRouter>
