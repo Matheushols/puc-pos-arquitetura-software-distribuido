@@ -89,11 +89,11 @@
 }
 
 .avaliacao [aria-hidden] {
-  color: var(--avaliacao);
+  color: var(--avaliacao-texto);
 }
 
 .entrega {
-  color: var(--entrega);
+  color: var(--entrega-texto);
 }
 
 .esgotado {

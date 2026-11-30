@@ -28,7 +28,7 @@
 }
 
 .principal {
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: var(--sobre-acao);
   border: 0;
 }

@@ -46,9 +46,9 @@
 }
 
 .disponivel {
-  color: var(--entrega);
+  color: var(--entrega-texto);
 }
 
 .indisponivel {
-  color: var(--oferta);
+  color: var(--oferta-texto);
 }

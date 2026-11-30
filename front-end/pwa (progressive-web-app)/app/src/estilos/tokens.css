@@ -12,6 +12,12 @@
   --borda: #2a3240;
   --texto: #e6eaf0;
   --texto-suave: #94a0b2;
+
+  /* Functional colours used as text. On dark surfaces the base values already
+     pass 4.5:1, so they are reused as-is. */
+  --oferta-texto: var(--oferta);
+  --entrega-texto: var(--entrega);
+  --avaliacao-texto: var(--avaliacao);
 }
 
 [data-tema='claro'] {
@@ -22,6 +28,12 @@
   --borda: #dfe4ec;
   --texto: #0e1117;
   --texto-suave: #5a6578;
+
+  /* The bright functional colours fall to 1.8-3:1 on white. Same hue, darker
+     tone, so the meaning holds and text reaches at least 4.5:1. */
+  --oferta-texto: #c42b32;
+  --entrega-texto: #1a7f4b;
+  --avaliacao-texto: #b35f00;
 }
 
 :root {
@@ -30,6 +42,11 @@
   --oferta: #ff5a5f;
   --entrega: #2ed47a;
   --avaliacao: #ffb224;
+
+  /* Filled action buttons. White on --acao reaches only 4.35:1, so filled
+     buttons use a slightly deeper tone of the same violet (5.05:1). --acao
+     itself stays for focus rings and accents, where 3:1 is the bar. */
+  --acao-fundo: #7050f5;
 
   /* Text placed on top of a functional colour. */
   --sobre-acao: #ffffff;

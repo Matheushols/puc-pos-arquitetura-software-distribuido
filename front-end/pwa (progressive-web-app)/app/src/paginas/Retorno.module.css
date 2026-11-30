@@ -18,7 +18,7 @@
 }
 
 .confirmado {
-  color: var(--entrega);
+  color: var(--entrega-texto);
   font-weight: 700;
 }
 
@@ -36,7 +36,7 @@
 
 .acao {
   padding: var(--espaco-3) var(--espaco-5);
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: var(--sobre-acao);
   border-radius: var(--raio);
   font-weight: 800;

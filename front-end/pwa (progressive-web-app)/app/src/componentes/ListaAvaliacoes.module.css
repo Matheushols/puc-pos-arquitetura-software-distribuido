@@ -15,7 +15,7 @@
 }
 
 .estrelas {
-  color: var(--avaliacao);
+  color: var(--avaliacao-texto);
   letter-spacing: 1px;
 }
 

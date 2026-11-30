@@ -6,7 +6,7 @@
 
 .botao {
   height: 48px;
-  background: var(--acao);
+  background: var(--acao-fundo);
   color: var(--sobre-acao);
   border: 0;
   border-radius: var(--raio);
@@ -14,7 +14,7 @@
 }
 
 .botao:hover:not(:disabled) {
-  filter: brightness(1.1);
+  filter: brightness(0.9);
 }
 
 .botao:disabled {
@@ -39,7 +39,7 @@
 .falha {
   padding: var(--espaco-3);
   background: var(--superficie-alta);
-  border: 1px solid var(--oferta);
+  border: 1px solid var(--oferta-texto);
   border-radius: var(--raio);
   font-size: 14px;
 }
