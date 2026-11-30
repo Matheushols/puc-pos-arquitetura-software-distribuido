@@ -30,7 +30,12 @@ function criarStripeFalso() {
 let servidor: Server | null = null;
 
 async function subir(stripe: ClienteStripe | null) {
-  const aplicacao = criarAplicacao({ stripe, enderecoApp: 'http://localhost:4173', buscarProduto: buscarProdutoFalso });
+  const aplicacao = criarAplicacao({
+    stripe,
+    segredoWebhook: null,
+    enderecoApp: 'http://localhost:4173',
+    buscarProduto: buscarProdutoFalso,
+  });
   servidor = await new Promise<Server>((resolver) => {
     const novo = aplicacao.listen(0, () => resolver(novo));
   });

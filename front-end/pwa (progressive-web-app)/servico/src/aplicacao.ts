@@ -1,7 +1,8 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { criarRotaCheckout, type DependenciasCheckout } from './rotas/checkout.js';
+import { criarRotaWebhook, type DependenciasWebhook } from './rotas/webhook.js';
 
-export type DependenciasAplicacao = DependenciasCheckout;
+export type DependenciasAplicacao = DependenciasCheckout & DependenciasWebhook;
 
 // Built apart from indice.ts so tests can exercise routes with fakes and
 // without opening a fixed port.
@@ -14,6 +15,7 @@ export function criarAplicacao(dependencias: DependenciasAplicacao) {
   });
 
   aplicacao.use('/api/checkout', criarRotaCheckout(dependencias));
+  aplicacao.use('/api/webhook', criarRotaWebhook(dependencias));
 
   aplicacao.use('/api', (_pedido, resposta) => {
     resposta.status(404).json({ erro: 'Rota não encontrada' });
