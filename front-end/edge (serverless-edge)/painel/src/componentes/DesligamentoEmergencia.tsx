@@ -48,7 +48,12 @@ export function DesligamentoEmergencia({ flagsAtivas, aoDesligar }: Desligamento
         </ul>
       )}
 
-      <dialog ref={dialogo} className="dialogo" aria-labelledby="titulo-dialogo" onClose={() => setChaveEmConfirmacao(null)}>
+      {/*
+        The key is not cleared on close on purpose: the close event is queued
+        and can land after the next open, wiping the flag just chosen. Every
+        open overwrites it anyway.
+      */}
+      <dialog ref={dialogo} className="dialogo" aria-labelledby="titulo-dialogo">
         <h2 id="titulo-dialogo" className="titulo-secao">
           Desligar <code>{chaveEmConfirmacao}</code> agora?
         </h2>
