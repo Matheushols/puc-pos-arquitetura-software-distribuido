@@ -1,0 +1,5 @@
+/fontes/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/estilos/*
+  Cache-Control: public, max-age=3600

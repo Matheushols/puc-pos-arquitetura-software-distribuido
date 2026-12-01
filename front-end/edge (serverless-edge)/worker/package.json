@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "site": "wrangler pages dev ../site --port 8788",
     "deploy": "wrangler deploy",
+    "deploy:site": "wrangler pages deploy ../site --project-name cadencia",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run"

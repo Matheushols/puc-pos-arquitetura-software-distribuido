@@ -1,0 +1,263 @@
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+
+.marca {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.link-discreto {
+  color: var(--texto);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link-discreto:hover {
+  color: var(--acao);
+}
+
+.faixa-promocao {
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: var(--texto);
+  color: var(--superficie);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.faixa-promocao strong {
+  font-weight: 700;
+}
+
+.conteudo {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem);
+}
+
+.chamada {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.chamada h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.chamada p {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--texto-suave);
+}
+
+.ciclo {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 0 auto 3rem;
+  padding: 0.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+}
+
+.ciclo a {
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  color: var(--texto-suave);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ciclo a[aria-current='page'] {
+  background: var(--texto);
+  color: var(--superficie);
+}
+
+.ciclo .desconto {
+  color: var(--acao);
+}
+
+.ciclo a[aria-current='page'] .desconto {
+  color: inherit;
+}
+
+.planos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.plano {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.75rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.plano h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.plano .resumo {
+  margin: 0 0 1.5rem;
+  color: var(--texto-suave);
+  min-height: 3em;
+}
+
+.preco {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.preco .valor {
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.preco .moeda {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.periodo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.economia {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--acao);
+}
+
+.recursos {
+  flex: 1;
+  margin: 1.75rem 0;
+  padding: 1.5rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--borda);
+}
+
+.recursos li {
+  padding: 0.3rem 0 0.3rem 1.5rem;
+  position: relative;
+}
+
+.recursos li::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.75rem;
+  width: 0.5rem;
+  height: 0.25rem;
+  border-left: 2px solid var(--acao);
+  border-bottom: 2px solid var(--acao);
+  transform: rotate(-45deg);
+}
+
+.botao {
+  display: block;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--texto);
+  border-radius: var(--raio);
+  color: var(--texto);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botao:hover {
+  background: var(--texto);
+  color: var(--superficie);
+}
+
+/*
+ * Both highlight variants live in the stylesheet so the edge only has to flip
+ * one attribute; no CSS ever ships per variant.
+ */
+.selo {
+  display: none;
+  position: absolute;
+  top: -0.8rem;
+  left: 1.75rem;
+  margin: 0;
+  padding: 0.15rem 0.65rem;
+  background: var(--acao);
+  color: var(--superficie);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.planos[data-variante='meio'] .plano[data-posicao='meio'],
+.planos[data-variante='superior'] .plano[data-posicao='superior'] {
+  border: 2px solid var(--acao);
+}
+
+.planos[data-variante='meio'] .plano[data-posicao='meio'] .selo,
+.planos[data-variante='superior'] .plano[data-posicao='superior'] .selo {
+  display: block;
+}
+
+.planos[data-variante='meio'] .plano[data-posicao='meio'] .botao,
+.planos[data-variante='superior'] .plano[data-posicao='superior'] .botao {
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--superficie);
+}
+
+.rodape {
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  border-top: 1px solid var(--borda);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.confirmacao {
+  max-width: 36rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.confirmacao h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.confirmacao p {
+  color: var(--texto-suave);
+  font-size: 1.1rem;
+}
+
+.confirmacao .botao {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding-inline: 2rem;
+}
