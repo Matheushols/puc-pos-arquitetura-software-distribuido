@@ -1,3 +1,4 @@
+import { enderecoDaFlag } from '../ganchos/useRota'
 import { classificarEstado, descreverTrafego, formatarNumero } from '../servicos/estado'
 import type { Flag } from '../servicos/tipos'
 import { Interruptor } from './Interruptor'
@@ -15,7 +16,9 @@ export function LinhaFlag({ chave, flag, exposicoes, estaConfirmada, aoAlternar 
   return (
     <tr className={estaConfirmada ? 'linha-flag linha-flag--confirmada' : 'linha-flag'}>
       <th scope="row">
-        <code className="chave">{chave}</code>
+        <a className="chave" href={enderecoDaFlag(chave)}>
+          {chave}
+        </a>
         <span className="descricao">{flag.descricao}</span>
       </th>
       <td>

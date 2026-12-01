@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useConfiguracao } from './ganchos/useConfiguracao'
+import { useFlagSelecionada } from './ganchos/useRota'
 import { Entrada } from './paginas/Entrada'
+import { Experimento } from './paginas/Experimento'
 import { Flags } from './paginas/Flags'
 
 // sessionStorage, not localStorage: closing the tab drops the admin token.
@@ -17,6 +19,8 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
     token,
     aoRecusarToken,
   )
+  const chaveSelecionada = useFlagSelecionada()
+  const flagSelecionada = chaveSelecionada ? config?.flags[chaveSelecionada] : undefined
 
   return (
     <>
@@ -35,7 +39,9 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
             {erro}
           </p>
         )}
-        {config ? (
+        {config && chaveSelecionada && flagSelecionada ? (
+          <Experimento chave={chaveSelecionada} flag={flagSelecionada} aoAlterar={aplicarAlteracao} />
+        ) : config ? (
           <Flags
             config={config}
             resultados={resultados}

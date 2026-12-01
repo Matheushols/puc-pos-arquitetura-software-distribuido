@@ -261,3 +261,85 @@ a.chave {
     animation: none;
   }
 }
+
+.voltar {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--texto-suave);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.voltar:hover {
+  color: var(--acao);
+}
+
+.experimento {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.experimento__cabecalho .titulo-pagina {
+  margin-bottom: 0.25rem;
+}
+
+.experimento__cabecalho .chave {
+  font-size: 1.25rem;
+}
+
+.resumo-flag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin: 1rem 0 0;
+}
+
+.resumo-flag dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.resumo-flag dd {
+  margin: 0.15rem 0 0;
+}
+
+.titulo-secao {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.controle-percentual {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  justify-items: start;
+}
+
+.controle-percentual__rotulo {
+  font-weight: 600;
+}
+
+.controle-percentual__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  width: 100%;
+}
+
+.controle-percentual input[type='range'] {
+  flex: 1 1 14rem;
+  accent-color: var(--acao);
+}
+
+.controle-percentual__divisao {
+  display: flex;
+  gap: 1.25rem;
+  white-space: nowrap;
+}
+
+.controle-percentual .aviso {
+  margin: 0;
+}
