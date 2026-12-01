@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularBalde, sortearVariante } from '../src/sorteio'
+import { calcularBalde, lerVariantesForcadas, sortearVariante } from '../src/sorteio'
 import type { Flag } from '../src/tipos'
 
 function criarFlag(parcial: Partial<Flag> = {}): Flag {
@@ -60,5 +60,23 @@ describe('sortearVariante', () => {
     ).length
     // Independent experiments put a quarter of visitors in both B variants.
     expect(nasDuas / ids.length).toBeCloseTo(0.25, 1)
+  })
+})
+
+describe('lerVariantesForcadas', () => {
+  const config = {
+    versao: 1,
+    atualizadoEm: '',
+    flags: { 'ciclo-padrao': criarFlag({ variantes: ['mensal', 'anual'] }) },
+  }
+
+  it('aceita uma variante conhecida', () => {
+    const parametros = new URLSearchParams('ciclo-padrao=mensal')
+    expect(lerVariantesForcadas(parametros, config)).toEqual({ 'ciclo-padrao': 'mensal' })
+  })
+
+  it('ignora valores que nao sao variantes da flag', () => {
+    const parametros = new URLSearchParams('ciclo-padrao=<script>&outra=x')
+    expect(lerVariantesForcadas(parametros, config)).toEqual({})
   })
 })

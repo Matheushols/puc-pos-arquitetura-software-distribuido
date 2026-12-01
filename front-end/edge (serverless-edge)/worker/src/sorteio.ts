@@ -44,3 +44,17 @@ export function sortearVariantes(config: ConfigFlags, idVisitante: string): Atri
   }
   return atribuicoes
 }
+
+/**
+ * `?<flag>=<variante>` lets a visitor's explicit choice (or a QA link) win over
+ * the draw. Only known variants are honoured, so the query string cannot
+ * inject arbitrary values into the page.
+ */
+export function lerVariantesForcadas(parametros: URLSearchParams, config: ConfigFlags): Atribuicoes {
+  const forcadas: Atribuicoes = {}
+  for (const [chave, flag] of Object.entries(config.flags)) {
+    const pedida = parametros.get(chave)
+    if (pedida && flag.variantes.includes(pedida)) forcadas[chave] = pedida
+  }
+  return forcadas
+}
