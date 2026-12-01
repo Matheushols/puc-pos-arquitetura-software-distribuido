@@ -15,7 +15,7 @@ interface PainelProps {
 }
 
 function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
-  const { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao } = useConfiguracao(
+  const { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao, recarregar } = useConfiguracao(
     token,
     aoRecusarToken,
   )
@@ -40,7 +40,13 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
           </p>
         )}
         {config && chaveSelecionada && flagSelecionada ? (
-          <Experimento chave={chaveSelecionada} flag={flagSelecionada} aoAlterar={aplicarAlteracao} />
+          <Experimento
+            chave={chaveSelecionada}
+            flag={flagSelecionada}
+            resultados={resultados}
+            aoAlterar={aplicarAlteracao}
+            aoAtualizarResultados={recarregar}
+          />
         ) : config ? (
           <Flags
             config={config}

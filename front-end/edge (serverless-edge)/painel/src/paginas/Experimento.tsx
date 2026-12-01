@@ -1,15 +1,18 @@
 import { ControlePercentual } from '../componentes/ControlePercentual'
 import { SeloEstado } from '../componentes/SeloEstado'
+import { TabelaResultado } from '../componentes/TabelaResultado'
 import { classificarEstado, descreverTrafego } from '../servicos/estado'
-import type { AlteracaoFlag, Flag } from '../servicos/tipos'
+import type { AlteracaoFlag, Flag, LinhaResultado } from '../servicos/tipos'
 
 interface ExperimentoProps {
   chave: string
   flag: Flag
+  resultados: LinhaResultado[]
   aoAlterar: (chave: string, alteracao: AlteracaoFlag) => void
+  aoAtualizarResultados: () => void
 }
 
-export function Experimento({ chave, flag, aoAlterar }: ExperimentoProps) {
+export function Experimento({ chave, flag, resultados, aoAlterar, aoAtualizarResultados }: ExperimentoProps) {
   return (
     <section aria-labelledby="titulo-experimento" className="experimento">
       <a href="#/" className="voltar">
@@ -39,6 +42,13 @@ export function Experimento({ chave, flag, aoAlterar }: ExperimentoProps) {
           </div>
         </dl>
       </header>
+
+      <TabelaResultado chave={chave} flag={flag} resultados={resultados} />
+      <div>
+        <button type="button" className="botao-discreto" onClick={aoAtualizarResultados}>
+          Atualizar números
+        </button>
+      </div>
 
       <ControlePercentual
         // A new saved value resets the form to what is now stored.

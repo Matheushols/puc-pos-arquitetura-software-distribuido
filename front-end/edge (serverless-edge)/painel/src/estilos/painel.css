@@ -343,3 +343,11 @@ a.chave {
 .controle-percentual .aviso {
   margin: 0;
 }
+
+.diferenca {
+  margin: 0.75rem 0 0;
+}
+
+.diferenca strong {
+  font-weight: 700;
+}
