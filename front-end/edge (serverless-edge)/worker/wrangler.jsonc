@@ -12,5 +12,14 @@
   "kv_namespaces": [
     // Replace with the id printed by `wrangler kv namespace create CONFIG`
     { "binding": "CONFIG", "id": "00000000000000000000000000000000" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "METRICAS",
+      "database_name": "farol",
+      // Replace with the id printed by `wrangler d1 create farol`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migracoes"
+    }
   ]
 }

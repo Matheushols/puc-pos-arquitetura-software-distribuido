@@ -2,6 +2,7 @@ export interface Env {
   AMBIENTE: string
   ORIGEM_URL: string
   CONFIG: KVNamespace
+  METRICAS: D1Database
 }
 
 export type ContextoApp = { Bindings: Env }

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "semente": "wrangler kv key put --binding=CONFIG config:flags --path=./semente/flags.json --local"
+    "semente": "wrangler kv key put --binding=CONFIG config:flags --path=./semente/flags.json --local",
+    "migrar": "wrangler d1 migrations apply farol --local"
   },
   "dependencies": {
     "hono": "^4.13.23"
