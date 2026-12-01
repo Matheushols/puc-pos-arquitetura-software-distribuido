@@ -1,0 +1,263 @@
+:root {
+  /* State colours are exclusive to the panel; each one means exactly one thing. */
+  --ativa: #16a34a;
+  --experimento: #d97706;
+  --inativa: #9ca3af;
+  --risco: #dc2626;
+  --confirmacao: #ccfbf1;
+
+  --fonte-texto: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --fonte-codigo: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+body {
+  font-size: 0.9375rem;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+
+.barra__marca {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.barra__ambiente {
+  margin-left: auto;
+  color: var(--texto-suave);
+}
+
+.conteudo {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.titulo-pagina {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.quadro {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+.quadro--rolavel {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--borda);
+}
+
+.tabela thead th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.tabela tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tabela tbody th {
+  font-weight: 400;
+}
+
+.tabela .numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabela .acao {
+  text-align: center;
+  width: 1%;
+}
+
+.chave {
+  display: block;
+  font-family: var(--fonte-codigo);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+a.chave {
+  color: var(--texto);
+}
+
+.descricao {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.linha-flag--confirmada {
+  animation: confirmar 900ms ease-out;
+}
+
+@keyframes confirmar {
+  from {
+    background: var(--confirmacao);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.selo-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.selo-estado__ponto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--cor-estado);
+}
+
+.selo-estado[data-estado='ativa'] {
+  --cor-estado: var(--ativa);
+}
+
+.selo-estado[data-estado='experimento'] {
+  --cor-estado: var(--experimento);
+}
+
+.selo-estado[data-estado='desligada'] {
+  --cor-estado: transparent;
+  color: var(--texto-suave);
+}
+
+.selo-estado[data-estado='desligada'] .selo-estado__ponto {
+  border: 1.5px solid var(--inativa);
+}
+
+.interruptor {
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.interruptor__trilho {
+  display: block;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--inativa);
+}
+
+.interruptor__botao {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--superficie);
+}
+
+.interruptor[aria-checked='true'] .interruptor__trilho {
+  background: var(--ativa);
+}
+
+.interruptor[aria-checked='true'] .interruptor__botao {
+  margin-left: auto;
+}
+
+.botao-primario,
+.botao-discreto {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-primario {
+  background: var(--acao);
+  border: 1px solid var(--acao);
+  color: var(--superficie);
+}
+
+.botao-discreto {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+}
+
+.botao-primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nota {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--experimento);
+  border-radius: 4px;
+  background: #fffbeb;
+}
+
+.entrada {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1rem;
+}
+
+.entrada__formulario {
+  display: grid;
+  gap: 0.75rem;
+  width: min(22rem, 100%);
+  padding: 1.75rem;
+}
+
+.entrada__formulario label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.entrada__formulario input {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linha-flag--confirmada {
+    animation: none;
+  }
+}
