@@ -5,11 +5,15 @@ import type { Atribuicoes } from './sorteio'
  * site cannot silently break an experiment.
  */
 class ManipuladorFlag implements HTMLRewriterElementContentHandlers {
+  readonly flagsVistas = new Set<string>()
+
   constructor(private readonly atribuicoes: Atribuicoes) {}
 
   element(elemento: Element): void {
     const chave = elemento.getAttribute('data-flag')
     if (!chave) return
+
+    this.flagsVistas.add(chave)
 
     const variante = this.atribuicoes[chave]
     if (removerSeOculto(elemento, variante)) return
@@ -44,6 +48,19 @@ function substituirTexto(elemento: Element, variante: string): void {
   elemento.setInnerContent(textoDaVariante)
 }
 
-export function reescreverPagina(resposta: Response, atribuicoes: Atribuicoes): Response {
-  return new HTMLRewriter().on('[data-flag]', new ManipuladorFlag(atribuicoes)).transform(resposta)
+export interface PaginaReescrita {
+  resposta: Response
+  /** Resolves once the whole document has streamed, with every flag found in it. */
+  flagsVistas: Promise<Set<string>>
+}
+
+export function reescreverPagina(resposta: Response, atribuicoes: Atribuicoes): PaginaReescrita {
+  const manipulador = new ManipuladorFlag(atribuicoes)
+  const { promise: flagsVistas, resolve } = Promise.withResolvers<Set<string>>()
+
+  const reescrita = new HTMLRewriter()
+    .on('[data-flag]', manipulador)
+    .onDocument({ end: () => resolve(manipulador.flagsVistas) })
+
+  return { resposta: reescrita.transform(resposta), flagsVistas }
 }
