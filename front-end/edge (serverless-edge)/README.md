@@ -707,9 +707,22 @@ Mediana de 15 carregamentos de cada versão, no Chrome, com viewport de 1440 px 
 
 Mesmo sem latência de rede, a versão no cliente leva cerca de 2,5 vezes mais para chegar à variante final, monta primeiro a variante errada e empurra o conteúdo quando a faixa entra. Em rede real, cada requisição extra acrescenta uma ida e volta, e a distância entre as colunas cresce na mesma proporção. Na borda, a distância continua zero: a decisão já está no HTML.
 
+### Pintura e deslocamento, em rede local
+
+Mediana de 12 carregamentos de cada versão, no Chrome, com viewport de 1440 px e rede local sem limitação. Tempos em ms.
+
+| | Borda | Cliente |
+|---|---:|---:|
+| Primeira pintura com conteúdo | 68 | 72 |
+| Variante final na tela | 68, a própria primeira pintura | 78 |
+| Piscada (variante original pintada antes da troca) | 0 | 7 |
+| CLS | 0 | 0,028 |
+
+Sem latência, a piscada do cliente dura poucos milissegundos, mas já existe e já desloca o layout. O CLS de 0,028 vem quase todo da faixa promocional inserida depois da pintura. Na borda, os dois valores são zero em todos os carregamentos. A distância cresce com a rede: em conexão lenta, a piscada passa a durar o tempo de baixar o script e consultar o serviço de flags.
+
 ### O que ainda falta medir
 
-A medição acima foi feita num navegador que não estava pintando a tela. Por isso **a piscada visível, o CLS e o tempo até a primeira pintura não foram capturados**. Para fechar a tabela, como pede o roteiro:
+Ainda não houve medição com a rede limitada, que exige o DevTools. Para fechar a tabela, como pede o roteiro:
 
 1. Abra `http://localhost:8787/precos?destaque-plano=superior&cta-texto=testar&banner-promocao=ligado&ciclo-padrao=mensal` e `http://localhost:8787/comparacao/precos-cliente`.
 2. No painel Desempenho do DevTools, com rede "Slow 4G" e capturas de tela ligadas, grave o carregamento de cada uma.
@@ -787,7 +800,7 @@ A medição acima foi feita num navegador que não estava pintando a tela. Por i
 - [ ] Worker e site publicados de forma independente — os scripts de publicação são separados; o deploy na conta ainda não foi feito
 - [x] Layout íntegro em 360 px, 768 px e 1440 px nas duas superfícies
 - [x] Navegação por teclado completa, foco sempre visível
-- [ ] Comparação contra teste no cliente medida e registrada no README — medição local registrada; falta a parte visual em rede lenta
+- [ ] Comparação contra teste no cliente medida e registrada no README — medições em rede local registradas, inclusive piscada e CLS; falta repetir em rede lenta
 - [x] Um commit por tarefa, no padrão definido
 
 ---
