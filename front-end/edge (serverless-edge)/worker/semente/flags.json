@@ -1,0 +1,31 @@
+{
+  "versao": 1,
+  "atualizadoEm": "2026-11-30T23:10:00Z",
+  "flags": {
+    "destaque-plano": {
+      "ativa": true,
+      "percentual": 50,
+      "variantes": ["meio", "superior"],
+      "descricao": "Qual plano leva o selo de mais escolhido"
+    },
+    "ciclo-padrao": {
+      "ativa": true,
+      "percentual": 30,
+      "variantes": ["mensal", "anual"],
+      "descricao": "Abrir a página já no ciclo anual, mostrando o desconto",
+      "documentos": { "/precos": "/precos-anual" }
+    },
+    "cta-texto": {
+      "ativa": true,
+      "percentual": 50,
+      "variantes": ["comecar", "testar"],
+      "descricao": "Texto do botão: começar agora ou testar 14 dias grátis"
+    },
+    "banner-promocao": {
+      "ativa": true,
+      "percentual": 100,
+      "variantes": ["desligado", "ligado"],
+      "descricao": "Faixa promocional no topo da página de preços"
+    }
+  }
+}

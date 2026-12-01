@@ -10,7 +10,8 @@
     "deploy:site": "wrangler pages deploy ../site --project-name cadencia",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "semente": "wrangler kv key put --binding=CONFIG config:flags --path=./semente/flags.json --local"
   },
   "dependencies": {
     "hono": "^4.13.23"

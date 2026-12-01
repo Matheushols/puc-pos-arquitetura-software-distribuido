@@ -8,5 +8,9 @@
     "AMBIENTE": "prod",
     // Pages project that serves the Cadencia site; overridden locally by .dev.vars
     "ORIGEM_URL": "https://cadencia.pages.dev"
-  }
+  },
+  "kv_namespaces": [
+    // Replace with the id printed by `wrangler kv namespace create CONFIG`
+    { "binding": "CONFIG", "id": "00000000000000000000000000000000" }
+  ]
 }

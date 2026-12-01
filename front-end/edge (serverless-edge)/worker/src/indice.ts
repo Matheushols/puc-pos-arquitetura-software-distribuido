@@ -1,10 +1,14 @@
 import { Hono } from 'hono'
+import { lerConfiguracao } from './config'
 import { buscarNaOrigem } from './origem'
 import type { ContextoApp } from './tipos'
 
 const app = new Hono<ContextoApp>()
 
-app.get('/saude', (c) => c.json({ status: 'ok', ambiente: c.env.AMBIENTE }))
+app.get('/saude', async (c) => {
+  const config = await lerConfiguracao(c.env.CONFIG)
+  return c.json({ status: 'ok', ambiente: c.env.AMBIENTE, versaoConfig: config.versao })
+})
 
 app.all('*', (c) => buscarNaOrigem(c.req.raw, c.env))
 
