@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
   "vars": {
-    "AMBIENTE": "prod"
+    "AMBIENTE": "prod",
+    // Pages project that serves the Cadencia site; overridden locally by .dev.vars
+    "ORIGEM_URL": "https://cadencia.pages.dev"
   }
 }
