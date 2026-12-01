@@ -1,2 +1,5 @@
 AMBIENTE=local
 ORIGEM_URL=http://localhost:8788
+ORIGEM_PAINEL=http://localhost:5173
+# Local-only value; production uses `wrangler secret put TOKEN_ADMIN`
+TOKEN_ADMIN=troque-este-token-local

@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import admin from './admin'
 import { registrarAssinatura } from './assinatura'
 import { lerConfiguracao } from './config'
 import { buscarNaOrigem } from './origem'
@@ -16,6 +17,8 @@ app.get('/saude', async (c) => {
     return c.json({ status: 'degradado', ambiente: c.env.AMBIENTE }, 503)
   }
 })
+
+app.route('/api/admin', admin)
 
 app.get('/assinar', registrarAssinatura)
 

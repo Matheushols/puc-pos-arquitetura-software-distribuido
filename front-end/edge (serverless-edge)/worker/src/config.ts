@@ -51,3 +51,18 @@ export async function lerConfiguracaoTolerante(kv: KVNamespace): Promise<ConfigF
 export function registrarEmCache(config: ConfigFlags): void {
   cache = { config, expiraEm: Date.now() + VALIDADE_CACHE_MS }
 }
+
+/**
+ * The panel must always see the stored document, never an isolate's cached
+ * copy, or its version check would compare against stale data.
+ */
+export async function lerConfiguracaoArmazenada(kv: KVNamespace): Promise<ConfigFlags> {
+  const config = await kv.get(CHAVE_CONFIG, 'json')
+  if (!ehConfigValida(config)) throw new Error(`chave ${CHAVE_CONFIG} ausente ou malformada no KV`)
+  return config
+}
+
+export async function gravarConfiguracao(kv: KVNamespace, config: ConfigFlags): Promise<void> {
+  await kv.put(CHAVE_CONFIG, JSON.stringify(config))
+  registrarEmCache(config)
+}

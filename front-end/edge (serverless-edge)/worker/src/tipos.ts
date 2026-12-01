@@ -1,6 +1,8 @@
 export interface Env {
   AMBIENTE: string
   ORIGEM_URL: string
+  ORIGEM_PAINEL: string
+  TOKEN_ADMIN?: string
   CONFIG: KVNamespace
   METRICAS: D1Database
 }

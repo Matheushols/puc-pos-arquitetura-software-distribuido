@@ -7,7 +7,10 @@
   "vars": {
     "AMBIENTE": "prod",
     // Pages project that serves the Cadencia site; overridden locally by .dev.vars
-    "ORIGEM_URL": "https://cadencia.pages.dev"
+    "ORIGEM_URL": "https://cadencia.pages.dev",
+    // Comma-separated origins allowed to call the admin API from a browser
+    "ORIGEM_PAINEL": "https://farol-painel.pages.dev"
+    // TOKEN_ADMIN is a secret: `wrangler secret put TOKEN_ADMIN`, never here
   },
   "kv_namespaces": [
     // Replace with the id printed by `wrangler kv namespace create CONFIG`
