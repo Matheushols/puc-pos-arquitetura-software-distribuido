@@ -15,7 +15,19 @@ class ManipuladorFlag implements HTMLRewriterElementContentHandlers {
     if (!variante) return
 
     elemento.setAttribute('data-variante', variante)
+    substituirTexto(elemento, variante)
   }
+}
+
+/**
+ * The alternative copy lives in the page itself (`data-texto-<variante>`), so
+ * the Worker swaps text without knowing anything about the product.
+ */
+function substituirTexto(elemento: Element, variante: string): void {
+  const textoDaVariante = elemento.getAttribute(`data-texto-${variante}`)
+  if (textoDaVariante === null) return
+
+  elemento.setInnerContent(textoDaVariante)
 }
 
 export function reescreverPagina(resposta: Response, atribuicoes: Atribuicoes): Response {
