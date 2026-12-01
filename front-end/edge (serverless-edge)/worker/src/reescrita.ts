@@ -12,11 +12,25 @@ class ManipuladorFlag implements HTMLRewriterElementContentHandlers {
     if (!chave) return
 
     const variante = this.atribuicoes[chave]
+    if (removerSeOculto(elemento, variante)) return
     if (!variante) return
 
     elemento.setAttribute('data-variante', variante)
     substituirTexto(elemento, variante)
   }
+}
+
+/**
+ * Conditional blocks declare the variant they belong to (`data-exibir-em`).
+ * They fail closed: with no decision for the flag, the block is dropped, so a
+ * kill switch keeps working even when the configuration cannot be read.
+ */
+function removerSeOculto(elemento: Element, variante: string | undefined): boolean {
+  const exibirEm = elemento.getAttribute('data-exibir-em')
+  if (exibirEm === null || exibirEm === variante) return false
+
+  elemento.remove()
+  return true
 }
 
 /**
