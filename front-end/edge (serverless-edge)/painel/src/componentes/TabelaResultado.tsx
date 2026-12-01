@@ -58,6 +58,7 @@ export function TabelaResultado({ chave, flag, resultados }: TabelaResultadoProp
       </h2>
       <div className="quadro quadro--rolavel">
         <table className="tabela">
+          <caption className="visualmente-oculto">Exposições e conversões de {chave} por variante</caption>
           <thead>
             <tr>
               <th scope="col">Variante</th>

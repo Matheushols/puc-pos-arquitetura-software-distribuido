@@ -22,6 +22,7 @@ export function Flags({ config, resultados, ultimaAlteracao, aoAlterar, aoDeslig
       </h1>
       <div className="quadro quadro--rolavel">
         <table className="tabela">
+          <caption className="visualmente-oculto">Flags, estado, divisão de tráfego e exposições</caption>
           <thead>
             <tr>
               <th scope="col">Flag</th>
@@ -55,6 +56,10 @@ export function Flags({ config, resultados, ultimaAlteracao, aoAlterar, aoDeslig
       <p className="nota">
         Versão {config.versao} da configuração. O identificador <code>farol_id</code> é aleatório e não se liga a
         nenhuma pessoa: nenhum dado pessoal é coletado.
+      </p>
+
+      <p className="visualmente-oculto" role="status">
+        {ultimaAlteracao && `${ultimaAlteracao.chave}: alteração salva na versão ${ultimaAlteracao.versao}`}
       </p>
 
       <DesligamentoEmergencia flagsAtivas={flagsAtivas} aoDesligar={aoDesligar} />

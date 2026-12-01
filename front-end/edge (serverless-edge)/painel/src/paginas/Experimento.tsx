@@ -52,6 +52,10 @@ export function Experimento({
         </dl>
       </header>
 
+      <p className="visualmente-oculto" role="status">
+        {`${chave}: ${flag.ativa ? 'ligada' : 'desligada'}, tráfego ${descreverTrafego(flag)}`}
+      </p>
+
       <TabelaResultado chave={chave} flag={flag} resultados={resultados} />
       <div>
         <button type="button" className="botao-discreto" onClick={aoAtualizarResultados}>

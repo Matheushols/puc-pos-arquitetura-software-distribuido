@@ -75,6 +75,7 @@
 }
 
 .ciclo a {
+  display: block;
   padding: 0.5rem 1.25rem;
   border-radius: 999px;
   color: var(--texto-suave);

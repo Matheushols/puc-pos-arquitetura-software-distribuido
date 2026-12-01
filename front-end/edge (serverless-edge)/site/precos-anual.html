@@ -11,7 +11,9 @@
     <link rel="stylesheet" href="/estilos/precos.css" />
   </head>
   <body>
-    <aside class="faixa-promocao" data-flag="banner-promocao" data-exibir-em="ligado">
+    <a class="pular" href="#planos">Pular para os planos</a>
+
+    <aside class="faixa-promocao" aria-label="Promoção" data-flag="banner-promocao" data-exibir-em="ligado">
       <strong>Até 31 de dezembro:</strong> três meses com 30% de desconto no plano Time.
     </aside>
 
@@ -31,9 +33,9 @@
         <a href="/precos-anual" aria-current="page">Anual <span class="desconto">−20%</span></a>
       </nav>
 
-      <div class="planos" data-flag="destaque-plano" data-variante="meio">
+      <div class="planos" id="planos" data-flag="destaque-plano" data-variante="meio">
         <article class="plano" data-posicao="inferior">
-          <h2>Essencial</h2>
+          <h2 id="plano-essencial">Essencial</h2>
           <p class="resumo">Para quem está organizando o primeiro fluxo de trabalho.</p>
           <p class="preco"><span class="moeda">R$</span> <span class="valor">23</span></p>
           <p class="periodo">por pessoa, por mês, cobrado anualmente</p>
@@ -43,12 +45,12 @@
             <li>Quadros e listas ilimitados</li>
             <li>Integração com calendário</li>
           </ul>
-          <a class="botao" href="/assinar?plano=essencial" data-flag="cta-texto" data-texto-testar="Testar 14 dias grátis">Começar agora</a>
+          <a class="botao" href="/assinar?plano=essencial" aria-describedby="plano-essencial" data-flag="cta-texto" data-texto-testar="Testar 14 dias grátis">Começar agora</a>
         </article>
 
         <article class="plano" data-posicao="meio">
           <p class="selo">Mais escolhido</p>
-          <h2>Time</h2>
+          <h2 id="plano-time">Time</h2>
           <p class="resumo">Para times que planejam e entregam em ciclos.</p>
           <p class="preco"><span class="moeda">R$</span> <span class="valor">47</span></p>
           <p class="periodo">por pessoa, por mês, cobrado anualmente</p>
@@ -58,12 +60,12 @@
             <li>Ciclos, metas e relatórios de ritmo</li>
             <li>Automação de rotinas</li>
           </ul>
-          <a class="botao" href="/assinar?plano=time" data-flag="cta-texto" data-texto-testar="Testar 14 dias grátis">Começar agora</a>
+          <a class="botao" href="/assinar?plano=time" aria-describedby="plano-time" data-flag="cta-texto" data-texto-testar="Testar 14 dias grátis">Começar agora</a>
         </article>
 
         <article class="plano" data-posicao="superior">
           <p class="selo">Mais escolhido</p>
-          <h2>Empresa</h2>
+          <h2 id="plano-empresa">Empresa</h2>
           <p class="resumo">Para várias equipes com governança e suporte dedicado.</p>
           <p class="preco"><span class="moeda">R$</span> <span class="valor">95</span></p>
           <p class="periodo">por pessoa, por mês, cobrado anualmente</p>
@@ -73,7 +75,7 @@
             <li>Login único e permissões por área</li>
             <li>Gerente de conta e suporte dedicado</li>
           </ul>
-          <a class="botao" href="/assinar?plano=empresa">Falar com vendas</a>
+          <a class="botao" href="/assinar?plano=empresa" aria-describedby="plano-empresa">Falar com vendas</a>
         </article>
       </div>
     </main>

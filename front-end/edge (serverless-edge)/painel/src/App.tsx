@@ -25,6 +25,9 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
 
   return (
     <>
+      <a className="pular" href="#conteudo">
+        Pular para o conteúdo
+      </a>
       <header className="barra">
         <span className="barra__marca">Farol</span>
         <span className="barra__ambiente">
@@ -34,7 +37,7 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
           Sair
         </button>
       </header>
-      <main className="conteudo">
+      <main className="conteudo" id="conteudo" tabIndex={-1}>
         {erro && (
           <p className="aviso" role="alert">
             {erro}
