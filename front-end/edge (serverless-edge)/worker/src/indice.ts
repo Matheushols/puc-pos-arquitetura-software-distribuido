@@ -7,9 +7,14 @@ import type { ContextoApp } from './tipos'
 
 const app = new Hono<ContextoApp>()
 
+// Unlike the pages, the health check must surface a KV failure instead of hiding it.
 app.get('/saude', async (c) => {
-  const config = await lerConfiguracao(c.env.CONFIG)
-  return c.json({ status: 'ok', ambiente: c.env.AMBIENTE, versaoConfig: config.versao })
+  try {
+    const config = await lerConfiguracao(c.env.CONFIG)
+    return c.json({ status: 'ok', ambiente: c.env.AMBIENTE, versaoConfig: config.versao })
+  } catch {
+    return c.json({ status: 'degradado', ambiente: c.env.AMBIENTE }, 503)
+  }
 })
 
 app.get('/assinar', registrarAssinatura)

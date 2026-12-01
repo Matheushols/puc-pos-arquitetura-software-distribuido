@@ -6,6 +6,12 @@ export const CHAVE_CONFIG = 'config:flags'
 // seconds, long enough to spare a KV read on bursts of traffic.
 const VALIDADE_CACHE_MS = 5_000
 
+/**
+ * With no flags known, the page goes out exactly as published at the origin:
+ * default copy, default document, and conditional blocks removed.
+ */
+const CONFIG_VAZIA: ConfigFlags = { versao: 0, atualizadoEm: '', flags: {} }
+
 interface ConfigEmCache {
   config: ConfigFlags
   expiraEm: number
@@ -13,21 +19,35 @@ interface ConfigEmCache {
 
 let cache: ConfigEmCache | null = null
 
+function ehConfigValida(valor: unknown): valor is ConfigFlags {
+  if (typeof valor !== 'object' || valor === null) return false
+  const candidato = valor as Partial<ConfigFlags>
+  return typeof candidato.versao === 'number' && typeof candidato.flags === 'object' && candidato.flags !== null
+}
+
 export async function lerConfiguracao(kv: KVNamespace): Promise<ConfigFlags> {
   if (cache && cache.expiraEm > Date.now()) return cache.config
 
-  const config = await kv.get<ConfigFlags>(CHAVE_CONFIG, 'json')
-  if (!config) throw new Error(`chave ${CHAVE_CONFIG} ausente no KV`)
+  const config = await kv.get(CHAVE_CONFIG, 'json')
+  if (!ehConfigValida(config)) throw new Error(`chave ${CHAVE_CONFIG} ausente ou malformada no KV`)
 
   registrarEmCache(config)
   return config
 }
 
 /**
- * Accepts a document only if it is not older than the cached one, so a slow
- * KV replica can never roll the isolate back to a previous version.
+ * An experiment that takes the site down is worse than no experiment: any
+ * failure falls back to the last known configuration, or to none at all.
  */
+export async function lerConfiguracaoTolerante(kv: KVNamespace): Promise<ConfigFlags> {
+  try {
+    return await lerConfiguracao(kv)
+  } catch (erro) {
+    console.error('farol: falha ao ler configuracao, usando variante padrao', erro)
+    return cache?.config ?? CONFIG_VAZIA
+  }
+}
+
 export function registrarEmCache(config: ConfigFlags): void {
-  if (cache && cache.config.versao > config.versao) return
   cache = { config, expiraEm: Date.now() + VALIDADE_CACHE_MS }
 }

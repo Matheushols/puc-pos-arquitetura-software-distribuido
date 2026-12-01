@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 import { getCookie } from 'hono/cookie'
-import { lerConfiguracao } from './config'
+import { lerConfiguracaoTolerante } from './config'
 import { registrarConversoes, type RegistroVariante } from './metricas'
 import { sortearVariantes } from './sorteio'
 import type { ContextoApp } from './tipos'
@@ -21,7 +21,7 @@ export async function registrarAssinatura(c: Context<ContextoApp>): Promise<Resp
   const idVisitante = getCookie(c, COOKIE_VISITANTE)
   if (!idVisitante) return c.redirect('/obrigado', 302)
 
-  const config = await lerConfiguracao(c.env.CONFIG)
+  const config = await lerConfiguracaoTolerante(c.env.CONFIG)
   const atribuicoes = sortearVariantes(config, idVisitante)
   const registros: RegistroVariante[] = Object.entries(atribuicoes)
     .filter(([chave]) => config.flags[chave]?.ativa)

@@ -1,5 +1,5 @@
 import type { Context } from 'hono'
-import { lerConfiguracao } from './config'
+import { lerConfiguracaoTolerante } from './config'
 import { registrarExposicoes, type RegistroVariante } from './metricas'
 import { buscarNaOrigem } from './origem'
 import { reescreverPagina } from './reescrita'
@@ -56,7 +56,7 @@ function listarExposicoes(
 
 export async function servirPagina(c: Context<ContextoApp>): Promise<Response> {
   const visitante = identificarVisitante(c)
-  const config = await lerConfiguracao(c.env.CONFIG)
+  const config = await lerConfiguracaoTolerante(c.env.CONFIG)
   const url = new URL(c.req.url)
   const forcadas = lerVariantesForcadas(url.searchParams, config)
   const atribuicoes = { ...sortearVariantes(config, visitante.id), ...forcadas }
