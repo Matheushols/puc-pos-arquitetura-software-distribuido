@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { registrarAssinatura } from './assinatura'
 import { lerConfiguracao } from './config'
 import { buscarNaOrigem } from './origem'
 import { servirPagina } from './pagina'
@@ -10,6 +11,8 @@ app.get('/saude', async (c) => {
   const config = await lerConfiguracao(c.env.CONFIG)
   return c.json({ status: 'ok', ambiente: c.env.AMBIENTE, versaoConfig: config.versao })
 })
+
+app.get('/assinar', registrarAssinatura)
 
 app.get('*', servirPagina)
 

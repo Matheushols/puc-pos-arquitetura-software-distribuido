@@ -21,3 +21,18 @@ export async function registrarExposicoes(
   )
   await db.batch(registros.map(({ flag, variante }) => insercao.bind(flag, variante, visitante, pais, agora)))
 }
+
+export async function registrarConversoes(
+  db: D1Database,
+  visitante: string,
+  registros: RegistroVariante[],
+  plano: string | null,
+): Promise<void> {
+  if (registros.length === 0) return
+
+  const agora = Date.now()
+  const insercao = db.prepare(
+    'INSERT INTO conversao (flag, variante, visitante, plano, criado_em) VALUES (?, ?, ?, ?, ?)',
+  )
+  await db.batch(registros.map(({ flag, variante }) => insercao.bind(flag, variante, visitante, plano, agora)))
+}
