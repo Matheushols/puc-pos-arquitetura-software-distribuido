@@ -32,6 +32,12 @@ export function lerResultados(token: string) {
   return requisitar<{ resultados: LinhaResultado[] }>(token, '/resultados')
 }
 
+export function desligarEmEmergencia(token: string, chave: string) {
+  return requisitar<{ config: ConfigFlags }>(token, `/flags/${encodeURIComponent(chave)}/emergencia`, {
+    method: 'POST',
+  })
+}
+
 export function alterarFlag(token: string, chave: string, versao: number, alteracao: AlteracaoFlag) {
   return requisitar<{ config: ConfigFlags }>(token, `/flags/${encodeURIComponent(chave)}`, {
     method: 'PATCH',

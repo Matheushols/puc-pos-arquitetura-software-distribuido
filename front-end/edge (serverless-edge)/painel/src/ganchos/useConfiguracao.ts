@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { alterarFlag, ErroApi, lerFlags, lerResultados } from '../servicos/api'
+import { alterarFlag, desligarEmEmergencia, ErroApi, lerFlags, lerResultados } from '../servicos/api'
 import type { AlteracaoFlag, ConfigFlags, LinhaResultado } from '../servicos/tipos'
 
 export interface MarcaAlteracao {
@@ -65,5 +65,17 @@ export function useConfiguracao(token: string, aoRecusarToken: () => void) {
     [config, token, registrarSucesso, tratarFalha],
   )
 
-  return { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao, recarregar }
+  const desligar = useCallback(
+    async (chave: string) => {
+      try {
+        const resposta = await desligarEmEmergencia(token, chave)
+        registrarSucesso(chave, resposta.config)
+      } catch (falha) {
+        tratarFalha(falha)
+      }
+    },
+    [token, registrarSucesso, tratarFalha],
+  )
+
+  return { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao, desligar, recarregar }
 }

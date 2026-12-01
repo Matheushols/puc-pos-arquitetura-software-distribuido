@@ -1,3 +1,4 @@
+import { DesligamentoEmergencia } from '../componentes/DesligamentoEmergencia'
 import { LinhaFlag } from '../componentes/LinhaFlag'
 import type { MarcaAlteracao } from '../ganchos/useConfiguracao'
 import { somarExposicoes } from '../servicos/estado'
@@ -8,9 +9,12 @@ interface FlagsProps {
   resultados: LinhaResultado[]
   ultimaAlteracao: MarcaAlteracao | null
   aoAlterar: (chave: string, alteracao: AlteracaoFlag) => void
+  aoDesligar: (chave: string) => void
 }
 
-export function Flags({ config, resultados, ultimaAlteracao, aoAlterar }: FlagsProps) {
+export function Flags({ config, resultados, ultimaAlteracao, aoAlterar, aoDesligar }: FlagsProps) {
+  const flagsAtivas = Object.entries(config.flags).filter(([, flag]) => flag.ativa)
+
   return (
     <section aria-labelledby="titulo-flags">
       <h1 id="titulo-flags" className="titulo-pagina">
@@ -52,6 +56,8 @@ export function Flags({ config, resultados, ultimaAlteracao, aoAlterar }: FlagsP
         Versão {config.versao} da configuração. O identificador <code>farol_id</code> é aleatório e não se liga a
         nenhuma pessoa: nenhum dado pessoal é coletado.
       </p>
+
+      <DesligamentoEmergencia flagsAtivas={flagsAtivas} aoDesligar={aoDesligar} />
     </section>
   )
 }

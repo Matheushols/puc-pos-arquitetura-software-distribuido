@@ -15,7 +15,8 @@ interface PainelProps {
 }
 
 function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
-  const { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao, recarregar } = useConfiguracao(
+  const { ambiente, config, resultados, erro, ultimaAlteracao, aplicarAlteracao, desligar, recarregar } =
+    useConfiguracao(
     token,
     aoRecusarToken,
   )
@@ -46,6 +47,7 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
             resultados={resultados}
             aoAlterar={aplicarAlteracao}
             aoAtualizarResultados={recarregar}
+            aoDesligar={desligar}
           />
         ) : config ? (
           <Flags
@@ -53,6 +55,7 @@ function Painel({ token, aoSair, aoRecusarToken }: PainelProps) {
             resultados={resultados}
             ultimaAlteracao={ultimaAlteracao}
             aoAlterar={aplicarAlteracao}
+            aoDesligar={desligar}
           />
         ) : (
           <p className="nota">Carregando…</p>

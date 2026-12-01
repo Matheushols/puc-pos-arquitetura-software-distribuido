@@ -1,4 +1,5 @@
 import { ControlePercentual } from '../componentes/ControlePercentual'
+import { DesligamentoEmergencia } from '../componentes/DesligamentoEmergencia'
 import { SeloEstado } from '../componentes/SeloEstado'
 import { TabelaResultado } from '../componentes/TabelaResultado'
 import { classificarEstado, descreverTrafego } from '../servicos/estado'
@@ -10,9 +11,17 @@ interface ExperimentoProps {
   resultados: LinhaResultado[]
   aoAlterar: (chave: string, alteracao: AlteracaoFlag) => void
   aoAtualizarResultados: () => void
+  aoDesligar: (chave: string) => void
 }
 
-export function Experimento({ chave, flag, resultados, aoAlterar, aoAtualizarResultados }: ExperimentoProps) {
+export function Experimento({
+  chave,
+  flag,
+  resultados,
+  aoAlterar,
+  aoAtualizarResultados,
+  aoDesligar,
+}: ExperimentoProps) {
   return (
     <section aria-labelledby="titulo-experimento" className="experimento">
       <a href="#/" className="voltar">
@@ -56,6 +65,8 @@ export function Experimento({ chave, flag, resultados, aoAlterar, aoAtualizarRes
         flag={flag}
         aoSalvar={(percentual) => aoAlterar(chave, { percentual })}
       />
+
+      <DesligamentoEmergencia flagsAtivas={flag.ativa ? [[chave, flag]] : []} aoDesligar={aoDesligar} />
     </section>
   )
 }
