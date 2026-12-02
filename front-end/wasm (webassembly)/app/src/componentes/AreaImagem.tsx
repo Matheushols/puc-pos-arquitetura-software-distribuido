@@ -1,13 +1,15 @@
 import { useState, type Ref } from 'react';
+import { BarraProgresso } from './BarraProgresso';
 import styles from './AreaImagem.module.css';
 
 interface Propriedades {
   ref: Ref<HTMLCanvasElement>;
   temImagem: boolean;
+  processando: boolean;
   aoSoltarArquivo: (arquivo: File) => void;
 }
 
-export function AreaImagem({ ref, temImagem, aoSoltarArquivo }: Propriedades) {
+export function AreaImagem({ ref, temImagem, processando, aoSoltarArquivo }: Propriedades) {
   const [arrastando, setArrastando] = useState(false);
 
   function aoSoltar(evento: React.DragEvent) {
@@ -22,6 +24,7 @@ export function AreaImagem({ ref, temImagem, aoSoltarArquivo }: Propriedades) {
       className={styles.area}
       data-arrastando={arrastando || undefined}
       aria-label="Imagem"
+      aria-busy={processando}
       onDragOver={(evento) => {
         evento.preventDefault();
         setArrastando(true);
@@ -29,6 +32,7 @@ export function AreaImagem({ ref, temImagem, aoSoltarArquivo }: Propriedades) {
       onDragLeave={() => setArrastando(false)}
       onDrop={aoSoltar}
     >
+      <BarraProgresso ativa={processando} />
       <canvas ref={ref} className={styles.canvas} hidden={!temImagem} />
       {!temImagem && (
         <p className={styles.vazio}>
