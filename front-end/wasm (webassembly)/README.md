@@ -84,7 +84,7 @@ Apresentar esse resultado é mais valioso do que esconder: mostra que a escolha 
 | Operação | Custo por pixel | Expectativa | Por que está aqui |
 |---|---|---|---|
 | **Tons de cinza** | Uma multiplicação e uma soma | JavaScript ganha ou empata | É o contraexemplo. Mostra o custo da fronteira |
-| **Desfoque gaussiano** | Uma janela de vizinhança por pixel | WebAssembly ganha com folga | Convolução é o caso clássico: o trabalho cresce com o quadrado do raio |
+| **Desfoque gaussiano** | Uma janela de vizinhança por pixel | WebAssembly ganha com folga | Convolução é o caso clássico. Implementado de forma separável (uma passada horizontal e uma vertical), então o trabalho cresce linearmente com o raio: 2 × (2r + 1) leituras por pixel |
 | **Paleta dominante** | Várias passagens iterativas sobre todos os pixels | WebAssembly ganha muito | Agrupamento por k-médias, com dezenas de iterações sobre milhões de pontos |
 
 A terceira é a mais interessante de defender: ela não transforma a imagem, **extrai informação dela** — as cores dominantes. É o tipo de análise que normalmente se faria no servidor, e que aqui roda no dispositivo sem o arquivo sair dele.
@@ -159,7 +159,7 @@ O arquivo `.wasm` precisa ser baixado antes de qualquer coisa rodar. Esse peso e
 | Módulo | Rust, compilado para `wasm32-unknown-unknown` | Melhor ferramental da área, saída compacta, sem coletor de lixo embarcado |
 | Ponte | `wasm-bindgen` com `wasm-pack` | Gera o pacote e as amarrações de tipo automaticamente |
 | Interface | React 19 com Vite 8 | Base da série; a interface é a parte simples aqui |
-| Integração | `vite-plugin-wasm` | Carrega o módulo sem configuração manual de empacotamento |
+| Integração | `wasm-pack --target web`, sem plugin | O módulo gerado se instancia com `init()` e o Vite reconhece o `new URL('nucleo_bg.wasm', import.meta.url)`, inclusive dentro do Worker. O `vite-plugin-wasm` só seria necessário com `--target bundler`, e exigiria também tratar `await` no topo do módulo do Worker |
 | Worker | Web Worker nativo, com Comlink | Comlink some com o vaivém de mensagens e deixa a chamada parecer uma função comum |
 | Linguagem da interface | TypeScript | Mantida da série |
 | Medição de servidor | Express, apenas no aparato de medição | Produz a terceira coluna da comparação; não faz parte do produto |
@@ -186,7 +186,7 @@ A terceira coluna é a que transforma o trabalho de comparação de linguagens e
 
 - **O mesmo algoritmo nas duas implementações.** Nada de otimizar um lado e não o outro.
 - **Três tamanhos de imagem**: aproximadamente 1, 6 e 12 megapixels. É o que revela a curva, e não um ponto isolado.
-- **Cinco execuções por combinação**, descartando a primeira. A primeira paga aquecimento do compilador de JavaScript e da instanciação do módulo.
+- **Seis execuções por combinação**, descartando a primeira e ficando com cinco. A primeira paga o aquecimento do compilador de JavaScript e, no WebAssembly, a troca do código base (Liftoff) pelo otimizado (TurboFan); a instanciação do módulo acontece antes, uma vez só.
 - **Mediana, não média.** Uma coleta de lixo no meio de uma execução distorce a média.
 - **Registrar a máquina e o navegador.** Resultado sem contexto não é resultado.
 - **Registrar o tamanho do módulo** `.wasm` transferido, comprimido.
@@ -216,14 +216,14 @@ A leitura esperada, e que deve ser confirmada ou desmentida pelos números: na p
 | Módulo de operação | camelCase, verbo no infinitivo | `desfocar.ts`, `extrairPaleta.ts` |
 | Função e variável em TypeScript | Português, camelCase | `aplicarDesfoque`, `pixelsOriginais` |
 | Função e variável em Rust | Português, snake_case, como manda a linguagem | `aplicar_desfoque`, `pixels_originais` |
-| Função exportada para JavaScript | snake_case no Rust, convertida automaticamente | `aplicar_desfoque` vira `aplicarDesfoque` |
+| Função exportada para JavaScript | snake_case no Rust, camelCase no JavaScript via `js_name` | `aplicar_desfoque` vira `aplicarDesfoque` |
 | Tipo e interface | PascalCase, sem prefixo | `Operacao`, `ResultadoMedicao` |
 | Constante de módulo | SCREAMING_SNAKE_CASE | `TAMANHOS_DE_TESTE` |
 | Nome da pasta do módulo | `nucleo` | — |
 
 Duas regras que resolvem as dúvidas recorrentes:
 
-**Cada linguagem segue a convenção dela.** Rust usa snake_case porque é a norma da linguagem, e lutar contra isso gera aviso do compilador a cada linha. O `wasm-bindgen` faz a conversão para camelCase do lado do JavaScript automaticamente. Misturar estilos dentro de uma mesma linguagem é que seria erro.
+**Cada linguagem segue a convenção dela.** Rust usa snake_case porque é a norma da linguagem, e lutar contra isso gera aviso do compilador a cada linha. O `wasm-bindgen` não converte nomes sozinho: cada método exportado declara `#[wasm_bindgen(js_name = aplicarDesfoque)]`, e o lado do JavaScript recebe camelCase. Misturar estilos dentro de uma mesma linguagem é que seria erro.
 
 **O nome do arquivo diz a operação, não a implementação.** Existe `operacoes/desfocar.ts` e `nucleo/src/desfocar.rs`. O mesmo nome dos dois lados torna óbvio que são o mesmo algoritmo em duas linguagens, que é a premissa do experimento.
 
@@ -232,10 +232,10 @@ Duas regras que resolvem as dúvidas recorrentes:
 ## Estrutura de pastas
 
 ```
-lente/
+wasm (webassembly)/
 ├── nucleo/                          # módulo em Rust
 │   ├── src/
-│   │   ├── lib.rs                   # exportações e gestão de memória
+│   │   ├── lib.rs                   # exportações e gestão de memória (struct Imagem)
 │   │   ├── cinza.rs
 │   │   ├── desfocar.rs
 │   │   └── paleta.rs
@@ -249,21 +249,37 @@ lente/
 │   │   │   └── Medicao.tsx
 │   │   ├── componentes/
 │   │   │   ├── AreaImagem.tsx
-│   │   │   ├── ListaOperacoes.tsx
+│   │   │   ├── BarraProgresso.tsx
+│   │   │   ├── CampoNumero.tsx
 │   │   │   ├── ControlesOperacao.tsx
-│   │   │   ├── PainelResultado.tsx
+│   │   │   ├── CustoModulo.tsx      # tamanho do .wasm e quando ele se paga
 │   │   │   ├── GraficoComparacao.tsx
+│   │   │   ├── ListaOperacoes.tsx
+│   │   │   ├── MensagemErro.tsx
+│   │   │   ├── PainelResultado.tsx  # barra inferior com o último tempo
+│   │   │   ├── PaletaExtraida.tsx
 │   │   │   └── SeletorArquivo.tsx
 │   │   ├── operacoes/               # implementações em TypeScript
 │   │   │   ├── cinza.ts
 │   │   │   ├── desfocar.ts
-│   │   │   └── extrairPaleta.ts
+│   │   │   ├── extrairPaleta.ts
+│   │   │   ├── executar.ts          # despacha a operação; usado pelo worker e pelo servidor
+│   │   │   ├── montarPaleta.ts
+│   │   │   └── equivalencia.test.ts # compara os bytes das duas implementações
 │   │   ├── worker/
 │   │   │   ├── processador.ts       # roda as duas implementações
-│   │   │   └── ponte.ts             # alocação e visão sobre a memória
+│   │   │   ├── ponte.ts             # alocação e visão sobre a memória
+│   │   │   └── conexao.ts           # cria o worker e o cancelamento
 │   │   ├── medicao/
 │   │   │   ├── executor.ts          # repetições, descarte, mediana
-│   │   │   └── formato.ts
+│   │   │   ├── formato.ts
+│   │   │   ├── imagemTeste.ts       # imagem sintética determinística
+│   │   │   ├── modulo.ts            # tamanho do .wasm
+│   │   │   ├── servidor.ts          # terceira coluna, vista do cliente
+│   │   │   ├── contexto.ts          # máquina e navegador
+│   │   │   └── resultados.ts
+│   │   ├── arquivo/                 # leitura, limite de tamanho, exportação PNG
+│   │   ├── hooks/
 │   │   ├── estilos/
 │   │   │   ├── tokens.css
 │   │   │   └── global.css
@@ -272,7 +288,9 @@ lente/
 │
 ├── medicao/
 │   └── servidor/                    # aparato para a terceira coluna
-│       └── src/indice.ts
+│       └── src/
+│           ├── indice.ts
+│           └── aplicacao.ts
 │
 └── README.md
 ```
@@ -293,11 +311,12 @@ A escolha é um ambiente escuro e **rigorosamente neutro em cor**. Isso não é 
 | `--painel` | `#1C1C1C` | barras de ferramenta e painéis |
 | `--elevado` | `#262626` | controles e campos |
 | `--borda` | `#2E2E2E` | divisórias de um pixel |
+| `--contorno` | `#707070` | contorno de controles interativos, com 3:1 contra todas as superfícies |
 | `--texto` | `#EDEDED` | texto principal |
 | `--suave` | `#9A9A9A` | rótulos e secundário |
 | `--foco` | `#5B8DEF` | somente o anel de foco de teclado |
 
-Nenhum desses valores tem matiz. São cinzas verdadeiros, e o único azul da interface existe por exigência de acessibilidade, aparecendo apenas no foco de teclado.
+Nenhum desses valores tem matiz. São cinzas verdadeiros, e o único azul da interface existe por exigência de acessibilidade, aparecendo apenas no foco de teclado. O `--contorno` entrou na implementação pelo mesmo motivo: a `--borda` tem 1,25:1 contra o painel, suficiente para uma divisória decorativa, mas abaixo dos 3:1 exigidos para a borda de um campo ou botão.
 
 ### As cores da medição
 
@@ -310,6 +329,8 @@ Aqui a cor volta, porque carrega informação. São as três séries do gráfico
 | `--serie-servidor` | `#8A8A8A` | Servidor |
 
 As duas primeiras ecoam as cores com que cada tecnologia é identificada; a terceira é neutra de propósito, porque o servidor é o caminho que o projeto argumenta ser o antigo.
+
+Rodando o validador de paleta sobre o painel escuro, as três passam em contraste e em separação para daltonismo, e duas checagens falham por escolha: o amarelo é mais claro que a faixa recomendada e o cinza não tem croma. Por isso a identidade nunca depende só da cor: o gráfico tem legenda, o valor escrito na ponta de cada barra e a tabela com os mesmos números.
 
 ### Tipografia
 
@@ -497,6 +518,8 @@ Para a terceira coluna da medição:
 cd medicao/servidor && npm install && npm run dev
 ```
 
+O servidor escuta em `http://localhost:3002` (variável `PORTA`). Se mudar, aponte a aplicação para ele com `VITE_ENDERECO_SERVIDOR` em `app/.env` (veja `app/.env.example`). Sem o servidor no ar, a tela de medição roda só as duas colunas locais e avisa.
+
 Meça sempre sobre a build de produção, nunca sobre o servidor de desenvolvimento:
 
 ```bash
@@ -517,8 +540,8 @@ Roteiro para a defesa.
 
 **Que roda fora da thread principal**
 
-4. Aplique o desfoque numa imagem de doze megapixels e, enquanto processa, role a página e interaja com os controles. A interface responde.
-5. Para contraste, force a execução na thread principal e repita: a página congela.
+4. Aplique o desfoque numa imagem de doze megapixels e, enquanto processa, role a página e interaja com os controles. A interface responde, e o botão Cancelar interrompe a operação na hora.
+5. Para contraste, marque **Rodar na thread principal** e repita: a página congela. Medido com `requestAnimationFrame` no desfoque de 12 MP, a maior pausa entre quadros foi de 7 ms com o worker e de 1.694 ms sem ele.
 
 **O resultado que interessa**
 
