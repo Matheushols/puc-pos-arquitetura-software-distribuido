@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Imagem, initSync } from 'nucleo';
 import { converterEmCinza } from './cinza';
+import { desfocar } from './desfocar';
 
 const LARGURA = 64;
 const ALTURA = 48;
@@ -51,6 +52,13 @@ describe('equivalência entre TypeScript e WebAssembly', () => {
     const emTypeScript = gerarPixels();
     const emWebAssembly = executarNoModulo(gerarPixels(), (imagem) => imagem.aplicarCinza());
     converterEmCinza(emTypeScript);
+    expect(emWebAssembly).toEqual(emTypeScript);
+  });
+
+  it.each([1, 3, 8, 20])('desfoque de raio %i produz os mesmos bytes', (raio) => {
+    const emTypeScript = gerarPixels();
+    const emWebAssembly = executarNoModulo(gerarPixels(), (imagem) => imagem.aplicarDesfoque(raio));
+    desfocar(emTypeScript, LARGURA, ALTURA, raio);
     expect(emWebAssembly).toEqual(emTypeScript);
   });
 });

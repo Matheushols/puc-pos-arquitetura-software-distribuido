@@ -1,10 +1,15 @@
-export type Operacao = 'cinza';
+export type Operacao = 'cinza' | 'desfoque';
 
 export type Motor = 'typescript' | 'webassembly';
 
 export interface DescricaoOperacao {
   id: Operacao;
   nome: string;
+}
+
+export interface Parametros {
+  /** Blur radius in pixels. */
+  raio: number;
 }
 
 export type Pixels = Uint8ClampedArray<ArrayBuffer>;

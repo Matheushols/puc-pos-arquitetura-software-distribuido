@@ -12,7 +12,8 @@
  */
 import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
-import type { Motor, Operacao, ResultadoOperacao } from '../tipos';
+import { desfocar } from '../operacoes/desfocar';
+import type { Motor, Operacao, Parametros, ResultadoOperacao } from '../tipos';
 import { carregarModulo, ImagemNoModulo } from './ponte';
 
 let imagem: ImagemNoModulo | null = null;
@@ -33,12 +34,12 @@ const processador = {
     imagem = nova;
   },
 
-  aplicar(operacao: Operacao, motor: Motor): ResultadoOperacao {
+  aplicar(operacao: Operacao, motor: Motor, parametros: Parametros): ResultadoOperacao {
     const atual = exigirImagem();
     // The clock wraps the computation alone: no message passing, no copy.
     const inicio = performance.now();
-    if (motor === 'webassembly') executarNoModulo(operacao, atual);
-    else executarEmTypeScript(operacao, atual);
+    if (motor === 'webassembly') executarNoModulo(operacao, atual, parametros);
+    else executarEmTypeScript(operacao, atual, parametros);
     const tempoMs = performance.now() - inicio;
     // Linear memory cannot be transferred, so the result shown on screen is
     // one copy out of it, then moved to the main thread without cloning.
@@ -48,18 +49,24 @@ const processador = {
 };
 
 /** TypeScript works on a view over the same linear memory: no copy either. */
-function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo): void {
+function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): void {
   switch (operacao) {
     case 'cinza':
       converterEmCinza(alvo.pixels());
       return;
+    case 'desfoque':
+      desfocar(alvo.pixels(), alvo.largura, alvo.altura, parametros.raio);
+      return;
   }
 }
 
-function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo): void {
+function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): void {
   switch (operacao) {
     case 'cinza':
       alvo.aplicarCinza();
+      return;
+    case 'desfoque':
+      alvo.aplicarDesfoque(parametros.raio);
       return;
   }
 }

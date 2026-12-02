@@ -65,6 +65,11 @@ export class ImagemNoModulo {
     this.#imagem.aplicarCinza();
   }
 
+  /** Allocates a temporary buffer inside the module: views from before are stale. */
+  aplicarDesfoque(raio: number): void {
+    this.#imagem.aplicarDesfoque(raio);
+  }
+
   /** Returns the buffer to the module's allocator. */
   liberar(): void {
     this.#imagem.free();

@@ -21,6 +21,7 @@
 //! Pixels cross once per image, not once per operation.
 
 mod cinza;
+mod desfocar;
 
 use wasm_bindgen::prelude::*;
 
@@ -88,6 +89,19 @@ impl Imagem {
     #[wasm_bindgen(js_name = aplicarCinza)]
     pub fn aplicar_cinza(&mut self) {
         cinza::converter_em_cinza(&mut self.pixels);
+    }
+
+    /// Gaussian blur; may grow linear memory for its temporary buffer, so
+    /// JavaScript views must be rebuilt afterwards.
+    #[wasm_bindgen(js_name = aplicarDesfoque)]
+    pub fn aplicar_desfoque(&mut self, raio: u32) -> Result<(), JsError> {
+        desfocar::desfocar(
+            &mut self.pixels,
+            self.largura as usize,
+            self.altura as usize,
+            raio,
+        )
+        .map_err(|_| JsError::new("Memória insuficiente no módulo WebAssembly para o desfoque."))
     }
 }
 

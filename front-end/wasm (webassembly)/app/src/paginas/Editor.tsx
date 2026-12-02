@@ -7,7 +7,7 @@ import { PainelResultado } from '../componentes/PainelResultado';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
 import { lerImagem } from '../arquivo/lerImagem';
 import { useProcessador } from '../hooks/useProcessador';
-import type { Motor, Operacao, TemposPorMotor } from '../tipos';
+import type { Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
 import styles from './Editor.module.css';
 
 interface Dimensoes {
@@ -21,6 +21,7 @@ export function Editor() {
   const [operacao, setOperacao] = useState<Operacao>('cinza');
   const [processando, setProcessando] = useState(false);
   const [motor, setMotor] = useState<Motor>('webassembly');
+  const [parametros, setParametros] = useState<Parametros>({ raio: 8 });
   const [tempos, setTempos] = useState<TemposPorMotor>({});
   const conexao = useProcessador();
 
@@ -57,13 +58,18 @@ export function Editor() {
     setTempos({});
   }
 
+  function mudarParametros(novos: Parametros) {
+    setParametros(novos);
+    setTempos({});
+  }
+
   async function aplicar() {
     const processador = conexao.current?.processador;
     const contexto = canvas.current?.getContext('2d');
     if (!processador || !contexto || !dimensoes) return;
     setProcessando(true);
     try {
-      const resultado = await processador.aplicar(operacao, motor);
+      const resultado = await processador.aplicar(operacao, motor, parametros);
       setTempos((anteriores) => ({ ...anteriores, [motor]: resultado.tempoMs }));
       contexto.putImageData(new ImageData(resultado.pixels, dimensoes.largura, dimensoes.altura), 0, 0);
     } finally {
@@ -82,6 +88,9 @@ export function Editor() {
 
       <aside className={styles.lateral} aria-label="Parâmetros">
         <ControlesOperacao
+          operacao={operacao}
+          parametros={parametros}
+          aoMudarParametros={mudarParametros}
           motor={motor}
           aoMudarMotor={setMotor}
           podeAplicar={dimensoes !== null && !processando} aoAplicar={aplicar} />
