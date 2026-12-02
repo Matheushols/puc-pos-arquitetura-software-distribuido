@@ -1,0 +1,31 @@
+.editor {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 240px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  overflow-y: auto;
+  background: var(--painel);
+}
+
+.lateral:first-child {
+  border-right: 1px solid var(--borda);
+}
+
+.lateral:nth-child(3) {
+  border-left: 1px solid var(--borda);
+}
+
+.rodape {
+  grid-column: 1 / -1;
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--painel);
+  border-top: 1px solid var(--borda);
+  color: var(--suave);
+}

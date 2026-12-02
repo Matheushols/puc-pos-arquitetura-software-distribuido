@@ -1,0 +1,25 @@
+.aplicacao {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  height: 44px;
+  padding: 0 var(--espaco-4);
+  background: var(--painel);
+  border-bottom: 1px solid var(--borda);
+}
+
+.marca {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.conteudo {
+  min-height: 0;
+}

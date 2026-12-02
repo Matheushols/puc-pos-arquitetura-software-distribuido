@@ -1,0 +1,17 @@
+.botao {
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--elevado);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--suave);
+}
+
+.botao:disabled {
+  color: var(--suave);
+  cursor: not-allowed;
+}
