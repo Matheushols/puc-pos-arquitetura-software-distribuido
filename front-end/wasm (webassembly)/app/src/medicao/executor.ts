@@ -9,6 +9,7 @@
  * - The clock lives inside the worker and wraps processing only.
  */
 import type { Remote } from 'comlink';
+import { aguardarOuCancelar } from '../worker/conexao';
 import type { Processador } from '../worker/processador';
 import type { Amostra, Caminho, CasoMedicao, ResultadoMedicao, TamanhoTeste } from './tipos';
 
@@ -74,15 +75,14 @@ export async function executarBateria({ processador, caminhos, aoProgredir, aoMe
   for (const tamanho of TAMANHOS_DE_TESTE) {
     sinal.throwIfAborted();
     aoProgredir({ concluidas, total, descricao: `Gerando imagem de ${tamanho.rotulo}` });
-    await processador.prepararImagemTeste(tamanho.largura, tamanho.altura);
+    await aguardarOuCancelar(processador.prepararImagemTeste(tamanho.largura, tamanho.altura), sinal);
 
     for (const caso of CASOS_DE_TESTE) {
       for (const caminho of caminhos) {
         aoProgredir({ concluidas, total, descricao: `${caso.rotulo} · ${tamanho.rotulo} · ${caminho}` });
         const amostras: Amostra[] = [];
         for (let execucao = 0; execucao < EXECUCOES_DESCARTADAS + EXECUCOES_MEDIDAS; execucao++) {
-          sinal.throwIfAborted();
-          amostras.push(await processador.amostrar(caso.operacao, caminho, caso.parametros));
+          amostras.push(await aguardarOuCancelar(processador.amostrar(caso.operacao, caminho, caso.parametros), sinal));
         }
         aoMedir(resumirAmostras(caso, tamanho, caminho, amostras));
         concluidas++;

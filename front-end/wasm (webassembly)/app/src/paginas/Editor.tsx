@@ -8,6 +8,7 @@ import { PaletaExtraida } from '../componentes/PaletaExtraida';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
 import { lerImagem } from '../arquivo/lerImagem';
 import { useProcessador } from '../hooks/useProcessador';
+import { aguardarOuCancelar, OperacaoCancelada } from '../worker/conexao';
 import type { CorDominante, Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
 import styles from './Editor.module.css';
 
@@ -25,7 +26,8 @@ export function Editor() {
   const [parametros, setParametros] = useState<Parametros>({ raio: 8, cores: 8 });
   const [paleta, setPaleta] = useState<CorDominante[] | null>(null);
   const [tempos, setTempos] = useState<TemposPorMotor>({});
-  const conexao = useProcessador();
+  const { conexao, reiniciar } = useProcessador();
+  const cancelamento = useRef<AbortController | null>(null);
 
   async function abrir(arquivo: File) {
     const bitmap = await lerImagem(arquivo);
@@ -70,9 +72,11 @@ export function Editor() {
     const processador = conexao.current?.processador;
     const contexto = canvas.current?.getContext('2d');
     if (!processador || !contexto || !dimensoes) return;
+    const controle = new AbortController();
+    cancelamento.current = controle;
     setProcessando(true);
     try {
-      const resultado = await processador.aplicar(operacao, motor, parametros);
+      const resultado = await aguardarOuCancelar(processador.aplicar(operacao, motor, parametros), controle.signal);
       setTempos((anteriores) => ({ ...anteriores, [motor]: resultado.tempoMs }));
       if (resultado.paleta) setPaleta(resultado.paleta);
       if (resultado.pixels) {
@@ -80,9 +84,23 @@ export function Editor() {
         // The colours on screen changed, so an earlier palette no longer describes them.
         setPaleta(null);
       }
+    } catch (falha) {
+      if (!(falha instanceof OperacaoCancelada)) throw falha;
     } finally {
+      cancelamento.current = null;
       setProcessando(false);
     }
+  }
+
+  /**
+   * Terminates the worker mid-computation and starts a fresh one. The canvas
+   * still shows the image from before the operation, so it is sent again.
+   */
+  async function cancelar() {
+    if (!dimensoes) return;
+    cancelamento.current?.abort();
+    reiniciar();
+    await enviarParaProcessador(dimensoes);
   }
 
   return (
@@ -101,8 +119,10 @@ export function Editor() {
           aoMudarParametros={mudarParametros}
           motor={motor}
           aoMudarMotor={setMotor}
-          podeAplicar={dimensoes !== null && !processando}
+          podeAplicar={dimensoes !== null}
+          processando={processando}
           aoAplicar={aplicar}
+          aoCancelar={cancelar}
         />
         {paleta && <PaletaExtraida cores={paleta} />}
       </aside>

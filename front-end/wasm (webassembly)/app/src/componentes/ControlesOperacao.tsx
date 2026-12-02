@@ -15,7 +15,9 @@ interface Propriedades {
   motor: Motor;
   aoMudarMotor: (motor: Motor) => void;
   podeAplicar: boolean;
+  processando: boolean;
   aoAplicar: () => void;
+  aoCancelar: () => void;
 }
 
 export function ControlesOperacao({
@@ -25,7 +27,9 @@ export function ControlesOperacao({
   motor,
   aoMudarMotor,
   podeAplicar,
+  processando,
   aoAplicar,
+  aoCancelar,
 }: Propriedades) {
   return (
     <div className={styles.controles}>
@@ -77,9 +81,15 @@ export function ControlesOperacao({
         ))}
       </fieldset>
 
-      <button type="button" className={styles.aplicar} onClick={aoAplicar} disabled={!podeAplicar}>
-        Aplicar
-      </button>
+      {processando ? (
+        <button type="button" className={styles.cancelar} onClick={aoCancelar}>
+          Cancelar
+        </button>
+      ) : (
+        <button type="button" className={styles.aplicar} onClick={aoAplicar} disabled={!podeAplicar}>
+          Aplicar
+        </button>
+      )}
     </div>
   );
 }

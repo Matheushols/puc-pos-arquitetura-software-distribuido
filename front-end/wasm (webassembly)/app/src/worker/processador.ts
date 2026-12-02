@@ -24,6 +24,9 @@ import { carregarModulo, enderecoModulo, ImagemNoModulo } from './ponte';
 
 let imagem: ImagemNoModulo | null = null;
 
+/** Loads run one after another, and operations wait for the latest one. */
+let carregamentoPendente: Promise<void> = Promise.resolve();
+
 /** The battery's synthetic image, kept apart from the one being edited. */
 interface ImagemDeTeste {
   original: Uint8ClampedArray<ArrayBuffer>;
@@ -46,16 +49,23 @@ function exigirImagem(): ImagemNoModulo {
 
 const processador = {
   /** Places the transferred pixels in linear memory: the one crossing per image. */
-  async carregar(pixels: Uint8ClampedArray, largura: number, altura: number): Promise<void> {
-    await carregarModulo();
-    imagem?.liberar();
-    imagem = null;
-    const nova = new ImagemNoModulo(largura, altura);
-    nova.escrever(pixels);
-    imagem = nova;
+  carregar(pixels: Uint8ClampedArray, largura: number, altura: number): Promise<void> {
+    carregamentoPendente = carregamentoPendente
+      .catch(() => undefined)
+      .then(async () => {
+        await carregarModulo();
+        imagem?.liberar();
+        imagem = null;
+        const nova = new ImagemNoModulo(largura, altura);
+        nova.escrever(pixels);
+        imagem = nova;
+      });
+    return carregamentoPendente;
   },
 
-  aplicar(operacao: Operacao, motor: Motor, parametros: Parametros): ResultadoOperacao {
+  async aplicar(operacao: Operacao, motor: Motor, parametros: Parametros): Promise<ResultadoOperacao> {
+    // Right after a cancel the fresh worker may still be loading the image.
+    await carregamentoPendente;
     const atual = exigirImagem();
     // The clock wraps the computation alone: no message passing, no copy.
     const inicio = performance.now();

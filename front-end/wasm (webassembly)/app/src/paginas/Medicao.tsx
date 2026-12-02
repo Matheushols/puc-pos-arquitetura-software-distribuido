@@ -33,7 +33,7 @@ const CAMINHOS_COM_SERVIDOR: readonly Caminho[] = [...CAMINHOS_LOCAIS, 'servidor
 type EstadoServidor = 'verificando' | 'disponivel' | 'indisponivel';
 
 export function Medicao() {
-  const conexao = useProcessador();
+  const { conexao, reiniciar } = useProcessador();
   const [resultados, setResultados] = useState<TabelaResultados>(new Map());
   const [progresso, setProgresso] = useState<Progresso | null>(null);
   const [executando, setExecutando] = useState(false);
@@ -99,8 +99,10 @@ export function Medicao() {
     }
   }
 
+  /** A sample can take seconds; terminating the worker stops it at once. */
   function cancelar() {
     cancelamento.current?.abort();
+    reiniciar();
     setProgresso((atual) => (atual ? { ...atual, descricao: 'Cancelada' } : atual));
   }
 
