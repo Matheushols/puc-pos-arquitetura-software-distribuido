@@ -14,11 +14,28 @@ import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
 import { desfocar } from '../operacoes/desfocar';
 import { extrairPaleta } from '../operacoes/extrairPaleta';
+import { gerarImagemTeste } from '../medicao/imagemTeste';
+import type { Amostra, Caminho } from '../medicao/tipos';
 import { montarPaleta } from '../operacoes/montarPaleta';
 import type { Motor, Operacao, Parametros, ResultadoOperacao } from '../tipos';
 import { carregarModulo, ImagemNoModulo } from './ponte';
 
 let imagem: ImagemNoModulo | null = null;
+
+/** The battery's synthetic image, kept apart from the one being edited. */
+interface ImagemDeTeste {
+  original: Uint8ClampedArray;
+  /** Scratch copy reset before each TypeScript run; also receives results read back from the module. */
+  trabalho: Uint8ClampedArray;
+  noModulo: ImagemNoModulo;
+}
+
+let teste: ImagemDeTeste | null = null;
+
+function exigirTeste(): ImagemDeTeste {
+  if (!teste) throw new Error('Nenhuma imagem de teste preparada.');
+  return teste;
+}
 
 function exigirImagem(): ImagemNoModulo {
   if (!imagem) throw new Error('Nenhuma imagem carregada no processador.');
@@ -43,7 +60,7 @@ const processador = {
     const paletaBruta =
       motor === 'webassembly'
         ? executarNoModulo(operacao, atual, parametros)
-        : executarEmTypeScript(operacao, atual, parametros);
+        : executarEmTypeScript(operacao, atual.pixels(), atual.largura, atual.altura, parametros);
     const tempoMs = performance.now() - inicio;
 
     // The palette leaves the image untouched: no pixels need to go back.
@@ -54,22 +71,66 @@ const processador = {
     const pixels = atual.pixels().slice();
     return transfer({ tempoMs, pixels }, [pixels.buffer]);
   },
+
+  async prepararImagemTeste(largura: number, altura: number): Promise<void> {
+    await carregarModulo();
+    teste?.noModulo.liberar();
+    teste = null;
+    const original = gerarImagemTeste(largura, altura);
+    teste = { original, trabalho: new Uint8ClampedArray(original.length), noModulo: new ImagemNoModulo(largura, altura) };
+  },
+
+  /**
+   * One timed run of the battery.
+   *
+   * TypeScript works on a plain array: there is no boundary to cross. The
+   * WebAssembly run includes the crossing a single operation really pays:
+   * writing the pixels into linear memory and, when the operation changes
+   * them, reading them back out. Resetting the TypeScript input is not timed.
+   */
+  amostrar(operacao: Operacao, caminho: Caminho, parametros: Parametros): Amostra {
+    const { original, trabalho, noModulo } = exigirTeste();
+    if (caminho === 'typescript') {
+      trabalho.set(original);
+      const inicio = performance.now();
+      executarEmTypeScript(operacao, trabalho, noModulo.largura, noModulo.altura, parametros);
+      const calculoMs = performance.now() - inicio;
+      return { totalMs: calculoMs, calculoMs, travessiaMs: 0 };
+    }
+
+    const inicio = performance.now();
+    noModulo.escrever(original);
+    const aposEntrada = performance.now();
+    const paleta = executarNoModulo(operacao, noModulo, parametros);
+    const aposCalculo = performance.now();
+    if (!paleta) trabalho.set(noModulo.pixels());
+    const fim = performance.now();
+    const calculoMs = aposCalculo - aposEntrada;
+    return { totalMs: fim - inicio, calculoMs, travessiaMs: fim - inicio - calculoMs };
+  },
 };
 
 /**
- * TypeScript works on a view over the same linear memory: no copy either.
- * Returns the raw palette when the operation extracts one.
+ * In the editor the pixels are a view over the module's linear memory, so
+ * TypeScript needs no copy either. Returns the raw palette when the
+ * operation extracts one.
  */
-function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): Uint32Array | null {
+function executarEmTypeScript(
+  operacao: Operacao,
+  pixels: Uint8ClampedArray,
+  largura: number,
+  altura: number,
+  parametros: Parametros,
+): Uint32Array | null {
   switch (operacao) {
     case 'cinza':
-      converterEmCinza(alvo.pixels());
+      converterEmCinza(pixels);
       return null;
     case 'desfoque':
-      desfocar(alvo.pixels(), alvo.largura, alvo.altura, parametros.raio);
+      desfocar(pixels, largura, altura, parametros.raio);
       return null;
     case 'paleta':
-      return extrairPaleta(alvo.pixels(), parametros.cores);
+      return extrairPaleta(pixels, parametros.cores);
   }
 }
 
