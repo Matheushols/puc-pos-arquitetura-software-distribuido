@@ -1,0 +1,127 @@
+.medicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  height: 100%;
+  padding: var(--espaco-5) var(--espaco-6);
+  overflow-y: auto;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espaco-5);
+}
+
+.introducao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  max-width: 72ch;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.texto,
+.contexto {
+  margin: 0;
+  color: var(--suave);
+}
+
+.rotulo {
+  color: var(--texto);
+  font-weight: 500;
+}
+
+.acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.primario,
+.secundario {
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primario {
+  background: var(--texto);
+  color: var(--grafite);
+  border: 0;
+  font-weight: 600;
+}
+
+.secundario {
+  background: var(--elevado);
+  border: 1px solid var(--borda);
+}
+
+.secundario:disabled {
+  color: var(--suave);
+  cursor: not-allowed;
+}
+
+.progresso {
+  min-height: 1.45em;
+  margin: 0;
+  color: var(--suave);
+}
+
+.erro {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--elevado);
+  border-left: 2px solid var(--texto);
+}
+
+.tabelaRolavel {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabela thead th {
+  color: var(--suave);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+.tabela tbody th {
+  font-weight: 500;
+}
+
+.tabela .numero {
+  text-align: right;
+}
+
+.subtitulo {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* WebAssembly losing is the result the project most wants to show. */
+.tabela td[data-perdeu] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

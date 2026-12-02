@@ -23,3 +23,31 @@
 .conteudo {
   min-height: 0;
 }
+
+.navegacao {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navegacao a {
+  display: block;
+  padding: 6px var(--espaco-3);
+  color: var(--suave);
+  text-decoration: none;
+  border-left: 1px solid var(--borda);
+}
+
+.navegacao li:first-child a {
+  border-left: 0;
+}
+
+.navegacao a:hover {
+  color: var(--texto);
+}
+
+.navegacao a[aria-current='page'] {
+  color: var(--texto);
+  font-weight: 500;
+}
