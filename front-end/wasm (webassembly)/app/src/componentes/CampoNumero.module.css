@@ -1,0 +1,17 @@
+.campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  color: var(--suave);
+}
+
+.campo input {
+  width: 72px;
+  padding: 4px var(--espaco-2);
+  background: var(--elevado);
+  color: var(--texto);
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio);
+  text-align: right;
+}

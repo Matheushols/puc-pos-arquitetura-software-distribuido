@@ -56,35 +56,6 @@
   accent-color: var(--texto);
 }
 
-.campo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-3);
-}
-
-.campo .rotulo {
-  margin: 0;
-}
-
-.campo input {
-  width: 72px;
-  padding: 4px var(--espaco-2);
-  background: var(--elevado);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  text-align: right;
-}
-
-.cancelar {
-  padding: var(--espaco-2) var(--espaco-3);
-  background: var(--elevado);
-  border: 1px solid var(--suave);
-  border-radius: var(--raio);
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .grupo:disabled {
   opacity: 0.5;
 }

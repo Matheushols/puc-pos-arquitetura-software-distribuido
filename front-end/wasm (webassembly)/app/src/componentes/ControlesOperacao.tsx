@@ -1,6 +1,7 @@
 import { RAIO_MAXIMO } from '../operacoes/desfocar';
 import { CORES_MAXIMAS } from '../operacoes/extrairPaleta';
 import type { Motor, Operacao, Parametros } from '../tipos';
+import { CampoNumero } from './CampoNumero';
 import styles from './ControlesOperacao.module.css';
 
 const MOTORES: readonly { id: Motor; nome: string }[] = [
@@ -40,33 +41,23 @@ export function ControlesOperacao({
       <h2 className={styles.titulo}>Parâmetros</h2>
 
       {operacao === 'desfoque' && (
-        <label className={styles.campo}>
-          <span className={styles.rotulo}>Raio</span>
-          <input
-            type="number"
-            min={1}
-            max={RAIO_MAXIMO}
-            value={parametros.raio}
-            onChange={(evento) =>
-              aoMudarParametros({ ...parametros, raio: limitar(evento.target.valueAsNumber, 1, RAIO_MAXIMO) })
-            }
-          />
-        </label>
+        <CampoNumero
+          rotulo="Raio"
+          valor={parametros.raio}
+          minimo={1}
+          maximo={RAIO_MAXIMO}
+          aoMudar={(raio) => aoMudarParametros({ ...parametros, raio })}
+        />
       )}
 
       {operacao === 'paleta' && (
-        <label className={styles.campo}>
-          <span className={styles.rotulo}>Cores</span>
-          <input
-            type="number"
-            min={2}
-            max={CORES_MAXIMAS}
-            value={parametros.cores}
-            onChange={(evento) =>
-              aoMudarParametros({ ...parametros, cores: limitar(evento.target.valueAsNumber, 2, CORES_MAXIMAS) })
-            }
-          />
-        </label>
+        <CampoNumero
+          rotulo="Cores"
+          valor={parametros.cores}
+          minimo={2}
+          maximo={CORES_MAXIMAS}
+          aoMudar={(cores) => aoMudarParametros({ ...parametros, cores })}
+        />
       )}
 
       <fieldset className={styles.grupo} disabled={naThreadPrincipal}>
@@ -100,20 +91,16 @@ export function ControlesOperacao({
         </p>
       )}
 
-      {processando ? (
-        <button type="button" className={styles.cancelar} onClick={aoCancelar}>
-          Cancelar
-        </button>
-      ) : (
-        <button type="button" className={styles.aplicar} onClick={aoAplicar} disabled={!podeAplicar}>
-          Aplicar
-        </button>
-      )}
+      {/* One element whose role flips, so keyboard focus survives the switch
+          between Aplicar and Cancelar instead of falling back to the page. */}
+      <button
+        type="button"
+        className={processando ? styles.cancelar : styles.aplicar}
+        onClick={processando ? aoCancelar : aoAplicar}
+        disabled={processando ? naThreadPrincipal : !podeAplicar}
+      >
+        {processando ? 'Cancelar' : 'Aplicar'}
+      </button>
     </div>
   );
-}
-
-function limitar(valor: number, minimo: number, maximo: number): number {
-  if (Number.isNaN(valor)) return minimo;
-  return Math.min(Math.max(Math.round(valor), minimo), maximo);
 }

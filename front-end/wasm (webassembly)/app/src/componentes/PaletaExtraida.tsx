@@ -16,10 +16,10 @@ export function PaletaExtraida({ cores }: Propriedades) {
         Cores dominantes
       </h2>
       <ol className={styles.lista}>
-        {cores.map((cor) => {
+        {cores.map((cor, posicao) => {
           const hexadecimal = formatarHexadecimal(cor);
           return (
-            <li key={hexadecimal} className={styles.cor}>
+            <li key={posicao} className={styles.cor}>
               <span className={styles.amostra} style={{ background: hexadecimal }} aria-hidden="true" />
               <span className={styles.codigo}>{hexadecimal}</span>
               <span className={styles.proporcao}>{formatarProporcao(cor.proporcao)}</span>

@@ -9,6 +9,9 @@
   --painel: #1c1c1c;
   --elevado: #262626;
   --borda: #2e2e2e;
+  /* Outline of interactive controls: 3:1 against every surface, unlike the
+     one-pixel dividers, which are decoration and may stay faint. */
+  --contorno: #707070;
   --texto: #ededed;
   --suave: #9a9a9a;
   --foco: #5b8def;

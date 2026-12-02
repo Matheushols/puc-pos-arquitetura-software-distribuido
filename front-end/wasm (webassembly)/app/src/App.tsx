@@ -14,6 +14,10 @@ export function App() {
   const [pagina, setPagina] = useState<Pagina>(lerPagina);
 
   useEffect(() => {
+    document.title = pagina === 'editor' ? 'Editor · Lente' : 'Medição · Lente';
+  }, [pagina]);
+
+  useEffect(() => {
     const aoMudar = () => setPagina(lerPagina());
     window.addEventListener('hashchange', aoMudar);
     return () => window.removeEventListener('hashchange', aoMudar);
@@ -21,6 +25,10 @@ export function App() {
 
   return (
     <div className={styles.aplicacao}>
+      {/* The hash drives routing, so the skip link moves focus by hand. */}
+      <a className={styles.pular} href="#conteudo" onClick={pularParaConteudo}>
+        Pular para o conteúdo
+      </a>
       <header className={styles.cabecalho}>
         <span className={styles.marca}>Lente</span>
         <nav aria-label="Páginas">
@@ -38,7 +46,14 @@ export function App() {
           </ul>
         </nav>
       </header>
-      <main className={styles.conteudo}>{pagina === 'editor' ? <Editor /> : <Medicao />}</main>
+      <main id="conteudo" className={styles.conteudo} tabIndex={-1}>
+        {pagina === 'editor' ? <Editor /> : <Medicao />}
+      </main>
     </div>
   );
+}
+
+function pularParaConteudo(evento: React.MouseEvent) {
+  evento.preventDefault();
+  document.getElementById('conteudo')?.focus();
 }

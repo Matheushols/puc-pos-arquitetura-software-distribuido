@@ -14,11 +14,11 @@
   background: var(--painel);
 }
 
-.lateral:first-child {
+.esquerda {
   border-right: 1px solid var(--borda);
 }
 
-.lateral:nth-child(3) {
+.direita {
   border-left: 1px solid var(--borda);
 }
 
@@ -35,7 +35,7 @@
   margin-top: calc(-1 * var(--espaco-2));
   padding: var(--espaco-2) var(--espaco-3);
   background: none;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--contorno);
   border-radius: var(--raio);
   cursor: pointer;
 }

@@ -61,7 +61,7 @@
 
 .secundario {
   background: var(--elevado);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--contorno);
 }
 
 .secundario:disabled {

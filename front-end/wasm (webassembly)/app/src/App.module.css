@@ -51,3 +51,23 @@
   color: var(--texto);
   font-weight: 500;
 }
+
+.pular {
+  position: absolute;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  z-index: 10;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--texto);
+  color: var(--grafite);
+  border-radius: var(--raio);
+  transform: translateY(-200%);
+}
+
+.pular:focus-visible {
+  transform: none;
+}
+
+.conteudo:focus {
+  outline: none;
+}

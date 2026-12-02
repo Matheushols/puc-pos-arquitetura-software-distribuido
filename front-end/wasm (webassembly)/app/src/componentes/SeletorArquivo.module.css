@@ -2,7 +2,7 @@
   width: 100%;
   padding: var(--espaco-2) var(--espaco-3);
   background: var(--elevado);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--contorno);
   border-radius: var(--raio);
   cursor: pointer;
 }

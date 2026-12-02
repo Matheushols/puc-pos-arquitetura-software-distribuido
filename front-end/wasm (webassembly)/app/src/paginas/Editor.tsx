@@ -15,6 +15,7 @@ import { executarEmTypeScript } from '../operacoes/executar';
 import { montarPaleta } from '../operacoes/montarPaleta';
 import { aguardarOuCancelar, OperacaoCancelada } from '../worker/conexao';
 import type { CorDominante, Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
+import { formatarDimensoes } from '../medicao/formato';
 import styles from './Editor.module.css';
 
 interface Dimensoes {
@@ -198,7 +199,7 @@ export function Editor() {
 
   return (
     <div className={styles.editor}>
-      <aside className={styles.lateral} aria-label="Arquivo e operações">
+      <aside className={`${styles.lateral} ${styles.esquerda}`} aria-label="Arquivo e operações">
         <SeletorArquivo aoEscolher={abrir} desabilitado={processando} />
         <button
           type="button"
@@ -211,11 +212,18 @@ export function Editor() {
         <ListaOperacoes selecionada={operacao} aoSelecionar={selecionarOperacao} />
       </aside>
 
-      <AreaImagem ref={canvas} temImagem={dimensoes !== null} processando={processando} aoSoltarArquivo={abrir}>
+      <h1 className="somente-leitor-tela">Editor</h1>
+      <AreaImagem
+        ref={canvas}
+        temImagem={dimensoes !== null}
+        descricao={dimensoes ? `${nomeArquivo}, ${formatarDimensoes(dimensoes.largura, dimensoes.altura)} pixels` : ''}
+        processando={processando}
+        aoSoltarArquivo={abrir}
+      >
         {erro && <MensagemErro mensagem={erro} aoFechar={() => setErro(null)} />}
       </AreaImagem>
 
-      <aside className={styles.lateral} aria-label="Parâmetros">
+      <aside className={`${styles.lateral} ${styles.direita}`} aria-label="Parâmetros">
         <ControlesOperacao
           operacao={operacao}
           parametros={parametros}

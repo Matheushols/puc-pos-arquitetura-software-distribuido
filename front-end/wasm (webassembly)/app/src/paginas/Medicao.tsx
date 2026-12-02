@@ -144,15 +144,14 @@ export function Medicao() {
           </label>
         </div>
         <div className={styles.acoes}>
-          {executando ? (
-            <button type="button" className={styles.secundario} onClick={cancelar}>
-              Cancelar
-            </button>
-          ) : (
-            <button type="button" className={styles.primario} onClick={executar}>
-              Executar bateria
-            </button>
-          )}
+          {/* One element, so focus stays on it when the run starts or ends. */}
+          <button
+            type="button"
+            className={executando ? styles.secundario : styles.primario}
+            onClick={executando ? cancelar : executar}
+          >
+            {executando ? 'Cancelar' : 'Executar bateria'}
+          </button>
           <button
             type="button"
             className={styles.secundario}
