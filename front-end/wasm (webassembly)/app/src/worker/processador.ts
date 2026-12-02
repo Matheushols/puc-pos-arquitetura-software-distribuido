@@ -15,11 +15,12 @@ import { converterEmCinza } from '../operacoes/cinza';
 import { desfocar } from '../operacoes/desfocar';
 import { extrairPaleta } from '../operacoes/extrairPaleta';
 import { gerarImagemTeste } from '../medicao/imagemTeste';
+import { medirModulo, type TamanhoModulo } from '../medicao/modulo';
 import { amostrarServidor } from '../medicao/servidor';
 import type { Amostra, Caminho } from '../medicao/tipos';
 import { montarPaleta } from '../operacoes/montarPaleta';
 import type { Motor, Operacao, Parametros, ResultadoOperacao } from '../tipos';
-import { carregarModulo, ImagemNoModulo } from './ponte';
+import { carregarModulo, enderecoModulo, ImagemNoModulo } from './ponte';
 
 let imagem: ImagemNoModulo | null = null;
 
@@ -71,6 +72,12 @@ const processador = {
     // one copy out of it, then moved to the main thread without cloning.
     const pixels = atual.pixels().slice();
     return transfer({ tempoMs, pixels }, [pixels.buffer]);
+  },
+
+  /** Size of the .wasm this worker downloaded: raw, gzip and actually transferred. */
+  async medirModulo(): Promise<TamanhoModulo> {
+    await carregarModulo();
+    return medirModulo(enderecoModulo);
   },
 
   async prepararImagemTeste(largura: number, altura: number): Promise<void> {

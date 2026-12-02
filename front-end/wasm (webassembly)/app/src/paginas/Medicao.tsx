@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CustoModulo } from '../componentes/CustoModulo';
 import { GraficoComparacao } from '../componentes/GraficoComparacao';
 import { useProcessador } from '../hooks/useProcessador';
 import { descreverContexto, lerContexto } from '../medicao/contexto';
@@ -15,11 +16,13 @@ import {
   buscarResultado,
   calcularGanho,
   descreverResultado,
+  formatarModuloMarkdown,
   formatarTabelaMarkdown,
   registrarResultado,
   ROTULOS_CAMINHO,
   type TabelaResultados,
 } from '../medicao/resultados';
+import type { TamanhoModulo } from '../medicao/modulo';
 import { ENDERECO_SERVIDOR, verificarServidor } from '../medicao/servidor';
 import type { Caminho } from '../medicao/tipos';
 import styles from './Medicao.module.css';
@@ -51,6 +54,21 @@ export function Medicao() {
       ativo = false;
     };
   }, []);
+
+  const [tamanhoModulo, setTamanhoModulo] = useState<TamanhoModulo | null>(null);
+
+  useEffect(() => {
+    let ativo = true;
+    conexao.current?.processador
+      .medirModulo()
+      .then((tamanho) => {
+        if (ativo) setTamanhoModulo(tamanho);
+      })
+      .catch((falha: unknown) => console.error('Falha ao medir o módulo', falha));
+    return () => {
+      ativo = false;
+    };
+  }, [conexao]);
 
   const servidorNaBateria = incluirServidor && estadoServidor === 'disponivel';
 
@@ -87,7 +105,9 @@ export function Medicao() {
   }
 
   async function copiarMarkdown() {
-    const texto = `${formatarTabelaMarkdown(resultados, caminhosMedidos)}\n\n${descreverContexto(contexto)}`;
+    const partes = [formatarTabelaMarkdown(resultados, caminhosMedidos), descreverContexto(contexto)];
+    if (tamanhoModulo) partes.push(formatarModuloMarkdown(tamanhoModulo));
+    const texto = partes.join('\n\n');
     await navigator.clipboard.writeText(texto);
     setCopiado(true);
   }
@@ -195,6 +215,8 @@ export function Medicao() {
       </div>
 
       <GraficoComparacao resultados={resultados} caminhos={caminhosMedidos} />
+
+      <CustoModulo tamanho={tamanhoModulo} resultados={resultados} />
     </div>
   );
 }

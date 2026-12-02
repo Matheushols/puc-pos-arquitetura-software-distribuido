@@ -1,0 +1,32 @@
+.custo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-4);
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  color: var(--suave);
+}
+
+.titulo {
+  margin: 0;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.linha {
+  margin: 0;
+}
+
+.linha strong {
+  color: var(--texto);
+  font-weight: 500;
+}
+
+.lista {
+  margin: 0;
+  padding-left: var(--espaco-5);
+}

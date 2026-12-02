@@ -1,6 +1,7 @@
 import type { Operacao } from '../tipos';
 import { CASOS_DE_TESTE, TAMANHOS_DE_TESTE } from './executor';
 import { formatarMilissegundos, formatarRazao } from './formato';
+import type { TamanhoModulo } from './modulo';
 import type { Caminho, ResultadoMedicao } from './tipos';
 
 export type TabelaResultados = ReadonlyMap<string, ResultadoMedicao>;
@@ -47,6 +48,12 @@ export function descreverResultado(resultado: ResultadoMedicao | undefined): str
   const total = formatarMilissegundos(resultado.medianaMs);
   if (resultado.caminho === 'typescript') return total;
   return `${total} (${formatarMilissegundos(resultado.calculoMs)} + ${formatarMilissegundos(resultado.travessiaMs)})`;
+}
+
+/** The module's weight as one Markdown line, next to the table. */
+export function formatarModuloMarkdown({ brutoBytes, gzipBytes }: TamanhoModulo): string {
+  const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
+  return `Módulo .wasm: ${kilobytes(brutoBytes)} sem compressão, ${kilobytes(gzipBytes)} com gzip.`;
 }
 
 /** The table as Markdown, ready to paste into the README. */
