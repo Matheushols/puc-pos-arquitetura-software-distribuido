@@ -6,7 +6,9 @@ import { ListaOperacoes } from '../componentes/ListaOperacoes';
 import { PainelResultado } from '../componentes/PainelResultado';
 import { PaletaExtraida } from '../componentes/PaletaExtraida';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
+import { descreverErro } from '../arquivo/descreverErro';
 import { lerImagem } from '../arquivo/lerImagem';
+import { MensagemErro } from '../componentes/MensagemErro';
 import { useProcessador } from '../hooks/useProcessador';
 import { aguardarOuCancelar, OperacaoCancelada } from '../worker/conexao';
 import type { CorDominante, Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
@@ -28,16 +30,38 @@ export function Editor() {
   const [tempos, setTempos] = useState<TemposPorMotor>({});
   const { conexao, reiniciar } = useProcessador();
   const cancelamento = useRef<AbortController | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
 
   async function abrir(arquivo: File) {
-    const bitmap = await lerImagem(arquivo);
-    desenharBitmap(bitmap);
+    // A file dropped mid-operation would race the result for the canvas.
+    if (processando) return;
+    setErro(null);
+    let bitmap: ImageBitmap;
+    try {
+      // Too large or unreadable files are refused here, before the canvas changes.
+      bitmap = await lerImagem(arquivo);
+    } catch (falha) {
+      setErro(descreverErro(falha));
+      return;
+    }
     const novas = { largura: bitmap.width, altura: bitmap.height };
-    bitmap.close();
-    await enviarParaProcessador(novas);
-    setDimensoes(novas);
-    setTempos({});
-    setPaleta(null);
+    setProcessando(true);
+    try {
+      desenharBitmap(bitmap);
+      await enviarParaProcessador(novas);
+      setDimensoes(novas);
+    } catch (falha) {
+      // The canvas already shows the new file but the module could not take
+      // it: start over with a clean worker and no image.
+      reiniciar();
+      setDimensoes(null);
+      setErro(descreverErro(falha));
+    } finally {
+      bitmap.close();
+      setTempos({});
+      setPaleta(null);
+      setProcessando(false);
+    }
   }
 
   function desenharBitmap(bitmap: ImageBitmap) {
@@ -69,6 +93,7 @@ export function Editor() {
   }
 
   async function aplicar() {
+    setErro(null);
     const processador = conexao.current?.processador;
     const contexto = canvas.current?.getContext('2d');
     if (!processador || !contexto || !dimensoes) return;
@@ -85,10 +110,28 @@ export function Editor() {
         setPaleta(null);
       }
     } catch (falha) {
-      if (!(falha instanceof OperacaoCancelada)) throw falha;
+      if (falha instanceof OperacaoCancelada) return;
+      setErro(descreverErro(falha));
+      await recuperarProcessador();
     } finally {
       cancelamento.current = null;
       setProcessando(false);
+    }
+  }
+
+  /**
+   * After a failure the module's state cannot be trusted (a trap may leave
+   * memory half-written), so the worker is replaced and the image on the
+   * canvas, untouched by the failed operation, is sent again.
+   */
+  async function recuperarProcessador() {
+    if (!dimensoes) return;
+    reiniciar();
+    try {
+      await enviarParaProcessador(dimensoes);
+    } catch (falha) {
+      setDimensoes(null);
+      setErro(descreverErro(falha));
     }
   }
 
@@ -110,7 +153,9 @@ export function Editor() {
         <ListaOperacoes selecionada={operacao} aoSelecionar={selecionarOperacao} />
       </aside>
 
-      <AreaImagem ref={canvas} temImagem={dimensoes !== null} processando={processando} aoSoltarArquivo={abrir} />
+      <AreaImagem ref={canvas} temImagem={dimensoes !== null} processando={processando} aoSoltarArquivo={abrir}>
+        {erro && <MensagemErro mensagem={erro} aoFechar={() => setErro(null)} />}
+      </AreaImagem>
 
       <aside className={styles.lateral} aria-label="Parâmetros">
         <ControlesOperacao
