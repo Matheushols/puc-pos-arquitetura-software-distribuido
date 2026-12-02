@@ -8,6 +8,7 @@ import { PaletaExtraida } from '../componentes/PaletaExtraida';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
 import { descreverErro } from '../arquivo/descreverErro';
 import { lerImagem } from '../arquivo/lerImagem';
+import { nomearExportacao, salvarPng } from '../arquivo/salvarPng';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { useProcessador } from '../hooks/useProcessador';
 import { executarEmTypeScript } from '../operacoes/executar';
@@ -34,6 +35,7 @@ export function Editor() {
   const cancelamento = useRef<AbortController | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [naThreadPrincipal, setNaThreadPrincipal] = useState(false);
+  const [nomeArquivo, setNomeArquivo] = useState('imagem');
 
   async function abrir(arquivo: File) {
     // A file dropped mid-operation would race the result for the canvas.
@@ -53,6 +55,7 @@ export function Editor() {
       desenharBitmap(bitmap);
       await enviarParaProcessador(novas);
       setDimensoes(novas);
+      setNomeArquivo(arquivo.name);
     } catch (falha) {
       // The canvas already shows the new file but the module could not take
       // it: start over with a clean worker and no image.
@@ -82,6 +85,15 @@ export function Editor() {
     if (!processador || !contexto) return;
     const { data } = contexto.getImageData(0, 0, largura, altura);
     await processador.carregar(transfer(data, [data.buffer]), largura, altura);
+  }
+
+  async function salvar() {
+    if (!canvas.current) return;
+    try {
+      await salvarPng(canvas.current, nomearExportacao(nomeArquivo));
+    } catch (falha) {
+      setErro(descreverErro(falha));
+    }
   }
 
   /** Times only compare when they belong to the same operation. */
@@ -188,6 +200,14 @@ export function Editor() {
     <div className={styles.editor}>
       <aside className={styles.lateral} aria-label="Arquivo e operações">
         <SeletorArquivo aoEscolher={abrir} desabilitado={processando} />
+        <button
+          type="button"
+          className={styles.salvar}
+          onClick={salvar}
+          disabled={dimensoes === null || processando}
+        >
+          Salvar PNG
+        </button>
         <ListaOperacoes selecionada={operacao} aoSelecionar={selecionarOperacao} />
       </aside>
 

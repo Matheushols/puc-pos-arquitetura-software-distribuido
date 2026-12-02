@@ -29,3 +29,22 @@
   border-top: 1px solid var(--borda);
   color: var(--suave);
 }
+
+.salvar {
+  width: 100%;
+  margin-top: calc(-1 * var(--espaco-2));
+  padding: var(--espaco-2) var(--espaco-3);
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.salvar:hover:not(:disabled) {
+  border-color: var(--suave);
+}
+
+.salvar:disabled {
+  color: var(--suave);
+  cursor: not-allowed;
+}
