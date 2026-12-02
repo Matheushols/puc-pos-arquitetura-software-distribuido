@@ -1,0 +1,56 @@
+/*
+ * The premise of the experiment: both implementations of each operation run
+ * the same algorithm. This test feeds the same pixels to the TypeScript
+ * function and to the compiled module, through the same zero-copy bridge
+ * the worker uses, and compares the results.
+ */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { Imagem, initSync } from 'nucleo';
+import { converterEmCinza } from './cinza';
+
+const LARGURA = 64;
+const ALTURA = 48;
+
+let memoria: WebAssembly.Memory;
+
+beforeAll(() => {
+  const caminho = createRequire(import.meta.url).resolve('nucleo/nucleo_bg.wasm');
+  memoria = initSync({ module: readFileSync(caminho) }).memory;
+});
+
+/** Deterministic noise, so failures reproduce. */
+function gerarPixels(semente = 7): Uint8ClampedArray {
+  const pixels = new Uint8ClampedArray(LARGURA * ALTURA * 4);
+  let estado = semente;
+  for (let i = 0; i < pixels.length; i++) {
+    estado = (Math.imul(estado, 1_103_515_245) + 12_345) >>> 0;
+    pixels[i] = estado >>> 24;
+  }
+  return pixels;
+}
+
+function visao(imagem: Imagem): Uint8ClampedArray {
+  return new Uint8ClampedArray(memoria.buffer, imagem.ponteiro(), imagem.tamanho);
+}
+
+function executarNoModulo(origem: Uint8ClampedArray, operar: (imagem: Imagem) => void): Uint8ClampedArray {
+  const imagem = new Imagem(LARGURA, ALTURA);
+  try {
+    visao(imagem).set(origem);
+    operar(imagem);
+    return visao(imagem).slice();
+  } finally {
+    imagem.free();
+  }
+}
+
+describe('equivalência entre TypeScript e WebAssembly', () => {
+  it('tons de cinza produzem os mesmos bytes', () => {
+    const emTypeScript = gerarPixels();
+    const emWebAssembly = executarNoModulo(gerarPixels(), (imagem) => imagem.aplicarCinza());
+    converterEmCinza(emTypeScript);
+    expect(emWebAssembly).toEqual(emTypeScript);
+  });
+});

@@ -16,3 +16,8 @@ export function formatarMilissegundos(milissegundos: number): string {
   if (milissegundos < 100) return `${NUMERO_UMA_CASA.format(milissegundos)} ms`;
   return `${NUMERO_INTEIRO.format(milissegundos)} ms`;
 }
+
+/** How many times faster the second is than the first: 13,3×. */
+export function formatarRazao(razao: number): string {
+  return `${NUMERO_UMA_CASA.format(razao)}×`;
+}

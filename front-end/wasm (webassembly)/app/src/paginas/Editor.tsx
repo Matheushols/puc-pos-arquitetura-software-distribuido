@@ -7,7 +7,7 @@ import { PainelResultado } from '../componentes/PainelResultado';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
 import { lerImagem } from '../arquivo/lerImagem';
 import { useProcessador } from '../hooks/useProcessador';
-import type { Operacao } from '../tipos';
+import type { Motor, Operacao, TemposPorMotor } from '../tipos';
 import styles from './Editor.module.css';
 
 interface Dimensoes {
@@ -20,7 +20,8 @@ export function Editor() {
   const [dimensoes, setDimensoes] = useState<Dimensoes | null>(null);
   const [operacao, setOperacao] = useState<Operacao>('cinza');
   const [processando, setProcessando] = useState(false);
-  const [tempoMs, setTempoMs] = useState<number | null>(null);
+  const [motor, setMotor] = useState<Motor>('webassembly');
+  const [tempos, setTempos] = useState<TemposPorMotor>({});
   const conexao = useProcessador();
 
   async function abrir(arquivo: File) {
@@ -30,7 +31,7 @@ export function Editor() {
     bitmap.close();
     await enviarParaProcessador(novas);
     setDimensoes(novas);
-    setTempoMs(null);
+    setTempos({});
   }
 
   function desenharBitmap(bitmap: ImageBitmap) {
@@ -50,14 +51,20 @@ export function Editor() {
     await processador.carregar(transfer(data, [data.buffer]), largura, altura);
   }
 
+  /** Times only compare when they belong to the same operation. */
+  function selecionarOperacao(nova: Operacao) {
+    setOperacao(nova);
+    setTempos({});
+  }
+
   async function aplicar() {
     const processador = conexao.current?.processador;
     const contexto = canvas.current?.getContext('2d');
     if (!processador || !contexto || !dimensoes) return;
     setProcessando(true);
     try {
-      const resultado = await processador.aplicar(operacao);
-      setTempoMs(resultado.tempoMs);
+      const resultado = await processador.aplicar(operacao, motor);
+      setTempos((anteriores) => ({ ...anteriores, [motor]: resultado.tempoMs }));
       contexto.putImageData(new ImageData(resultado.pixels, dimensoes.largura, dimensoes.altura), 0, 0);
     } finally {
       setProcessando(false);
@@ -68,18 +75,21 @@ export function Editor() {
     <div className={styles.editor}>
       <aside className={styles.lateral} aria-label="Arquivo e operações">
         <SeletorArquivo aoEscolher={abrir} desabilitado={processando} />
-        <ListaOperacoes selecionada={operacao} aoSelecionar={setOperacao} />
+        <ListaOperacoes selecionada={operacao} aoSelecionar={selecionarOperacao} />
       </aside>
 
       <AreaImagem ref={canvas} temImagem={dimensoes !== null} processando={processando} aoSoltarArquivo={abrir} />
 
       <aside className={styles.lateral} aria-label="Parâmetros">
-        <ControlesOperacao podeAplicar={dimensoes !== null && !processando} aoAplicar={aplicar} />
+        <ControlesOperacao
+          motor={motor}
+          aoMudarMotor={setMotor}
+          podeAplicar={dimensoes !== null && !processando} aoAplicar={aplicar} />
       </aside>
 
       <footer className={styles.rodape}>
         {dimensoes ? (
-          <PainelResultado largura={dimensoes.largura} altura={dimensoes.altura} tempoMs={tempoMs} />
+          <PainelResultado largura={dimensoes.largura} altura={dimensoes.altura} tempos={tempos} />
         ) : (
           'Nenhuma imagem aberta'
         )}

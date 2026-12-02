@@ -12,7 +12,7 @@
  */
 import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
-import type { Operacao, ResultadoOperacao } from '../tipos';
+import type { Motor, Operacao, ResultadoOperacao } from '../tipos';
 import { carregarModulo, ImagemNoModulo } from './ponte';
 
 let imagem: ImagemNoModulo | null = null;
@@ -33,11 +33,12 @@ const processador = {
     imagem = nova;
   },
 
-  aplicar(operacao: Operacao): ResultadoOperacao {
+  aplicar(operacao: Operacao, motor: Motor): ResultadoOperacao {
     const atual = exigirImagem();
     // The clock wraps the computation alone: no message passing, no copy.
     const inicio = performance.now();
-    executar(operacao, atual);
+    if (motor === 'webassembly') executarNoModulo(operacao, atual);
+    else executarEmTypeScript(operacao, atual);
     const tempoMs = performance.now() - inicio;
     // Linear memory cannot be transferred, so the result shown on screen is
     // one copy out of it, then moved to the main thread without cloning.
@@ -46,10 +47,19 @@ const processador = {
   },
 };
 
-function executar(operacao: Operacao, alvo: ImagemNoModulo): void {
+/** TypeScript works on a view over the same linear memory: no copy either. */
+function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo): void {
   switch (operacao) {
     case 'cinza':
       converterEmCinza(alvo.pixels());
+      return;
+  }
+}
+
+function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo): void {
+  switch (operacao) {
+    case 'cinza':
+      alvo.aplicarCinza();
       return;
   }
 }
