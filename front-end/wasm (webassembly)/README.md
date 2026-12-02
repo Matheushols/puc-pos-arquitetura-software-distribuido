@@ -194,16 +194,37 @@ A terceira coluna é a que transforma o trabalho de comparação de linguagens e
 
 ### Tabela de resultado
 
+Mediana de cinco execuções, depois de descartar a de aquecimento, sobre a build de produção (`npm run build && npm run preview`). WebAssembly mostra cálculo + travessia (escrever os pixels na memória do módulo e lê-los de volta); servidor mostra cálculo + rede. Ganho é TypeScript dividido por WebAssembly.
+
 | Operação | Tamanho | TypeScript | WebAssembly | Servidor | Ganho |
 |---|---|---|---|---|---|
-| Tons de cinza | 1 MP | medir | medir | medir | — |
-| Tons de cinza | 12 MP | medir | medir | medir | — |
-| Desfoque, raio 8 | 1 MP | medir | medir | medir | — |
-| Desfoque, raio 8 | 12 MP | medir | medir | medir | — |
-| Paleta, 8 cores | 1 MP | medir | medir | medir | — |
-| Paleta, 8 cores | 12 MP | medir | medir | medir | — |
+| Tons de cinza | 1 MP | 1,80 ms | 1,90 ms (1,50 + 0,40) | 56,3 ms (2,73 + 53,5) | **0,9×** |
+| Tons de cinza | 6 MP | 13,5 ms | 11,7 ms (9,20 + 2,60) | 219 ms (11,6 + 209) | 1,2× |
+| Tons de cinza | 12 MP | 26,9 ms | 23,4 ms (18,3 + 5,00) | 445 ms (21,9 + 423) | 1,1× |
+| Desfoque, raio 8 | 1 MP | 165 ms | 77,9 ms (77,5 + 0,40) | 193 ms (158 + 40,0) | 2,1× |
+| Desfoque, raio 8 | 6 MP | 1.091 ms | 457 ms (454 + 2,70) | 1.016 ms (829 + 190) | 2,4× |
+| Desfoque, raio 8 | 12 MP | 1.748 ms | 936 ms (931 + 5,50) | 2.040 ms (1.664 + 376) | 1,9× |
+| Paleta, 8 cores | 1 MP | 572 ms | 266 ms (266 + 0,30) | 406 ms (363 + 43,1) | 2,2× |
+| Paleta, 8 cores | 6 MP | 1.331 ms | 597 ms (595 + 1,30) | 1.052 ms (873 + 177) | 2,2× |
+| Paleta, 8 cores | 12 MP | 3.828 ms | 1.728 ms (1.725 + 2,70) | 2.773 ms (2.431 + 341) | 2,2× |
 
-A leitura esperada, e que deve ser confirmada ou desmentida pelos números: na primeira linha WebAssembly não compensa; na última, compensa muito; e a coluna do servidor perde nas três por causa da rede, mesmo tendo máquina melhor.
+**Contexto.** Google Chrome 158 no Windows 11, 16 núcleos lógicos, 32 GB de memória. Servidor de medição em Node, na mesma máquina, acessado por `localhost`. Imagens sintéticas de 1152 × 864, 3000 × 2000 e 4000 × 3000. Medido em 1º de dezembro de 2026.
+
+**Módulo.** 22,5 KB sem compressão, **10,6 KB com gzip**. A 10 Mbit/s o download leva cerca de 9 ms: o desfoque e a paleta pagam esse peso já na primeira operação sobre 1 MP; os tons de cinza, nunca.
+
+### O que os números dizem
+
+A leitura esperada era: na primeira linha o WebAssembly não compensa, na última compensa muito, e o servidor perde nas três por causa da rede. Os números confirmam uma parte e desmentem outra.
+
+**Confirmado: em tons de cinza o WebAssembly não compensa.** Com 1 MP ele perde (0,9×) e com imagens maiores ganha por margem desprezível (1,1× a 1,2×). Some-se o download do módulo e a operação barata nunca se paga. É o caso que a seção [Onde WebAssembly não vale a pena](#onde-webassembly-não-vale-a-pena) previu.
+
+**Desmentido em parte: a fronteira custa menos do que o esperado.** Com a ponte sem cópia extra, a travessia é uma cópia contígua de memória: 5 ms para levar e trazer 48 MB. Nos tons de cinza o que pesa não é a fronteira, é o fato de o JIT do V8 gerar para um laço simples sobre um `Uint8ClampedArray` um código quase tão bom quanto o compilado do Rust. Quem perde para a fronteira é a operação barata em imagem pequena, onde 0,4 ms de travessia já é um quarto do total.
+
+**Desmentido: o ganho nas operações caras é de 2×, não de uma ordem de grandeza.** Desfoque e paleta ficaram entre 1,9× e 2,4×. É ganho real e estável, mas modesto, e coerente com o que o projeto deixou de fora de propósito: sem instruções vetoriais e sem várias threads, o Rust compete com um JIT maduro só na qualidade do código escalar. As [evoluções possíveis](#escopo) são exatamente onde estaria a próxima ordem de grandeza.
+
+**Confirmado com ressalva: o servidor perde para o WebAssembly nas três.** Nos tons de cinza a rede é 95% do tempo, mesmo em `localhost`. No desfoque o servidor perde até para o TypeScript do navegador. Na paleta ele vence o TypeScript, porque o Node calculou mais rápido que a aba, mas ainda perde para o WebAssembly. A ressalva é que esta é a medição mais favorável possível ao servidor: rede de loopback, sem latência e com banda de memória. Numa conexão real de 10 Mbit/s, só subir os 48 MB de 12 MP levaria cerca de 40 segundos.
+
+**Aquecimento.** A primeira execução no WebAssembly chegou a custar mais que o dobro das seguintes (5,9 s contra 2,3 s na paleta de 12 MP, no servidor de desenvolvimento), porque o V8 começa com o código base e só depois troca pelo otimizado. É por isso que a primeira execução é descartada.
 
 ---
 
@@ -546,9 +567,9 @@ Roteiro para a defesa.
 **O resultado que interessa**
 
 6. Rode a bateria na tela de medição, nos três tamanhos.
-7. Mostre a primeira linha da tabela: **em tons de cinza, WebAssembly não compensa.** Explique por quê — a fronteira custa mais que a conta.
-8. Mostre a última: na paleta dominante sobre doze megapixels, a diferença é de mais de uma ordem de grandeza.
-9. Mostre a coluna do servidor perdendo nas três, apesar de rodar em máquina melhor, porque a rede domina.
+7. Mostre a primeira linha da tabela: **em tons de cinza, WebAssembly não compensa** (0,9× em 1 MP, e só 1,1× a 1,2× nas maiores). Explique por quê: a conta é tão simples que o JIT do JavaScript já gera código quase ótimo, e em imagem pequena a travessia vira uma fatia grande do total.
+8. Mostre a última: na paleta dominante sobre doze megapixels o WebAssembly é 2,2× mais rápido. A expectativa era uma ordem de grandeza; a medição mostrou o dobro, e a seção [O que os números dizem](#o-que-os-números-dizem) explica por quê.
+9. Mostre a coluna do servidor perdendo para o WebAssembly nas três, mesmo em `localhost`, que é o melhor caso possível para ele.
 10. Mostre o tamanho do módulo transferido e diga quantas operações são necessárias para esse peso se pagar.
 
 O passo 7 é o que mais pesa a favor do trabalho. Apresentar o caso em que a tecnologia escolhida perde demonstra que houve medição, e não adesão.
@@ -606,19 +627,19 @@ O passo 7 é o que mais pesa a favor do trabalho. Apresentar o caso em que a tec
 
 ## Critérios de pronto
 
-- [ ] Nenhuma requisição de rede durante o processamento, verificável na aba Rede
-- [ ] A aplicação funciona com a internet desligada
-- [ ] A interface continua responsiva durante uma operação pesada
-- [ ] As duas implementações de cada operação produzem resultado visualmente idêntico
-- [ ] Os pixels atravessam a fronteira uma vez por imagem, não por operação
-- [ ] A bateria roda nos três tamanhos e devolve mediana de cinco execuções
-- [ ] A tabela de resultados está preenchida com medições próprias, com máquina e navegador registrados
-- [ ] O caso em que WebAssembly perde está documentado e explicado
-- [ ] O tamanho do módulo transferido está registrado
-- [ ] Imagem grande demais falha com mensagem clara, sem travar a aba
-- [ ] `cargo clippy` e o lint do TypeScript sem pendência
-- [ ] Navegação por teclado completa, foco sempre visível
-- [ ] Um commit por tarefa, no padrão definido, com `perf` sempre acompanhado de número
+- [x] Nenhuma requisição de rede durante o processamento, verificável na aba Rede
+- [ ] A aplicação funciona com a internet desligada (a página só carrega recursos da própria origem e as fontes vêm no pacote, mas o teste com a rede desligada ainda precisa ser feito à mão)
+- [x] A interface continua responsiva durante uma operação pesada
+- [x] As duas implementações de cada operação produzem resultado visualmente idêntico (na verdade byte a byte: `app/src/operacoes/equivalencia.test.ts`)
+- [x] Os pixels atravessam a fronteira uma vez por imagem, não por operação
+- [x] A bateria roda nos três tamanhos e devolve mediana de cinco execuções
+- [x] A tabela de resultados está preenchida com medições próprias, com máquina e navegador registrados
+- [x] O caso em que WebAssembly perde está documentado e explicado
+- [x] O tamanho do módulo transferido está registrado
+- [x] Imagem grande demais falha com mensagem clara, sem travar a aba
+- [x] `cargo clippy` e o lint do TypeScript sem pendência
+- [x] Navegação por teclado completa, foco sempre visível
+- [x] Um commit por tarefa, no padrão definido, com `perf` sempre acompanhado de número
 
 ---
 
