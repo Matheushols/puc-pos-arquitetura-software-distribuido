@@ -1,0 +1,30 @@
+/*
+ * Strictly hueless palette: any tint in the chrome would bias how the edited
+ * image is perceived. The only blue is the keyboard focus ring, required for
+ * accessibility. Series colours come back on the measurement screen, where
+ * colour carries meaning.
+ */
+:root {
+  --grafite: #141414;
+  --painel: #1c1c1c;
+  --elevado: #262626;
+  --borda: #2e2e2e;
+  --texto: #ededed;
+  --suave: #9a9a9a;
+  --foco: #5b8def;
+
+  --serie-ts: #f2c14e;
+  --serie-wasm: #654ff0;
+  --serie-servidor: #8a8a8a;
+
+  --fonte: 'Inter Tight', system-ui, sans-serif;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+
+  --raio: 4px;
+}
