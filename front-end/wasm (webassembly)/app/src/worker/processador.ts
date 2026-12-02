@@ -4,47 +4,52 @@
  * slow one: here the progress bar keeps moving and the cancel button keeps
  * answering. This holds for both implementations; it is architecture
  * hygiene, not a WebAssembly advantage.
+ *
+ * The open image lives inside the WebAssembly module's linear memory for its
+ * whole life in the editor. Both implementations work on that same buffer,
+ * so applying several filters in a row never copies pixels across the
+ * boundary again.
  */
 import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
 import type { Operacao, ResultadoOperacao } from '../tipos';
+import { carregarModulo, ImagemNoModulo } from './ponte';
 
-interface ImagemCarregada {
-  pixels: Uint8ClampedArray;
-  largura: number;
-  altura: number;
-}
+let imagem: ImagemNoModulo | null = null;
 
-let imagem: ImagemCarregada | null = null;
-
-function exigirImagem(): ImagemCarregada {
+function exigirImagem(): ImagemNoModulo {
   if (!imagem) throw new Error('Nenhuma imagem carregada no processador.');
   return imagem;
 }
 
 const processador = {
-  /** Takes ownership of the transferred pixels; the caller's copy is detached. */
-  carregar(pixels: Uint8ClampedArray, largura: number, altura: number): void {
-    imagem = { pixels, largura, altura };
+  /** Places the transferred pixels in linear memory: the one crossing per image. */
+  async carregar(pixels: Uint8ClampedArray, largura: number, altura: number): Promise<void> {
+    await carregarModulo();
+    imagem?.liberar();
+    imagem = null;
+    const nova = new ImagemNoModulo(largura, altura);
+    nova.escrever(pixels);
+    imagem = nova;
   },
 
   aplicar(operacao: Operacao): ResultadoOperacao {
-    const { pixels } = exigirImagem();
+    const atual = exigirImagem();
     // The clock wraps the computation alone: no message passing, no copy.
     const inicio = performance.now();
-    executar(operacao, pixels);
+    executar(operacao, atual);
     const tempoMs = performance.now() - inicio;
-    // The worker keeps its own pixels for the next operation, so the result
-    // sent back is a copy that is then transferred, not cloned again.
-    const resultado = pixels.slice();
+    // Linear memory cannot be transferred, so the result shown on screen is
+    // one copy out of it, then moved to the main thread without cloning.
+    const resultado = atual.pixels().slice();
     return transfer({ pixels: resultado, tempoMs }, [resultado.buffer]);
   },
 };
 
-function executar(operacao: Operacao, pixels: Uint8ClampedArray): void {
+function executar(operacao: Operacao, alvo: ImagemNoModulo): void {
   switch (operacao) {
     case 'cinza':
-      converterEmCinza(pixels);
+      converterEmCinza(alvo.pixels());
       return;
   }
 }
