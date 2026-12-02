@@ -1,4 +1,5 @@
 import { RAIO_MAXIMO } from '../operacoes/desfocar';
+import { CORES_MAXIMAS } from '../operacoes/extrairPaleta';
 import type { Motor, Operacao, Parametros } from '../tipos';
 import styles from './ControlesOperacao.module.css';
 
@@ -40,6 +41,21 @@ export function ControlesOperacao({
             value={parametros.raio}
             onChange={(evento) =>
               aoMudarParametros({ ...parametros, raio: limitar(evento.target.valueAsNumber, 1, RAIO_MAXIMO) })
+            }
+          />
+        </label>
+      )}
+
+      {operacao === 'paleta' && (
+        <label className={styles.campo}>
+          <span className={styles.rotulo}>Cores</span>
+          <input
+            type="number"
+            min={2}
+            max={CORES_MAXIMAS}
+            value={parametros.cores}
+            onChange={(evento) =>
+              aoMudarParametros({ ...parametros, cores: limitar(evento.target.valueAsNumber, 2, CORES_MAXIMAS) })
             }
           />
         </label>

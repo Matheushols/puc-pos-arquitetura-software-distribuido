@@ -4,10 +4,11 @@ import { AreaImagem } from '../componentes/AreaImagem';
 import { ControlesOperacao } from '../componentes/ControlesOperacao';
 import { ListaOperacoes } from '../componentes/ListaOperacoes';
 import { PainelResultado } from '../componentes/PainelResultado';
+import { PaletaExtraida } from '../componentes/PaletaExtraida';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
 import { lerImagem } from '../arquivo/lerImagem';
 import { useProcessador } from '../hooks/useProcessador';
-import type { Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
+import type { CorDominante, Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
 import styles from './Editor.module.css';
 
 interface Dimensoes {
@@ -21,7 +22,8 @@ export function Editor() {
   const [operacao, setOperacao] = useState<Operacao>('cinza');
   const [processando, setProcessando] = useState(false);
   const [motor, setMotor] = useState<Motor>('webassembly');
-  const [parametros, setParametros] = useState<Parametros>({ raio: 8 });
+  const [parametros, setParametros] = useState<Parametros>({ raio: 8, cores: 8 });
+  const [paleta, setPaleta] = useState<CorDominante[] | null>(null);
   const [tempos, setTempos] = useState<TemposPorMotor>({});
   const conexao = useProcessador();
 
@@ -33,6 +35,7 @@ export function Editor() {
     await enviarParaProcessador(novas);
     setDimensoes(novas);
     setTempos({});
+    setPaleta(null);
   }
 
   function desenharBitmap(bitmap: ImageBitmap) {
@@ -71,7 +74,12 @@ export function Editor() {
     try {
       const resultado = await processador.aplicar(operacao, motor, parametros);
       setTempos((anteriores) => ({ ...anteriores, [motor]: resultado.tempoMs }));
-      contexto.putImageData(new ImageData(resultado.pixels, dimensoes.largura, dimensoes.altura), 0, 0);
+      if (resultado.paleta) setPaleta(resultado.paleta);
+      if (resultado.pixels) {
+        contexto.putImageData(new ImageData(resultado.pixels, dimensoes.largura, dimensoes.altura), 0, 0);
+        // The colours on screen changed, so an earlier palette no longer describes them.
+        setPaleta(null);
+      }
     } finally {
       setProcessando(false);
     }
@@ -93,7 +101,10 @@ export function Editor() {
           aoMudarParametros={mudarParametros}
           motor={motor}
           aoMudarMotor={setMotor}
-          podeAplicar={dimensoes !== null && !processando} aoAplicar={aplicar} />
+          podeAplicar={dimensoes !== null && !processando}
+          aoAplicar={aplicar}
+        />
+        {paleta && <PaletaExtraida cores={paleta} />}
       </aside>
 
       <footer className={styles.rodape}>

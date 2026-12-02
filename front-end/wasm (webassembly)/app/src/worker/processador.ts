@@ -13,6 +13,8 @@
 import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
 import { desfocar } from '../operacoes/desfocar';
+import { extrairPaleta } from '../operacoes/extrairPaleta';
+import { montarPaleta } from '../operacoes/montarPaleta';
 import type { Motor, Operacao, Parametros, ResultadoOperacao } from '../tipos';
 import { carregarModulo, ImagemNoModulo } from './ponte';
 
@@ -38,36 +40,49 @@ const processador = {
     const atual = exigirImagem();
     // The clock wraps the computation alone: no message passing, no copy.
     const inicio = performance.now();
-    if (motor === 'webassembly') executarNoModulo(operacao, atual, parametros);
-    else executarEmTypeScript(operacao, atual, parametros);
+    const paletaBruta =
+      motor === 'webassembly'
+        ? executarNoModulo(operacao, atual, parametros)
+        : executarEmTypeScript(operacao, atual, parametros);
     const tempoMs = performance.now() - inicio;
+
+    // The palette leaves the image untouched: no pixels need to go back.
+    if (paletaBruta) return { tempoMs, paleta: montarPaleta(paletaBruta) };
+
     // Linear memory cannot be transferred, so the result shown on screen is
     // one copy out of it, then moved to the main thread without cloning.
-    const resultado = atual.pixels().slice();
-    return transfer({ pixels: resultado, tempoMs }, [resultado.buffer]);
+    const pixels = atual.pixels().slice();
+    return transfer({ tempoMs, pixels }, [pixels.buffer]);
   },
 };
 
-/** TypeScript works on a view over the same linear memory: no copy either. */
-function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): void {
+/**
+ * TypeScript works on a view over the same linear memory: no copy either.
+ * Returns the raw palette when the operation extracts one.
+ */
+function executarEmTypeScript(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): Uint32Array | null {
   switch (operacao) {
     case 'cinza':
       converterEmCinza(alvo.pixels());
-      return;
+      return null;
     case 'desfoque':
       desfocar(alvo.pixels(), alvo.largura, alvo.altura, parametros.raio);
-      return;
+      return null;
+    case 'paleta':
+      return extrairPaleta(alvo.pixels(), parametros.cores);
   }
 }
 
-function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): void {
+function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): Uint32Array | null {
   switch (operacao) {
     case 'cinza':
       alvo.aplicarCinza();
-      return;
+      return null;
     case 'desfoque':
       alvo.aplicarDesfoque(parametros.raio);
-      return;
+      return null;
+    case 'paleta':
+      return alvo.extrairPaleta(parametros.cores);
   }
 }
 

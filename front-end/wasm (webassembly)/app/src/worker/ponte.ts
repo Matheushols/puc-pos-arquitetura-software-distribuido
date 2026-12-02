@@ -70,6 +70,11 @@ export class ImagemNoModulo {
     this.#imagem.aplicarDesfoque(raio);
   }
 
+  /** Only the few palette numbers cross back; the pixels stay in place. */
+  extrairPaleta(cores: number): Uint32Array {
+    return this.#imagem.extrairPaleta(cores);
+  }
+
   /** Returns the buffer to the module's allocator. */
   liberar(): void {
     this.#imagem.free();

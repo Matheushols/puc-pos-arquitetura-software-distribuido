@@ -22,6 +22,7 @@
 
 mod cinza;
 mod desfocar;
+mod paleta;
 
 use wasm_bindgen::prelude::*;
 
@@ -89,6 +90,13 @@ impl Imagem {
     #[wasm_bindgen(js_name = aplicarCinza)]
     pub fn aplicar_cinza(&mut self) {
         cinza::converter_em_cinza(&mut self.pixels);
+    }
+
+    /// Dominant colours by k-means, as `[r, g, b, pixel count]` per colour.
+    /// Only these few numbers cross back; the pixels stay where they are.
+    #[wasm_bindgen(js_name = extrairPaleta)]
+    pub fn extrair_paleta(&self, cores: u32) -> Vec<u32> {
+        paleta::extrair_paleta(&self.pixels, cores as usize)
     }
 
     /// Gaussian blur; may grow linear memory for its temporary buffer, so

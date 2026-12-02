@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Imagem, initSync } from 'nucleo';
 import { converterEmCinza } from './cinza';
 import { desfocar } from './desfocar';
+import { extrairPaleta } from './extrairPaleta';
 
 const LARGURA = 64;
 const ALTURA = 48;
@@ -60,5 +61,14 @@ describe('equivalência entre TypeScript e WebAssembly', () => {
     const emWebAssembly = executarNoModulo(gerarPixels(), (imagem) => imagem.aplicarDesfoque(raio));
     desfocar(emTypeScript, LARGURA, ALTURA, raio);
     expect(emWebAssembly).toEqual(emTypeScript);
+  });
+
+  it.each([2, 8, 16])('paleta de %i cores produz os mesmos centroides e contagens', (cores) => {
+    const pixels = gerarPixels();
+    let emWebAssembly: Uint32Array = new Uint32Array(0);
+    executarNoModulo(pixels, (imagem) => {
+      emWebAssembly = imagem.extrairPaleta(cores);
+    });
+    expect(emWebAssembly).toEqual(extrairPaleta(pixels, cores));
   });
 });
