@@ -1,0 +1,16 @@
+.painel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.painel > span + span::before {
+  content: '·';
+  margin-right: var(--espaco-2);
+  color: var(--suave);
+}
+
+.suave {
+  color: var(--suave);
+}

@@ -7,7 +7,7 @@
  */
 import { expose, transfer } from 'comlink';
 import { converterEmCinza } from '../operacoes/cinza';
-import type { Operacao } from '../tipos';
+import type { Operacao, ResultadoOperacao } from '../tipos';
 
 interface ImagemCarregada {
   pixels: Uint8ClampedArray;
@@ -28,19 +28,26 @@ const processador = {
     imagem = { pixels, largura, altura };
   },
 
-  aplicar(operacao: Operacao): Uint8ClampedArray<ArrayBuffer> {
+  aplicar(operacao: Operacao): ResultadoOperacao {
     const { pixels } = exigirImagem();
-    switch (operacao) {
-      case 'cinza':
-        converterEmCinza(pixels);
-        break;
-    }
+    // The clock wraps the computation alone: no message passing, no copy.
+    const inicio = performance.now();
+    executar(operacao, pixels);
+    const tempoMs = performance.now() - inicio;
     // The worker keeps its own pixels for the next operation, so the result
     // sent back is a copy that is then transferred, not cloned again.
     const resultado = pixels.slice();
-    return transfer(resultado, [resultado.buffer]);
+    return transfer({ pixels: resultado, tempoMs }, [resultado.buffer]);
   },
 };
+
+function executar(operacao: Operacao, pixels: Uint8ClampedArray): void {
+  switch (operacao) {
+    case 'cinza':
+      converterEmCinza(pixels);
+      return;
+  }
+}
 
 export type Processador = typeof processador;
 

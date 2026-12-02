@@ -2,7 +2,3 @@
 export function lerImagem(arquivo: File): Promise<ImageBitmap> {
   return createImageBitmap(arquivo);
 }
-
-export function calcularMegapixels(largura: number, altura: number): number {
-  return (largura * altura) / 1_000_000;
-}

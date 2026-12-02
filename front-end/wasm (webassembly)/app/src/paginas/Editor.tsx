@@ -3,10 +3,10 @@ import { useRef, useState } from 'react';
 import { AreaImagem } from '../componentes/AreaImagem';
 import { ControlesOperacao } from '../componentes/ControlesOperacao';
 import { ListaOperacoes } from '../componentes/ListaOperacoes';
+import { PainelResultado } from '../componentes/PainelResultado';
 import { SeletorArquivo } from '../componentes/SeletorArquivo';
-import { calcularMegapixels, lerImagem } from '../arquivo/lerImagem';
+import { lerImagem } from '../arquivo/lerImagem';
 import { useProcessador } from '../hooks/useProcessador';
-import { formatarDimensoes, formatarMegapixels } from '../medicao/formato';
 import type { Operacao } from '../tipos';
 import styles from './Editor.module.css';
 
@@ -20,6 +20,7 @@ export function Editor() {
   const [dimensoes, setDimensoes] = useState<Dimensoes | null>(null);
   const [operacao, setOperacao] = useState<Operacao>('cinza');
   const [processando, setProcessando] = useState(false);
+  const [tempoMs, setTempoMs] = useState<number | null>(null);
   const conexao = useProcessador();
 
   async function abrir(arquivo: File) {
@@ -29,6 +30,7 @@ export function Editor() {
     bitmap.close();
     await enviarParaProcessador(novas);
     setDimensoes(novas);
+    setTempoMs(null);
   }
 
   function desenharBitmap(bitmap: ImageBitmap) {
@@ -54,8 +56,9 @@ export function Editor() {
     if (!processador || !contexto || !dimensoes) return;
     setProcessando(true);
     try {
-      const pixels = await processador.aplicar(operacao);
-      contexto.putImageData(new ImageData(pixels, dimensoes.largura, dimensoes.altura), 0, 0);
+      const resultado = await processador.aplicar(operacao);
+      setTempoMs(resultado.tempoMs);
+      contexto.putImageData(new ImageData(resultado.pixels, dimensoes.largura, dimensoes.altura), 0, 0);
     } finally {
       setProcessando(false);
     }
@@ -75,9 +78,11 @@ export function Editor() {
       </aside>
 
       <footer className={styles.rodape}>
-        {dimensoes
-          ? `${formatarMegapixels(calcularMegapixels(dimensoes.largura, dimensoes.altura))} · ${formatarDimensoes(dimensoes.largura, dimensoes.altura)}`
-          : 'Nenhuma imagem aberta'}
+        {dimensoes ? (
+          <PainelResultado largura={dimensoes.largura} altura={dimensoes.altura} tempoMs={tempoMs} />
+        ) : (
+          'Nenhuma imagem aberta'
+        )}
       </footer>
     </div>
   );
