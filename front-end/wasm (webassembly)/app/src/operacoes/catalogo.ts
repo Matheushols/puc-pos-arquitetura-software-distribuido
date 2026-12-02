@@ -1,0 +1,3 @@
+import type { DescricaoOperacao } from '../tipos';
+
+export const OPERACOES: readonly DescricaoOperacao[] = [{ id: 'cinza', nome: 'Tons de cinza' }];

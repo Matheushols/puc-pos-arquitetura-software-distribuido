@@ -1,0 +1,49 @@
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.titulo {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+  color: var(--suave);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.item {
+  position: relative;
+  padding: 6px var(--espaco-3);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--elevado);
+}
+
+.item:has(input:checked) {
+  background: var(--elevado);
+  font-weight: 500;
+}
+
+/* The native radio stays in the tab order and keeps arrow-key navigation;
+   only its dot is hidden, the whole row shows the state. */
+.item input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.item:has(input:focus-visible) {
+  outline: 2px solid var(--foco);
+  outline-offset: -2px;
+}

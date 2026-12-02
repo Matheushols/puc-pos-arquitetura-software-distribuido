@@ -1,0 +1,30 @@
+.controles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.titulo {
+  margin: 0;
+  color: var(--suave);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.aplicar {
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--texto);
+  color: var(--grafite);
+  border: 0;
+  border-radius: var(--raio);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aplicar:disabled {
+  background: var(--elevado);
+  color: var(--suave);
+  cursor: not-allowed;
+}
