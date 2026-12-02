@@ -1,0 +1,22 @@
+[package]
+name = "nucleo"
+version = "1.0.0"
+edition = "2024"
+description = "Filtros de imagem da Lente, compilados para WebAssembly."
+publish = false
+
+[lib]
+# cdylib produces the .wasm; rlib lets `cargo test` run on the host.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O3"]
