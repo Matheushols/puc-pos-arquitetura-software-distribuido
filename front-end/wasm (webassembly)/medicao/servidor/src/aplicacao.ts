@@ -8,9 +8,9 @@
  * so the comparison is about where the work happens, not about the code.
  */
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { converterEmCinza } from '../../../app/src/operacoes/cinza.ts';
-import { desfocar, RAIO_MAXIMO } from '../../../app/src/operacoes/desfocar.ts';
-import { CORES_MAXIMAS, extrairPaleta } from '../../../app/src/operacoes/extrairPaleta.ts';
+import { RAIO_MAXIMO } from '../../../app/src/operacoes/desfocar.ts';
+import { executarEmTypeScript } from '../../../app/src/operacoes/executar.ts';
+import { CORES_MAXIMAS } from '../../../app/src/operacoes/extrairPaleta.ts';
 
 /** 12 MP in RGBA is 48 MB; the limit leaves room without inviting abuse. */
 const LIMITE_CORPO = '64mb';
@@ -86,7 +86,7 @@ export function criarAplicacao() {
       const pixels = lerPixels(requisicao, pedido);
 
       const inicio = performance.now();
-      const paleta = executar(pedido, pixels);
+      const paleta = executarEmTypeScript(pedido.operacao, pixels, pedido.largura, pedido.altura, pedido);
       const calculoMs = performance.now() - inicio;
 
       // The client splits its total into computation and network with this.
@@ -110,17 +110,4 @@ export function criarAplicacao() {
   });
 
   return aplicacao;
-}
-
-function executar({ operacao, largura, altura, raio, cores }: Pedido, pixels: Uint8ClampedArray): Uint32Array | null {
-  switch (operacao) {
-    case 'cinza':
-      converterEmCinza(pixels);
-      return null;
-    case 'desfoque':
-      desfocar(pixels, largura, altura, raio);
-      return null;
-    case 'paleta':
-      return extrairPaleta(pixels, cores);
-  }
 }
