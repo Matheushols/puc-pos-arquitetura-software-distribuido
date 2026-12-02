@@ -125,3 +125,16 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.opcao input {
+  margin: 3px 0 0;
+  accent-color: var(--texto);
+}

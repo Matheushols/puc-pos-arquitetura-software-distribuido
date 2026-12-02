@@ -1,7 +1,7 @@
 import type { Motor, Operacao, Parametros } from '../tipos';
 
-/** Where the work happens: one of the two engines on the device. */
-export type Caminho = Motor;
+/** Where the work happens: one of the two engines on the device, or a server. */
+export type Caminho = Motor | 'servidor';
 
 export interface TamanhoTeste {
   rotulo: string;

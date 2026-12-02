@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GraficoComparacao } from '../componentes/GraficoComparacao';
 import { useProcessador } from '../hooks/useProcessador';
 import { descreverContexto, lerContexto } from '../medicao/contexto';
@@ -20,10 +20,14 @@ import {
   ROTULOS_CAMINHO,
   type TabelaResultados,
 } from '../medicao/resultados';
+import { ENDERECO_SERVIDOR, verificarServidor } from '../medicao/servidor';
 import type { Caminho } from '../medicao/tipos';
 import styles from './Medicao.module.css';
 
-const CAMINHOS: readonly Caminho[] = ['typescript', 'webassembly'];
+const CAMINHOS_LOCAIS: readonly Caminho[] = ['typescript', 'webassembly'];
+const CAMINHOS_COM_SERVIDOR: readonly Caminho[] = [...CAMINHOS_LOCAIS, 'servidor'];
+
+type EstadoServidor = 'verificando' | 'disponivel' | 'indisponivel';
 
 export function Medicao() {
   const conexao = useProcessador();
@@ -34,6 +38,21 @@ export function Medicao() {
   const [copiado, setCopiado] = useState(false);
   const cancelamento = useRef<AbortController | null>(null);
   const [contexto] = useState(lerContexto);
+  const [estadoServidor, setEstadoServidor] = useState<EstadoServidor>('verificando');
+  const [incluirServidor, setIncluirServidor] = useState(true);
+  const [caminhosMedidos, setCaminhosMedidos] = useState<readonly Caminho[]>(CAMINHOS_LOCAIS);
+
+  useEffect(() => {
+    let ativo = true;
+    verificarServidor().then((disponivel) => {
+      if (ativo) setEstadoServidor(disponivel ? 'disponivel' : 'indisponivel');
+    });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const servidorNaBateria = incluirServidor && estadoServidor === 'disponivel';
 
   async function executar() {
     const processador = conexao.current?.processador;
@@ -44,10 +63,12 @@ export function Medicao() {
     setErro(null);
     setCopiado(false);
     setExecutando(true);
+    const caminhos = servidorNaBateria ? CAMINHOS_COM_SERVIDOR : CAMINHOS_LOCAIS;
+    setCaminhosMedidos(caminhos);
     try {
       await executarBateria({
         processador,
-        caminhos: CAMINHOS,
+        caminhos,
         sinal: controle.signal,
         aoProgredir: setProgresso,
         aoMedir: (resultado) => setResultados((anteriores) => registrarResultado(anteriores, resultado)),
@@ -66,7 +87,7 @@ export function Medicao() {
   }
 
   async function copiarMarkdown() {
-    const texto = `${formatarTabelaMarkdown(resultados, CAMINHOS)}\n\n${descreverContexto(contexto)}`;
+    const texto = `${formatarTabelaMarkdown(resultados, caminhosMedidos)}\n\n${descreverContexto(contexto)}`;
     await navigator.clipboard.writeText(texto);
     setCopiado(true);
   }
@@ -85,6 +106,20 @@ export function Medicao() {
           <p className={styles.contexto}>
             <span className={styles.rotulo}>Máquina</span> {descreverContexto(contexto)}
           </p>
+          <label className={styles.opcao}>
+            <input
+              type="checkbox"
+              checked={servidorNaBateria}
+              disabled={executando || estadoServidor !== 'disponivel'}
+              onChange={(evento) => setIncluirServidor(evento.target.checked)}
+            />
+            <span>
+              Incluir a coluna do servidor ({ENDERECO_SERVIDOR}).{' '}
+              {estadoServidor === 'indisponivel' &&
+                'Servidor fora do ar: rode medicao/servidor para medir o caminho convencional. '}
+              Só a imagem sintética é enviada; o editor nunca usa o servidor.
+            </span>
+          </label>
         </div>
         <div className={styles.acoes}>
           {executando ? (
@@ -123,10 +158,11 @@ export function Medicao() {
             <tr>
               <th scope="col">Operação</th>
               <th scope="col">Tamanho</th>
-              {CAMINHOS.map((caminho) => (
+              {caminhosMedidos.map((caminho) => (
                 <th key={caminho} scope="col" className={styles.numero}>
                   {ROTULOS_CAMINHO[caminho]}
                   {caminho === 'webassembly' && <span className={styles.subtitulo}>cálculo + travessia</span>}
+                  {caminho === 'servidor' && <span className={styles.subtitulo}>cálculo + rede</span>}
                 </th>
               ))}
               <th scope="col" className={styles.numero}>
@@ -142,7 +178,7 @@ export function Medicao() {
                   <tr key={`${caso.operacao}-${tamanho.rotulo}`}>
                     <th scope="row">{caso.rotulo}</th>
                     <td>{tamanho.rotulo}</td>
-                    {CAMINHOS.map((caminho) => (
+                    {caminhosMedidos.map((caminho) => (
                       <td key={caminho} className={styles.numero}>
                         {descreverResultado(buscarResultado(resultados, caso.operacao, tamanho.rotulo, caminho))}
                       </td>
@@ -158,7 +194,7 @@ export function Medicao() {
         </table>
       </div>
 
-      <GraficoComparacao resultados={resultados} caminhos={CAMINHOS} />
+      <GraficoComparacao resultados={resultados} caminhos={caminhosMedidos} />
     </div>
   );
 }

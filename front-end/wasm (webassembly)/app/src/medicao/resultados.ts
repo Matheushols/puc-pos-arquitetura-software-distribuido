@@ -35,13 +35,17 @@ export function calcularGanho(tabela: TabelaResultados, operacao: Operacao, tama
 export const ROTULOS_CAMINHO: Record<Caminho, string> = {
   typescript: 'TypeScript',
   webassembly: 'WebAssembly',
+  servidor: 'Servidor',
 };
 
-/** WebAssembly shows its split, since the crossing is the point of the comparison. */
+/**
+ * WebAssembly and the server show their split, computation + crossing,
+ * since where the time goes is the point of the comparison.
+ */
 export function descreverResultado(resultado: ResultadoMedicao | undefined): string {
   if (!resultado) return '—';
   const total = formatarMilissegundos(resultado.medianaMs);
-  if (resultado.caminho !== 'webassembly') return total;
+  if (resultado.caminho === 'typescript') return total;
   return `${total} (${formatarMilissegundos(resultado.calculoMs)} + ${formatarMilissegundos(resultado.travessiaMs)})`;
 }
 

@@ -15,6 +15,7 @@ import { converterEmCinza } from '../operacoes/cinza';
 import { desfocar } from '../operacoes/desfocar';
 import { extrairPaleta } from '../operacoes/extrairPaleta';
 import { gerarImagemTeste } from '../medicao/imagemTeste';
+import { amostrarServidor } from '../medicao/servidor';
 import type { Amostra, Caminho } from '../medicao/tipos';
 import { montarPaleta } from '../operacoes/montarPaleta';
 import type { Motor, Operacao, Parametros, ResultadoOperacao } from '../tipos';
@@ -24,7 +25,7 @@ let imagem: ImagemNoModulo | null = null;
 
 /** The battery's synthetic image, kept apart from the one being edited. */
 interface ImagemDeTeste {
-  original: Uint8ClampedArray;
+  original: Uint8ClampedArray<ArrayBuffer>;
   /** Scratch copy reset before each TypeScript run; also receives results read back from the module. */
   trabalho: Uint8ClampedArray;
   noModulo: ImagemNoModulo;
@@ -88,8 +89,11 @@ const processador = {
    * writing the pixels into linear memory and, when the operation changes
    * them, reading them back out. Resetting the TypeScript input is not timed.
    */
-  amostrar(operacao: Operacao, caminho: Caminho, parametros: Parametros): Amostra {
+  async amostrar(operacao: Operacao, caminho: Caminho, parametros: Parametros): Promise<Amostra> {
     const { original, trabalho, noModulo } = exigirTeste();
+    if (caminho === 'servidor') {
+      return amostrarServidor(operacao, parametros, original, trabalho, noModulo.largura, noModulo.altura);
+    }
     if (caminho === 'typescript') {
       trabalho.set(original);
       const inicio = performance.now();
