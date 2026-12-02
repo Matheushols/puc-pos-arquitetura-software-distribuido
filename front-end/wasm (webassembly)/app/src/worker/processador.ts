@@ -11,9 +11,7 @@
  * boundary again.
  */
 import { expose, transfer } from 'comlink';
-import { converterEmCinza } from '../operacoes/cinza';
-import { desfocar } from '../operacoes/desfocar';
-import { extrairPaleta } from '../operacoes/extrairPaleta';
+import { executarEmTypeScript } from '../operacoes/executar';
 import { gerarImagemTeste } from '../medicao/imagemTeste';
 import { medirModulo, type TamanhoModulo } from '../medicao/modulo';
 import { amostrarServidor } from '../medicao/servidor';
@@ -72,7 +70,8 @@ const processador = {
     const paletaBruta =
       motor === 'webassembly'
         ? executarNoModulo(operacao, atual, parametros)
-        : executarEmTypeScript(operacao, atual.pixels(), atual.largura, atual.altura, parametros);
+        : // In the editor the pixels are a view over linear memory: no copy for TypeScript either.
+          executarEmTypeScript(operacao, atual.pixels(), atual.largura, atual.altura, parametros);
     const tempoMs = performance.now() - inicio;
 
     // The palette leaves the image untouched: no pixels need to go back.
@@ -130,30 +129,6 @@ const processador = {
     return { totalMs: fim - inicio, calculoMs, travessiaMs: fim - inicio - calculoMs };
   },
 };
-
-/**
- * In the editor the pixels are a view over the module's linear memory, so
- * TypeScript needs no copy either. Returns the raw palette when the
- * operation extracts one.
- */
-function executarEmTypeScript(
-  operacao: Operacao,
-  pixels: Uint8ClampedArray,
-  largura: number,
-  altura: number,
-  parametros: Parametros,
-): Uint32Array | null {
-  switch (operacao) {
-    case 'cinza':
-      converterEmCinza(pixels);
-      return null;
-    case 'desfoque':
-      desfocar(pixels, largura, altura, parametros.raio);
-      return null;
-    case 'paleta':
-      return extrairPaleta(pixels, parametros.cores);
-  }
-}
 
 function executarNoModulo(operacao: Operacao, alvo: ImagemNoModulo, parametros: Parametros): Uint32Array | null {
   switch (operacao) {

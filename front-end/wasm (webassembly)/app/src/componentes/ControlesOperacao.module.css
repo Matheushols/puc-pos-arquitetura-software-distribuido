@@ -84,3 +84,13 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.grupo:disabled {
+  opacity: 0.5;
+}
+
+.nota {
+  margin: 0;
+  color: var(--suave);
+  font-size: 12px;
+}

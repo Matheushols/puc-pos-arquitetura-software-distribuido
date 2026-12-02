@@ -10,6 +10,8 @@ import { descreverErro } from '../arquivo/descreverErro';
 import { lerImagem } from '../arquivo/lerImagem';
 import { MensagemErro } from '../componentes/MensagemErro';
 import { useProcessador } from '../hooks/useProcessador';
+import { executarEmTypeScript } from '../operacoes/executar';
+import { montarPaleta } from '../operacoes/montarPaleta';
 import { aguardarOuCancelar, OperacaoCancelada } from '../worker/conexao';
 import type { CorDominante, Motor, Operacao, Parametros, TemposPorMotor } from '../tipos';
 import styles from './Editor.module.css';
@@ -31,6 +33,7 @@ export function Editor() {
   const { conexao, reiniciar } = useProcessador();
   const cancelamento = useRef<AbortController | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [naThreadPrincipal, setNaThreadPrincipal] = useState(false);
 
   async function abrir(arquivo: File) {
     // A file dropped mid-operation would race the result for the canvas.
@@ -94,6 +97,10 @@ export function Editor() {
 
   async function aplicar() {
     setErro(null);
+    if (naThreadPrincipal) {
+      await aplicarNaThreadPrincipal();
+      return;
+    }
     const processador = conexao.current?.processador;
     const contexto = canvas.current?.getContext('2d');
     if (!processador || !contexto || !dimensoes) return;
@@ -136,6 +143,37 @@ export function Editor() {
   }
 
   /**
+   * The contrast case for the defence: the same TypeScript, without the
+   * worker. While it computes the page cannot paint, scroll or react.
+   */
+  async function aplicarNaThreadPrincipal() {
+    const contexto = canvas.current?.getContext('2d');
+    if (!contexto || !dimensoes) return;
+    setProcessando(true);
+    // Let the progress bar paint once, so the freeze is visible as a frozen bar.
+    await new Promise((resolver) => requestAnimationFrame(() => setTimeout(resolver)));
+    try {
+      const imagem = contexto.getImageData(0, 0, dimensoes.largura, dimensoes.altura);
+      const inicio = performance.now();
+      const paletaBruta = executarEmTypeScript(operacao, imagem.data, dimensoes.largura, dimensoes.altura, parametros);
+      const tempoMs = performance.now() - inicio;
+      setTempos((anteriores) => ({ ...anteriores, typescript: tempoMs }));
+      if (paletaBruta) {
+        setPaleta(montarPaleta(paletaBruta));
+        return;
+      }
+      contexto.putImageData(imagem, 0, 0);
+      setPaleta(null);
+      // The worker still holds the old pixels.
+      await enviarParaProcessador(dimensoes);
+    } catch (falha) {
+      setErro(descreverErro(falha));
+    } finally {
+      setProcessando(false);
+    }
+  }
+
+  /**
    * Terminates the worker mid-computation and starts a fresh one. The canvas
    * still shows the image from before the operation, so it is sent again.
    */
@@ -164,6 +202,8 @@ export function Editor() {
           aoMudarParametros={mudarParametros}
           motor={motor}
           aoMudarMotor={setMotor}
+          naThreadPrincipal={naThreadPrincipal}
+          aoMudarThreadPrincipal={setNaThreadPrincipal}
           podeAplicar={dimensoes !== null}
           processando={processando}
           aoAplicar={aplicar}

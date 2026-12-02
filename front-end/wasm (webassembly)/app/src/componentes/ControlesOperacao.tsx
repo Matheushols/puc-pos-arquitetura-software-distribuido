@@ -14,6 +14,8 @@ interface Propriedades {
   aoMudarParametros: (parametros: Parametros) => void;
   motor: Motor;
   aoMudarMotor: (motor: Motor) => void;
+  naThreadPrincipal: boolean;
+  aoMudarThreadPrincipal: (ativo: boolean) => void;
   podeAplicar: boolean;
   processando: boolean;
   aoAplicar: () => void;
@@ -26,6 +28,8 @@ export function ControlesOperacao({
   aoMudarParametros,
   motor,
   aoMudarMotor,
+  naThreadPrincipal,
+  aoMudarThreadPrincipal,
   podeAplicar,
   processando,
   aoAplicar,
@@ -65,7 +69,7 @@ export function ControlesOperacao({
         </label>
       )}
 
-      <fieldset className={styles.grupo}>
+      <fieldset className={styles.grupo} disabled={naThreadPrincipal}>
         <legend className={styles.rotulo}>Motor</legend>
         {MOTORES.map((opcao) => (
           <label key={opcao.id} className={styles.opcao}>
@@ -80,6 +84,21 @@ export function ControlesOperacao({
           </label>
         ))}
       </fieldset>
+
+      <label className={styles.opcao}>
+        <input
+          type="checkbox"
+          checked={naThreadPrincipal}
+          disabled={processando}
+          onChange={(evento) => aoMudarThreadPrincipal(evento.target.checked)}
+        />
+        Rodar na thread principal
+      </label>
+      {naThreadPrincipal && (
+        <p className={styles.nota}>
+          Demonstração: roda o TypeScript sem o worker. Durante o cálculo a página congela e nem o cancelar responde.
+        </p>
+      )}
 
       {processando ? (
         <button type="button" className={styles.cancelar} onClick={aoCancelar}>
