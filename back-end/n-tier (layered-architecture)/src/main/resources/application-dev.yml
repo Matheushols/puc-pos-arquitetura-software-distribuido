@@ -4,3 +4,4 @@ spring:
     username: sa
     password:
   h2.console.enabled: true
+  flyway.locations: classpath:db/migration,classpath:db/exemplo
