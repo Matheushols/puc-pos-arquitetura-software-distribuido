@@ -71,6 +71,16 @@ public final class DadosDeTeste {
                 dinheiro("30.00"), Instant.parse("2027-12-31T23:59:59Z"), 1000);
     }
 
+    public static Cupom freteGratis() {
+        return new Cupom("FRETEGRATIS", TipoCupom.FRETE_GRATIS, null, null, dinheiro("50.00"),
+                Instant.parse("2027-06-30T23:59:59Z"), 500);
+    }
+
+    public static Endereco pracaSete(Cliente cliente) {
+        return new Endereco(cliente, "Centro", "Praça Sete de Setembro", "s/n", "Centro",
+                "Belo Horizonte", "30130000", localizacao("-19.9191", "-43.9386"));
+    }
+
     public static Pedido pedidoSemItens(Cliente cliente, Restaurante restaurante) {
         return pedidoSemItens(cliente, restaurante, AGORA);
     }
