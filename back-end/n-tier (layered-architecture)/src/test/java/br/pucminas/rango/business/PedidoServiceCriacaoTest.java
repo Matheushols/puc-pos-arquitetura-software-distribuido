@@ -7,6 +7,7 @@ import br.pucminas.rango.business.excecao.ForaDoRaioException;
 import br.pucminas.rango.business.excecao.RecursoNaoEncontradoException;
 import br.pucminas.rango.business.excecao.RegraNegocioException;
 import br.pucminas.rango.business.excecao.RestauranteFechadoException;
+import br.pucminas.rango.business.regras.MaquinaEstadosPedido;
 import br.pucminas.rango.model.AtorStatus;
 import br.pucminas.rango.model.FormaPagamento;
 import br.pucminas.rango.model.HistoricoStatus;
@@ -47,7 +48,8 @@ class PedidoServiceCriacaoTest {
     private final PedidoRepository pedidos = mock(PedidoRepository.class);
 
     private PedidoService service(Instant agora) {
-        return new PedidoService(cenario.cotador(relogioEm(agora)), pedidos, cenario.usosCupom, relogioEm(agora));
+        return new PedidoService(cenario.cotador(relogioEm(agora)), pedidos, cenario.usosCupom,
+                mock(ClienteService.class), mock(RestauranteService.class), new MaquinaEstadosPedido(), relogioEm(agora));
     }
 
     @Test
