@@ -42,6 +42,13 @@ public final class DadosDeTeste {
                 new Horario(LocalTime.of(11, 30), LocalTime.of(23, 0)));
     }
 
+    public static Restaurante cantinaPampulha() {
+        return new Restaurante("Cantina Pampulha", "33444555000163", CategoriaRestaurante.ITALIANA,
+                localizacao("-19.8580", "-43.9680"),
+                new CondicoesEntrega(dinheiro("10.00"), dinheiro("40.00"), dinheiro("4.00"), dinheiro("1.20")),
+                new Horario(LocalTime.of(11, 0), LocalTime.of(15, 0)));
+    }
+
     public static ItemCardapio smashDuplo(Restaurante restaurante) {
         return new ItemCardapio(restaurante, "Smash Duplo", "Dois blends de 90 g", "Burgers", dinheiro("34.90"));
     }
