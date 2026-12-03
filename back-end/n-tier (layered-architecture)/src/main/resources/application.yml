@@ -1,0 +1,24 @@
+spring:
+  application.name: rango
+  profiles.default: dev
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+rango:
+  fuso-horario: America/Sao_Paulo
+  pedido:
+    minutos-para-confirmacao: 10
+    distancia-isenta-km: 2.0
+    dias-para-avaliar: 7
