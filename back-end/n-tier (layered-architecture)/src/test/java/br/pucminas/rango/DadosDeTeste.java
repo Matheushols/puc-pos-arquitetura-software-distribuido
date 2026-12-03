@@ -65,9 +65,13 @@ public final class DadosDeTeste {
     }
 
     public static Pedido pedidoSemItens(Cliente cliente, Restaurante restaurante) {
+        return pedidoSemItens(cliente, restaurante, AGORA);
+    }
+
+    public static Pedido pedidoSemItens(Cliente cliente, Restaurante restaurante, Instant criadoEm) {
         ValoresPedido valores = new ValoresPedido(dinheiro("86.30"), dinheiro("10.20"), dinheiro("8.63"), dinheiro("87.87"));
         return new Pedido(cliente, restaurante, "Av. Dom José Gaspar, 500 - Coração Eucarístico, Belo Horizonte",
-                dinheiro("6.33"), valores, "BEMVINDO10", new PagamentoPedido(FormaPagamento.PIX, null), AGORA);
+                dinheiro("6.33"), valores, "BEMVINDO10", new PagamentoPedido(FormaPagamento.PIX, null), criadoEm);
     }
 
     public static <T> T comId(T entidade, long id) {
