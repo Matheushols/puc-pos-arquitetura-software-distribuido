@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em camadas**
 > Primeiro backend da série do curso. O domínio segue os marketplaces de delivery de comida que já existem no mercado (iFood, Rappi, Uber Eats). O nome "Rango", os restaurantes, as pessoas e os cupons deste documento são fictícios.
 
-**Status:** especificação pronta para implementação. O código Java que está hoje nesta pasta é o protótipo anterior (biblioteca) e vai ser substituído por esta especificação.
+**Status:** implementado. As dez etapas do [plano](#20-plano-de-implementação) estão concluídas, com 180 testes verdes, a arquitetura verificada por ArchUnit e 93,5% das linhas da camada de negócio cobertas. As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
 
 ---
 
@@ -32,6 +32,7 @@
 21. [Evolução nas próximas unidades](#21-evolução-nas-próximas-unidades)
 22. [Glossário](#22-glossário)
 23. [Referências](#23-referências)
+24. [Decisões de implementação](#24-decisões-de-implementação)
 
 ---
 
@@ -315,54 +316,61 @@ As escritas, como criar pedido e mudar status, concentram as regras. A proporç�
 src/main/java/br/pucminas/rango
 ├── RangoApplication.java
 ├── presentation
-│   ├── ApiExceptionHandler.java
-│   ├── ClienteController.java
-│   ├── CupomController.java
-│   ├── PedidoController.java
-│   ├── RestauranteController.java
+│   ├── Api.java                         (prefixo /api/v1)
+│   ├── ApiExceptionHandler.java         (exceções → Problem Details)
+│   ├── ConfiguracaoOpenApi.java
+│   ├── ClienteController.java   CupomController.java   PedidoController.java   RestauranteController.java
 │   ├── dto
 │   │   ├── CriarPedidoRequest.java      ItemPedidoRequest.java    PagamentoRequest.java
-│   │   ├── PedidoResponse.java          CotacaoResponse.java      HistoricoStatusResponse.java
-│   │   ├── RestauranteRequest.java      RestauranteResumoResponse.java
-│   │   ├── ItemCardapioRequest.java     CardapioResponse.java
-│   │   ├── ClienteRequest.java          EnderecoRequest.java
-│   │   ├── CupomRequest.java            AvaliacaoRequest.java     CancelamentoRequest.java
+│   │   ├── PedidoResponse.java          PedidoResumoResponse.java CotacaoResponse.java   HistoricoStatusResponse.java
+│   │   ├── RestauranteRequest.java      RestauranteResponse.java  RestauranteResumoResponse.java  RestauranteRefResponse.java
+│   │   ├── ItemCardapioRequest.java     ItemCardapioResponse.java CardapioResponse.java  DisponibilidadeRequest.java
+│   │   ├── ClienteRequest.java          ClienteResponse.java      EnderecoRequest.java   EnderecoResponse.java
+│   │   ├── CupomRequest.java            CupomResponse.java        AvaliacaoRequest.java  AvaliacaoResponse.java
+│   │   └── CancelamentoRequest.java     PaginaResponse.java
 │   └── mapper
-│       └── PedidoMapper.java ...
+│       └── ClienteMapper.java   CupomMapper.java   PedidoMapper.java   RestauranteMapper.java
 ├── business
-│   ├── ClienteService.java
-│   ├── CupomService.java
-│   ├── PedidoService.java
-│   ├── RestauranteService.java
-│   ├── AvaliacaoService.java
+│   ├── ClienteService.java   CupomService.java   RestauranteService.java   AvaliacaoService.java
+│   ├── PedidoService.java                  (criação, consultas e ciclo de vida)
+│   ├── CotadorPedido.java                  (carrega o pedido e aplica as regras de preço, na ordem da seção 13)
+│   ├── PedidoCalculado.java   Violacoes.java   CotacaoPedido.java   RestauranteProximo.java   SecaoCardapio.java
 │   ├── CancelamentoAutomaticoJob.java      (@Scheduled, RN17)
-│   ├── regras
-│   │   ├── CalculadoraEntrega.java         (RN02, RN07: Haversine e taxa)
+│   ├── ConfiguracaoNegocio.java            (registra as regras como beans, sem anotar as regras)
+│   ├── ConfiguracaoAgendamento.java   RangoProperties.java
+│   ├── comando                             (entrada dos serviços, sem nada de HTTP)
+│   │   └── NovoRestaurante  NovoItemCardapio  NovoCliente  NovoEndereco  NovoCupom  SolicitacaoPedido  ItemSolicitado
+│   ├── regras                              (Java puro)
 │   │   ├── HorarioFuncionamento.java       (RN01)
+│   │   ├── CalculadoraEntrega.java         (RN02, RN07: Haversine e taxa)   Coordenada.java
 │   │   ├── PoliticaCupom.java              (RN11, RN12)
-│   │   ├── MaquinaEstadosPedido.java       (RN15, RN16)
-│   │   └── Cotacao.java                    (record: subtotal, taxa, desconto, total)
+│   │   ├── MaquinaEstadosPedido.java       (RN15, RN16)   AcaoPedido.java
+│   │   ├── ValidadorPedido.java            (RN03, RN04, RN06, RN14)
+│   │   ├── PoliticaAvaliacao.java          (RN19, RN20)
+│   │   └── Cotacao.java                    (record: subtotal, taxa, desconto, total; RN09)
 │   └── excecao
-│       ├── RecursoNaoEncontradoException.java
+│       ├── RecursoNaoEncontradoException.java   RecursoDuplicadoException.java (409)
 │       ├── RegraNegocioException.java      (base das violações 422)
 │       ├── ForaDoRaioException.java   RestauranteFechadoException.java
-│       ├── PedidoMinimoException.java CupomInvalidoException.java
-│       ├── ItemIndisponivelException.java
-│       └── TransicaoInvalidaException.java (409)
+│       ├── PedidoMinimoException.java CupomInvalidoException.java   ItemIndisponivelException.java
+│       ├── TransicaoInvalidaException.java (409)
+│       └── Formatos.java                   (R$ e km no formato brasileiro, para as mensagens)
 ├── persistence
 │   ├── RestauranteRepository.java   ItemCardapioRepository.java
 │   ├── ClienteRepository.java       EnderecoRepository.java
 │   ├── CupomRepository.java         UsoCupomRepository.java
-│   ├── PedidoRepository.java        AvaliacaoRepository.java
+│   └── PedidoRepository.java        AvaliacaoRepository.java
 └── model
     ├── Restaurante.java  ItemCardapio.java  Cliente.java  Endereco.java
     ├── Cupom.java  UsoCupom.java  Pedido.java  ItemPedido.java
     ├── HistoricoStatus.java  Avaliacao.java
+    ├── embutidos: Localizacao, CondicoesEntrega, Horario, ValoresPedido, PagamentoPedido
     └── enums: CategoriaRestaurante, StatusPedido, FormaPagamento, TipoCupom, AtorStatus
 
 src/main/resources
 ├── application.yml   application-dev.yml   application-prod.yml
-└── db/migration      V1__schema.sql   V2__dados_exemplo.sql
+├── db/migration      V1__schema.sql
+└── db/exemplo        V2__dados_exemplo.sql   (só no perfil dev)
 ```
 
 > As regras de cálculo (`regras/*`) são classes Java puras, sem anotações do Spring nem acesso a banco. Os serviços buscam os dados nos repositórios, chamam as regras e gravam o resultado. É isso que permite testar as regras sem subir o contexto.
@@ -568,6 +576,7 @@ Qualquer combinação fora desta tabela gera `TransicaoInvalidaException`, que v
 |---|---|---|---|---|
 | POST | `/clientes` | Cadastra cliente | 201 | RF06 |
 | POST | `/clientes/{id}/enderecos` | Cadastra endereço | 201 | RF07 |
+| GET | `/clientes/{id}` | Detalhe (destino do `Location` do cadastro) | 200 | — |
 | GET | `/clientes/{id}/enderecos` | Lista endereços | 200 | — |
 | GET | `/clientes/{id}/pedidos` | Histórico de pedidos | 200 | RF12 |
 
@@ -650,11 +659,11 @@ Content-Type: application/json
 
 | Passo | Regra | Conta | Resultado |
 |---|---|---|---|
-| Distância | RN02 | Haversine (-19,9385; -43,9343) → (-19,9228; -43,9925) | 6,329 km ≤ raio de 7 km |
+| Distância | RN02 | Haversine (-19,9385; -43,9343) → (-19,9228; -43,9925) | 6,3295 km ≤ raio de 7 km |
 | Horário | RN01 | 23:30 em BH, horário 18:00 às 02:00 | aberto |
 | Subtotal | RN05 | 2 × 34,90 + 1 × 16,50 | 86,30 |
 | Pedido mínimo | RN06 | 86,30 ≥ 25,00 | ok |
-| Taxa | RN07 | 5,00 + (6,329 − 2,0) × 1,20 = 10,195 | **10,20** |
+| Taxa | RN07 | 5,00 + (6,3295 − 2,0) × 1,20 = 10,1954 | **10,20** |
 | Desconto | RN12 | 10% de 86,30 = 8,63 (teto de 15,00) | **8,63** |
 | Total | RN09 | 86,30 + 10,20 − 8,63 | **87,87** |
 | Troco | RN14 | 100,00 − 87,87 | 12,13 |
@@ -665,7 +674,7 @@ Content-Type: application/json
 POST /api/v1/pedidos/cotacao
 ```
 
-O corpo é igual ao do exemplo anterior, mas com `"cupom": "FRETEGRATIS"`. A resposta é `200 OK`:
+O corpo é igual ao do exemplo anterior, mas com `"cupom": "FRETEGRATIS"`. A resposta é `200 OK`. Na cotação, as regras que impediriam o pedido (restaurante fechado, fora do raio, pedido mínimo, cupom inválido, troco insuficiente) não geram erro: aparecem em `avisos`, e o cupom inválido não dá desconto. Ids inexistentes e itens inválidos continuam gerando 404 e 422.
 
 ```json
 {
@@ -773,12 +782,14 @@ Se qualquer regra falhar, a exceção de negócio sobe até o `ApiExceptionHandl
 | `MethodArgumentNotValidException` (apresentação) | 400 | Requisição inválida |
 | `RecursoNaoEncontradoException` | 404 | Recurso não encontrado |
 | `TransicaoInvalidaException` | 409 | Transição de status inválida |
-| `ObjectOptimisticLockingFailureException` | 409 | Conflito de atualização, tente novamente |
+| `RecursoDuplicadoException` (CNPJ, e-mail ou código de cupom repetido) | 409 | Recurso já cadastrado |
+| `ObjectOptimisticLockingFailureException` e `DataIntegrityViolationException` | 409 | Conflito de atualização, tente novamente |
 | `RestauranteFechadoException` | 422 | Restaurante fechado |
 | `ForaDoRaioException` | 422 | Endereço fora do raio de entrega |
 | `PedidoMinimoException` | 422 | Pedido abaixo do mínimo |
 | `ItemIndisponivelException` | 422 | Item indisponível |
 | `CupomInvalidoException` | 422 | Cupom inválido (o `detail` diz qual condição falhou) |
+| Outra `RegraNegocioException` (troco, motivo, avaliação, item de outro restaurante) | 422 | Regra de negócio violada |
 | Qualquer outra | 500 | Erro interno (sem detalhes técnicos na resposta, com log completo no servidor) |
 
 > **Por que 422 e não 400?** O 400 é para requisição mal formada, como um campo obrigatório ausente. O 422 é para uma requisição bem formada que viola uma regra de negócio. Essa separação mostra em que camada o erro nasceu: o 400 vem da apresentação e o 422 vem do negócio.
@@ -824,7 +835,7 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01.
 | T03 | Restaurante pausado dentro do horário | fechado |
 | T04 | Distância exatamente igual ao raio | aceito |
 | T05 | Distância de 1,5 km | taxa = taxa base |
-| T06 | Distância de 6,329 km, base 5,00, R$ 1,20/km | taxa 10,20 |
+| T06 | Distância de 6,3295 km (Brasa Burger → PUC, sem arredondar), base 5,00, R$ 1,20/km | taxa 10,20 |
 | T07 | Cupom de 10% sobre subtotal de 200,00 com teto de 15,00 | desconto 15,00 |
 | T08 | Cupom de valor fixo de 30,00 sobre subtotal de 20,00 | desconto 20,00 |
 | T09 | Cupom já usado pelo mesmo cliente | 422, cupom inválido |
@@ -846,6 +857,8 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01.
 
 ### 16.3 Regra de arquitetura
 
+Os pacotes ficam qualificados com `br.pucminas.rango`: o padrão `..persistence..` sozinho também casaria com `jakarta.persistence`, que toda entidade importa. Além das três regras abaixo, o teste verifica que o modelo não depende de nenhuma camada e que nenhum controller devolve uma entidade. O T23 roda sempre: `ViolacaoDeCamadaTest` avalia a regra contra um controller de teste que importa um repositório e espera a violação.
+
 ```java
 @AnalyzeClasses(packages = "br.pucminas.rango", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArquiteturaCamadasTest {
@@ -853,22 +866,22 @@ class ArquiteturaCamadasTest {
     @ArchTest
     static final ArchRule camadasFechadas = layeredArchitecture()
             .consideringOnlyDependenciesInLayers()
-            .layer("Apresentacao").definedBy("..presentation..")
-            .layer("Negocio").definedBy("..business..")
-            .layer("Persistencia").definedBy("..persistence..")
+            .layer("Apresentacao").definedBy("br.pucminas.rango.presentation..")
+            .layer("Negocio").definedBy("br.pucminas.rango.business..")
+            .layer("Persistencia").definedBy("br.pucminas.rango.persistence..")
             .whereLayer("Apresentacao").mayNotBeAccessedByAnyLayer()
             .whereLayer("Negocio").mayOnlyBeAccessedByLayers("Apresentacao")
             .whereLayer("Persistencia").mayOnlyBeAccessedByLayers("Negocio");
 
     @ArchTest
     static final ArchRule negocioNaoConheceHttp = noClasses()
-            .that().resideInAPackage("..business..")
-            .should().dependOnClassesThat().resideInAnyPackage("org.springframework.http..", "..presentation..");
+            .that().resideInAPackage("br.pucminas.rango.business..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.springframework.http..", "br.pucminas.rango.presentation..");
 
     @ArchTest
     static final ArchRule regrasSaoJavaPuro = noClasses()
-            .that().resideInAPackage("..business.regras..")
-            .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "..persistence..");
+            .that().resideInAPackage("br.pucminas.rango.business.regras..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "br.pucminas.rango.persistence..");
 }
 ```
 
@@ -884,7 +897,7 @@ class ArquiteturaCamadasTest {
 | Banco | H2 em memória (perfil `dev`) e PostgreSQL 16 (perfil `prod`) |
 | Migrações | Flyway |
 | Documentação da API | springdoc-openapi (Swagger UI) |
-| Testes | JUnit 5, Mockito, AssertJ, Spring Test, ArchUnit |
+| Testes | JUnit 5, Mockito, AssertJ, Spring Test, ArchUnit, JaCoCo (mínimo de 80% de linhas no negócio) |
 
 **`application.yml`**
 
@@ -896,6 +909,10 @@ spring:
     open-in-view: false
     hibernate.ddl-auto: validate
   flyway.enabled: true
+  data.web.pageable.max-page-size: 100
+  web:
+    locale: pt_BR            # mensagens de validação sempre em português
+    locale-resolver: fixed
 
 server:
   error:
@@ -906,6 +923,9 @@ management.endpoints.web.exposure.include: health
 
 rango:
   fuso-horario: America/Sao_Paulo
+  agendamento:
+    habilitado: true
+    intervalo: PT1M
   pedido:
     minutos-para-confirmacao: 10
     distancia-isenta-km: 2.0
@@ -923,13 +943,15 @@ spring:
   h2.console.enabled: false
 ```
 
+O perfil `dev` usa H2 em memória (modo PostgreSQL), liga o console do H2 e inclui `classpath:db/exemplo` nas migrações. O perfil `test`, usado pelos testes, dá a cada contexto um banco próprio e desliga o agendador.
+
 `open-in-view: false` obriga a camada de negócio a carregar tudo o que a apresentação vai precisar dentro da transação. Assim nenhuma consulta escapa para a camada de apresentação.
 
 ---
 
 ## 18. Dados de exemplo
 
-Carregados por `V2__dados_exemplo.sql`. Os restaurantes são fictícios, com coordenadas aproximadas em Belo Horizonte.
+Carregados por `db/exemplo/V2__dados_exemplo.sql`, que só entra no perfil `dev`: o perfil `prod` aplica apenas o esquema. Os restaurantes são fictícios, com coordenadas aproximadas em Belo Horizonte. As notas iniciais são 4,7 (Brasa Burger, 120 avaliações), 4,8 (Sushi Kaze, 85) e 4,5 (Cantina Pampulha, 64).
 
 **Restaurantes**
 
@@ -956,7 +978,7 @@ Carregados por `V2__dados_exemplo.sql`. Os restaurantes são fictícios, com coo
 
 | id | Cliente | Endereço | Lat, Long |
 |---|---|---|---|
-| 1 | Ana Souza | Av. Dom José Gaspar, 500 – Coração Eucarístico (PUC Minas) | -19.9228, -43.9925 |
+| 1 | Ana Souza (`ana.souza@exemplo.com`) | Av. Dom José Gaspar, 500 – Coração Eucarístico (PUC Minas) | -19.9228, -43.9925 |
 | 2 | Ana Souza | Praça Sete – Centro | -19.9191, -43.9386 |
 
 **Cupons**
@@ -982,18 +1004,25 @@ Carregados por `V2__dados_exemplo.sql`. Os restaurantes são fictícios, com coo
 
 ## 19. Como rodar
 
-Pré-requisitos: Java 21 e Maven 3.9+.
+Pré-requisito: Java 21. O Maven vem pelo wrapper (`./mvnw`, ou `mvnw.cmd` no Windows), que baixa a versão 3.9.9 na primeira execução.
 
 ```bash
-# testes (unitários, fatias, integração e arquitetura)
-mvn test
+# testes (unitários, fatias, integração e arquitetura) e cobertura mínima do negócio
+./mvnw verify
 
-# subir em http://localhost:8080 (perfil dev, H2 em memória)
-mvn spring-boot:run
+# subir em http://localhost:8080 (perfil dev, H2 em memória e dados de exemplo)
+./mvnw spring-boot:run
 
-# documentação interativa
-open http://localhost:8080/swagger-ui.html
+# subir contra o PostgreSQL
+DATABASE_URL=jdbc:postgresql://localhost:5432/rango DATABASE_USER=rango DATABASE_PASSWORD=... \
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
 ```
+
+- Documentação interativa: http://localhost:8080/swagger-ui.html
+- Saúde: http://localhost:8080/actuator/health
+- Console do H2 (só no `dev`): http://localhost:8080/h2-console, com a URL `jdbc:h2:mem:rango` e usuário `sa`
+- Relatório de cobertura, depois do `verify`: `target/site/jacoco/index.html`
+- O CI (`.github/workflows/rango-camadas.yml`) roda o `verify` a cada mudança nesta pasta
 
 **Roteiro de teste rápido**
 
@@ -1013,6 +1042,10 @@ curl -X POST localhost:8080/api/v1/pedidos/1/despachar
 curl -X POST localhost:8080/api/v1/pedidos/1/entregar
 curl -X POST localhost:8080/api/v1/pedidos/1/avaliacao -H "Content-Type: application/json" \
   -d '{"nota":5,"comentario":"Chegou quente!"}'
+
+# 4. histórico de status e nota atualizada
+curl localhost:8080/api/v1/pedidos/1
+curl localhost:8080/api/v1/restaurantes/1
 ```
 
 > O Brasa Burger abre das 18:00 às 02:00. Fora desse horário, a criação do pedido retorna 422 (restaurante fechado). Para testar em outro horário, use a Cantina Pampulha, que abre das 11:00 às 15:00, ou ajuste o horário nos dados de exemplo.
@@ -1021,18 +1054,18 @@ curl -X POST localhost:8080/api/v1/pedidos/1/avaliacao -H "Content-Type: applica
 
 ## 20. Plano de implementação
 
-| Etapa | Entrega | Pronto quando |
-|---|---|---|
-| 1 | Projeto Maven, perfis `dev` e `prod`, Flyway, `V1__schema.sql` | `mvn verify` passa com o contexto subindo |
-| 2 | Pacote `model`: entidades e enums | `@DataJpaTest` grava e lê cada entidade |
-| 3 | Pacote `persistence`: repositórios e consultas | Consulta de fila por restaurante e status testada |
-| 4 | `business.regras`: `HorarioFuncionamento`, `CalculadoraEntrega`, `PoliticaCupom`, `MaquinaEstadosPedido` | T01–T10, T16 e T17 verdes, sem Spring |
-| 5 | Serviços: restaurante, cliente, cupom, pedido e avaliação | Testes com Mockito verdes, T18 e T22 |
-| 6 | Apresentação: DTOs, controllers, `ApiExceptionHandler` | `@WebMvcTest` cobrindo 400, 404, 409 e 422 |
-| 7 | `ArquiteturaCamadasTest` | T23 falha de propósito e volta a passar |
-| 8 | Job de cancelamento automático | T19 verde |
-| 9 | `V2__dados_exemplo.sql` e teste de integração ponta a ponta | T24 verde |
-| 10 | springdoc e revisão deste README | Swagger lista todos os endpoints |
+| Etapa | Entrega | Pronto quando | Status |
+|---|---|---|---|
+| 1 | Projeto Maven, perfis `dev` e `prod`, Flyway, `V1__schema.sql` | `mvn verify` passa com o contexto subindo | Concluída (`RangoApplicationTest`) |
+| 2 | Pacote `model`: entidades e enums | `@DataJpaTest` grava e lê cada entidade | Concluída (`ModeloPersistenciaTest`) |
+| 3 | Pacote `persistence`: repositórios e consultas | Consulta de fila por restaurante e status testada | Concluída (`ConsultasPersistenciaTest`) |
+| 4 | `business.regras`: `HorarioFuncionamento`, `CalculadoraEntrega`, `PoliticaCupom`, `MaquinaEstadosPedido` | T01–T10, T16 e T17 verdes, sem Spring | Concluída, com `ValidadorPedido` e `Cotacao` (T11–T14) |
+| 5 | Serviços: restaurante, cliente, cupom, pedido e avaliação | Testes com Mockito verdes, T18 e T22 | Concluída, com `PoliticaAvaliacao` (T20–T22) |
+| 6 | Apresentação: DTOs, controllers, `ApiExceptionHandler` | `@WebMvcTest` cobrindo 400, 404, 409 e 422 | Concluída (T15 incluído) |
+| 7 | `ArquiteturaCamadasTest` | T23 falha de propósito e volta a passar | Concluída: a violação foi injetada num controller real, quebrou o build e foi revertida; o T23 roda sempre em `ViolacaoDeCamadaTest` |
+| 8 | Job de cancelamento automático | T19 verde | Concluída (`CancelamentoAutomaticoJobTest`) |
+| 9 | `V2__dados_exemplo.sql` e teste de integração ponta a ponta | T24 verde | Concluída (`FluxoCompletoIntegracaoTest`, que também cobre 12.3 a 12.7) |
+| 10 | springdoc e revisão deste README | Swagger lista todos os endpoints | Concluída (`DocumentacaoApiTest`), com cobertura no build e CI |
 
 ---
 
@@ -1092,3 +1125,25 @@ O mesmo domínio vai ser reaproveitado ao longo do módulo, para comparar os est
 - RFC 9457, *Problem Details for HTTP APIs*: https://www.rfc-editor.org/rfc/rfc9457
 - OWASP Top Ten (bibliografia do Módulo 01): https://owasp.org/www-project-top-ten/
 - ArchUnit, guia do usuário: https://www.archunit.org/userguide/html/000_Index.html
+
+---
+
+## 24. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher um caminho.
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Entrada dos serviços | Os controllers convertem os DTOs em registros de `business.comando` (`SolicitacaoPedido`, `NovoRestaurante`...) | A camada de negócio não pode conhecer os DTOs da apresentação |
+| Cotação | As violações de regra viram `avisos` em vez de erro. A criação usa o mesmo cálculo (`CotadorPedido`) e recusa a primeira violação, na ordem horário, raio, mínimo, cupom e troco | A cotação existe para mostrar ao cliente o que impede o pedido. Um cálculo só para as duas operações evita divergência |
+| Regras como beans | As classes de `regras` não têm anotação. `ConfiguracaoNegocio` cria os beans com os parâmetros do `application.yml` | Mantém as regras em Java puro (verificado pelo ArchUnit) |
+| Relógio | Um `Clock` injetado em tudo o que depende de data e hora | Horário de funcionamento, validade de cupom, prazo de avaliação e expiração ficam testáveis |
+| Distância e taxa | A distância vai para o pedido e para a resposta com 2 casas, mas a taxa usa o valor sem arredondar (6,3295 km dá 10,20; 6,329 daria 10,19) | Segue a RN07. O exemplo da seção 12.3 foi corrigido para mostrar a distância completa |
+| Dados de exemplo | `V2` fica em `db/exemplo` e só o perfil `dev` a inclui | Evita levar restaurantes e cupons fictícios para produção |
+| Duplicidade | CNPJ, e-mail e código de cupom repetidos geram 409 (`RecursoDuplicadoException`). Violação de restrição única no banco também vira 409 | É conflito com o estado atual, não regra de negócio |
+| Código do cupom | Guardado e buscado em maiúsculas | O cliente digita `bemvindo10` ou `BEMVINDO10` |
+| Horário igual | Abertura igual ao fechamento significa aberto o dia todo | Caso não coberto pela RN01 |
+| Troco | `trocoPara` só é guardado quando a forma é `DINHEIRO` | Não faz sentido em PIX ou cartão |
+| Coleções do pedido | Itens e histórico são `Set` ordenados por id, carregados com `@EntityGraph` numa consulta só | Com `open-in-view: false`, tudo o que a resposta usa precisa vir dentro da transação |
+| Testes | Perfil `test` com um banco H2 por contexto, sem dados de exemplo e sem agendador | Testes que gravam dados não interferem uns nos outros |
+| Mensagens | Validação com locale fixo `pt_BR` | As mensagens de 400 não dependem do idioma da JVM |
