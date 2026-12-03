@@ -1,16 +1,20 @@
 package br.pucminas.rango.presentation;
 
+import br.pucminas.rango.business.PedidoService;
 import br.pucminas.rango.business.RestauranteService;
 import br.pucminas.rango.model.CategoriaRestaurante;
 import br.pucminas.rango.model.Restaurante;
+import br.pucminas.rango.model.StatusPedido;
 import br.pucminas.rango.presentation.dto.CardapioResponse;
 import br.pucminas.rango.presentation.dto.DisponibilidadeRequest;
 import br.pucminas.rango.presentation.dto.ItemCardapioRequest;
 import br.pucminas.rango.presentation.dto.ItemCardapioResponse;
 import br.pucminas.rango.presentation.dto.PaginaResponse;
+import br.pucminas.rango.presentation.dto.PedidoResumoResponse;
 import br.pucminas.rango.presentation.dto.RestauranteRequest;
 import br.pucminas.rango.presentation.dto.RestauranteResponse;
 import br.pucminas.rango.presentation.dto.RestauranteResumoResponse;
+import br.pucminas.rango.presentation.mapper.PedidoMapper;
 import br.pucminas.rango.presentation.mapper.RestauranteMapper;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -33,9 +37,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class RestauranteController {
 
     private final RestauranteService restaurantes;
+    private final PedidoService pedidos;
 
-    public RestauranteController(RestauranteService restaurantes) {
+    public RestauranteController(RestauranteService restaurantes, PedidoService pedidos) {
         this.restaurantes = restaurantes;
+        this.pedidos = pedidos;
     }
 
     @PostMapping
@@ -88,6 +94,13 @@ public class RestauranteController {
     @GetMapping("/{id}/cardapio")
     public CardapioResponse cardapio(@PathVariable Long id) {
         return RestauranteMapper.paraCardapio(id, restaurantes.cardapio(id));
+    }
+
+    @GetMapping("/{id}/pedidos")
+    public PaginaResponse<PedidoResumoResponse> fila(@PathVariable Long id,
+                                                     @RequestParam(required = false) StatusPedido status,
+                                                     Pageable pagina) {
+        return PaginaResponse.de(pedidos.filaDoRestaurante(id, status, pagina), PedidoMapper::paraResumo);
     }
 
     private RestauranteResponse detalhe(Restaurante restaurante) {

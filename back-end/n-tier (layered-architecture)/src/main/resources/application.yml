@@ -6,6 +6,9 @@ spring:
     hibernate.ddl-auto: validate
   flyway.enabled: true
   data.web.pageable.max-page-size: 100
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
   jackson:
     default-property-inclusion: always
     serialization.write-dates-as-timestamps: false

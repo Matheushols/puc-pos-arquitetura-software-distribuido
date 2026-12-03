@@ -114,6 +114,12 @@ public class Pedido {
         mudarStatus(StatusPedido.CANCELADO, ator, momento);
     }
 
+    /** Change for a cash payment, or null when no "change for" amount was given. */
+    public BigDecimal troco() {
+        BigDecimal trocoPara = pagamento.getTrocoPara();
+        return trocoPara == null ? null : trocoPara.subtract(valores.getTotal());
+    }
+
     public boolean temCupom() {
         return cupomCodigo != null;
     }

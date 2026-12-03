@@ -1,6 +1,7 @@
 package br.pucminas.rango.presentation;
 
 import br.pucminas.rango.business.ClienteService;
+import br.pucminas.rango.business.PedidoService;
 import br.pucminas.rango.business.comando.NovoCliente;
 import br.pucminas.rango.business.comando.NovoEndereco;
 import br.pucminas.rango.model.Cliente;
@@ -31,6 +32,8 @@ class ClienteControllerTest {
 
     @Autowired
     private MockMvc mvc;
+    @MockitoBean
+    private PedidoService pedidos;
     @MockitoBean
     private ClienteService clientes;
 

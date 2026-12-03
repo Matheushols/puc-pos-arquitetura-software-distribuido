@@ -1,5 +1,6 @@
 package br.pucminas.rango.presentation;
 
+import br.pucminas.rango.business.PedidoService;
 import br.pucminas.rango.business.RestauranteProximo;
 import br.pucminas.rango.business.RestauranteService;
 import br.pucminas.rango.business.SecaoCardapio;
@@ -46,6 +47,8 @@ class RestauranteControllerTest {
 
     @Autowired
     private MockMvc mvc;
+    @MockitoBean
+    private PedidoService pedidos;
     @MockitoBean
     private RestauranteService restaurantes;
 
