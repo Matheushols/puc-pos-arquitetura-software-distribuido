@@ -6,18 +6,18 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /** Brazilian formatting for the human-readable messages of business exceptions. */
-final class Formatos {
+public final class Formatos {
 
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
 
     private Formatos() {
     }
 
-    static String reais(BigDecimal valor) {
+    public static String reais(BigDecimal valor) {
         return NumberFormat.getCurrencyInstance(PT_BR).format(valor).replace(' ', ' ');
     }
 
-    static String km(BigDecimal distancia) {
+    public static String km(BigDecimal distancia) {
         return "%s km".formatted(umaCasa(distancia));
     }
 
