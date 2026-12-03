@@ -1,0 +1,9 @@
+# Each test context gets its own in-memory database, without sample data and without the scheduler.
+spring:
+  datasource:
+    url: jdbc:h2:mem:rango-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+rango:
+  agendamento.habilitado: false

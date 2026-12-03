@@ -22,6 +22,9 @@ management.endpoints.web.exposure.include: health
 
 rango:
   fuso-horario: America/Sao_Paulo
+  agendamento:
+    habilitado: true
+    intervalo: PT1M
   pedido:
     minutos-para-confirmacao: 10
     distancia-isenta-km: 2.0
