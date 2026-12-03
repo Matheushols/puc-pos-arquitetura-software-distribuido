@@ -5,6 +5,7 @@ spring:
     open-in-view: false
     hibernate.ddl-auto: validate
   flyway.enabled: true
+  data.web.pageable.max-page-size: 100
   jackson:
     default-property-inclusion: always
     serialization.write-dates-as-timestamps: false
