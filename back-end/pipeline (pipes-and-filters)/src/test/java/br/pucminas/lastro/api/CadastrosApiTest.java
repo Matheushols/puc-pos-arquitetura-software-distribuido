@@ -14,9 +14,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.net.URI;
+
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -48,6 +51,21 @@ class CadastrosApiTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", containsString("/api/v1/contas/")))
                 .andExpect(jsonPath("$.layoutCsv.formatoData").value("dd/MM/yyyy"));
+    }
+
+    @Test
+    void consultaAContaCadastradaPeloLocation() throws Exception { // RF01
+        String local = enviar(post("/api/v1/contas"), """
+                {"apelido": "Banco Horizonte", "codigoBanco": "999", "agencia": "0001", "numero": "12345-6"}""")
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+
+        mvc.perform(get(URI.create(local).getPath()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.apelido").value("Banco Horizonte"))
+                .andExpect(jsonPath("$.codigoBanco").value("999"))
+                .andExpect(jsonPath("$.numero").value("12345-6"))
+                .andExpect(jsonPath("$.layoutCsv").value(nullValue()));
     }
 
     @Test
