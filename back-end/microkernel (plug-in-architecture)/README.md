@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em microkernel**
 > Terceiro backend da série do curso. O domínio segue as plataformas de frete para lojas online que já existem no mercado, como Melhor Envio e Frenet: a loja informa o pacote e o CEP, e a plataforma devolve as opções de várias transportadoras de uma vez. O nome "Despacha", a loja e as três transportadoras deste documento são fictícios.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As dez etapas do [plano](#20-plano-de-implementação) estão concluídas, com 125 testes verdes, os casos T01 a T28 cobertos, as regras da seção 8.1 verificadas pelo Maven e pelo ArchUnit e 95,7% das linhas do núcleo cobertas. Para rodar, veja [Como rodar](#24-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#25-decisões-de-implementação).
 
 ---
 
@@ -32,6 +32,8 @@
 21. [Evolução nas próximas unidades](#21-evolução-nas-próximas-unidades)
 22. [Glossário](#22-glossário)
 23. [Referências](#23-referências)
+24. [Como rodar](#24-como-rodar)
+25. [Decisões de implementação](#25-decisões-de-implementação)
 
 ---
 
@@ -298,6 +300,7 @@ flowchart TB
         p1["plugin-rota-postal"]
         p2["plugin-jato-expresso"]
         p3["plugin-ponto-retira"]
+        p4["plugin-moto-ja<br/>(etapa 10)"]
     end
 
     db[(Banco)]
@@ -319,6 +322,7 @@ flowchart TB
     p1 -->|implementa| spi
     p2 -->|implementa| spi
     p3 -->|implementa| spi
+    p4 -->|implementa| spi
     reg -.->|"descobre via ServiceLoader"| plugins
 ```
 
@@ -328,6 +332,8 @@ flowchart TB
 2. Cada plugin depende **só** de `despacha-spi`. Não enxerga o núcleo, a API, o banco nem os outros plugins.
 3. `despacha-nucleo` depende de `despacha-spi`, mas de **nenhum plugin**. O núcleo nunca escreve o nome de uma transportadora.
 4. Só `despacha-app` junta tudo: núcleo, persistência, API e os JARs de plugin no classpath.
+
+Na implementação, os JARs de plugin entram no `despacha-app` com escopo `runtime`: estão no classpath para o `ServiceLoader`, mas nem a casca consegue importar uma classe de plugin. O `maven-enforcer-plugin`, configurado em `plugins/pom.xml`, recusa qualquer dependência de um plugin que não seja `despacha-spi` (e `despacha-spi-testes` no escopo de teste).
 
 ### 8.2 Diagrama de entidades do núcleo e do contrato
 
@@ -610,6 +616,7 @@ erDiagram
 - `ENVIO`: `UNIQUE (codigo_rastreio)`.
 - `FAIXA_CEP`: as faixas não se sobrepõem (verificado na carga da tabela).
 - Dinheiro e peso em `DECIMAL(10,2)`. Coordenadas em `DECIMAL(9,6)`.
+- **Na implementação:** as colunas `char(n)` viraram `varchar(n)` (mesmo tamanho), porque o Hibernate valida o tipo e o H2 e o PostgreSQL tratam `char` de jeitos diferentes. `OPCAO_FRETE` ganhou a coluna `transportadora`, com o nome da transportadora no momento da cotação, congelado como o preço. `ENVIO.id` vem da sequência `envio_seq`, reservada antes de chamar o plugin para que ele possa usar o número no código de rastreio. `PLUGIN_INSTALADO` é atualizada pela aplicação na inicialização, com os plugins que o registro carregou.
 - **Não existe tabela por transportadora.** Tudo o que é específico de um plugin vive em `PLUGIN_ATIVO.configuracao_json`, validado pelo próprio plugin (RN19). É isso que permite instalar um plugin novo sem migração de banco.
 
 ### 8.4 Interação numa cotação
@@ -692,6 +699,18 @@ public record NaoAtende(String motivo) implements ResultadoCotacao { }
 | Exceção em `cotar` é tratada como falha do plugin | Conta para o disjuntor (RN09, RN10) |
 | Versão maior muda só com quebra de compatibilidade | RN18. Acrescentar um campo opcional muda a versão menor |
 
+**O que mais o `despacha-spi` traz** (tudo Java puro):
+
+| Tipo | Para quê |
+|---|---|
+| `Contrato` | A constante `VERSAO = "1.0"` e `versaoMaior(...)`, usada pelo registro na RN18 |
+| `CampoConfiguracao(nome, descricao, obrigatorio, secreto)` | Uma linha do esquema de configuração. Campo `secreto` é cifrado no banco e nunca volta na API |
+| `PedidoEnvio(numeroEnvio, data, numeroPedidoLoja, servico, modalidade, origem, destino, pacote, precoCobrado)` | O pedido de envio. `numeroEnvio` é reservado pelo núcleo e pode entrar no código de rastreio |
+| `EnvioCriado(codigoRastreio, etiqueta)` | A resposta do plugin ao criar o envio |
+| `LeitorConfiguracao` | Ajuda opcional para o plugin ler números e listas da configuração e falhar com `ConfiguracaoInvalidaException` legível. O núcleo não usa |
+
+A bateria comum de testes de contrato fica num módulo à parte, `despacha-spi-testes`, com a classe abstrata `ContratoPluginTest` e os locais e pacotes da seção 15 (`Exemplos`).
+
 **Registro do plugin** (descoberta pelo `ServiceLoader`): cada JAR de plugin traz o arquivo
 `META-INF/services/br.pucminas.despacha.spi.PluginTransportadora`
 com o nome da classe que implementa o contrato.
@@ -724,6 +743,8 @@ Rede nacional, entrega em domicílio, prazo médio.
 
 UFs vizinhas configuradas para origem MG: SP, RJ, ES, BA, GO, DF.
 
+**Configuração:** `ufsVizinhas` (`"SP,RJ,ES,BA,GO,DF"`) e uma chave por região, com os cinco valores da linha separados por `;`: `tabela.LOCAL = "15.90;18.90;26.90;39.90;3.50"`, `tabela.REGIONAL` e `tabela.NACIONAL`. Acima de 10 kg, cada quilo começado conta inteiro: 10,5 kg cobram um kg adicional.
+
 ### 10.2 Jato Expresso: preço por quilômetro, só capitais
 
 Entrega rápida, só para capitais.
@@ -739,6 +760,8 @@ Entrega rápida, só para capitais.
 
 Os valores 18,00, 0,035, 2,50 e 1,3 vêm da configuração.
 
+**Configuração:** `taxaBase`, `valorPorKm`, `valorPorKg`, `fatorRodoviario`, `pesoMaximoKg` e `kmPorDiaUtil`, como no exemplo da [seção 19](#19-stack-e-configuração). A distância em linha reta é arredondada para 2 casas antes de multiplicar pelo fator.
+
 ### 10.3 Ponto Retira: retirada em ponto parceiro
 
 O comprador busca o pacote num ponto parceiro (papelaria, farmácia). É mais barato, mas tem limites apertados.
@@ -753,6 +776,22 @@ O comprador busca o pacote num ponto parceiro (papelaria, farmácia). É mais ba
 | Serviço | `Retirada`, modalidade `RETIRADA` |
 
 Cidades com ponto na configuração do exemplo: Belo Horizonte, Salvador, Vitória e Rio de Janeiro.
+
+**Configuração:** `cidadesComPonto = "Belo Horizonte/MG; Salvador/BA; Vitória/ES; Rio de Janeiro/RJ"`. A comparação ignora acentos e maiúsculas. Os valores de preço e prazo da tabela acima ficam no código do plugin.
+
+### 10.4 Moto Já: o quarto plugin (etapa 10)
+
+Criado depois que os outros três e o núcleo estavam prontos, para comprovar o cenário de extensibilidade da [seção 6.1](#61-cenários-principais). Entrega por motoboy no mesmo dia, só dentro da cidade de origem.
+
+| Item | Regra |
+|---|---|
+| Atendimento | Só quando o destino é a mesma cidade e UF da origem |
+| Limites | Maior lado até 60 cm e peso taxado até `pesoMaximoKg` |
+| Preço | `valorBase + pesoTaxado × valorPorKg` |
+| Prazo | 1 dia útil |
+| Serviço | `Mesmo dia`, modalidade `DOMICILIO` |
+
+Fora do módulo `plugins/plugin-moto-ja`, a mudança foi só incluí-lo no build: uma linha em `plugins/pom.xml` e a dependência `runtime` em `despacha-app/pom.xml`. Nenhuma linha do núcleo, da API, do banco ou dos outros plugins mudou. A loja do exemplo não o ativa, por isso as cotações da seção 15 não mudam.
 
 ---
 
@@ -772,44 +811,45 @@ Cidades com ponto na configuração do exemplo: Belo Horizonte, Salvador, Vitór
 ## 12. Estrutura de módulos e pacotes
 
 ```
-despacha/                                  (projeto Maven multimódulo)
-├── pom.xml
+microkernel (plug-in-architecture)/        (projeto Maven multimódulo, artifactId despacha)
+├── pom.xml                                (pai: versões e módulos; Boot só gerencia versões)
 ├── despacha-spi/                          (contrato 1.x, Java puro, sem dependências)
 │   └── br/pucminas/despacha/spi
-│       ├── PluginTransportadora.java  DescricaoPlugin.java  CampoConfiguracao.java
-│       ├── PedidoCotacao.java  Local.java  Pacote.java
-│       ├── ResultadoCotacao.java  Atende.java  NaoAtende.java  OpcaoOferecida.java  Modalidade.java
-│       ├── PedidoEnvio.java  EnvioCriado.java
-│       └── ConfiguracaoInvalidaException.java
-├── despacha-nucleo/                       (depende só de despacha-spi)
+│       ├── PluginTransportadora  Contrato  DescricaoPlugin  CampoConfiguracao
+│       ├── PedidoCotacao  Local  Pacote
+│       ├── ResultadoCotacao  Atende  NaoAtende  OpcaoOferecida  Modalidade
+│       ├── PedidoEnvio  EnvioCriado
+│       └── ConfiguracaoInvalidaException  LeitorConfiguracao
+├── despacha-spi-testes/                   (bateria de contrato: ContratoPluginTest, Exemplos)
+├── despacha-nucleo/                       (depende só de despacha-spi; cobertura mínima de 80%)
 │   └── br/pucminas/despacha/nucleo
-│       ├── cotacao/   ServicoCotacao.java  CalculadoraPeso.java  ValidadorOpcoes.java
-│       │              AplicadorFreteGratis.java  OrdenadorOpcoes.java
-│       ├── envio/     ServicoEnvio.java
-│       ├── plugins/   RegistroPlugins.java  Disjuntor.java  ExecutorPlugins.java
-│       ├── cep/       ResolvedorCep.java
-│       └── dominio/   Cotacao.java  OpcaoFrete.java  ResultadoPlugin.java  Envio.java
-│                      RegraFreteGratis.java  Loja.java  PluginAtivo.java
-│                      (+ portas de repositório: CotacaoRepositorio, ...)
+│       ├── cotacao/   ServicoCotacao  CalculadoraPeso  ValidadorOpcoes  AplicadorFreteGratis
+│       │              OrdenadorOpcoes  MarcadorDestaques  ParametrosCotacao  SolicitacaoCotacao
+│       ├── envio/     ServicoEnvio
+│       ├── loja/      ServicoLojas
+│       ├── plugins/   RegistroPlugins  Disjuntor  ExecutorPlugins  PluginCarregado  PluginDaLoja
+│       ├── cep/       ResolvedorCep  TabelaCep (porta)  FaixaCep  CidadeCep
+│       ├── dominio/   Cotacao  OpcaoFrete  ResultadoPlugin  Envio  RegraFreteGratis  Loja  PluginAtivo
+│       │              enums e portas: LojaRepositorio  PluginAtivoRepositorio  CotacaoRepositorio ...
+│       └── erros/     uma exceção por situação da seção 16
 ├── despacha-app/                          (Spring Boot: junta tudo)
 │   └── br/pucminas/despacha/app
-│       ├── DespachaApplication.java
-│       ├── api/          controllers, DTOs, ApiExceptionHandler
-│       ├── persistencia/ entidades JPA e implementações das portas
-│       └── config/       monta núcleo e registro como beans
-└── plugins/
-    ├── plugin-rota-postal/                (depende só de despacha-spi)
-    │   ├── RotaPostalPlugin.java  TabelaPrecos.java  Regiao.java
-    │   └── META-INF/services/br.pucminas.despacha.spi.PluginTransportadora
-    ├── plugin-jato-expresso/
-    │   ├── JatoExpressoPlugin.java  CalculadoraDistancia.java
-    │   └── META-INF/services/...
-    └── plugin-ponto-retira/
-        ├── PontoRetiraPlugin.java
-        └── META-INF/services/...
+│       ├── DespachaApplication
+│       ├── api/          LojaController  PluginController  CotacaoController  EnvioController
+│       │                 ApiExceptionHandler  Respostas  dto/
+│       ├── persistencia/ entidades JPA, repositórios Spring Data, adaptadores das portas,
+│       │                 CifradorDeSegredos  ProtecaoDeSegredos  SincronizadorDeReferencias
+│       └── config/       ConfiguracaoNucleo (monta núcleo e registro como beans)  DespachaProperties
+│   └── resources/db/     migration/ (esquema e tabela de CEP)  exemplo/ (loja da seção 15, perfil dev)
+└── plugins/                               (pom com o enforcer: plugin só depende do contrato)
+    ├── plugin-rota-postal/                RotaPostalPlugin  TabelaPrecos  Regiao
+    ├── plugin-jato-expresso/              JatoExpressoPlugin  CalculadoraDistancia  Tarifa
+    ├── plugin-ponto-retira/               PontoRetiraPlugin  CidadesComPonto
+    └── plugin-moto-ja/                    MotoJaPlugin
+        (cada um com META-INF/services/br.pucminas.despacha.spi.PluginTransportadora)
 ```
 
-O próprio Maven garante parte das regras: como `plugin-rota-postal` só declara `despacha-spi` como dependência, ele **não compila** se tentar importar uma classe do núcleo. O ArchUnit cobre o que o Maven não cobre (por exemplo, que o núcleo não use o Spring).
+O próprio Maven garante parte das regras: como `plugin-rota-postal` só declara `despacha-spi` como dependência, ele **não compila** se tentar importar uma classe do núcleo, e o enforcer recusa o build se alguém acrescentar essa dependência. O ArchUnit cobre o que o Maven não cobre (por exemplo, que o núcleo não use o Spring).
 
 ---
 
@@ -828,7 +868,7 @@ stateDiagram-v2
     SUSPENSO --> SUSPENSO: chamada de teste falha (mais 60 s)
 ```
 
-`SUSPENSO` é um estado do disjuntor em memória, vale para todas as lojas e não é gravado no banco.
+`SUSPENSO` é um estado do disjuntor em memória, vale para todas as lojas e não é gravado no banco. Numa cotação feita enquanto o plugin está suspenso, o resultado dele aparece com o status `SUSPENSO` e um aviso, e o plugin não é chamado. `GET /plugins/saude` mostra o estado (`DISPONIVEL` ou `SUSPENSO`), as falhas seguidas e até quando dura a suspensão.
 
 ### 13.2 Envio
 
@@ -857,10 +897,11 @@ O MVP não acompanha o envio depois de criado. Os estados `POSTADO`, `EM_TRANSIT
 
 | Método | Caminho | Descrição | Sucesso | RF |
 |---|---|---|---|---|
-| POST | `/lojas` | Cadastra loja | 201 | RF01 |
+| POST | `/lojas` | Cadastra loja: `{"nome", "cnpj" (14 dígitos), "cepOrigem"}` | 201 | RF01 |
+| GET | `/lojas/{id}` | Detalhe da loja (o `Location` do cadastro) | 200 | RF01 |
 | GET | `/plugins` | Plugins instalados, com versão, contrato e esquema de configuração | 200 | RF02 |
 | GET | `/plugins/saude` | Estado do disjuntor de cada plugin | 200 | RF10 |
-| PUT | `/lojas/{id}/plugins/{pluginId}` | Ativa ou atualiza a configuração | 200 | RF03 |
+| PUT | `/lojas/{id}/plugins/{pluginId}` | Ativa ou atualiza a configuração: `{"configuracao": {"chave": "valor"}}` | 200 | RF03 |
 | DELETE | `/lojas/{id}/plugins/{pluginId}` | Desativa | 204 | RF04 |
 | PUT | `/lojas/{id}/regra-frete-gratis` | `{"valorMinimo": 200.00, "modalidade": "DOMICILIO"}` | 200 | RF05 |
 
@@ -1059,7 +1100,13 @@ O núcleo confere que a cotação está válida (RN17) e pede ao **mesmo plugin*
 | Cotação expirada | Núcleo | 410 | Cotação expirada |
 | Cotação já usada em um envio | Núcleo | 409 | Cotação já utilizada |
 | Plugin falhou ao criar o envio | Núcleo | 502 | Transportadora indisponível |
+| Opção que não pertence à cotação, loja, cotação ou envio inexistente | Núcleo | 404 | Recurso não encontrado |
+| CNPJ já cadastrado | Núcleo | 409 | Loja já cadastrada |
+| Cancelar um envio já cancelado | Núcleo | 409 | Envio já cancelado |
+| Plugin falhou ao cancelar o envio | Núcleo | 502 | Transportadora indisponível |
 | Plugin falhou, demorou ou deu resposta inválida numa cotação | Núcleo | — | Não é erro: o plugin fica de fora e a resposta traz um aviso |
+
+Na implementação, o `type` de cada problema é `/erros/<situação>` (por exemplo, `/erros/cotacao-expirada`) e o `instance` é o caminho da requisição. O 422 de "Nenhuma transportadora atende" traz também a extensão `motivos`, com uma linha por transportadora no formato `"Jato Expresso: Destino não é capital"`.
 
 **Por que 502 ao criar o envio, e não um aviso como na cotação?** Na cotação há outras opções, então seguir sem uma transportadora é aceitável. No envio, a opção já foi escolhida: se a transportadora não responde, não há envio, e a loja precisa saber. O 502 (*Bad Gateway*) diz que a falha foi de um serviço do qual o Despacha depende.
 
@@ -1074,7 +1121,7 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01. Num microkernel, o p
 | **Software and Data Integrity Failures** | Um JAR de plugin adulterado roda com os mesmos poderes do núcleo | Só o administrador instala plugins. Os JARs vêm de um repositório interno e têm o hash conferido no build |
 | **Vulnerable and Outdated Components** | Cada plugin traz as suas próprias dependências | Análise de dependências (OWASP Dependency-Check) em todos os módulos de plugin no build |
 | **Broken Access Control** | Sem login no MVP, qualquer um com acesso à API ativa plugins ou cria envios | **Limitação conhecida.** Na evolução: chave de API por loja e perfil de administrador para `/plugins` |
-| **Exposição de segredos** | A configuração de um plugin real terá token da transportadora | `configuracao_json` com campos marcados como secretos no esquema do plugin são guardados cifrados e nunca voltam nas respostas da API |
+| **Exposição de segredos** | A configuração de um plugin real terá token da transportadora | `configuracao_json` com campos marcados como secretos no esquema do plugin são guardados cifrados e nunca voltam nas respostas da API. Implementado com AES-GCM (IV aleatório por valor) e chave em `DESPACHA_CHAVE_CONFIGURACAO`; na resposta o valor vira `********` |
 | **Injection** | Texto de configuração e CEP | CEP validado como 8 dígitos. Consultas parametrizadas. A configuração é só `Map<String, String>` e quem a interpreta é o plugin |
 | **Negação de serviço por plugin** | Um plugin lento segura threads e trava o checkout | Tempo limite por chamada (RN08) e disjuntor (RN10) |
 | **Mensagens de erro reveladoras** | Exceção de plugin com detalhes internos | O aviso ao cliente é genérico. O detalhe fica no log do servidor |
@@ -1127,6 +1174,8 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01. Num microkernel, o p
 | T27 | Plugin importa classe do núcleo | não compila (Maven) |
 | T28 | Núcleo importa classe de um plugin | ArchUnit falha |
 
+**Onde cada caso está:** T06–T12 nos testes de cada módulo de plugin, que também herdam a bateria de contrato. T01–T05, T13–T23, T25 e T26 nos testes do núcleo, com plugins falsos (`PluginFalso`: demora, lança exceção, devolve preço negativo ou sempre `NaoAtende`) e portas em memória, sem Spring. T24, T25 e T26 também pela API, em `ErrosDaApiTest` e `CotacoesSecao15IntegracaoTest`, que confere as cotações A e B e o envio da seção 15 com os três plugins reais e H2. T27 é o enforcer em `plugins/pom.xml` mais a própria estrutura Maven. T28 é `ArquiteturaMicrokernelTest`, e `ViolacaoDoMicrokernelTest` prova que a regra pega uma classe do núcleo que importa um plugin.
+
 ### 18.3 Regras de arquitetura
 
 ```java
@@ -1154,6 +1203,8 @@ class ArquiteturaMicrokernelTest {
             .should().onlyDependOnClassesThat().resideInAnyPackage("..despacha.spi..", "..despacha.plugins..", "java..");
 }
 ```
+
+Na implementação, as regras ficam em `RegrasDoMicrokernel` e são um pouco mais estritas: o núcleo só pode depender de si mesmo, do contrato e de `java..`; os plugins não podem depender uns dos outros (regra de *slices*); e nem o `despacha-app` pode depender de uma classe de plugin.
 
 A última regra também garante, junto com o Maven, que um plugin não dependa de outro: cada módulo de plugin está num pacote próprio (`plugins.rotapostal`, `plugins.jatoexpresso` e `plugins.pontoretira`) e só declara `despacha-spi` como dependência.
 
@@ -1222,6 +1273,8 @@ despacha:
 | 9 | ArchUnit e checagem do Maven | T27 e T28 verdes |
 | 10 | Quarto plugin de exemplo, criado sem tocar no núcleo | Cenário de extensibilidade comprovado |
 
+Todas as etapas estão concluídas. O GitHub Actions (`.github/workflows/despacha-microkernel.yml`) roda `./mvnw -B verify` a cada mudança no projeto.
+
 ---
 
 ## 21. Evolução nas próximas unidades
@@ -1272,3 +1325,57 @@ despacha:
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
 - OWASP Dependency-Check: https://owasp.org/www-project-dependency-check/
 - ArchUnit, guia do usuário: https://www.archunit.org/userguide/html/000_Index.html
+
+---
+
+## 24. Como rodar
+
+Pré-requisito: JDK 21. O Maven vem pelo *wrapper*.
+
+```bash
+./mvnw verify                                  # todos os módulos, testes, ArchUnit, enforcer e cobertura
+./mvnw install -DskipTests                     # instala os módulos no repositório local
+./mvnw -pl despacha-app spring-boot:run        # sobe em http://localhost:8080 com o perfil dev
+```
+
+O perfil `dev` usa H2 em memória e carrega a loja da seção 15 (id 1) com as três transportadoras ativas e a regra de frete grátis. A cotação A sai assim:
+
+```bash
+curl -X POST localhost:8080/api/v1/lojas/1/cotacoes -H 'Content-Type: application/json' \
+  -d '{"cepDestino":"40140110","valorPedido":249.90,"pacote":{"comprimentoCm":30,"larguraCm":20,"alturaCm":15,"pesoRealKg":1.80}}'
+```
+
+| Endereço | O que tem |
+|---|---|
+| `/swagger-ui.html` | Documentação da API (springdoc) |
+| `/h2-console` | Console do banco no perfil dev (`jdbc:h2:mem:despacha`, usuário `sa`) |
+| `/actuator/health` | Saúde da aplicação |
+| `/api/v1/plugins/saude` | Disjuntores de cada plugin |
+
+No perfil `prod`, a aplicação lê `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` e `DESPACHA_CHAVE_CONFIGURACAO` (chave AES de 16, 24 ou 32 bytes em Base64).
+
+**Para criar uma transportadora nova:** copie um módulo de `plugins/`, troque o pacote, implemente `PluginTransportadora`, declare a classe em `META-INF/services/br.pucminas.despacha.spi.PluginTransportadora`, estenda `ContratoPluginTest` nos testes e inclua o módulo em `plugins/pom.xml` e como dependência `runtime` em `despacha-app/pom.xml`.
+
+---
+
+## 25. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher:
+
+| Ponto | Escolha | Por quê |
+|---|---|---|
+| Ordem dos resultados por plugin | A ordem de ativação na loja | É a ordem dos exemplos da seção 15 e não depende do nome |
+| Desempate final da ordenação | Depois do nome da transportadora, o nome do serviço | A ordem fica sempre determinística |
+| Plugin que responde `Atende` só com opções inválidas | Resultado `FALHOU`, com aviso "devolveu uma resposta inválida" | Para o checkout é o mesmo que falhar. Não conta para o disjuntor, que mede disponibilidade |
+| Plugin suspenso pelo disjuntor | Resultado `SUSPENSO`, duração 0 e aviso | O histórico mostra por que a transportadora ficou de fora |
+| Meio-aberto do disjuntor | Só uma chamada de teste passa por vez | Evita que várias cotações simultâneas batam num plugin que talvez ainda esteja fora |
+| Motivo de `NaoAtende` | Limitado a 255 caracteres; vazio vira "Não atende" | Protege a coluna `motivo` de um plugin prolixo |
+| Envio com plugin suspenso ou fora do ar | 502, pela mesma regra de tempo limite e disjuntor da cotação | Não há outra opção para cair, como diz a seção 16 |
+| Duas requisições de envio para a mesma cotação | A restrição `UNIQUE (cotacao_id)` decide; quem perde pede ao plugin para cancelar o envio que criou e recebe 409 | RN17 sem deixar envio órfão na transportadora |
+| Configuração usada no envio e no cancelamento | A configuração atual da loja para aquele plugin, mesmo se ele foi desativado depois da cotação | A cotação congelada continua honrada (RN17) |
+| CEP de origem da loja | Validado no cadastro (422 se não estiver na tabela) | Sem isso, nenhuma cotação da loja funcionaria |
+| Faixas de CEP | 32 cidades: as 27 capitais e algumas do interior, com faixas simplificadas. A sobreposição é verificada na inicialização | A seção 15 só precisa de três cidades; as outras deixam a API utilizável |
+| Data do código de rastreio | Fuso `America/Sao_Paulo` | A data impressa na etiqueta é a do Brasil |
+| `GET /lojas/{id}` | Acrescentado | O `Location` do cadastro precisa apontar para algum lugar |
+| Logs do núcleo | `System.Logger` do próprio Java | O núcleo não pode depender de biblioteca de log; o Spring Boot encaminha esses registros para o log da aplicação |
+
