@@ -22,6 +22,7 @@
     <modules>
         <module>despacha-spi</module>
         <module>despacha-spi-testes</module>
+        <module>despacha-nucleo</module>
         <module>plugins</module>
     </modules>
 
