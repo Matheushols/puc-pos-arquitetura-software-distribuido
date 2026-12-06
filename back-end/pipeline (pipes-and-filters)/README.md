@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em pipelines**
 > Segundo backend da série do curso. O domínio segue a conciliação bancária oferecida pelos sistemas de gestão financeira para pequenas empresas, como Conta Azul e Omie. O nome "Lastro", a empresa, os clientes, os fornecedores e o banco deste documento são fictícios.
 
-**Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 106 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
+**Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 111 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
 
 ---
 
@@ -930,6 +930,7 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01. Receber arquivo de u
 | Núcleo do pipeline | `Pipeline`, `Cano` | Ordem preservada, FIM propagado, contrapressão, cancelamento em erro fatal |
 | Integração | Pipeline completo + H2 | O extrato da seção 14 deve produzir exatamente o resultado da tabela 14.3 |
 | API | Controllers | `@SpringBootTest` com MockMvc: 202, 400, 404, 409, 413, 415 e 422 (`ImportacaoSecao14IntegracaoTest`, `CadastrosApiTest`, `ConciliacaoManualIntegracaoTest`) |
+| API por HTTP | Tomcat real | Importação acompanhada pelo `Location`, limite de 5 MB do multipart, Problem Details na resposta e dois lançamentos disputando o mesmo título ao mesmo tempo (`ApiHttpRealIntegracaoTest`) |
 | Arquitetura | ArchUnit | Regras da seção 10 |
 | Carga | Pipeline completo + H2 | 10.000 lançamentos contra 2.000 títulos (`CargaIntegracaoTest`) |
 
@@ -1160,6 +1161,7 @@ Pontos em que a especificação era omissa ou em que a implementação precisou 
 | Códigos dos títulos | A resposta não tem o campo `codigo` (R1, R3...) | É só um rótulo do exemplo; o modelo de dados não o tem |
 | Nomes no extrato | Tabela sem id próprio, com chave `(contato_id, texto_normalizado)` | É uma coleção de valores do contato |
 | Nome do arquivo | Guardado sem caminho (`../../x.ofx` vira `x.ofx`) e nunca usado para abrir arquivo | Seção 16, path traversal |
+| Upload acima de 5 MB | `server.tomcat.max-swallow-size: 10MB`: o Tomcat lê e descarta o resto do arquivo recusado | Com o padrão de 2 MB, o Tomcat derrubava a conexão e clientes como o `HttpClient` do Java recebiam erro de conexão em vez do 413 |
 | Execução assíncrona | Uma thread virtual por importação (`executorDeImportacoes`), disparada depois que a importação `RECEBIDA` foi gravada | O processamento precisa achar a importação no banco |
 | Testes | Perfil `test` com um H2 por contexto; cada classe limpa as tabelas antes de cada teste | Os contextos do Spring são reaproveitados entre classes |
 | Dados de exemplo | `V2` fica em `db/exemplo` e só o perfil `dev` a inclui | Evita levar dados fictícios para produção |

@@ -16,6 +16,9 @@ spring:
     serialization.write-dates-as-timestamps: false
 
 server:
+  # A refused upload (over 5 MB) is read and discarded up to this size, so the client gets the 413 body
+  # instead of a connection reset; anything larger is still cut off.
+  tomcat.max-swallow-size: 10MB
   error:
     include-stacktrace: never
     include-message: never
