@@ -6,6 +6,7 @@ import br.pucminas.lastro.api.dto.ItemQuarentenaResponse;
 import br.pucminas.lastro.api.mapper.ImportacaoMapper;
 import br.pucminas.lastro.aplicacao.ImportacaoService;
 import br.pucminas.lastro.dominio.Importacao;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +30,13 @@ public class ImportacaoController {
     }
 
     /** RF06: 202 Accepted with the Location to poll; the pipeline runs in the background. */
+    @ApiResponse(responseCode = "202", description = "Extrato recebido; o pipeline roda em segundo plano (consulte o Location)")
+    @ApiResponse(responseCode = "400", description = "Faltou o campo arquivo")
+    @ApiResponse(responseCode = "404", description = "Conta não encontrada")
+    @ApiResponse(responseCode = "409", description = "Este arquivo já foi importado nesta conta")
+    @ApiResponse(responseCode = "413", description = "Arquivo acima de 5 MB ou com mais de 20.000 lançamentos")
+    @ApiResponse(responseCode = "415", description = "Não é OFX e a conta não tem layout de CSV")
+    @ApiResponse(responseCode = "422", description = "Extrato de outra conta ou com conteúdo inválido")
     @PostMapping(path = Api.V1 + "/contas/{contaId}/importacoes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ImportacaoAceitaResponse> importar(@PathVariable long contaId,
                                                              @RequestPart("arquivo") MultipartFile arquivo)
@@ -40,12 +48,16 @@ public class ImportacaoController {
     }
 
     /** RF07: answers 200 even when the import FALHOU; the status code is about this request. */
+    @ApiResponse(responseCode = "200", description = "Situação da importação, com resumo e métricas por filtro (também quando FALHOU)")
+    @ApiResponse(responseCode = "404", description = "Importação não encontrada")
     @GetMapping(Api.V1 + "/importacoes/{id}")
     public ImportacaoResponse consultar(@PathVariable long id) {
         return ImportacaoMapper.paraResponse(importacoes.detalhar(id));
     }
 
     /** RF08 */
+    @ApiResponse(responseCode = "200", description = "Itens recusados, com a linha original e o motivo")
+    @ApiResponse(responseCode = "404", description = "Importação não encontrada")
     @GetMapping(Api.V1 + "/importacoes/{id}/quarentena")
     public List<ItemQuarentenaResponse> quarentena(@PathVariable long id) {
         return importacoes.quarentena(id).stream().map(ImportacaoMapper::paraResponse).toList();

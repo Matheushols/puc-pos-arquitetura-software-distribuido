@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em pipelines**
 > Segundo backend da série do curso. O domínio segue a conciliação bancária oferecida pelos sistemas de gestão financeira para pequenas empresas, como Conta Azul e Omie. O nome "Lastro", a empresa, os clientes, os fornecedores e o banco deste documento são fictícios.
 
-**Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 103 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
+**Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 106 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
 
 ---
 
@@ -651,7 +651,7 @@ stateDiagram-v2
 - **Formato:** JSON em `camelCase`. Dinheiro como número com 2 casas. Datas em ISO-8601.
 - **Erros:** *Problem Details* (RFC 9457).
 - **Importação assíncrona:** o envio responde **202 Accepted** com `Location` apontando para a importação e corpo `{"id": 17, "status": "RECEBIDA"}`. O cliente consulta até o status ser `CONCLUIDA` ou `FALHOU`.
-- **Documentação:** OpenAPI em `/v3/api-docs` e Swagger UI em `/swagger-ui.html` (springdoc).
+- **Documentação:** OpenAPI em `/v3/api-docs` e Swagger UI em `/swagger-ui.html` (springdoc). Cada endpoint declara os códigos que devolve, e todo erro aparece como `application/problem+json` com o esquema `ProblemDetail`.
 
 ### 13.2 Endpoints
 

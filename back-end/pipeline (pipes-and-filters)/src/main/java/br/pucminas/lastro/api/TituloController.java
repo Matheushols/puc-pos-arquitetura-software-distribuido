@@ -5,6 +5,7 @@ import br.pucminas.lastro.api.dto.TituloResponse;
 import br.pucminas.lastro.api.mapper.CadastroMapper;
 import br.pucminas.lastro.aplicacao.CadastroService;
 import br.pucminas.lastro.dominio.StatusTitulo;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +30,9 @@ public class TituloController {
     }
 
     /** RF03 */
+    @ApiResponse(responseCode = "201", description = "Título cadastrado em aberto")
+    @ApiResponse(responseCode = "400", description = "Dados do título inválidos")
+    @ApiResponse(responseCode = "404", description = "Contato não encontrado")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TituloResponse cadastrar(@Valid @RequestBody TituloRequest request) {
@@ -36,6 +40,8 @@ public class TituloController {
     }
 
     /** RF04 */
+    @ApiResponse(responseCode = "200", description = "Títulos que atendem aos filtros")
+    @ApiResponse(responseCode = "400", description = "Filtro com valor inválido")
     @GetMapping
     public List<TituloResponse> listar(@RequestParam(required = false) StatusTitulo status,
                                        @RequestParam(required = false) LocalDate venceDe,

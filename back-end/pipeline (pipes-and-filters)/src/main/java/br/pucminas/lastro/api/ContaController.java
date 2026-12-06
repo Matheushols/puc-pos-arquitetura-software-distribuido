@@ -5,6 +5,7 @@ import br.pucminas.lastro.api.dto.ContaResponse;
 import br.pucminas.lastro.api.mapper.CadastroMapper;
 import br.pucminas.lastro.aplicacao.CadastroService;
 import br.pucminas.lastro.dominio.ContaBancaria;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,8 @@ public class ContaController {
     }
 
     /** RF01 */
+    @ApiResponse(responseCode = "201", description = "Conta cadastrada")
+    @ApiResponse(responseCode = "400", description = "Dados da conta inválidos")
     @PostMapping
     public ResponseEntity<ContaResponse> cadastrar(@Valid @RequestBody ContaRequest request) {
         ContaBancaria conta = cadastros.cadastrarConta(CadastroMapper.paraComando(request));
@@ -33,6 +36,8 @@ public class ContaController {
         return ResponseEntity.created(local.toUri()).body(CadastroMapper.paraResponse(conta));
     }
 
+    @ApiResponse(responseCode = "200", description = "Conta encontrada")
+    @ApiResponse(responseCode = "404", description = "Conta não encontrada")
     @GetMapping("/{id}")
     public ContaResponse buscar(@PathVariable long id) {
         return CadastroMapper.paraResponse(cadastros.buscarConta(id));

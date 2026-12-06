@@ -4,6 +4,7 @@ import br.pucminas.lastro.api.dto.ContatoRequest;
 import br.pucminas.lastro.api.dto.ContatoResponse;
 import br.pucminas.lastro.api.mapper.CadastroMapper;
 import br.pucminas.lastro.aplicacao.CadastroService;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,8 @@ public class ContatoController {
     }
 
     /** RF02 */
+    @ApiResponse(responseCode = "201", description = "Contato cadastrado")
+    @ApiResponse(responseCode = "400", description = "Dados do contato inválidos")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ContatoResponse cadastrar(@Valid @RequestBody ContatoRequest request) {
