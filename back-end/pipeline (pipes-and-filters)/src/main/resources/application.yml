@@ -26,6 +26,7 @@ lastro:
   importacao:
     max-lancamentos: 20000
     capacidade-cano: 256
+    tamanho-maximo: 5MB
   conciliacao:
     janela-dias: 5
     pontuacao-minima-automatica: 80

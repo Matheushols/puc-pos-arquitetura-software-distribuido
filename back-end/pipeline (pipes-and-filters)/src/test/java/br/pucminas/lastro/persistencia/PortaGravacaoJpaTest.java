@@ -1,5 +1,6 @@
 package br.pucminas.lastro.persistencia;
 
+import br.pucminas.lastro.BancoDeTeste;
 import br.pucminas.lastro.dominio.ContaBancaria;
 import br.pucminas.lastro.dominio.Contato;
 import br.pucminas.lastro.dominio.FormatoExtrato;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -54,12 +56,15 @@ class PortaGravacaoJpaTest {
     ItemQuarentenaRepository quarentena;
     @Autowired
     TransactionTemplate transacao;
+    @Autowired
+    JdbcTemplate jdbc;
 
     private Importacao importacao;
     private Titulo titulo;
 
     @BeforeEach
     void prepararImportacaoEmAndamento() {
+        BancoDeTeste.limpar(jdbc);
         ContaBancaria conta = contas.save(new ContaBancaria("Banco Horizonte", "999", "0001", "12345-6", null));
         Contato cliente = contatos.save(new Contato("Café do Ponto", TipoContato.CLIENTE, List.of("Café do Ponto")));
         titulo = titulos.save(new Titulo(cliente, TipoTitulo.RECEBER, "NF 1021", "Receita de vendas",
