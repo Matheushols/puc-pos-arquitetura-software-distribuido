@@ -1,0 +1,36 @@
+spring:
+  application.name: lastro
+  profiles.default: dev
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 5MB
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+lastro:
+  importacao:
+    max-lancamentos: 20000
+    capacidade-cano: 256
+  conciliacao:
+    janela-dias: 5
+    pontuacao-minima-automatica: 80
+    pontos-candidato: 50
+    pontos-nome: 30
+    pontos-data-maximo: 20
+    perda-por-dia: 4
+  categoria-padrao: "A classificar"
