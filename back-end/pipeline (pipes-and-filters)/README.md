@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em pipelines**
 > Segundo backend da série do curso. O domínio segue a conciliação bancária oferecida pelos sistemas de gestão financeira para pequenas empresas, como Conta Azul e Omie. O nome "Lastro", a empresa, os clientes, os fornecedores e o banco deste documento são fictícios.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 103 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
 
 ---
 
@@ -31,6 +31,8 @@
 20. [Evolução nas próximas unidades](#20-evolução-nas-próximas-unidades)
 21. [Glossário](#21-glossário)
 22. [Referências](#22-referências)
+23. [Como rodar](#23-como-rodar)
+24. [Decisões de implementação](#24-decisões-de-implementação)
 
 ---
 
@@ -287,7 +289,8 @@ O único desvio é o do validador para a quarentena. Ele continua sendo um cano 
 | Ordem | Cada filtro tem uma única thread e os canos são FIFO | A ordem do arquivo se mantém até o fim, o que torna a regra RN19 determinística |
 | Estado | Só o deduplicador (chaves vistas) e o conciliador (títulos reservados) guardam estado, e só durante uma importação | Filtros sem estado compartilhado podem ser testados e trocados isoladamente |
 | Erro de uma linha | Vira `Rejeicao` e vai para a quarentena | RN09 |
-| Erro fatal (filtro lança exceção inesperada) | O executor cancela todas as threads, nada é gravado e a importação fica `FALHOU` com o nome do filtro | RN21 |
+| Erro fatal (filtro lança exceção inesperada) | O executor interrompe todas as threads, nada é gravado e a importação fica `FALHOU` com o nome do filtro | RN21 |
+| Gravação | O gravador e o gravador da quarentena acumulam o que recebem. Quando todas as etapas terminam bem, o gravador entrega tudo à porta de gravação, que grava lançamentos, quarentena e métricas numa transação só | RN21: as métricas de todas as etapas só existem no fim |
 | Métricas | Cada filtro é embrulhado por um contador de entradas, saídas, descartes e tempo | Observabilidade por etapa |
 
 ### 7.4 Onde fica a API
@@ -351,15 +354,15 @@ A avaliação segue as características que Richards e Ford atribuem ao estilo p
 | 4 | `Deduplicador` | Testador | `LancamentoNormalizado` | O mesmo item, com a chave calculada | Duplicados são descartados e contados | RN10, RN11 |
 | 5 | `Categorizador` | Transformador | `LancamentoNormalizado` | `LancamentoCategorizado` (categoria e regra aplicada) | — | RN12–RN14 |
 | 6 | `Conciliador` | Transformador | `LancamentoCategorizado` | `LancamentoConciliado` (resultado, título escolhido, sugestões e pontuações) | — | RN15–RN19 |
-| 7 | `Gravador` | Consumidor | `LancamentoConciliado` | — | — | RN20–RN22 |
-| — | `GravadorQuarentena` | Consumidor | `Rejeicao` | — | — | RN08 |
+| 7 | `Gravador` | Consumidor | `LancamentoConciliado` | — (acumula e grava no fim pela porta) | — | RN20–RN22 |
+| 8 | `GravadorQuarentena` | Consumidor do desvio | `Rejeicao` | — (acumula; vai no mesmo lote do gravador) | — | RN08 |
 
 **Como os filtros recebem o que precisam sem depender do banco:**
 
 - O **deduplicador** recebe, no início, o conjunto de chaves já gravadas daquela conta e período (com uma folga de 5 dias para os dois lados).
 - O **categorizador** recebe a lista de regras já ordenada.
 - O **conciliador** recebe uma fotografia dos títulos em aberto no momento em que a importação começa, com a versão de cada um.
-- Só o **gravador** escreve no banco, por meio de uma interface (porta) que a camada de persistência implementa.
+- Só o **gravador** escreve no banco, por meio de uma interface (`PortaGravacao`) que a camada de persistência implementa. Ele grava depois que o FIM passou por todas as etapas, num lote com os lançamentos, a quarentena e as métricas.
 
 Com isso, do filtro 1 ao 6 tudo é Java puro, testável sem Spring e sem banco.
 
@@ -375,7 +378,7 @@ public interface Filtro<E, S> {
 }
 ```
 
-Um testador emite zero ou um item, um transformador emite um, e um produtor só tem saída. A montagem do pipeline é tipada:
+A `Saida` tem três operações: `emitir` (segue pelo cano), `descartar` (só conta) e `desviar` (vai para o cano da quarentena e também conta como descarte). Um testador emite zero ou um item, um transformador emite um, e um produtor só tem saída. A montagem do pipeline é tipada:
 
 ```java
 Pipeline.comecandoPor(leitor)          // Produtor<LancamentoBruto>
@@ -384,8 +387,12 @@ Pipeline.comecandoPor(leitor)          // Produtor<LancamentoBruto>
         .depois(deduplicador)
         .depois(categorizador)         // Filtro<LancamentoNormalizado, LancamentoCategorizado>
         .depois(conciliador)           // Filtro<LancamentoCategorizado, LancamentoConciliado>
+        .desviandoPara(quarentena)     // Consumidor<Desviado>, o cano de desvio
+        .comCapacidadeDosCanos(256)
         .terminandoEm(gravador);       // Consumidor<LancamentoConciliado>
 ```
+
+A montagem real fica em `ProcessadorImportacao`, que também tira a fotografia do banco antes de começar e chama `gravador.confirmar(...)` no fim.
 
 ---
 
@@ -408,36 +415,50 @@ Pipeline.comecandoPor(leitor)          // Produtor<LancamentoBruto>
 src/main/java/br/pucminas/lastro
 ├── LastroApplication.java
 ├── api                                   (casca REST)
-│   ├── ContaController.java  ContatoController.java  TituloController.java
-│   ├── RegraController.java  ImportacaoController.java  LancamentoController.java
-│   ├── ApiExceptionHandler.java
-│   └── dto/ ...
+│   ├── ContaController  ContatoController  TituloController  RegraController
+│   ├── ImportacaoController  LancamentoController
+│   ├── ApiExceptionHandler.java          (o único lugar que decide códigos HTTP)
+│   ├── dto/ ...                          (requests com Bean Validation e responses)
+│   └── mapper/ ...                       (DTO ↔ comando, entidade ↔ resposta)
 ├── aplicacao                             (orquestra casos de uso, transações)
-│   ├── ImportacaoService.java            (RN01–RN03, monta e dispara o pipeline)
-│   ├── ConciliacaoManualService.java     (RF10–RF13)
-│   └── CadastroService.java
+│   ├── ImportacaoService.java            (RN01–RN03 síncronas, salva RECEBIDA e dispara o pipeline)
+│   ├── FabricaDeLeitores.java            (escolhe o produtor pelo conteúdo e traduz as recusas)
+│   ├── ProcessadorImportacao.java        (fotografia do banco, montagem e execução do pipeline)
+│   ├── ConciliacaoManualService.java     (RF09–RF14)
+│   ├── CadastroService.java              (RF01–RF05)
+│   ├── ConfiguracaoLastro.java  LastroProperties.java
+│   ├── comando/ ...                      (NovaConta, NovoContato, NovoTitulo, NovaRegra)
+│   └── excecao/ ...
 ├── pipeline
 │   ├── nucleo                            (genérico, não sabe nada de banco ou extrato)
-│   │   ├── Filtro.java  Produtor.java  Consumidor.java  Saida.java
+│   │   ├── Filtro.java  Produtor.java  Consumidor.java  Saida.java  Desviado.java
 │   │   ├── Cano.java                     (fila limitada + marcador FIM)
-│   │   ├── Pipeline.java                 (montagem tipada e execução em threads virtuais)
-│   │   └── MetricasFiltro.java
+│   │   ├── Pipeline.java  Estagio.java   (montagem tipada e execução em threads virtuais)
+│   │   ├── MetricasFiltro.java
+│   │   └── FalhaNoPipeline.java  PipelineInterrompido.java
 │   ├── mensagens                         (records imutáveis que trafegam nos canos)
 │   │   ├── LancamentoBruto.java  LancamentoNormalizado.java
-│   │   ├── LancamentoCategorizado.java  LancamentoConciliado.java
-│   │   └── Rejeicao.java
+│   │   ├── LancamentoCategorizado.java  LancamentoConciliado.java  Candidato.java
+│   │   └── Rejeicao.java                 (implementa Desviado)
 │   └── filtros
-│       ├── LeitorOfx.java  LeitorCsv.java
+│       ├── LeitorExtrato.java  LeitorOfx.java  LeitorCsv.java  DetectorFormato.java
+│       ├── ParserOfxSgml.java  ParserOfxXml.java (XML sem DTD)  ConversorValor.java
 │       ├── Normalizador.java  Validador.java  Deduplicador.java
 │       ├── Categorizador.java  Conciliador.java
 │       ├── Gravador.java  GravadorQuarentena.java
-│       └── PortaGravacao.java            (interface implementada pela persistência)
+│       ├── PortaGravacao.java  LoteImportacao.java
+│       ├── CabecalhoExtrato  IdentificacaoConta  LayoutDoArquivo  RegraDeCategoria
+│       │   TituloEmAberto  ParametrosConciliacao   (o que os filtros recebem, sem JPA)
+│       └── Extrato*Exception.java        (recusas antes do primeiro lançamento)
 ├── dominio
-│   ├── ContaBancaria.java  LayoutCsv.java  Contato.java  NomeNoExtrato.java
+│   ├── ContaBancaria.java  LayoutCsv.java  Contato.java
 │   ├── Titulo.java  RegraCategorizacao.java
-│   ├── Importacao.java  MetricaFiltro.java  ItemQuarentena.java
+│   ├── Importacao.java  ResumoImportacao.java  MetricaFiltro.java  ItemQuarentena.java
 │   ├── Lancamento.java  Sugestao.java
-│   └── enums: TipoTitulo, StatusTitulo, Sentido, StatusLancamento, OrigemConciliacao, StatusImportacao
+│   ├── TextoExtrato.java  Hash.java      (normalização da RN07 e SHA-256)
+│   ├── OperacaoInvalidaException.java  TituloJaBaixadoException.java
+│   └── enums: TipoTitulo, StatusTitulo, TipoContato, Sentido, StatusLancamento,
+│              OrigemConciliacao, StatusImportacao, FormatoExtrato
 └── persistencia
     ├── repositórios Spring Data JPA
     └── PortaGravacaoJpa.java             (implementa PortaGravacao)
@@ -445,10 +466,13 @@ src/main/java/br/pucminas/lastro
 
 **Regras de dependência** (verificadas com ArchUnit):
 
-1. `pipeline.nucleo` não depende de nada do projeto.
-2. Um filtro **não depende de outro filtro**. Os filtros só se conhecem pelas mensagens.
-3. `pipeline.filtros` não depende de Spring, de `persistencia` nem de `api`.
+1. `pipeline.nucleo` não depende de nada do projeto (só de `java..`).
+2. Um filtro **não depende de outro filtro**. Os filtros só se conhecem pelas mensagens. "Filtro" aqui é toda classe concreta que implementa `Filtro`, `Produtor` ou `Consumidor`.
+3. `pipeline.filtros` e `pipeline.mensagens` não dependem de Spring, de `jakarta.persistence`, de `persistencia`, de `aplicacao` nem de `api`.
 4. `api` não acessa `persistencia` nem `pipeline` diretamente: passa por `aplicacao`.
+5. `dominio` não depende de nenhuma outra parte, e `persistencia` não conhece `aplicacao` nem `api`.
+
+As regras estão em `ArquiteturaPipelineTest`. O T26 roda sempre em `ViolacaoDoPipelineTest`, com um filtro de teste que chama o `Deduplicador` direto.
 
 ---
 
@@ -473,7 +497,13 @@ erDiagram
         varchar codigo_banco
         varchar agencia
         varchar numero
-        varchar layout_csv_json
+        varchar csv_separador
+        int csv_linhas_ignoradas
+        int csv_coluna_data
+        int csv_coluna_historico
+        int csv_coluna_valor
+        varchar csv_formato_data
+        varchar csv_codificacao
     }
     CONTATO {
         bigint id PK
@@ -481,9 +511,8 @@ erDiagram
         varchar tipo
     }
     NOME_NO_EXTRATO {
-        bigint id PK
-        bigint contato_id FK
-        varchar texto_normalizado
+        bigint contato_id PK
+        varchar texto_normalizado PK
     }
     TITULO {
         bigint id PK
@@ -513,8 +542,17 @@ erDiagram
         varchar formato
         varchar status
         varchar filtro_que_falhou
+        date periodo_de
+        date periodo_ate
         timestamp iniciada_em
         timestamp concluida_em
+        int lidos
+        int quarentena
+        int duplicados
+        int conciliados_automaticamente
+        int registrados_sem_titulo
+        int sugestoes
+        int pendentes
     }
     METRICA_FILTRO {
         bigint id PK
@@ -560,10 +598,12 @@ erDiagram
 
 **Restrições de banco:**
 
-- `LANCAMENTO`: `UNIQUE (conta_id, chave)`, garantia final da RN10 mesmo se duas importações correrem juntas.
+- `LANCAMENTO`: `UNIQUE (conta_id, chave)`, garantia final da RN10 mesmo se duas importações correrem juntas. A chave é `FITID:<fitid>` no OFX e o SHA-256 em hexadecimal no CSV.
 - `IMPORTACAO`: `UNIQUE (conta_id, sha256)`, para RN02.
 - `LANCAMENTO.titulo_id`: `UNIQUE` quando preenchido, para RN19 (um título, um lançamento).
-- Valores em `DECIMAL(12,2)`.
+- `TITULO.versao`: `@Version` do JPA, usada no bloqueio otimista da RN20 e das ações manuais.
+- O layout do CSV fica em colunas `csv_*` da conta (um `@Embeddable`), e o resumo da importação em colunas próprias, gravadas na conclusão.
+- Valores em `DECIMAL(12,2)`. O esquema está em `db/migration/V1__schema.sql` e roda igual no H2 (modo PostgreSQL) e no PostgreSQL.
 
 ---
 
@@ -610,7 +650,8 @@ stateDiagram-v2
 - **Base:** `/api/v1`
 - **Formato:** JSON em `camelCase`. Dinheiro como número com 2 casas. Datas em ISO-8601.
 - **Erros:** *Problem Details* (RFC 9457).
-- **Importação assíncrona:** o envio responde **202 Accepted** com `Location` apontando para a importação. O cliente consulta até o status ser `CONCLUIDA` ou `FALHOU`.
+- **Importação assíncrona:** o envio responde **202 Accepted** com `Location` apontando para a importação e corpo `{"id": 17, "status": "RECEBIDA"}`. O cliente consulta até o status ser `CONCLUIDA` ou `FALHOU`.
+- **Documentação:** OpenAPI em `/v3/api-docs` e Swagger UI em `/swagger-ui.html` (springdoc).
 
 ### 13.2 Endpoints
 
@@ -618,13 +659,14 @@ stateDiagram-v2
 
 | Método | Caminho | Descrição | Sucesso | RF |
 |---|---|---|---|---|
-| POST | `/contas` | Cadastra conta bancária | 201 | RF01 |
+| POST | `/contas` | Cadastra conta bancária, com `layoutCsv` opcional | 201 | RF01 |
+| GET | `/contas/{id}` | Consulta a conta | 200 | RF01 |
 | POST | `/contatos` | Cadastra contato com nomes no extrato | 201 | RF02 |
 | POST | `/titulos` | Cadastra título | 201 | RF03 |
 | GET | `/titulos?status=ABERTO&venceDe=&venceAte=` | Lista títulos | 200 | RF04 |
-| POST | `/regras` | Cadastra regra | 201 | RF05 |
+| POST | `/regras` | Cadastra regra; sem `prioridade`, vai para o fim da lista | 201 | RF05 |
 | GET | `/regras` | Lista regras na ordem de prioridade | 200 | RF05 |
-| PUT | `/regras/ordem` | `{"ids": [3, 1, 2]}` redefine as prioridades | 204 | RF05 |
+| PUT | `/regras/ordem` | `{"ids": [3, 1, 2]}` redefine as prioridades; exige todos os ids, uma vez cada | 204 | RF05 |
 
 **Importação**
 
@@ -644,7 +686,7 @@ stateDiagram-v2
 | POST | `/lancamentos/{id}/registrar-sem-titulo` | `{"categoria": "Despesas bancárias"}` | 200 | RF12 |
 | POST | `/lancamentos/{id}/rejeitar-sugestoes` | Volta para `PENDENTE` | 200 | — |
 | POST | `/lancamentos/{id}/desfazer` | Desfaz conciliação ou registro | 200 | RF13 |
-| GET | `/contas/{id}/resumo?mes=2026-11` | Totais do mês | 200 | RF14 |
+| GET | `/contas/{id}/resumo?mes=2026-11` | Créditos e débitos resolvidos e contagem por status | 200 | RF14 |
 
 ---
 
@@ -749,6 +791,7 @@ GET /api/v1/importacoes/17
   "arquivo": "extrato-2026-11-09-a-13.ofx",
   "formato": "OFX_1",
   "status": "CONCLUIDA",
+  "filtroQueFalhou": null,
   "periodo": { "de": "2026-11-09", "ate": "2026-11-13" },
   "resumo": {
     "lidos": 8,
@@ -760,21 +803,21 @@ GET /api/v1/importacoes/17
     "pendentes": 1
   },
   "metricas": [
-    { "ordem": 1, "filtro": "LeitorOfx",          "entradas": 0, "saidas": 8, "descartes": 0 },
-    { "ordem": 2, "filtro": "Normalizador",       "entradas": 8, "saidas": 8, "descartes": 0 },
-    { "ordem": 3, "filtro": "Validador",          "entradas": 8, "saidas": 7, "descartes": 1 },
-    { "ordem": 4, "filtro": "Deduplicador",       "entradas": 7, "saidas": 7, "descartes": 0 },
-    { "ordem": 5, "filtro": "Categorizador",      "entradas": 7, "saidas": 7, "descartes": 0 },
-    { "ordem": 6, "filtro": "Conciliador",        "entradas": 7, "saidas": 7, "descartes": 0 },
-    { "ordem": 7, "filtro": "Gravador",           "entradas": 7, "saidas": 0, "descartes": 0 },
-    { "ordem": 8, "filtro": "GravadorQuarentena", "entradas": 1, "saidas": 0, "descartes": 0 }
+    { "ordem": 1, "filtro": "LeitorOfx",          "entradas": 0, "saidas": 8, "descartes": 0, "duracaoMs": 1 },
+    { "ordem": 2, "filtro": "Normalizador",       "entradas": 8, "saidas": 8, "descartes": 0, "duracaoMs": 2 },
+    { "ordem": 3, "filtro": "Validador",          "entradas": 8, "saidas": 7, "descartes": 1, "duracaoMs": 0 },
+    { "ordem": 4, "filtro": "Deduplicador",       "entradas": 7, "saidas": 7, "descartes": 0, "duracaoMs": 0 },
+    { "ordem": 5, "filtro": "Categorizador",      "entradas": 7, "saidas": 7, "descartes": 0, "duracaoMs": 0 },
+    { "ordem": 6, "filtro": "Conciliador",        "entradas": 7, "saidas": 7, "descartes": 0, "duracaoMs": 1 },
+    { "ordem": 7, "filtro": "Gravador",           "entradas": 7, "saidas": 0, "descartes": 0, "duracaoMs": 0 },
+    { "ordem": 8, "filtro": "GravadorQuarentena", "entradas": 1, "saidas": 0, "descartes": 0, "duracaoMs": 0 }
   ],
   "iniciadaEm": "2026-11-14T12:00:00Z",
   "concluidaEm": "2026-11-14T12:00:01Z"
 }
 ```
 
-As métricas permitem conferir o caminho: 8 lidos = 7 válidos + 1 na quarentena. Os 7 válidos se dividem em 4 conciliados, 1 registrado, 1 sugestão e 1 pendente.
+As métricas permitem conferir o caminho: 8 lidos = 7 válidos + 1 na quarentena. Os 7 válidos se dividem em 4 conciliados, 1 registrado, 1 sugestão e 1 pendente. Os duplicados do resumo são os descartes que não foram para a quarentena. A `duracaoMs` varia de uma execução para outra; os valores acima são ilustrativos.
 
 ### 14.5 Confirmando a sugestão do L5
 
@@ -788,12 +831,22 @@ Content-Type: application/json
 ```json
 {
   "id": 105,
+  "data": "2026-11-11",
+  "valor": 890.00,
+  "historico": "PIX RECEBIDO",
+  "categoria": "Receita de vendas",
   "status": "CONCILIADO",
   "origem": "MANUAL",
-  "titulo": { "id": 3, "codigo": "R3", "contato": "Empório Sabor", "status": "BAIXADO", "dataPagamento": "2026-11-11" },
-  "categoria": "Receita de vendas"
+  "pontuacao": 66,
+  "titulo": {
+    "id": 3, "descricao": "NF 1023 – 8 kg espresso", "contato": "Empório Sabor", "valor": 890.00,
+    "vencimento": "2026-11-12", "status": "BAIXADO", "dataPagamento": "2026-11-11"
+  },
+  "sugestoes": []
 }
 ```
+
+A pontuação da sugestão confirmada fica guardada no lançamento. Ao conciliar, as sugestões são apagadas.
 
 ### 14.6 Importando um extrato que se sobrepõe
 
@@ -830,13 +883,17 @@ Se o analista enviar **o mesmo arquivo** da primeira vez, a importação nem com
 | Situação | Onde é tratada | HTTP | `title` |
 |---|---|---|---|
 | Campo obrigatório ausente ou inválido | API | 400 | Requisição inválida |
-| Arquivo acima de 5 MB ou com mais de 20.000 lançamentos | Aplicação, antes do pipeline | 413 | Arquivo grande demais |
+| Arquivo acima de 5 MB ou com mais de 20.000 lançamentos | Multipart e aplicação (tamanho), leitor (quantidade), antes do pipeline | 413 | Arquivo grande demais |
 | Arquivo idêntico já importado | Aplicação, antes do pipeline | 409 | Arquivo já importado |
 | OFX de outra conta (`BANKID`/`ACCTID` diferentes) | Leitor, antes de emitir | 422 | Extrato de outra conta |
-| Formato não reconhecido | Aplicação | 415 | Formato de extrato não suportado |
+| OFX sem `<OFX>`, XML com DOCTYPE (XXE) ou CSV mal formado | Leitor, antes de emitir | 422 | Extrato inválido |
+| Formato não reconhecido (não é OFX e a conta não tem layout de CSV) | Aplicação | 415 | Formato de extrato não suportado |
 | Recurso inexistente | Aplicação | 404 | Recurso não encontrado |
-| Conciliar com título que não está `ABERTO` | Aplicação | 409 | Título já baixado |
-| Desfazer o que não está conciliado | Aplicação | 409 | Operação inválida para o status atual |
+| Conciliar com título que não está `ABERTO` | Domínio | 409 | Título já baixado |
+| Vincular título de outro sentido ou de valor diferente | Aplicação | 422 | Título incompatível com o lançamento |
+| Reordenar regras sem listar todos os ids | Aplicação | 400 | Requisição inválida |
+| Duas ações ao mesmo tempo no mesmo título (versão ou restrição única) | Persistência | 409 | Conflito de atualização |
+| Ação que o status do lançamento não permite (seção 12.2), como desfazer o que não está conciliado | Domínio | 409 | Operação inválida para o status atual |
 | Linha inválida no arquivo | Validador | — | Vai para a quarentena, a importação segue |
 | Erro inesperado num filtro | Executor do pipeline | — | Importação `FALHOU`, com `filtroQueFalhou`. A consulta à importação responde 200 com esse status |
 | Erro interno na API | API | 500 | Erro interno, sem detalhes técnicos |
@@ -872,8 +929,9 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01. Receber arquivo de u
 | Unitário de produtor | `LeitorOfx`, `LeitorCsv` | Arquivos de exemplo em `src/test/resources/extratos` |
 | Núcleo do pipeline | `Pipeline`, `Cano` | Ordem preservada, FIM propagado, contrapressão, cancelamento em erro fatal |
 | Integração | Pipeline completo + H2 | O extrato da seção 14 deve produzir exatamente o resultado da tabela 14.3 |
-| API | Controllers | `@WebMvcTest`: 202, 400, 404, 409, 413, 415 e 422 |
+| API | Controllers | `@SpringBootTest` com MockMvc: 202, 400, 404, 409, 413, 415 e 422 (`ImportacaoSecao14IntegracaoTest`, `CadastrosApiTest`, `ConciliacaoManualIntegracaoTest`) |
 | Arquitetura | ArchUnit | Regras da seção 10 |
+| Carga | Pipeline completo + H2 | 10.000 lançamentos contra 2.000 títulos (`CargaIntegracaoTest`) |
 
 ### 17.2 Casos de teste essenciais
 
@@ -918,7 +976,8 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01. Receber arquivo de u
 | Leitura de OFX | Parser próprio: SGML (1.x) por tags e XML (2.x) com parser seguro |
 | Leitura de CSV | Apache Commons CSV |
 | Banco | H2 (desenvolvimento) e PostgreSQL 16 (produção), com Flyway |
-| Testes | JUnit 5, AssertJ, Spring Test, ArchUnit |
+| Documentação | springdoc-openapi (Swagger UI) |
+| Testes | JUnit 5, AssertJ, Spring Test, ArchUnit, JaCoCo (mínimo de 80% das linhas do pipeline) |
 
 **`application.yml` (trecho)**
 
@@ -933,6 +992,7 @@ lastro:
   importacao:
     max-lancamentos: 20000
     capacidade-cano: 256
+    tamanho-maximo: 5MB
   conciliacao:
     janela-dias: 5
     pontuacao-minima-automatica: 80
@@ -949,8 +1009,21 @@ Os números da conciliação ficam em configuração para que o comportamento po
 
 ## 19. Plano de implementação
 
-| Etapa | Entrega | Pronto quando |
-|---|---|---|
+| Etapa | Entrega | Pronto quando | Status |
+|---|---|---|---|
+| 1 | Núcleo do pipeline: `Filtro`, `Cano`, `Pipeline`, FIM, métricas | Testes de ordem, contrapressão e cancelamento verdes | Concluída (`PipelineTest`, `CanoTest`) |
+| 2 | Mensagens e `LeitorOfx` (1.x e 2.x seguro) | T01, T05, T20 e T21 verdes | Concluída (`LeitorOfxTest`, `DetectorFormatoTest`; T01 está no `NormalizadorTest`) |
+| 3 | `Normalizador` e `Validador` | T02–T04 e T06–T08 verdes | Concluída |
+| 4 | `Deduplicador` | T09 e T10 verdes | Concluída |
+| 5 | `Categorizador` | T11 e T12 verdes | Concluída |
+| 6 | `Conciliador` | T13–T17 verdes | Concluída |
+| 7 | Domínio, persistência, `Gravador` e `GravadorQuarentena` | T18 e T22 verdes | Concluída (`PortaGravacaoJpaTest`, `ProcessadorImportacaoTest`) |
+| 8 | `ImportacaoService` e API de importação | T19 e T24 verdes | Concluída (`ImportacaoSecao14IntegracaoTest`, que também cobre 14.6) |
+| 9 | Conciliação manual e resumo | T25 verde | Concluída (`ConciliacaoManualIntegracaoTest`), com a API de cadastros (`CadastrosApiTest`) |
+| 10 | `LeitorCsv` com layout por conta | Mesmos testes do OFX passando com um CSV equivalente | Concluída (`LeitorCsvTest`; o CSV equivalente dá o mesmo resumo da 14.4) |
+| 11 | ArchUnit e teste de carga | T23 e T26 verdes | Concluída (`ArquiteturaPipelineTest`, `ViolacaoDoPipelineTest`, `CargaIntegracaoTest`), com cobertura no build, dados de exemplo e CI |
+
+---|---|---|
 | 1 | Núcleo do pipeline: `Filtro`, `Cano`, `Pipeline`, FIM, métricas | Testes de ordem, contrapressão e cancelamento verdes |
 | 2 | Mensagens e `LeitorOfx` (1.x e 2.x seguro) | T01, T05, T20 e T21 verdes |
 | 3 | `Normalizador` e `Validador` | T02–T04 e T06–T08 verdes |
@@ -1015,3 +1088,79 @@ Os números da conciliação ficam em configuração para que o comportamento po
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
 - OWASP, *XML External Entity Prevention Cheat Sheet*: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
 - OWASP, *CSV Injection*: https://owasp.org/www-community/attacks/CSV_Injection
+
+---
+
+## 23. Como rodar
+
+Pré-requisito: Java 21. O Maven vem pelo wrapper (`./mvnw`, ou `mvnw.cmd` no Windows), que baixa a versão 3.9.9 na primeira execução.
+
+```bash
+# testes (filtros, núcleo, integração, carga e arquitetura) e cobertura mínima do pipeline
+./mvnw verify
+
+# subir em http://localhost:8080 (perfil dev, H2 em memória e o cenário da seção 14)
+./mvnw spring-boot:run
+
+# subir contra o PostgreSQL
+DATABASE_URL=jdbc:postgresql://localhost:5432/lastro DATABASE_USER=lastro DATABASE_PASSWORD=... \
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
+```
+
+- Documentação interativa: http://localhost:8080/swagger-ui.html
+- Saúde: http://localhost:8080/actuator/health
+- Console do H2 (só no `dev`): http://localhost:8080/h2-console, com a URL `jdbc:h2:mem:lastro` e usuário `sa`
+- Relatório de cobertura, depois do `verify`: `target/site/jacoco/index.html`
+- O CI (`.github/workflows/lastro-pipeline.yml`) roda o `verify` a cada mudança nesta pasta
+
+**Roteiro de teste rápido** (o perfil `dev` já tem a conta 1, os contatos, os títulos e as regras da seção 14.1)
+
+```bash
+# 1. importar o extrato da seção 14.2 (responde 202 com Location)
+curl -i -F "arquivo=@exemplos/extrato-2026-11-09-a-13.ofx" localhost:8080/api/v1/contas/1/importacoes
+
+# 2. acompanhar a importação e ver a quarentena (seção 14.4)
+curl localhost:8080/api/v1/importacoes/1
+curl localhost:8080/api/v1/importacoes/1/quarentena
+
+# 3. ver a sugestão do L5 e confirmá-la (seção 14.5)
+curl "localhost:8080/api/v1/contas/1/lancamentos?status=SUGESTAO"
+curl -X POST localhost:8080/api/v1/lancamentos/5/conciliar -H "Content-Type: application/json" -d '{"tituloId": 3}'
+
+# 4. enviar o mesmo arquivo de novo (409) e conferir o resumo do mês
+curl -i -F "arquivo=@exemplos/extrato-2026-11-09-a-13.ofx" localhost:8080/api/v1/contas/1/importacoes
+curl "localhost:8080/api/v1/contas/1/resumo?mes=2026-11"
+```
+
+> A pasta `exemplos/` também tem o mesmo extrato em CSV, no layout da conta 1. Como o CSV não tem FITID, importar os dois na mesma conta grava os lançamentos duas vezes (RN10): use um ou outro.
+
+---
+
+## 24. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher um caminho.
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Quando o gravador grava | O `Gravador` e o `GravadorQuarentena` acumulam o que recebem. Depois que o pipeline termina sem erro, `gravador.confirmar(...)` entrega um `LoteImportacao` à porta, que grava lançamentos, quarentena, métricas e o resumo numa transação | A RN21 pede tudo ou nada, e as métricas de todas as etapas só existem no fim |
+| Cano de desvio | O núcleo tem um único cano lateral, para mensagens que implementam `Desviado`. Ele fecha quando a última etapa principal termina, porque mais de um filtro desvia (normalizador e validador) | Mantém o núcleo genérico e o desvio tipado |
+| Descarte e duplicados | `Saida.desviar` conta como descarte. O resumo calcula os duplicados como a soma dos descartes menos os itens da quarentena | Não depende do nome do filtro |
+| Leitor em duas fases | O leitor lê e confere o arquivo ao ser criado (formato, conta, limite de lançamentos) e só emite depois, no pipeline | Assim o 413, o 415 e o 422 saem na resposta do POST, antes do 202 |
+| Recusas do leitor | `FabricaDeLeitores` traduz as exceções do pipeline em exceções da aplicação | A regra 4 da seção 10 proíbe a `api` de conhecer o `pipeline` |
+| Linha | No OFX, `linha` é a posição do `STMTTRN` no arquivo. No CSV, é o número do registro, contando o cabeçalho | O OFX 2.x lido como árvore não guarda o número da linha |
+| Data inválida | O normalizador lê a data com resolução estrita (31/02 vira `Rejeicao` "data inválida"). Data vazia segue como nula e o validador a recusa como "sem data" | Cada motivo da quarentena fica com a etapa que o entende |
+| Separador decimal | O último `.` ou `,` é decimal quando tem 1 ou 2 dígitos depois. `1.250` é 1250,00 | Atende a RN06 com os dois padrões |
+| Chave sem FITID | SHA-256 de `conta, data, valor, histórico normalizado, ordinal`; com FITID, `FITID:<fitid>` | A conta entra no hash do CSV; no OFX ela está na restrição única |
+| Fotografia das chaves | O deduplicador recebe as chaves do período do extrato com folga da janela (5 dias). Sem período declarado (CSV), recebe todas as chaves da conta | O CSV não traz `DTSTART`/`DTEND` |
+| Nome no histórico | "Contém" é por trecho de texto, não por palavra. Apelidos curtos podem casar por acaso (`X` está dentro de `PIX`) | Segue a RN16 ao pé da letra; vale cadastrar apelidos com mais de uma palavra |
+| Desempate | Candidatos com a mesma pontuação ficam em ordem de dias até o vencimento e depois de id | Resultado determinístico também para as sugestões |
+| RN20 | A porta compara a versão do título com a da fotografia. Se mudou ou o título já não está aberto, o lançamento vira sugestão com os mesmos candidatos e a categoria da regra | Segue a RN20; o bloqueio otimista e a restrição única cobrem a corrida que sobra |
+| Vínculo manual | Exige sentido compatível e valor exato (422 caso contrário). O título precisa estar `ABERTO` (409) | Pagamento parcial está fora do MVP |
+| Desfazer | Devolve o lançamento para `PENDENTE` sem sugestões e mantém a última categoria | A categoria da regra não fica guardada; o analista pode registrar de novo com outra |
+| Códigos dos títulos | A resposta não tem o campo `codigo` (R1, R3...) | É só um rótulo do exemplo; o modelo de dados não o tem |
+| Nomes no extrato | Tabela sem id próprio, com chave `(contato_id, texto_normalizado)` | É uma coleção de valores do contato |
+| Nome do arquivo | Guardado sem caminho (`../../x.ofx` vira `x.ofx`) e nunca usado para abrir arquivo | Seção 16, path traversal |
+| Execução assíncrona | Uma thread virtual por importação (`executorDeImportacoes`), disparada depois que a importação `RECEBIDA` foi gravada | O processamento precisa achar a importação no banco |
+| Testes | Perfil `test` com um H2 por contexto; cada classe limpa as tabelas antes de cada teste | Os contextos do Spring são reaproveitados entre classes |
+| Dados de exemplo | `V2` fica em `db/exemplo` e só o perfil `dev` a inclui | Evita levar dados fictícios para produção |
+
