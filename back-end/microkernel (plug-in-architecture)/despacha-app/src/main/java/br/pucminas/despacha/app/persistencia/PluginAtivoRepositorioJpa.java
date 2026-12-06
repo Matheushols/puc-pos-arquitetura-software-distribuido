@@ -13,7 +13,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
-/** The configuration is opaque to the core: stored as a JSON object of strings and handed back as is. */
+/**
+ * The configuration is opaque to the core: stored as a JSON object of strings and handed back as is,
+ * except the fields the plugin marks as secret, which are encrypted at rest (section 17).
+ */
 @Repository
 class PluginAtivoRepositorioJpa implements PluginAtivoRepositorio {
 
@@ -22,10 +25,12 @@ class PluginAtivoRepositorioJpa implements PluginAtivoRepositorio {
 
     private final PluginAtivoJpa ativos;
     private final ObjectMapper json;
+    private final ProtecaoDeSegredos segredos;
 
-    PluginAtivoRepositorioJpa(PluginAtivoJpa ativos, ObjectMapper json) {
+    PluginAtivoRepositorioJpa(PluginAtivoJpa ativos, ObjectMapper json, ProtecaoDeSegredos segredos) {
         this.ativos = ativos;
         this.json = json;
+        this.segredos = segredos;
     }
 
     @Override
@@ -37,7 +42,7 @@ class PluginAtivoRepositorioJpa implements PluginAtivoRepositorio {
         entidade.lojaId = pluginAtivo.lojaId();
         entidade.pluginId = pluginAtivo.pluginId();
         entidade.ativo = pluginAtivo.ativo();
-        entidade.configuracaoJson = paraJson(pluginAtivo.configuracao());
+        entidade.configuracaoJson = paraJson(segredos.proteger(pluginAtivo.pluginId(), pluginAtivo.configuracao()));
         entidade.ativadoEm = pluginAtivo.ativadoEm();
         return paraDominio(ativos.save(entidade));
     }
@@ -56,7 +61,7 @@ class PluginAtivoRepositorioJpa implements PluginAtivoRepositorio {
 
     private PluginAtivo paraDominio(PluginAtivoEntity entidade) {
         return new PluginAtivo(entidade.id, entidade.lojaId, entidade.pluginId, entidade.ativo,
-                deJson(entidade.configuracaoJson), entidade.ativadoEm);
+                segredos.revelar(entidade.pluginId, deJson(entidade.configuracaoJson)), entidade.ativadoEm);
     }
 
     private String paraJson(Map<String, String> configuracao) {

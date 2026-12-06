@@ -52,8 +52,7 @@ public class LojaController {
     public PluginAtivoResponse ativarPlugin(@PathVariable long id, @PathVariable String pluginId,
                                             @Valid @RequestBody AtivacaoPluginRequest request) {
         PluginAtivo ativo = lojas.ativarPlugin(id, pluginId, request.configuracao());
-        return new PluginAtivoResponse(ativo.pluginId(), registro.exigir(pluginId).nome(), ativo.ativo(),
-                ativo.configuracao(), ativo.ativadoEm());
+        return Respostas.pluginAtivo(ativo, registro.exigir(pluginId));
     }
 
     /** RF04 */
