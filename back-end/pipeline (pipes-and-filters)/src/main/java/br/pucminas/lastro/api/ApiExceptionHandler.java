@@ -3,6 +3,7 @@ package br.pucminas.lastro.api;
 import br.pucminas.lastro.aplicacao.excecao.ArquivoGrandeDemaisException;
 import br.pucminas.lastro.aplicacao.excecao.ArquivoJaImportadoException;
 import br.pucminas.lastro.aplicacao.excecao.FormatoNaoSuportadoException;
+import br.pucminas.lastro.aplicacao.excecao.OrdemDeRegrasInvalidaException;
 import br.pucminas.lastro.aplicacao.excecao.RecursoNaoEncontradoException;
 import br.pucminas.lastro.aplicacao.excecao.TituloIncompativelException;
 import br.pucminas.lastro.dominio.OperacaoInvalidaException;
@@ -103,6 +104,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         LOG.warn("Conflito de concorrência em {}: {}", requisicao.getRequestURI(), excecao.getClass().getSimpleName());
         return problema(HttpStatus.CONFLICT, new Erro("conflito-de-atualizacao", "Conflito de atualização"),
                 "Outra operação alterou este registro ao mesmo tempo. Tente de novo.", requisicao);
+    }
+
+    @ExceptionHandler(OrdemDeRegrasInvalidaException.class)
+    ProblemDetail ordemInvalida(OrdemDeRegrasInvalidaException excecao, HttpServletRequest requisicao) {
+        return problema(HttpStatus.BAD_REQUEST, REQUISICAO_INVALIDA, excecao.getMessage(), requisicao);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
