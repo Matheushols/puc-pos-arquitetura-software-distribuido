@@ -1,0 +1,37 @@
+name: Despacha · Microkernel
+
+# Runs only when the microkernel back-end changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "back-end/microkernel (plug-in-architecture)/**"
+      - ".github/workflows/despacha-microkernel.yml"
+  pull_request:
+    paths:
+      - "back-end/microkernel (plug-in-architecture)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despacha-microkernel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/microkernel (plug-in-architecture)"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Contract battery per plugin, core with fake plugins, section 15 integration, ArchUnit,
+      # the Maven rule that a plugin depends only on the contract, and the core coverage gate.
+      - run: ./mvnw -B verify
