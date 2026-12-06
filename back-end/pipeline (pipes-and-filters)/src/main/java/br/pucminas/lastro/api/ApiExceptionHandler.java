@@ -2,15 +2,13 @@ package br.pucminas.lastro.api;
 
 import br.pucminas.lastro.aplicacao.excecao.ArquivoGrandeDemaisException;
 import br.pucminas.lastro.aplicacao.excecao.ArquivoJaImportadoException;
+import br.pucminas.lastro.aplicacao.excecao.ExtratoRejeitadoException;
 import br.pucminas.lastro.aplicacao.excecao.FormatoNaoSuportadoException;
 import br.pucminas.lastro.aplicacao.excecao.OrdemDeRegrasInvalidaException;
 import br.pucminas.lastro.aplicacao.excecao.RecursoNaoEncontradoException;
 import br.pucminas.lastro.aplicacao.excecao.TituloIncompativelException;
 import br.pucminas.lastro.dominio.OperacaoInvalidaException;
 import br.pucminas.lastro.dominio.TituloJaBaixadoException;
-import br.pucminas.lastro.pipeline.filtros.ExtratoDeOutraContaException;
-import br.pucminas.lastro.pipeline.filtros.ExtratoGrandeDemaisException;
-import br.pucminas.lastro.pipeline.filtros.ExtratoInvalidoException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,8 +56,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 excecao.getMessage(), requisicao);
     }
 
-    @ExceptionHandler({ArquivoGrandeDemaisException.class, ExtratoGrandeDemaisException.class})
-    ProblemDetail grandeDemais(RuntimeException excecao, HttpServletRequest requisicao) {
+    @ExceptionHandler(ArquivoGrandeDemaisException.class)
+    ProblemDetail grandeDemais(ArquivoGrandeDemaisException excecao, HttpServletRequest requisicao) {
         return problema(HttpStatus.PAYLOAD_TOO_LARGE, GRANDE_DEMAIS, excecao.getMessage(), requisicao);
     }
 
@@ -69,16 +67,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 new Erro("formato-nao-suportado", "Formato de extrato não suportado"), excecao.getMessage(), requisicao);
     }
 
-    @ExceptionHandler(ExtratoDeOutraContaException.class)
-    ProblemDetail outraConta(ExtratoDeOutraContaException excecao, HttpServletRequest requisicao) {
-        return problema(HttpStatus.UNPROCESSABLE_ENTITY, new Erro("extrato-de-outra-conta", "Extrato de outra conta"),
-                excecao.getMessage(), requisicao);
-    }
-
-    @ExceptionHandler(ExtratoInvalidoException.class)
-    ProblemDetail extratoInvalido(ExtratoInvalidoException excecao, HttpServletRequest requisicao) {
-        return problema(HttpStatus.UNPROCESSABLE_ENTITY, new Erro("extrato-invalido", "Extrato inválido"),
-                excecao.getMessage(), requisicao);
+    @ExceptionHandler(ExtratoRejeitadoException.class)
+    ProblemDetail extratoRejeitado(ExtratoRejeitadoException excecao, HttpServletRequest requisicao) {
+        Erro erro = switch (excecao.motivo()) {
+            case OUTRA_CONTA -> new Erro("extrato-de-outra-conta", "Extrato de outra conta");
+            case CONTEUDO_INVALIDO -> new Erro("extrato-invalido", "Extrato inválido");
+        };
+        return problema(HttpStatus.UNPROCESSABLE_ENTITY, erro, excecao.getMessage(), requisicao);
     }
 
     @ExceptionHandler(TituloIncompativelException.class)
