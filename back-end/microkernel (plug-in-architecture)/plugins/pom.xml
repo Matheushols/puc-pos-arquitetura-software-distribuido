@@ -19,6 +19,7 @@
         <module>plugin-rota-postal</module>
         <module>plugin-jato-expresso</module>
         <module>plugin-ponto-retira</module>
+        <module>plugin-moto-ja</module>
     </modules>
 
     <!-- Rule 2 of section 8.1: a plugin sees only the contract, never the core, the app, another plugin or Spring. -->
