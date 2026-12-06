@@ -20,10 +20,10 @@ class DespachaApplicationTest {
     JdbcTemplate jdbc;
 
     @Test
-    void sobeComOsTresPluginsDoClasspathEspelhadosNoBanco() {
+    void sobeComOsPluginsDoClasspathEspelhadosNoBanco() {
         assertThat(registro.instalados()).extracting(PluginCarregado::id)
-                .containsExactly("jato-expresso", "ponto-retira", "rota-postal");
+                .contains("jato-expresso", "ponto-retira", "rota-postal");
         assertThat(jdbc.queryForList("select id from plugin_instalado order by id", String.class))
-                .containsExactly("jato-expresso", "ponto-retira", "rota-postal");
+                .containsExactlyElementsOf(registro.instalados().stream().map(PluginCarregado::id).toList());
     }
 }

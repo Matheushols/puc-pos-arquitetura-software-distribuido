@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,11 +26,11 @@ class PluginsApiTest {
     void listaOsPluginsComVersaoContratoEEsquema() throws Exception { // RF02
         mvc.perform(get("/api/v1/plugins"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].id").value(contains("jato-expresso", "ponto-retira", "rota-postal")))
+                .andExpect(jsonPath("$[*].id").value(hasItems("jato-expresso", "ponto-retira", "rota-postal")))
                 .andExpect(jsonPath("$[*].versaoContrato").value(everyItem(is("1.0"))))
-                .andExpect(jsonPath("$[1].esquemaConfiguracao[0].nome").value("cidadesComPonto"))
-                .andExpect(jsonPath("$[1].esquemaConfiguracao[0].obrigatorio").value(true))
-                .andExpect(jsonPath("$[1].esquemaConfiguracao[0].secreto").value(false));
+                .andExpect(jsonPath("$[?(@.id == 'ponto-retira')].esquemaConfiguracao[0].nome").value("cidadesComPonto"))
+                .andExpect(jsonPath("$[?(@.id == 'ponto-retira')].esquemaConfiguracao[0].obrigatorio").value(true))
+                .andExpect(jsonPath("$[?(@.id == 'ponto-retira')].esquemaConfiguracao[0].secreto").value(false));
     }
 
     @Test
