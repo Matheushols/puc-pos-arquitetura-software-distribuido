@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.pucminas</groupId>
+        <artifactId>despacha</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>despacha-plugins</artifactId>
+    <packaging>pom</packaging>
+    <name>despacha-plugins</name>
+    <description>Plugins de transportadora: cada um depende so do contrato</description>
+
+    <modules>
+        <module>plugin-rota-postal</module>
+    </modules>
+
+    <!-- Rule 2 of section 8.1: a plugin sees only the contract, never the core, the app, another plugin or Spring. -->
+    <dependencies>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>despacha-spi</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>despacha-spi-testes</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>plugin-so-conhece-o-contrato</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>br.pucminas</exclude>
+                                        <exclude>org.springframework*</exclude>
+                                        <exclude>jakarta.persistence</exclude>
+                                    </excludes>
+                                    <includes>
+                                        <include>br.pucminas:despacha-spi</include>
+                                        <include>br.pucminas:despacha-spi-testes:*:*:test</include>
+                                    </includes>
+                                    <message>Um plugin so pode depender de despacha-spi (secao 8.1, regra 2).</message>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
