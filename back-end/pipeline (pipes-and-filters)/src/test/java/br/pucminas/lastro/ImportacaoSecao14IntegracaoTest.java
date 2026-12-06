@@ -1,7 +1,9 @@
 package br.pucminas.lastro;
 
+import br.pucminas.lastro.dominio.ContaBancaria;
 import br.pucminas.lastro.dominio.Importacao;
 import br.pucminas.lastro.dominio.Lancamento;
+import br.pucminas.lastro.dominio.LayoutCsv;
 import br.pucminas.lastro.dominio.StatusImportacao;
 import br.pucminas.lastro.dominio.StatusLancamento;
 import br.pucminas.lastro.dominio.StatusTitulo;
@@ -132,6 +134,30 @@ class ImportacaoSecao14IntegracaoTest {
                         cenario.r1.getId() + ":" + StatusTitulo.BAIXADO, cenario.r2.getId() + ":" + StatusTitulo.BAIXADO,
                         cenario.r3.getId() + ":" + StatusTitulo.ABERTO, cenario.r4.getId() + ":" + StatusTitulo.ABERTO,
                         cenario.p1.getId() + ":" + StatusTitulo.BAIXADO, cenario.p2.getId() + ":" + StatusTitulo.BAIXADO);
+    }
+
+    @Test
+    void oCsvEquivalenteNumaContaComLayoutProduzOMesmoResumo() throws Exception { // step 10 of section 19
+        ContaBancaria contaCsv = contas.save(new ContaBancaria("Banco Horizonte - CSV", "999", "0001", "12345-6",
+                new LayoutCsv(";", 1, 1, 2, 3, "dd/MM/yyyy", "windows-1252")));
+        String corpo = mvc.perform(multipart("/api/v1/contas/{id}/importacoes", contaCsv.getId())
+                        .file(new MockMultipartFile("arquivo", "extrato.csv", "text/csv",
+                                Extratos.ler("torra-mineira-2026-11-09-a-13.csv"))))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(corpo, "$.id")).longValue();
+
+        aguardarFim(id);
+
+        mvc.perform(get("/api/v1/importacoes/{id}", id))
+                .andExpect(jsonPath("$.status").value("CONCLUIDA"))
+                .andExpect(jsonPath("$.formato").value("CSV"))
+                .andExpect(jsonPath("$.metricas[0].filtro").value("LeitorCsv"))
+                .andExpect(jsonPath("$.resumo.lidos").value(8))
+                .andExpect(jsonPath("$.resumo.quarentena").value(1))
+                .andExpect(jsonPath("$.resumo.conciliadosAutomaticamente").value(4))
+                .andExpect(jsonPath("$.resumo.registradosSemTitulo").value(1))
+                .andExpect(jsonPath("$.resumo.sugestoes").value(1))
+                .andExpect(jsonPath("$.resumo.pendentes").value(1));
     }
 
     @Test
