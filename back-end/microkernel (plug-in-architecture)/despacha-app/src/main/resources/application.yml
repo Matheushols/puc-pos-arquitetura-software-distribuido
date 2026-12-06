@@ -1,0 +1,40 @@
+spring:
+  application.name: despacha
+  profiles.default: dev
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+# Section 19.
+despacha:
+  contrato:
+    versao-maior-aceita: 1
+  cotacao:
+    validade-minutos: 30
+    fator-cubagem: 6000
+    arredondamento-peso-kg: 0.5
+    limites:
+      peso-maximo-kg: 30
+      lado-minimo-cm: 1
+      lado-maximo-cm: 100
+  plugins:
+    tempo-limite-ms: 2000
+    disjuntor:
+      falhas-para-abrir: 5
+      segundos-aberto: 60
+  seguranca:
+    chave-configuracao: ${DESPACHA_CHAVE_CONFIGURACAO:}

@@ -1,0 +1,8 @@
+# Each test context gets its own in-memory database.
+spring:
+  datasource:
+    url: jdbc:h2:mem:despacha-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+despacha.seguranca.chave-configuracao: dGVzdGUtZGVzcGFjaGEtY2hhdmUtMzItYnl0ZXMtb2s=

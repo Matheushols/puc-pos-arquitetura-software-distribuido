@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:despacha;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2.console.enabled: true
+  flyway.locations: classpath:db/migration,classpath:db/exemplo
+
+# Development only: production reads the key from DESPACHA_CHAVE_CONFIGURACAO.
+despacha.seguranca.chave-configuracao: ZGVzcGFjaGEtZGV2LWNoYXZlLTMyLWJ5dGVzLW9rISE=

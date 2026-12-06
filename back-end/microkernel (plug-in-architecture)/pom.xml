@@ -24,6 +24,7 @@
         <module>despacha-spi-testes</module>
         <module>despacha-nucleo</module>
         <module>plugins</module>
+        <module>despacha-app</module>
     </modules>
 
     <properties>
