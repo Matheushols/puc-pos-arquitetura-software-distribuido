@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** RN10-RN12 without Spring (T20 at domain level). */
 class SaldoERegrasDeSaqueTest {
 
-    private final RegrasDeSaque regras = new RegrasDeSaque(new BigDecimal("20.00"));
+    private final RegrasDeSaque regras = new RegrasDeSaque(new BigDecimal("20.0"));
 
     @Test
     void oSaldoEOResultadoDoExtrato() {
@@ -31,7 +31,7 @@ class SaldoERegrasDeSaqueTest {
     @Test
     void saqueAbaixoDoMinimoERecusado() {
         assertThatThrownBy(() -> regras.validar(new BigDecimal("19.99"), saldo("100.00"), false))
-                .isInstanceOf(SaqueRecusadoException.class).hasMessageContaining("mínimo");
+                .isInstanceOf(SaqueRecusadoException.class).hasMessage("O saque mínimo é de R$ 20,00.");
     }
 
     @Test
