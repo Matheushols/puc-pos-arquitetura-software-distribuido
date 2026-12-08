@@ -58,3 +58,5 @@ volta:
 logging:
   pattern:
     level: "%5p [%X{correlacaoId:-}]"
+  level:
+    org.apache.kafka: WARN
