@@ -39,9 +39,20 @@ public abstract class IntegracaoTest {
 
     @BeforeEach
     void limparBanco() {
-        BANCO.executarComoAdmin("truncate financeiro.bloqueio_financeiro, financeiro.pagamento, financeiro.mensalidade "
-                + "restart identity cascade");
+        BANCO.executarComoAdmin("truncate financeiro.bloqueio_financeiro, financeiro.pagamento, financeiro.mensalidade, "
+                + "matriculas.congelamento, matriculas.matricula, comum.aluno restart identity cascade");
         relogio.ajustar(LocalDateTime.of(2026, 11, 10, 9, 0));
+    }
+
+    /** Arranges an enrollment in Matriculas' schema, as Matriculas would have written it. */
+    protected static void matriculaNoEsquemaDoMatriculas(long alunoId, long matriculaId, long planoId, String inicio,
+                                                         String status) {
+        BANCO.executarComoAdmin("""
+                insert into comum.aluno (id, nome, cpf, email, nascimento, codigo_carteirinha)
+                values (%d, 'Aluno %d', lpad('%d', 11, '0'), 'a@a', '1990-01-01', 'C%d');
+                insert into matriculas.matricula (id, aluno_id, plano_id, unidade_base_id, status, inicio, dia_vencimento)
+                values (%d, %d, %d, 1, '%s', '%s', extract(day from date '%s')::int);
+                """.formatted(alunoId, alunoId, alunoId, alunoId, matriculaId, alunoId, planoId, status, inicio, inicio));
     }
 
     @TestConfiguration

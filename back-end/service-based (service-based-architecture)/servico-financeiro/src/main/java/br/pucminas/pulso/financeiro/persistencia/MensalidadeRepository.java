@@ -19,6 +19,8 @@ public interface MensalidadeRepository extends JpaRepository<Mensalidade, Long> 
 
     List<Mensalidade> findByStatusIn(Collection<StatusMensalidade> status);
 
+    List<Mensalidade> findByMatriculaIdAndStatus(Long matriculaId, StatusMensalidade status);
+
     @Query("select max(m.numero) from Mensalidade m where m.matriculaId = :matriculaId")
     Optional<Integer> ultimoNumero(Long matriculaId);
 }
