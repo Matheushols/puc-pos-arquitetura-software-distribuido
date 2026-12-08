@@ -1,0 +1,22 @@
+spring:
+  application.name: servico-carteira
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:volta_carteira}
+    username: ${DB_USER:svc_carteira}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/carteira
+
+springdoc.paths-to-match: /api/**
+
+volta:
+  cifragem.chave: ${VOLTA_CHAVE_CIFRAGEM:dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
+  carteira:
+    saque-minimo: 20.00
+    validade-cache-saldo: 24h
+  pix:
+    segredo-webhook: ${PIX_SEGREDO_WEBHOOK:segredo-pix-local}
+    tolerancia-assinatura: 5m
+    # Where the simulated provider sends its answer. Empty: this service itself, on its own port.
+    url-retorno: ${PIX_URL_RETORNO:}
+    atraso-retorno: 1s
+    intervalo-envio-ms: 500

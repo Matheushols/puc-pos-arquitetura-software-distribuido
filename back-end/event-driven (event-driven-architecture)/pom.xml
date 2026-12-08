@@ -26,6 +26,7 @@
         <module>servico-compras</module>
         <module>servico-antifraude</module>
         <module>servico-cashback</module>
+        <module>servico-carteira</module>
     </modules>
 
     <properties>
