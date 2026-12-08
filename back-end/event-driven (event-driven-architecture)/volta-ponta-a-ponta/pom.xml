@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.pucminas</groupId>
+        <artifactId>volta</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>volta-ponta-a-ponta</artifactId>
+    <name>volta-ponta-a-ponta</name>
+    <description>O roteiro da secao 16 com os seis servicos de verdade, com e sem Redis</description>
+
+    <!-- Only tests: the six services run in one JVM, each in its own Spring context, over the same containers. -->
+    <dependencies>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-compras</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-antifraude</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-cashback</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-carteira</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-engajamento</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>servico-notificacoes</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>volta-testes</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

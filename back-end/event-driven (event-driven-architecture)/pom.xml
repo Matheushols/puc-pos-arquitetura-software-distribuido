@@ -30,6 +30,7 @@
         <module>servico-engajamento</module>
         <module>servico-notificacoes</module>
         <module>volta-entrada</module>
+        <module>volta-ponta-a-ponta</module>
     </modules>
 
     <properties>
