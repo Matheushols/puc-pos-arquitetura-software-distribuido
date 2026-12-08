@@ -1,0 +1,183 @@
+# Section 20: Kafka, Redis, PostgreSQL, the six services and the entry API. Only the entry API is published.
+# Start with: cp .env.exemplo .env && docker compose up --build
+name: volta
+
+x-servico: &servico
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  restart: unless-stopped
+  networks: [volta]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+    interval: 10s
+    timeout: 3s
+    retries: 12
+    start_period: 40s
+
+x-ambiente-comum: &ambiente-comum
+  SPRING_PROFILES_ACTIVE: docker
+  KAFKA_BOOTSTRAP: kafka:9092
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-troque-esta-senha}
+  DB_HOST: postgres
+  DB_PASSWORD: ${VOLTA_DB_PASSWORD:-troque-esta-senha}
+  TZ: America/Sao_Paulo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-volta_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-troque-esta-senha}
+      VOLTA_DB_PASSWORD: ${VOLTA_DB_PASSWORD:-troque-esta-senha}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [volta]
+
+  # No persistence on purpose: wiping Redis must never cause an error (section 11.4).
+  redis:
+    image: redis:7.4-alpine
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly no --save ''"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-troque-esta-senha}
+    networks: [volta]
+
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-dados:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    networks: [volta]
+
+  kafka-init:
+    image: apache/kafka:3.9.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./docker/kafka/criar-topicos.sh:/criar-topicos.sh:ro
+    entrypoint: ["/bin/sh", "/criar-topicos.sh"]
+    restart: "no"
+    networks: [volta]
+
+  compras:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-compras } }
+    environment:
+      <<: *ambiente-comum
+      DB_NAME: volta_compras
+      DB_USER: svc_compras
+      VOLTA_CHAVE_CIFRAGEM: ${VOLTA_CHAVE_CIFRAGEM:-dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
+
+  antifraude:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-antifraude } }
+    environment: { <<: *ambiente-comum, DB_NAME: volta_antifraude, DB_USER: svc_antifraude }
+
+  cashback:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-cashback } }
+    environment: { <<: *ambiente-comum, DB_NAME: volta_cashback, DB_USER: svc_cashback }
+
+  carteira:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-carteira } }
+    environment:
+      <<: *ambiente-comum
+      DB_NAME: volta_carteira
+      DB_USER: svc_carteira
+      VOLTA_CHAVE_CIFRAGEM: ${VOLTA_CHAVE_CIFRAGEM:-dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
+      PIX_SEGREDO_WEBHOOK: ${PIX_SEGREDO_WEBHOOK:-segredo-pix-local}
+      # The simulated PIX provider answers through the entry API, like the real one would.
+      PIX_URL_RETORNO: http://entrada:8080
+
+  engajamento:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-engajamento } }
+    environment: { <<: *ambiente-comum, DB_NAME: volta_engajamento, DB_USER: svc_engajamento }
+
+  notificacoes:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: servico-notificacoes } }
+    environment: { <<: *ambiente-comum, DB_NAME: volta_notificacoes, DB_USER: svc_notificacoes }
+
+  entrada:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { SERVICO: volta-entrada } }
+    depends_on:
+      compras: { condition: service_healthy }
+      carteira: { condition: service_healthy }
+      antifraude: { condition: service_healthy }
+      cashback: { condition: service_healthy }
+      engajamento: { condition: service_healthy }
+      notificacoes: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      COMPRAS_URL: http://compras:8080
+      ANTIFRAUDE_URL: http://antifraude:8080
+      CASHBACK_URL: http://cashback:8080
+      CARTEIRA_URL: http://carteira:8080
+      ENGAJAMENTO_URL: http://engajamento:8080
+      NOTIFICACOES_URL: http://notificacoes:8080
+      CHAVE_APP: ${CHAVE_APP:-chave-app-local}
+      CHAVE_PAINEL: ${CHAVE_PAINEL:-chave-painel-local}
+    ports:
+      - "8080:8080"
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    profiles: [ferramentas]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: volta
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    ports:
+      - "8090:8080"
+    networks: [volta]
+
+volumes:
+  pg-dados:
+  kafka-dados:
+
+networks:
+  volta:
