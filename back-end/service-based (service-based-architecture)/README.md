@@ -1203,6 +1203,8 @@ docker compose up --build             # os 5 processos e o PostgreSQL; só a ent
 | `simulador-catraca` | Catraca de linha de comando com lista local (RN13, RN14) |
 | `pulso-ponta-a-ponta` | Os quatro serviços em HTTP, com um relógio comum, repetindo a seção 15 |
 
+Com o Compose no ar, a documentação dos quatro serviços fica em `http://localhost:8080/swagger-ui.html`: escolha o serviço em *Select a definition*, clique em *Authorize* e informe a chave do painel (`chave-painel-local`). Os testes feitos ali passam pela entrada como qualquer cliente.
+
 Com o Compose no ar, toda chamada passa pela entrada com a chave do cliente. As chaves locais estão em `pulso-entrada/src/main/resources/application.yml`; em produção cada uma vem de uma variável de ambiente (`CHAVE_APP`, `CHAVE_PAINEL`, `CHAVE_GATEWAY_PAGAMENTO`, `CHAVE_CATRACA_SAV_01`, `CHAVE_CATRACA_PAM_01`).
 
 ```bash
