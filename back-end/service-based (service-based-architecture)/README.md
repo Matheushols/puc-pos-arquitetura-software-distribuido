@@ -3,7 +3,7 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em serviços**
 > Quarto backend da série do curso. O domínio segue os sistemas de gestão de academias que já existem no mercado, como Tecnofit e EVO: matrículas, planos, grade de aulas, catraca e cobrança recorrente num lugar só. O nome "Pulso", as unidades e os alunos deste documento são fictícios.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As nove etapas do [plano](#20-plano-de-implementação) estão concluídas, com 125 testes verdes e os casos T01 a T32 cobertos. As regras de posse do banco são verificadas pelo próprio PostgreSQL e as camadas de cada serviço pelo ArchUnit. Para rodar, veja [Como rodar](#24-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#25-decisões-de-implementação).
 
 ---
 
@@ -32,6 +32,8 @@
 21. [Evolução nas próximas unidades](#21-evolução-nas-próximas-unidades)
 22. [Glossário](#22-glossário)
 23. [Referências](#23-referências)
+24. [Como rodar](#24-como-rodar)
+25. [Decisões de implementação](#25-decisões-de-implementação)
 
 ---
 
@@ -1180,3 +1182,84 @@ pulso:
 - RFC 9457, *Problem Details for HTTP APIs*: https://www.rfc-editor.org/rfc/rfc9457
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
 - Código de Defesa do Consumidor, art. 52, § 1º (multa de mora de no máximo 2%): https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm
+
+---
+
+## 24. Como rodar
+
+Pré-requisitos: JDK 21 e Docker (os testes de integração sobem o PostgreSQL com Testcontainers). O Maven vem pelo *wrapper*.
+
+```bash
+./mvnw verify                         # todos os módulos e testes, inclusive o roteiro da seção 15
+./mvnw -pl servico-aulas -am verify   # um serviço só, com o que ele precisa
+docker compose up --build             # os 5 processos e o PostgreSQL; só a entrada fica exposta, em :8080
+```
+
+| Módulo | O que é |
+|---|---|
+| `pulso-banco` | Scripts de criação dos esquemas, usuários e tabelas comuns (os mesmos do Compose), o banco de teste compartilhado e o teste de contrato de visão |
+| `servico-matriculas`, `servico-financeiro`, `servico-acesso`, `servico-aulas` | Os quatro serviços de domínio, cada um com as migrações do próprio esquema |
+| `pulso-entrada` | API de entrada (Spring Cloud Gateway): rotas, chaves de API e limite de taxa |
+| `simulador-catraca` | Catraca de linha de comando com lista local (RN13, RN14) |
+| `pulso-ponta-a-ponta` | Os quatro serviços em HTTP, com um relógio comum, repetindo a seção 15 |
+
+Com o Compose no ar, toda chamada passa pela entrada com a chave do cliente. As chaves locais estão em `pulso-entrada/src/main/resources/application.yml`; em produção cada uma vem de uma variável de ambiente (`CHAVE_APP`, `CHAVE_PAINEL`, `CHAVE_GATEWAY_PAGAMENTO`, `CHAVE_CATRACA_SAV_01`, `CHAVE_CATRACA_PAM_01`).
+
+```bash
+curl localhost:8080/api/v1/planos -H 'X-Api-Key: chave-painel-local'
+
+curl -X POST localhost:8080/api/v1/alunos -H 'X-Api-Key: chave-painel-local' -H 'Content-Type: application/json' \
+  -d '{"nome":"Marina Costa","cpf":"52998224725","email":"marina@exemplo.com","telefone":"31999990000","nascimento":"1995-04-12"}'
+
+curl -X POST localhost:8080/api/v1/matriculas -H 'X-Api-Key: chave-painel-local' -H 'Content-Type: application/json' \
+  -d '{"alunoId":1,"planoId":2,"unidadeBaseId":1}'
+```
+
+A catraca simulada lê códigos de carteirinha da entrada padrão e mostra o que apareceria no visor. Desligue o Acesso (`docker compose stop servico-acesso`) para vê-la decidir pela lista local:
+
+```bash
+./mvnw -q -pl simulador-catraca -am install -DskipTests
+java -cp "simulador-catraca/target/classes:$(./mvnw -q -pl simulador-catraca dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
+  br.pucminas.pulso.catraca.SimuladorCatraca
+```
+
+Ela lê `PULSO_URL` (padrão `http://localhost:8080`), `CATRACA` (padrão `SAV-01`) e `CHAVE_CATRACA`.
+
+Cada serviço lê `PULSO_DB_URL` e a senha do próprio usuário (`MATRICULAS_DB_PASSWORD` e assim por diante). O Financeiro lê ainda `GATEWAY_WEBHOOK_SECRET`, e o Matrículas, `FINANCEIRO_URL`. As senhas locais são iguais ao nome do usuário e só servem para a máquina de desenvolvimento.
+
+---
+
+## 25. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher:
+
+| Ponto | Escolha | Por quê |
+|---|---|---|
+| Matrícula única (RN02) | O índice único parcial inclui `AGUARDANDO_COBRANCA` além de `ATIVA` e `CONGELADA` | Duas tentativas de matrícula com o Financeiro fora do ar não podem gerar duas matrículas |
+| Dias congelados | Somados quando o congelamento começa; o descongelamento antecipado devolve os dias não usados | Os vencimentos ficam conhecidos desde o início, e o Financeiro só lê `dias_congelados` da visão |
+| Vencimentos depois de um congelamento | O Matrículas calcula com os períodos; o Financeiro usa a data-base mais `dias_congelados` e reprograma as mensalidades ainda abertas | Mesmo resultado da seção 13 sem o Financeiro conhecer a tabela de congelamentos |
+| Limite de 30 dias por ano (RN04) | Calculado a partir dos congelamentos do ano de matrícula, sem contador | Não há contador para ficar fora de sincronia |
+| Cancelamento | Só a partir de `ATIVA`; o fim da matrícula ao término do plano é `POST /encerramento`, e o descongelamento antecipado é `POST /descongelamento` | A seção 13 tem as transições, mas a seção 14 não tinha as rotas |
+| Desbloqueio (RN20) | Usa o mesmo critério do bloqueio: nenhuma mensalidade com mais de 5 dias de atraso | Pagar só a mais antiga de duas atrasadas mantém o bloqueio (T25), sem bloquear de novo quem acabou de pagar |
+| Dias de atraso | Contados a partir de `inicio_atraso`, que já pula fim de semana e feriado (RN17) | Uma só regra serve para encargos e bloqueio |
+| Mensalidade 1 | Paga na adesão com origem `ADESAO` | RN16, e o relatório de pagamentos mostra de onde veio cada um |
+| Webhook com valor divergente ou data futura | 422, sem gravar | O valor é recalculado pelo Financeiro; aceitar a diferença deixaria a mensalidade paga pela metade |
+| Chaves estrangeiras entre esquemas | Não há; cada serviço confere a existência pelo que lê | Uma FK entre esquemas acoplaria as migrações de dois serviços |
+| `ddl-auto` | `none`; o Flyway cria tudo | Na validação, a visão de outro serviço pode ainda não existir |
+| Catálogo inicial | Unidades, planos, modalidades e catracas da seção 15 entram pelas migrações | O roteiro da seção 15 roda num banco recém-criado |
+| `vw_bloqueio` | Tem linha só para quem tem mensalidade; quem lê trata ausência como não bloqueado | A visão não precisa ler `comum.aluno` |
+| Lista local da catraca | Rota pelo identificador da catraca (`SAV-01`), conferido com `X-Pulso-Catraca`, que só a entrada preenche | A catraca não conhece ids de banco, e uma catraca não baixa a lista de outra |
+| Relatório da seção 15.6 | Recebe `de` e `ate` e filtra as passagens pelo dia local | Sem período, a consulta varreria todas as passagens |
+| Disputa pela última vaga | Bloqueio otimista forçado na aula; quem perde tenta de novo e cai na fila, sem erro | Seção 16, sem trava pessimista na aula durante a reserva |
+| Voltar a reservar | Uma reserva cancelada sem falta é reaproveitada; quem cancelou tarde não volta à mesma aula | `UNIQUE (aula_id, aluno_id)`, e a falta já contada não pode ser desfeita reservando de novo |
+| Vaga livre a menos de 30 minutos | Fica para quem reservar primeiro, mesmo com gente na fila; a fila expira no início da aula | RN10 diz que a fila não anda, não que a vaga fica fechada |
+| Presença e falta | Check-in de 30 minutos antes até o fim; quem não fez vira `FALTA` no fim da aula, pelo agendador | RF09 não dizia a janela |
+| Penalidade (RN11) | Começa na terceira falta, dura 7 dias e não se acumula enquanto está ativa | Conta faltas e cancelamentos tardios dos últimos 30 dias |
+| Plano Fora do Pico em aulas | Vale o horário de início da aula | É o mesmo critério da catraca, aplicado ao momento em que o aluno entra |
+| Clientes da entrada | O tipo da chave (app, painel, catraca, gateway de pagamento) define os prefixos que ela alcança | Seção 17, controle de acesso, sem login de usuário no MVP |
+| Cabeçalhos de identidade | A entrada apaga `X-Api-Key`, `X-Pulso-Cliente` e `X-Pulso-Catraca` recebidos e preenche os seus | Os serviços confiam nesses cabeçalhos |
+| Limite de taxa | 120 requisições por minuto por chave, em memória, com `Retry-After` | Cada instância da entrada conta as suas; basta para o robô de reservas da seção 17 |
+| Serviço fora do ar | Conexão recusada, tempo esgotado e nome que não resolve dão 503 | No Compose, um contêiner parado também some do DNS |
+| Catraca sem conexão | A lista já vem filtrada; a catraca confere só a faixa de horário e a passagem dupla, e guarda também as negadas | RN15 manda registrar toda tentativa |
+| Teste de ponta a ponta | Os quatro serviços na mesma JVM, cada um com seu `application.yml`, usuário e porta, conversando em HTTP | Compartilham só o relógio, para o roteiro andar de 10/11 a 18/12 |
+| Duas instâncias do Acesso | `deploy.replicas: 2` no Compose; o DNS do Docker distribui | Nada fica em memória no Acesso, então qualquer instância responde |
