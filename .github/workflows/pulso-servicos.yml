@@ -1,0 +1,39 @@
+name: Pulso · Baseado em serviços
+
+# Runs only when the service-based back-end changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "back-end/service-based (service-based-architecture)/**"
+      - ".github/workflows/pulso-servicos.yml"
+  pull_request:
+    paths:
+      - "back-end/service-based (service-based-architecture)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulso-servicos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/service-based (service-based-architecture)"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Database permissions and view contracts, each service against PostgreSQL in Testcontainers,
+      # ArchUnit layers, the entry API, the turnstile offline mode and the section 15 walkthrough end to end.
+      - run: ./mvnw -B verify
+      - name: Docker Compose válido
+        run: docker compose config -q
