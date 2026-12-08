@@ -26,7 +26,7 @@
         </dependencies>
     </dependencyManagement>
 
-    <!-- No volta-mensageria: the entry API never touches Kafka, Redis or a database. -->
+    <!-- No volta-mensageria: the entry API never touches the events or a database. -->
     <dependencies>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

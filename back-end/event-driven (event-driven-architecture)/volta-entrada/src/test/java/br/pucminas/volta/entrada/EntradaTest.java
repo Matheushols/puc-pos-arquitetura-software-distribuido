@@ -56,10 +56,8 @@ class EntradaTest {
     @ParameterizedTest(name = "{0} -> {1} {2}")
     @CsvSource({
             "/api/v1/fraude/analises,                 antifraude, /api/v1/fraude/analises",
-            "/api/v1/lojas,                           compras,    /api/v1/lojas",
-            "/api/v1/admin/cashback/dlq/compras,      cashback,   /api/v1/admin/dlq/compras",
-            "/api/v1/admin/carteira/dlq/cashback,     carteira,   /api/v1/admin/dlq/cashback"})
-    void oPainelChegaAFraudeLojasEDlqDeCadaServico(String caminho, String servico, String recebido) {
+            "/api/v1/lojas,                           compras,    /api/v1/lojas"})
+    void oPainelChegaAFraudeELojas(String caminho, String servico, String recebido) {
         cliente.get().uri(caminho).header("X-Api-Key", PAINEL).exchange()
                 .expectStatus().isOk()
                 .expectBody()
@@ -76,10 +74,8 @@ class EntradaTest {
     }
 
     @Test
-    void oAppNaoChegaAFraudeNemADlq() {
+    void oAppNaoChegaAFraudeNemALojas() {
         cliente.get().uri("/api/v1/fraude/analises").header("X-Api-Key", APP).exchange().expectStatus().isForbidden();
-        cliente.get().uri("/api/v1/admin/compras/dlq/compras").header("X-Api-Key", APP).exchange()
-                .expectStatus().isForbidden();
         cliente.post().uri("/api/v1/lojas").header("X-Api-Key", APP).exchange().expectStatus().isForbidden();
     }
 
@@ -115,17 +111,15 @@ class EntradaTest {
     }
 
     @Test
-    void aDocumentacaoMostraOsCaminhosDaEntradaEWebhooksSemChave() {
+    void aDocumentacaoMostraAEntradaEWebhooksSemChave() {
         String documento = """
                 {"servers":[{"url":"http://compras:8080"}],"paths":{
-                  "/api/v1/admin/dlq/{topico}":{"get":{}},
                   "/api/v1/lojas/{lojaId}/webhook":{"post":{}},
                   "/api/v1/lojas":{"get":{}}}}""";
 
-        String ajustado = new DocumentacaoDaEntradaGatewayFilterFactory(null).ajustar(documento, "compras");
+        String ajustado = new DocumentacaoDaEntradaGatewayFilterFactory(null).ajustar(documento);
 
         org.assertj.core.api.Assertions.assertThat(ajustado)
-                .contains("\"/api/v1/admin/compras/dlq/{topico}\"")
                 .doesNotContain("compras:8080")
                 .contains("\"/api/v1/lojas/{lojaId}/webhook\":{\"post\":{\"security\":[]}}")
                 .contains("\"/api/v1/lojas\":{\"get\":{}}");

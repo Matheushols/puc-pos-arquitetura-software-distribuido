@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A token bucket per API key, and one shared by every public webhook. In memory: each instance of the entry API
- * counts its own requests, and it keeps working when Redis is down.
+ * counts its own requests.
  */
 @Component
 public class LimiteDeTaxaFilter implements GlobalFilter, Ordered {

@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Section 18, Broken Access Control: the key says what kind of client calls. The app reaches user routes and the
- * ranking; only the panel reaches stores, fraud analysis and the DLQ admin.
+ * ranking; only the panel reaches stores and fraud analysis.
  */
 public enum TipoCliente {
 

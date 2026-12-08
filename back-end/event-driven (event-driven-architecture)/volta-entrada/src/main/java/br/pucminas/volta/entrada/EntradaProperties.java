@@ -6,8 +6,7 @@ import java.util.List;
 
 /**
  * @param limitePorMinuto         per API key
- * @param limiteWebhooksPorMinuto shared by all public webhooks: the global limit that still holds when the per-store
- *                                limit of Compras is off because Redis is down (section 11)
+ * @param limiteWebhooksPorMinuto shared by all public webhooks, on top of the per-store limit of Compras
  */
 @ConfigurationProperties("volta.entrada")
 public record EntradaProperties(int limitePorMinuto, int limiteWebhooksPorMinuto, List<Cliente> clientes) {
