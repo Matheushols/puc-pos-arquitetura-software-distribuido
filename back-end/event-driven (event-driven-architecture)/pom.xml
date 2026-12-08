@@ -25,6 +25,7 @@
         <module>volta-testes</module>
         <module>servico-compras</module>
         <module>servico-antifraude</module>
+        <module>servico-cashback</module>
     </modules>
 
     <properties>

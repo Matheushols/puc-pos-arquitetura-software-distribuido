@@ -1,0 +1,9 @@
+spring:
+  application.name: servico-cashback
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:volta_cashback}
+    username: ${DB_USER:svc_cashback}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/cashback
+
+springdoc.paths-to-match: /api/**
