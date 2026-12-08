@@ -1,0 +1,41 @@
+spring:
+  application.name: servico-financeiro
+  datasource:
+    url: ${PULSO_DB_URL:jdbc:postgresql://localhost:5432/pulso}
+    username: svc_financeiro
+    password: ${FINANCEIRO_DB_PASSWORD:svc_financeiro}
+  flyway:
+    schemas: financeiro
+    locations: classpath:db/migration/financeiro
+  jpa:
+    open-in-view: false
+    # Validation is off on purpose: the views of other schemas may not exist yet when this service starts.
+    hibernate.ddl-auto: none
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  port: 8084
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+# Section 19.
+pulso:
+  fuso-horario: America/Sao_Paulo
+  agendamento.habilitado: true
+  financeiro:
+    multa-percentual: 2.0
+    juros-mensal-percentual: 1.0
+    dias-tolerancia-bloqueio: 5
+    dias-antecedencia-geracao: 10
+  webhook:
+    # Local default only: production must set GATEWAY_WEBHOOK_SECRET.
+    segredo-hmac: ${GATEWAY_WEBHOOK_SECRET:segredo-local-do-gateway}
+    validade-segundos: 300
