@@ -28,6 +28,7 @@
         <module>servico-cashback</module>
         <module>servico-carteira</module>
         <module>servico-engajamento</module>
+        <module>servico-notificacoes</module>
     </modules>
 
     <properties>
