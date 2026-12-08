@@ -1,0 +1,106 @@
+{
+  "rotulo": "http-sem-broker",
+  "compras": 300,
+  "concorrencia": 20,
+  "inicio": "2026-12-08T17:55:42",
+  "cadastro": {
+    "n": 300,
+    "media": 84.1,
+    "p50": 81.7,
+    "p95": 127.0,
+    "p99": 135.4,
+    "max": 162.8,
+    "por_segundo": 232.9
+  },
+  "webhook_compra": {
+    "n": 300,
+    "media": 269.2,
+    "p50": 255.5,
+    "p95": 392.0,
+    "p99": 510.5,
+    "max": 531.5
+  },
+  "webhook_confirmacao": {
+    "n": 300,
+    "media": 228.3,
+    "p50": 219.0,
+    "p95": 350.4,
+    "p99": 400.2,
+    "max": 498.0
+  },
+  "ponta_a_ponta_pendente": {
+    "n": 300,
+    "media": 295.0,
+    "p50": 283.0,
+    "p95": 425.0,
+    "p99": 542.9,
+    "max": 559.9
+  },
+  "ponta_a_ponta_disponivel": {
+    "n": 300,
+    "media": 254.2,
+    "p50": 245.4,
+    "p95": 379.7,
+    "p99": 435.9,
+    "max": 529.4
+  },
+  "fluxos_por_segundo": 35.8,
+  "saldo": {
+    "n": 3000,
+    "media": 25.1,
+    "p50": 24.2,
+    "p95": 39.9,
+    "p99": 49.9,
+    "max": 67.3,
+    "por_segundo": 793.5
+  },
+  "falhas": {
+    "cadastro": 0,
+    "webhook": 0,
+    "pendente": 0,
+    "disponivel": 0,
+    "saldo": 0
+  },
+  "containers": [
+    {
+      "nome": "volta-sem-broker-entrada-1",
+      "cpu": "0.08%",
+      "memoria": "430.6MiB"
+    },
+    {
+      "nome": "volta-sem-broker-engajamento-1",
+      "cpu": "0.20%",
+      "memoria": "386.4MiB"
+    },
+    {
+      "nome": "volta-sem-broker-notificacoes-1",
+      "cpu": "0.25%",
+      "memoria": "414.9MiB"
+    },
+    {
+      "nome": "volta-sem-broker-carteira-1",
+      "cpu": "0.47%",
+      "memoria": "433.4MiB"
+    },
+    {
+      "nome": "volta-sem-broker-antifraude-1",
+      "cpu": "0.12%",
+      "memoria": "402.1MiB"
+    },
+    {
+      "nome": "volta-sem-broker-compras-1",
+      "cpu": "0.14%",
+      "memoria": "390.2MiB"
+    },
+    {
+      "nome": "volta-sem-broker-cashback-1",
+      "cpu": "0.09%",
+      "memoria": "419.2MiB"
+    },
+    {
+      "nome": "volta-sem-broker-postgres-1",
+      "cpu": "0.13%",
+      "memoria": "194.7MiB"
+    }
+  ]
+}

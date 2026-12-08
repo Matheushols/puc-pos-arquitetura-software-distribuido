@@ -4,6 +4,9 @@
 > Quinto backend da série do curso. O domínio segue as plataformas de cashback que já existem no mercado, como Méliuz: o usuário compra numa loja parceira, recebe parte do valor de volta e pode sacar por PIX. O nome "Volta", as lojas e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Kafka (broker de eventos), PostgreSQL (dados de cada serviço), Redis (contadores, cache e filtros rápidos) e Docker Compose (sobe tudo com um comando).
 
+> [!WARNING]
+> **Branch `volta-sem-kafka-redis`: versão experimental, para comparação.** Aqui o Kafka e o Redis foram retirados. Os serviços entregam os eventos uns aos outros por HTTP, logo depois do commit, e tudo é lido do PostgreSQL. Não há outbox, DLQ nem cache, e um evento para um serviço fora do ar se perde. Este README continua descrevendo a versão de referência, a da branch `main`. A comparação de desempenho e de resiliência entre as duas versões está em [docs/desempenho.md](docs/desempenho.md). Para subir esta versão: `docker compose up -d --build` (projeto `volta-sem-broker`, só PostgreSQL, os seis serviços e a API de entrada).
+
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 199 testes verdes e os casos T01 a T31 cobertos. Cada serviço roda contra PostgreSQL, Kafka e Redis de verdade (Testcontainers), o isolamento entre serviços é verificado pelo ArchUnit e o roteiro da seção 16 roda de ponta a ponta com e sem Redis. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 ---
