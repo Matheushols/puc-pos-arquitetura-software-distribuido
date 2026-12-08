@@ -1,0 +1,34 @@
+spring:
+  application.name: servico-matriculas
+  datasource:
+    url: ${PULSO_DB_URL:jdbc:postgresql://localhost:5432/pulso}
+    username: svc_matriculas
+    password: ${MATRICULAS_DB_PASSWORD:svc_matriculas}
+  flyway:
+    schemas: matriculas
+    locations: classpath:db/migration/matriculas
+  jpa:
+    open-in-view: false
+    # Validation is off on purpose: the views of other schemas may not exist yet when this service starts.
+    hibernate.ddl-auto: none
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+pulso:
+  fuso-horario: America/Sao_Paulo
+  agendamento.habilitado: true
+  financeiro:
+    url: ${FINANCEIRO_URL:http://localhost:8084}
+    tempo-limite-ms: 2000
