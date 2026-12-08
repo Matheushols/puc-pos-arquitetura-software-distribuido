@@ -24,6 +24,7 @@
         <module>servico-matriculas</module>
         <module>servico-financeiro</module>
         <module>servico-acesso</module>
+        <module>servico-aulas</module>
     </modules>
 
     <properties>
