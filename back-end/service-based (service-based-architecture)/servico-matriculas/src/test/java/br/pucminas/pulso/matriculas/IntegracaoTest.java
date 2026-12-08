@@ -47,7 +47,8 @@ public abstract class IntegracaoTest {
 
     @BeforeEach
     void limparBanco() {
-        BANCO.executarComoAdmin("truncate matriculas.congelamento, matriculas.matricula, comum.aluno restart identity cascade");
+        BANCO.executarComoAdmin("truncate matriculas.congelamento, matriculas.matricula, comum.aluno, "
+                + "financeiro.mensalidade restart identity cascade");
         relogio.ajustar(LocalDateTime.of(2026, 11, 10, 9, 0));
         when(financeiro.gerarPrimeiraCobranca(any())).thenReturn(true);
     }
