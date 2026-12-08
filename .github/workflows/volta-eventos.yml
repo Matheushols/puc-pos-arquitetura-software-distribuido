@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # Event contract, outbox, idempotent consumers and DLQ, every service against PostgreSQL, Kafka and Redis in
+      # Event contract, HTTP delivery, idempotent consumers and every service against PostgreSQL in
       # Testcontainers, ArchUnit isolation rules, the entry API and the section 16 walkthrough end to end.
       - run: ./mvnw -B verify
       - name: Docker Compose válido
