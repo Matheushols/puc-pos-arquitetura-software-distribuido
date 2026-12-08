@@ -1,6 +1,7 @@
 package br.pucminas.pulso.financeiro.api;
 
 import br.pucminas.pulso.financeiro.api.WebhookPagamentoController.AvisoInvalidoException;
+import br.pucminas.pulso.financeiro.negocio.ServicoRelatorio.PeriodoInvalidoException;
 import br.pucminas.pulso.financeiro.negocio.erros.AssinaturaInvalidaException;
 import br.pucminas.pulso.financeiro.negocio.erros.PagamentoNaoPermitidoException;
 import br.pucminas.pulso.financeiro.negocio.erros.RecursoNaoEncontradoException;
@@ -50,7 +51,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 requisicao);
     }
 
-    @ExceptionHandler(AvisoInvalidoException.class)
+    @ExceptionHandler({AvisoInvalidoException.class, PeriodoInvalidoException.class})
     ProblemDetail avisoInvalido(RuntimeException e, HttpServletRequest requisicao) {
         return problema(HttpStatus.BAD_REQUEST, REQUISICAO_INVALIDA, e.getMessage(), requisicao);
     }
