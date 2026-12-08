@@ -1,0 +1,11 @@
+{
+  "eventoId": "3f0c6d2e-5b1a-4c0e-9f7a-1d2e3f4a5b03",
+  "tipo": "CompraCancelada",
+  "versao": 1,
+  "ocorridoEm": "2026-12-05T13:10:00Z",
+  "chave": "7a1b2c3d-0000-4000-8000-0000000000a1",
+  "correlacaoId": "9c1e5f00-2a3b-4c5d-8e9f-001122334455",
+  "causaId": null,
+  "produtor": "servico-compras",
+  "dados": {"compraId": "c0ffee00-1111-4222-8333-444455556666", "usuarioId": "7a1b2c3d-0000-4000-8000-0000000000a1", "motivo": "Produto devolvido"}
+}
