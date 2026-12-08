@@ -178,7 +178,7 @@ As linhas da tabela comparativa ficam no frontmatter de `conteudo/pagina/compara
 | Estilo | CSS Modules com variáveis | Sem dependência extra, escopo por componente |
 | Fontes | `@fontsource/sora` e `@fontsource/inter`, só o subconjunto latino | Servidas pelo próprio site: a página funciona sem nenhuma rede externa na visita |
 | Qualidade | ESLint 9 com regras de React e hooks | `npm run lint` antes de cada commit |
-| Publicação | GitHub Pages via GitHub Actions | Hospedagem estática, que é o que esta arquitetura permite |
+| Publicação | Nenhuma: o GitHub Actions só confere lint e build | O repositório é de estudo e testes; a arquitetura permitiria hospedagem estática, como no GitHub Pages |
 
 Não há `gatsby-plugin-image`: a página não tem capturas de tela, e instalar o plugin sem imagem para processar seria dependência morta. Ele volta a fazer sentido junto da evolução "capturas de tela dos quatro projetos".
 
@@ -212,7 +212,7 @@ Regra que resolve a maioria das dúvidas: **uma língua por identificador.** Nom
 
 ```
 puc-pos-arquitetura-software-distribuido/       # o monorepo da série
-├── .github/workflows/publicar.yml              # na raiz, porque o GitHub só lê workflows dali
+├── .github/workflows/vitrine-ssg.yml           # na raiz, porque o GitHub só lê workflows dali
 └── front-end/ssg (static-site-generation)/
     ├── conteudo/
     │   ├── projetos/
@@ -568,17 +568,16 @@ Para enxergar a arquitetura com clareza, abra a pasta `public/` depois do build 
 
 ## Deploy
 
-**GitHub Pages**, por GitHub Actions, em `.github/workflows/publicar.yml` na raiz do monorepo. O fluxo: a Action entra na pasta do projeto, instala as dependências com `npm ci`, roda o lint, roda `npm run build:pages` e publica a pasta `public/`.
+**Não há página publicada.** Este repositório é de estudo e testes, então nada vai ao ar no GitHub Pages. O workflow `.github/workflows/vitrine-ssg.yml`, na raiz do monorepo, só confere o projeto: a cada push ou pull request que toque a pasta, ele instala as dependências com `npm ci`, roda o lint e roda `npm run build`.
 
-Pontos de configuração:
+Se um dia a página for publicada no GitHub Pages:
 
-- O repositório não é o repositório raiz do usuário, então o `gatsby-config.js` define `pathPrefix: "/puc-pos-arquitetura-software-distribuido"`, aplicado só pelo `build:pages` (`gatsby build --prefix-paths`). Sem isso, os caminhos dos arquivos quebram.
-- A Action roda a cada push que toque a pasta do projeto ou o próprio workflow, sob demanda, e **toda segunda-feira às 9h UTC**. O agendamento faz os números do GitHub se atualizarem sozinhos — e isso **é** a demonstração do ciclo de vida do SSG: o dado só muda quando há um build novo.
-- No GitHub, em *Settings → Pages*, a fonte precisa ser **GitHub Actions**. O repositório precisa ser público, tanto para o Pages gratuito quanto para a API devolver os números sem token.
+- **Prefixo dos caminhos:** o repositório não é o repositório raiz do usuário, por isso o `gatsby-config.js` já define `pathPrefix: "/puc-pos-arquitetura-software-distribuido"`. Ele só é aplicado pelo `npm run build:pages` (`gatsby build --prefix-paths`).
+- **Repositório:** precisa ser público. Também é preciso escolher **GitHub Actions** como fonte em *Settings → Pages*.
+- **Workflow:** precisa ganhar o envio da pasta `public/` (`actions/upload-pages-artifact` e `actions/deploy-pages`).
+- **Números do GitHub:** um build agendado é o que os atualizaria.
 
-Publicada, a página fica em `https://matheushols.github.io/puc-pos-arquitetura-software-distribuido/`.
-
-Vale registrar o contraste: o projeto em Next não pode ser publicado aqui, porque precisa de um processo em execução. Esta página pode, porque não precisa de nada.
+Vale registrar o contraste: o projeto em Next não poderia ser publicado num hospedeiro estático, porque precisa de um processo em execução. Esta página poderia, porque não precisa de nada.
 
 ---
 
@@ -592,7 +591,7 @@ Roteiro para a defesa:
 4. **Ganhe uma estrela num repositório e recarregue.** O número não muda. Rode o build de novo e aí sim ele muda. É a limitação central da arquitetura, demonstrada ao vivo.
 5. **Veja a data do último build no rodapé.** Ela prova que a página é um instantâneo.
 6. **Rode o Lighthouse.** O alvo é 100 em desempenho e SEO; não há trabalho em tempo de visita que impeça isso.
-7. **Mostre onde está hospedada.** GitHub Pages, sem servidor — o que o projeto em Next não permitia.
+7. **Mostre que ela cabe num hospedeiro estático.** Basta servir a pasta `public/`, sem nenhum servidor de aplicação, o que o projeto em Next não permite.
 
 ---
 
@@ -660,7 +659,7 @@ A linha que mais ensina é a do dado atualizado. A geração estática ganha em 
 - Dados dos repositórios buscados na API do GitHub durante a compilação
 - Conteúdo autoral em Markdown versionado
 - Tabela comparativa como única ilha interativa
-- Publicação automatizada no GitHub Pages
+- Build e lint conferidos pelo GitHub Actions, sem publicação (repositório só de testes)
 - Metadados e Open Graph
 
 **Fora**
@@ -692,7 +691,7 @@ A linha que mais ensina é a do dado atualizado. A geração estática ganha em 
 - [x] Navegação por teclado completa, foco sempre visível em `--ouro`
 - [x] Contraste conferido nos dois campos de cor
 - [ ] `gatsby build` sem avisos; `npm run lint` sem erro (lint limpo; o build avisa enquanto o repositório for privado, e o Node 24 imprime um aviso de depreciação do `punycode` vindo de dependência do Gatsby)
-- [ ] Publicado no GitHub Pages, com `pathPrefix` correto
+- [x] Pronto para hospedagem estática, com `pathPrefix` correto (não publicado: o repositório é só de testes)
 - [x] Um commit por tarefa, no padrão definido, sem linha de coautoria de ferramenta
 - [ ] Tabela das quatro arquiteturas preenchida com medições próprias (falta o Lighthouse da coluna Estática)
 

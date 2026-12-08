@@ -1,0 +1,40 @@
+name: Vitrine · SSG
+
+# Only checks that the static site builds. This repository is for study and testing: nothing is published to
+# GitHub Pages, so there is no deploy job and no scheduled rebuild.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "front-end/ssg (static-site-generation)/**"
+      - ".github/workflows/vitrine-ssg.yml"
+  pull_request:
+    paths:
+      - "front-end/ssg (static-site-generation)/**"
+      - ".github/workflows/vitrine-ssg.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: "front-end/ssg (static-site-generation)"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "front-end/ssg (static-site-generation)/package-lock.json"
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build
