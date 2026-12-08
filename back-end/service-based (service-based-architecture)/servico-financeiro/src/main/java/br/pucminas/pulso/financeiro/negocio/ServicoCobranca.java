@@ -59,6 +59,9 @@ public class ServicoCobranca {
                 return new ResultadoPagamento(anterior.get(), true);
             }
         }
+        if (pagoEm.isAfter(relogio.hoje())) {
+            throw new PagamentoNaoPermitidoException("A data do pagamento não pode estar no futuro.");
+        }
         Mensalidade mensalidade = buscar(mensalidadeId);
         if (!mensalidade.emAberto()) {
             throw new PagamentoNaoPermitidoException("A mensalidade %d está %s.".formatted(mensalidadeId,
