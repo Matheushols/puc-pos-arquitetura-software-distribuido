@@ -25,6 +25,8 @@ spring:
       # Short on purpose: a slow Redis is worse than going to the database.
       timeout: 200ms
       connect-timeout: 200ms
+  # The outbox relay, cleanups and service jobs share the scheduler: one slow job must not stop the relay.
+  task.scheduling.pool.size: 4
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
