@@ -1,0 +1,33 @@
+spring:
+  application.name: servico-aulas
+  datasource:
+    url: ${PULSO_DB_URL:jdbc:postgresql://localhost:5432/pulso}
+    username: svc_aulas
+    password: ${AULAS_DB_PASSWORD:svc_aulas}
+  flyway:
+    schemas: aulas
+    locations: classpath:db/migration/aulas
+  jpa:
+    open-in-view: false
+    # Validation is off on purpose: the views of other schemas may not exist yet when this service starts.
+    hibernate.ddl-auto: none
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    default-property-inclusion: always
+    serialization.write-dates-as-timestamps: false
+
+server:
+  port: 8082
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management.endpoints.web.exposure.include: health
+
+pulso:
+  fuso-horario: America/Sao_Paulo
+  agendamento.habilitado: true
+  aulas:
+    fechamento-ms: 60000
