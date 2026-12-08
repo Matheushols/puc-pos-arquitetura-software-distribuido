@@ -26,6 +26,7 @@
         <module>servico-acesso</module>
         <module>servico-aulas</module>
         <module>pulso-entrada</module>
+        <module>simulador-catraca</module>
     </modules>
 
     <properties>
