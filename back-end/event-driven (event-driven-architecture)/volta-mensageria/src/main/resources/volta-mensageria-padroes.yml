@@ -1,0 +1,60 @@
+# Section 20.7: what every service shares. Each service's application.yml only names itself and its database.
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        # With Kafka down the relay gives up fast and tries again on the next round (T29).
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      # The offset is committed after each event, once its transaction is committed (section 10.2, step 7).
+      ack-mode: record
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      # Short on purpose: a slow Redis is worse than going to the database.
+      timeout: 200ms
+      connect-timeout: 200ms
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  mvc:
+    problemdetails.enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    serialization.write-dates-as-timestamps: false
+    generator.write-bigdecimal-as-plain: true
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+
+# Redis is a helper: the service stays healthy without it (section 11).
+management:
+  endpoints.web.exposure.include: health
+  health.redis.enabled: false
+
+volta:
+  outbox:
+    intervalo-ms: 200
+  consumidor:
+    tentativas: [1s, 5s, 30s]
+    ttl-filtro-repetidos: 7d
+
+# The correlation id of the event being processed appears in every log line (section 18).
+logging:
+  pattern:
+    level: "%5p [%X{correlacaoId:-}]"

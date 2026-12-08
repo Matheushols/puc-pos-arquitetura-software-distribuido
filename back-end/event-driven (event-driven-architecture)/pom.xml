@@ -21,6 +21,8 @@
     <!-- Two libraries without domain rules, six services that only talk through Kafka, and the entry API (section 13). -->
     <modules>
         <module>volta-eventos</module>
+        <module>volta-mensageria</module>
+        <module>volta-testes</module>
     </modules>
 
     <properties>
@@ -38,6 +40,16 @@
             <dependency>
                 <groupId>br.pucminas</groupId>
                 <artifactId>volta-eventos</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>volta-mensageria</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>volta-testes</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
