@@ -29,6 +29,7 @@
         <module>servico-carteira</module>
         <module>servico-engajamento</module>
         <module>servico-notificacoes</module>
+        <module>volta-entrada</module>
     </modules>
 
     <properties>

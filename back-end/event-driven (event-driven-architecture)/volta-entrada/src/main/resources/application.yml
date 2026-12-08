@@ -1,0 +1,179 @@
+spring:
+  application.name: volta-entrada
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 5s
+          # Section 15. Routes are tried in "order": the user sub-resources of other services come before the
+          # catch-all /api/v1/usuarios/** of Carteira.
+          routes:
+            - id: compras-do-usuario
+              uri: ${COMPRAS_URL:http://localhost:8081}
+              order: 0
+              predicates:
+                - Path=/api/v1/usuarios/*/compras
+            - id: cashbacks-do-usuario
+              uri: ${CASHBACK_URL:http://localhost:8083}
+              order: 0
+              predicates:
+                - Path=/api/v1/usuarios/*/cashbacks
+            - id: nivel-do-usuario
+              uri: ${ENGAJAMENTO_URL:http://localhost:8085}
+              order: 0
+              predicates:
+                - Path=/api/v1/usuarios/*/nivel
+            - id: notificacoes-do-usuario
+              uri: ${NOTIFICACOES_URL:http://localhost:8086}
+              order: 0
+              predicates:
+                - Path=/api/v1/usuarios/*/notificacoes
+            - id: lojas
+              uri: ${COMPRAS_URL:http://localhost:8081}
+              order: 0
+              predicates:
+                - Path=/api/v1/lojas,/api/v1/lojas/**
+            - id: fraude
+              uri: ${ANTIFRAUDE_URL:http://localhost:8082}
+              order: 0
+              predicates:
+                - Path=/api/v1/fraude/**
+            - id: ranking
+              uri: ${ENGAJAMENTO_URL:http://localhost:8085}
+              order: 0
+              predicates:
+                - Path=/api/v1/ranking/**
+            - id: pix
+              uri: ${CARTEIRA_URL:http://localhost:8084}
+              order: 0
+              predicates:
+                - Path=/api/v1/pix/**
+            - id: usuarios
+              uri: ${CARTEIRA_URL:http://localhost:8084}
+              order: 10
+              predicates:
+                - Path=/api/v1/usuarios,/api/v1/usuarios/**
+            # Every service has its own DLQ admin at /api/v1/admin/dlq; outside, the service is in the path.
+            - id: dlq-compras
+              uri: ${COMPRAS_URL:http://localhost:8081}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/compras/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/compras/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            - id: dlq-antifraude
+              uri: ${ANTIFRAUDE_URL:http://localhost:8082}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/antifraude/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/antifraude/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            - id: dlq-cashback
+              uri: ${CASHBACK_URL:http://localhost:8083}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/cashback/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/cashback/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            - id: dlq-carteira
+              uri: ${CARTEIRA_URL:http://localhost:8084}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/carteira/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/carteira/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            - id: dlq-engajamento
+              uri: ${ENGAJAMENTO_URL:http://localhost:8085}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/engajamento/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/engajamento/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            - id: dlq-notificacoes
+              uri: ${NOTIFICACOES_URL:http://localhost:8086}
+              order: 0
+              predicates:
+                - Path=/api/v1/admin/notificacoes/dlq/**
+              filters:
+                - "RewritePath=/api/v1/admin/notificacoes/dlq/(?<resto>.*), /api/v1/admin/dlq/${resto}"
+            # OpenAPI documents of the services, read by the Swagger UI of the entry API. Public, no key.
+            - id: documentacao-compras
+              uri: ${COMPRAS_URL:http://localhost:8081}
+              order: 0
+              predicates:
+                - Path=/documentacao/compras
+              filters:
+                - SetPath=/v3/api-docs
+            - id: documentacao-antifraude
+              uri: ${ANTIFRAUDE_URL:http://localhost:8082}
+              order: 0
+              predicates:
+                - Path=/documentacao/antifraude
+              filters:
+                - SetPath=/v3/api-docs
+            - id: documentacao-cashback
+              uri: ${CASHBACK_URL:http://localhost:8083}
+              order: 0
+              predicates:
+                - Path=/documentacao/cashback
+              filters:
+                - SetPath=/v3/api-docs
+            - id: documentacao-carteira
+              uri: ${CARTEIRA_URL:http://localhost:8084}
+              order: 0
+              predicates:
+                - Path=/documentacao/carteira
+              filters:
+                - SetPath=/v3/api-docs
+            - id: documentacao-engajamento
+              uri: ${ENGAJAMENTO_URL:http://localhost:8085}
+              order: 0
+              predicates:
+                - Path=/documentacao/engajamento
+              filters:
+                - SetPath=/v3/api-docs
+            - id: documentacao-notificacoes
+              uri: ${NOTIFICACOES_URL:http://localhost:8086}
+              order: 0
+              predicates:
+                - Path=/documentacao/notificacoes
+              filters:
+                - SetPath=/v3/api-docs
+
+server:
+  port: 8080
+
+management.endpoints.web.exposure.include: health
+
+# One Swagger UI for the six services, at /swagger-ui.html. "Authorize" takes the API key.
+springdoc:
+  api-docs.enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    urls:
+      - name: Compras
+        url: /documentacao/compras
+      - name: Antifraude
+        url: /documentacao/antifraude
+      - name: Cashback
+        url: /documentacao/cashback
+      - name: Carteira
+        url: /documentacao/carteira
+      - name: Engajamento
+        url: /documentacao/engajamento
+      - name: Notificações
+        url: /documentacao/notificacoes
+
+# Section 18. Local keys only: production sets each one through its environment variable.
+volta:
+  entrada:
+    limite-por-minuto: ${LIMITE_POR_MINUTO:600}
+    limite-webhooks-por-minuto: ${LIMITE_WEBHOOKS_POR_MINUTO:6000}
+    clientes:
+      - chave: ${CHAVE_APP:chave-app-local}
+        tipo: APP
+      - chave: ${CHAVE_PAINEL:chave-painel-local}
+        tipo: PAINEL
