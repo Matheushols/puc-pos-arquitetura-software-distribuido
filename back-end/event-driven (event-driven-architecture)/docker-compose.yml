@@ -106,6 +106,7 @@ services:
       DB_NAME: volta_compras
       DB_USER: svc_compras
       VOLTA_CHAVE_CIFRAGEM: ${VOLTA_CHAVE_CIFRAGEM:-dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
+      LIMITE_WEBHOOKS_POR_MINUTO: ${LIMITE_WEBHOOKS_POR_MINUTO:-6000}
 
   antifraude:
     <<: *servico
@@ -159,6 +160,9 @@ services:
       NOTIFICACOES_URL: http://notificacoes:8080
       CHAVE_APP: ${CHAVE_APP:-chave-app-local}
       CHAVE_PAINEL: ${CHAVE_PAINEL:-chave-painel-local}
+      # Raised only by the load test (scripts/desempenho.py).
+      LIMITE_POR_MINUTO: ${LIMITE_POR_MINUTO:-600}
+      LIMITE_WEBHOOKS_POR_MINUTO: ${LIMITE_WEBHOOKS_POR_MINUTO:-6000}
     ports:
       - "8080:8080"
 
