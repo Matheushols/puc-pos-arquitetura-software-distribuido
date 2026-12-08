@@ -22,6 +22,7 @@
     <modules>
         <module>pulso-banco</module>
         <module>servico-matriculas</module>
+        <module>servico-financeiro</module>
     </modules>
 
     <properties>
