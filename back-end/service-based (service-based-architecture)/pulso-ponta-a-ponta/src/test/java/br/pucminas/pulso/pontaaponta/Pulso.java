@@ -39,14 +39,30 @@ final class Pulso implements AutoCloseable {
 
     final RelogioCompartilhado relogio = new RelogioCompartilhado();
 
+    private final boolean usarRelogioCompartilhado;
+
     private final Map<Servico, ConfigurableApplicationContext> contextos = new EnumMap<>(Servico.class);
     private final Map<Servico, Integer> portas = new EnumMap<>(Servico.class);
     private final HttpClient http = HttpClient.newHttpClient();
     private final ObjectMapper json = new ObjectMapper();
 
-    /** Financeiro comes first: Matriculas needs its address for the internal call. */
+    private Pulso(boolean usarRelogioCompartilhado) {
+        this.usarRelogioCompartilhado = usarRelogioCompartilhado;
+    }
+
+    /** The services share a clock the test moves by hand. */
     static Pulso subir() {
-        Pulso pulso = new Pulso();
+        return subir(true);
+    }
+
+    /** The services with their own system clock, exactly as their containers start them. */
+    static Pulso subirComoEmProducao() {
+        return subir(false);
+    }
+
+    /** Financeiro comes first: Matriculas needs its address for the internal call. */
+    private static Pulso subir(boolean usarRelogioCompartilhado) {
+        Pulso pulso = new Pulso(usarRelogioCompartilhado);
         BANCO.executarComoAdmin("""
                 truncate aulas.penalidade_reserva, aulas.reserva, aulas.aula restart identity cascade;
                 truncate acesso.passagem restart identity cascade;
@@ -72,9 +88,11 @@ final class Pulso implements AutoCloseable {
         if (servico == Servico.MATRICULAS) {
             argumentos.add("--pulso.financeiro.url=" + url(Servico.FINANCEIRO));
         }
-        ConfigurableApplicationContext contexto = new SpringApplicationBuilder(APLICACOES.get(servico))
-                .initializers(ctx -> ctx.getBeanFactory().registerSingleton("relogioCompartilhado", relogio))
-                .run(argumentos.toArray(String[]::new));
+        SpringApplicationBuilder aplicacao = new SpringApplicationBuilder(APLICACOES.get(servico));
+        if (usarRelogioCompartilhado) {
+            aplicacao.initializers(ctx -> ctx.getBeanFactory().registerSingleton("relogioCompartilhado", relogio));
+        }
+        ConfigurableApplicationContext contexto = aplicacao.run(argumentos.toArray(String[]::new));
         contextos.put(servico, contexto);
         portas.put(servico, Integer.valueOf(contexto.getEnvironment().getProperty("local.server.port")));
     }
