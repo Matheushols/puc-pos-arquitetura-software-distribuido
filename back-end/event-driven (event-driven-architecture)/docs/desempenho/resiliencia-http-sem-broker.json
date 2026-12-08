@@ -1,0 +1,14 @@
+{
+  "rotulo": "http-sem-broker",
+  "webhook_com_carteira_fora": 504,
+  "webhook_ms": 5010.8,
+  "resposta_webhook": {
+    "type": "about:blank",
+    "title": "Gateway Timeout",
+    "status": 504,
+    "detail": "Rota não disponível na API de entrada.",
+    "instance": "/api/v1/lojas/10000000-0000-4000-8000-000000000001/webhook"
+  },
+  "pendente_depois_de_voltar": 0.0,
+  "segundos_ate_o_cashback": null
+}

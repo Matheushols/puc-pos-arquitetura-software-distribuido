@@ -1,0 +1,116 @@
+{
+  "rotulo": "kafka-redis-rodada2",
+  "compras": 300,
+  "concorrencia": 20,
+  "inicio": "2026-12-08T17:59:51",
+  "cadastro": {
+    "n": 300,
+    "media": 47.9,
+    "p50": 45.5,
+    "p95": 82.1,
+    "p99": 102.2,
+    "max": 108.2,
+    "por_segundo": 400.7
+  },
+  "webhook_compra": {
+    "n": 300,
+    "media": 50.0,
+    "p50": 44.7,
+    "p95": 97.2,
+    "p99": 115.1,
+    "max": 137.5
+  },
+  "webhook_confirmacao": {
+    "n": 300,
+    "media": 47.2,
+    "p50": 43.3,
+    "p95": 87.9,
+    "p99": 133.7,
+    "max": 182.3
+  },
+  "ponta_a_ponta_pendente": {
+    "n": 300,
+    "media": 610.1,
+    "p50": 574.4,
+    "p95": 935.2,
+    "p99": 1443.1,
+    "max": 1525.7
+  },
+  "ponta_a_ponta_disponivel": {
+    "n": 300,
+    "media": 570.6,
+    "p50": 567.5,
+    "p95": 856.7,
+    "p99": 1019.5,
+    "max": 1026.2
+  },
+  "fluxos_por_segundo": 16.7,
+  "saldo": {
+    "n": 3000,
+    "media": 20.2,
+    "p50": 19.2,
+    "p95": 32.1,
+    "p99": 37.5,
+    "max": 53.4,
+    "por_segundo": 981.9
+  },
+  "falhas": {
+    "cadastro": 0,
+    "webhook": 0,
+    "pendente": 0,
+    "disponivel": 0,
+    "saldo": 0
+  },
+  "containers": [
+    {
+      "nome": "volta-entrada-1",
+      "cpu": "0.10%",
+      "memoria": "386.3MiB"
+    },
+    {
+      "nome": "volta-notificacoes-1",
+      "cpu": "118.14%",
+      "memoria": "446MiB"
+    },
+    {
+      "nome": "volta-engajamento-1",
+      "cpu": "1.01%",
+      "memoria": "447MiB"
+    },
+    {
+      "nome": "volta-cashback-1",
+      "cpu": "1.14%",
+      "memoria": "447.2MiB"
+    },
+    {
+      "nome": "volta-antifraude-1",
+      "cpu": "0.85%",
+      "memoria": "533.1MiB"
+    },
+    {
+      "nome": "volta-carteira-1",
+      "cpu": "4.21%",
+      "memoria": "530.2MiB"
+    },
+    {
+      "nome": "volta-compras-1",
+      "cpu": "0.61%",
+      "memoria": "454.1MiB"
+    },
+    {
+      "nome": "volta-postgres-1",
+      "cpu": "1.86%",
+      "memoria": "164MiB"
+    },
+    {
+      "nome": "volta-redis-1",
+      "cpu": "0.26%",
+      "memoria": "4.645MiB"
+    },
+    {
+      "nome": "volta-kafka-1",
+      "cpu": "15.96%",
+      "memoria": "447.6MiB"
+    }
+  ]
+}

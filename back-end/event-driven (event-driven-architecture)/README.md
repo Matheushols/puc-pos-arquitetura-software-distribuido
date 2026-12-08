@@ -4,7 +4,7 @@
 > Quinto backend da série do curso. O domínio segue as plataformas de cashback que já existem no mercado, como Méliuz: o usuário compra numa loja parceira, recebe parte do valor de volta e pode sacar por PIX. O nome "Volta", as lojas e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Kafka (broker de eventos), PostgreSQL (dados de cada serviço), Redis (contadores, cache e filtros rápidos) e Docker Compose (sobe tudo com um comando).
 
-**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 199 testes verdes e os casos T01 a T31 cobertos. Cada serviço roda contra PostgreSQL, Kafka e Redis de verdade (Testcontainers), o isolamento entre serviços é verificado pelo ArchUnit e o roteiro da seção 16 roda de ponta a ponta com e sem Redis. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 200 testes verdes e os casos T01 a T31 cobertos. Cada serviço roda contra PostgreSQL, Kafka e Redis de verdade (Testcontainers), o isolamento entre serviços é verificado pelo ArchUnit e o roteiro da seção 16 roda de ponta a ponta com e sem Redis. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação). A comparação de desempenho com uma versão sem Kafka e Redis, feita na branch `volta-sem-kafka-redis`, está em [Comparação sem Kafka e Redis](#27-comparação-sem-kafka-e-redis).
 
 ---
 
@@ -36,6 +36,7 @@
 24. [Referências](#24-referências)
 25. [Como rodar](#25-como-rodar)
 26. [Decisões de implementação](#26-decisões-de-implementação)
+27. [Comparação sem Kafka e Redis](#27-comparação-sem-kafka-e-redis)
 
 ---
 
@@ -1820,3 +1821,23 @@ Pontos em que a especificação era omissa ou em que a implementação precisou 
 | Saúde do Redis | Fora do `/actuator/health` | Com o Redis parado, os serviços continuam saudáveis, como pede a seção 11 |
 | Chaves da entrada | `APP` chega a `/api/v1/usuarios/**` e ao ranking; `PAINEL` chega a tudo. A ordem das rotas manda `/usuarios/*/compras`, `/cashbacks`, `/nivel` e `/notificacoes` a seus serviços antes do restante de `/usuarios`, que é da Carteira | Seção 18, *Broken Access Control*, sem um provedor de identidade no MVP |
 | Ponta a ponta | Os seis serviços sobem na mesma JVM, cada um no seu contexto, com o próprio `application.yml` indicado por `spring.config.location` | O roteiro usa os serviços de verdade sem depender do Compose |
+
+## 27. Comparação sem Kafka e Redis
+
+Para medir o que o Kafka e o Redis custam e o que entregam, a branch [`volta-sem-kafka-redis`](https://github.com/Matheushols/puc-pos-arquitetura-software-distribuido/tree/volta-sem-kafka-redis/back-end/event-driven%20%28event-driven-architecture%29) traz o mesmo sistema sem os dois:
+- os serviços entregam os eventos uns aos outros por HTTP, logo depois do commit;
+- tudo é lido do PostgreSQL;
+- não há outbox, DLQ nem cache.
+
+As duas versões passaram pela mesma carga (`scripts/desempenho.py`) e pelo mesmo teste com a Carteira fora do ar (`scripts/resiliencia.py`). Os números são a mediana de duas rodadas.
+
+| | Kafka + Redis (esta branch) | HTTP direto (`volta-sem-kafka-redis`) |
+|---|---:|---:|
+| Resposta ao webhook da loja | **36 a 45 ms** | 198 a 256 ms |
+| Do webhook ao cashback pendente no saldo | 489 a 574 ms | **220 a 283 ms** |
+| Fluxos completos por segundo | 17 a 19 | **36 a 46** |
+| Leitura do saldo | **17 a 19 ms** | 21 a 24 ms |
+| Memória dos contêineres | 3,79 GB | **3,07 GB** |
+| Compra com a Carteira fora do ar | 202; o cashback chega 8,7 s depois que a Carteira volta | **504, e o cashback se perde** |
+
+Sem broker, o cashback chega antes, porque não há o relay de 200 ms em cada etapa. Em troca, a loja espera a cadeia inteira de reações, e um serviço fora do ar perde eventos para sempre. Por isso esta branch segue com Kafka e Redis. Os detalhes, as tabelas completas e os dados brutos estão em [docs/desempenho.md](docs/desempenho.md).

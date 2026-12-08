@@ -1,0 +1,12 @@
+{
+  "rotulo": "kafka-redis",
+  "webhook_com_carteira_fora": 202,
+  "webhook_ms": 10.8,
+  "resposta_webhook": {
+    "compraId": "da3ab74b-84ee-4d0e-aa5e-340c9a05a19a",
+    "status": "REGISTRADA",
+    "efeito": true
+  },
+  "pendente_depois_de_voltar": 6.0,
+  "segundos_ate_o_cashback": 8.7
+}
