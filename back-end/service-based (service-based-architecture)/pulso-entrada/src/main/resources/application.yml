@@ -1,0 +1,50 @@
+spring:
+  application.name: pulso-entrada
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 5s
+          # Routing by path prefix (section 14.2). /interno/** is deliberately absent: internal routes are never published.
+          routes:
+            - id: matriculas
+              uri: ${MATRICULAS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/alunos/**,/api/v1/planos/**,/api/v1/matriculas/**,/api/v1/unidades/**
+            - id: aulas
+              uri: ${AULAS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/aulas/**,/api/v1/reservas/**,/api/v1/modalidades/**
+            - id: acesso
+              uri: ${ACESSO_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/acesso/**
+            - id: financeiro
+              uri: ${FINANCEIRO_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/mensalidades/**,/api/v1/pagamentos/**,/api/v1/relatorios/**
+
+server:
+  port: 8080
+
+management.endpoints.web.exposure.include: health
+
+# Section 17. Local keys only: production sets each one through its environment variable.
+pulso:
+  entrada:
+    limite-por-minuto: ${LIMITE_POR_MINUTO:120}
+    clientes:
+      - chave: ${CHAVE_APP:chave-app-local}
+        tipo: APP
+      - chave: ${CHAVE_PAINEL:chave-painel-local}
+        tipo: PAINEL
+      - chave: ${CHAVE_GATEWAY_PAGAMENTO:chave-gateway-pagamento-local}
+        tipo: GATEWAY_PAGAMENTO
+      - chave: ${CHAVE_CATRACA_SAV_01:chave-catraca-sav-01-local}
+        tipo: CATRACA
+        catraca: SAV-01
+      - chave: ${CHAVE_CATRACA_PAM_01:chave-catraca-pam-01-local}
+        tipo: CATRACA
+        catraca: PAM-01

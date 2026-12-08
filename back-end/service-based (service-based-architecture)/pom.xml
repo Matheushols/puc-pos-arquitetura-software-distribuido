@@ -25,6 +25,7 @@
         <module>servico-financeiro</module>
         <module>servico-acesso</module>
         <module>servico-aulas</module>
+        <module>pulso-entrada</module>
     </modules>
 
     <properties>
