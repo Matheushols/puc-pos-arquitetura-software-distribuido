@@ -4,7 +4,7 @@
 > Quinto backend da série do curso. O domínio segue as plataformas de cashback que já existem no mercado, como Méliuz: o usuário compra numa loja parceira, recebe parte do valor de volta e pode sacar por PIX. O nome "Volta", as lojas e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Kafka (broker de eventos), PostgreSQL (dados de cada serviço), Redis (contadores, cache e filtros rápidos) e Docker Compose (sobe tudo com um comando).
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 199 testes verdes e os casos T01 a T31 cobertos. Cada serviço roda contra PostgreSQL, Kafka e Redis de verdade (Testcontainers), o isolamento entre serviços é verificado pelo ArchUnit e o roteiro da seção 16 roda de ponta a ponta com e sem Redis. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 ---
 
@@ -34,6 +34,8 @@
 22. [Evolução nas próximas unidades](#22-evolução-nas-próximas-unidades)
 23. [Glossário](#23-glossário)
 24. [Referências](#24-referências)
+25. [Como rodar](#25-como-rodar)
+26. [Decisões de implementação](#26-decisões-de-implementação)
 
 ---
 
@@ -1628,31 +1630,32 @@ O `timeout` curto do Redis é proposital: se o Redis estiver lento, é melhor ir
 ```bash
 # 1. tudo saudável?
 docker compose ps
+APP='X-Api-Key: chave-app-local'    # a entrada exige a chave do app (seção 25)
 
 # 2. cadastrar Rafael e Júlia (com o código de Rafael)
-curl -X POST localhost:8080/api/v1/usuarios -H "Content-Type: application/json" \
+curl -X POST localhost:8080/api/v1/usuarios -H "$APP" -H "Content-Type: application/json" \
   -d '{"nome":"Rafael Lima","email":"rafael@exemplo.com","chavePix":"rafael@exemplo.com"}'
-curl -X POST localhost:8080/api/v1/usuarios -H "Content-Type: application/json" \
-  -d '{"nome":"Júlia Martins","email":"julia@exemplo.com","chavePix":"julia@exemplo.com","codigoIndicacao":"RAFAEL-7K2"}'
+curl -X POST localhost:8080/api/v1/usuarios -H "$APP" -H "Content-Type: application/json" \
+  -d '{"nome":"Júlia Martins","email":"julia@exemplo.com","chavePix":"julia@exemplo.com","codigoIndicacao":"RAFAEL-7K2"}'   # o código que o cadastro de Rafael devolveu
 
 # 3. loja avisa a compra (o script assina com HMAC usando o segredo da loja de exemplo)
 ./scripts/webhook.sh passo-firme COMPRA_FEITA PF-88231 <usuarioId-julia> 399.90
 
 # 4. saldo pendente
-curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo      # pendente 23.99
+curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo -H "$APP"      # pendente 23.99
 
 # 5. loja confirma
 ./scripts/webhook.sh passo-firme CONFIRMADA PF-88231
 
 # 6. saldo, nível e ranking
-curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo      # disponível 28.99
-curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/nivel      # PRATA
-curl localhost:8080/api/v1/ranking/2026-12
+curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo -H "$APP"      # disponível 28.99
+curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/nivel -H "$APP"      # PRATA
+curl localhost:8080/api/v1/ranking/2026-12 -H "$APP"
 
 # 7. resiliência: derrubar o Redis e repetir o fluxo com outra compra
 docker compose stop redis
 ./scripts/webhook.sh passo-firme COMPRA_FEITA PF-88232 <usuarioId-julia> 200.00
-curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo      # pendente 13.20, "fonte": "banco"
+curl localhost:8080/api/v1/usuarios/<usuarioId-julia>/saldo -H "$APP"      # pendente 13.20, "fonte": "banco"
 docker compose start redis
 
 # 8. ver os eventos no navegador
@@ -1735,3 +1738,85 @@ Os testes de cada serviço usam **Testcontainers** com as mesmas imagens do Comp
 - Testcontainers para Java: https://java.testcontainers.org/
 - *Transactional outbox pattern*: https://microservices.io/patterns/data/transactional-outbox.html
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
+
+---
+
+## 25. Como rodar
+
+Pré-requisitos: JDK 21 e Docker (os testes sobem PostgreSQL, Kafka e Redis com Testcontainers). O Maven vem pelo *wrapper*.
+
+```bash
+./mvnw verify                              # todos os módulos e testes, inclusive o roteiro da seção 16
+./mvnw -pl servico-carteira -am verify     # um serviço só, com as bibliotecas de que ele precisa
+cp .env.exemplo .env && docker compose up --build   # os 7 processos e a infraestrutura; só a entrada fica exposta, em :8080
+```
+
+| Módulo | O que é |
+|---|---|
+| `volta-eventos` | O contrato: envelope, catálogo `TipoEvento` e os 16 eventos, com um exemplo JSON de cada um |
+| `volta-mensageria` | Outbox e relay, consumidor idempotente, novas tentativas, DLQ com reenvio e os padrões comuns de configuração |
+| `volta-testes` | PostgreSQL, Kafka e Redis em Testcontainers (as imagens do Compose), observador de eventos e regras ArchUnit |
+| `servico-compras`, `servico-antifraude`, `servico-cashback`, `servico-carteira`, `servico-engajamento`, `servico-notificacoes` | Os seis serviços, cada um com o próprio banco e as próprias migrações |
+| `volta-entrada` | API de entrada (Spring Cloud Gateway): rotas, chaves de API, limite de taxa e Swagger único |
+| `volta-ponta-a-ponta` | Os seis serviços na mesma JVM repetindo a seção 16, com e sem Redis (T28) |
+
+Com o Compose no ar, toda chamada passa pela entrada. O app usa `X-Api-Key: chave-app-local` e chega às rotas de usuário e ao ranking; o painel usa `chave-painel-local` e chega também a lojas, análise de fraude e DLQ. Os webhooks das lojas e do PIX não pedem chave: quem os autentica é a assinatura HMAC, conferida no serviço dono do segredo. Em produção, as chaves vêm de `CHAVE_APP` e `CHAVE_PAINEL`.
+
+```bash
+APP='X-Api-Key: chave-app-local'
+PAINEL='X-Api-Key: chave-painel-local'
+
+curl localhost:8080/api/v1/usuarios/<usuarioId>/extrato -H "$APP"
+curl localhost:8080/api/v1/usuarios/<usuarioId>/cashbacks -H "$APP"
+curl localhost:8080/api/v1/usuarios/<usuarioId>/notificacoes -H "$APP"
+curl -X POST localhost:8080/api/v1/usuarios/<usuarioId>/saques -H "$APP" -H 'Content-Type: application/json' -d '{"valor": 28.99}'
+
+curl 'localhost:8080/api/v1/fraude/analises?status=PENDENTE' -H "$PAINEL"
+curl localhost:8080/api/v1/admin/cashback/dlq/compras -H "$PAINEL"      # DLQ do tópico compras vista pelo Cashback
+```
+
+`./scripts/webhook.sh` assina os avisos das duas lojas de exemplo (Passo Firme e Som Total, criadas na primeira subida do Compras). Ele precisa de `openssl` e `curl`, e lê `ENTRADA_URL` (padrão `http://localhost:8080`).
+
+O provedor PIX é simulado dentro da Carteira: ele aceita o pagamento e, um segundo depois, chama o webhook assinado pela entrada, como faria um provedor real. Uma chave PIX terminada em `@falha.pix` faz o pagamento falhar, para ver o estorno do saque (RN11).
+
+A documentação dos seis serviços fica em `http://localhost:8080/swagger-ui.html`: escolha o serviço em *Select a definition*, clique em *Authorize* e informe uma das chaves. Para ver os tópicos e as mensagens, suba o Kafka UI com `docker compose --profile ferramentas up -d kafka-ui` e abra `http://localhost:8090`.
+
+No Git Bash do Windows, um `curl -d` com acentos (como "Júlia") chega ao serviço fora de UTF-8 e volta 400. Grave o corpo num arquivo UTF-8 e envie com `--data-binary @arquivo.json`.
+
+Variáveis lidas pelos serviços: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `KAFKA_BOOTSTRAP`, `REDIS_HOST` e `REDIS_PASSWORD` em todos; `VOLTA_CHAVE_CIFRAGEM` no Compras e na Carteira; `PIX_SEGREDO_WEBHOOK` e `PIX_URL_RETORNO` na Carteira. Os valores de `.env.exemplo` só servem para a máquina de desenvolvimento.
+
+---
+
+## 26. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher:
+
+| Ponto | Escolha | Por quê |
+|---|---|---|
+| Onde se confere o HMAC | No Compras (lojas) e na Carteira (PIX), não na entrada. A entrada deixa os webhooks públicos, com um limite global | O segredo fica só com o serviço que o usa; a entrada não precisa de banco nem conhecer lojas |
+| Corpo do webhook | `{tipo, pedido, usuarioId, valor, compradoEm?, motivo?}`; `compradoEm` vale a hora do aviso quando ausente | A seção 15 só dava o `tipo` |
+| Percentual da loja | Guardado como percentual (`6.00` é 6%) | É como a loja negocia e como a seção 16 escreve |
+| Configuração comum | Um `volta-mensageria-padroes.yml` dentro da biblioteca, carregado com a menor prioridade, no lugar do `application-docker.yml` da seção 20.7 | Os mesmos valores valem nos testes e no Compose, e cada serviço só declara o que é seu |
+| Relay da outbox | A cada 200 ms, com `pg_try_advisory_xact_lock`, na ordem de gravação; os publicados são apagados depois de 7 dias | Duas instâncias do mesmo serviço não publicam a mesma linha ao mesmo tempo |
+| DLQ | Toda falha definitiva vai para `<tópico>.dlq` com o cabeçalho `volta-consumidor`; evento ilegível ou rejeitado vai sem novas tentativas | O reenvio sabe de quem era o evento e não insiste no que nunca vai dar certo |
+| Administração da DLQ | Cada serviço tem a sua em `/api/v1/admin/dlq/{topico}`; na entrada, o serviço entra no caminho: `/api/v1/admin/{servico}/dlq/{topico}` | O mesmo tópico tem consumidores diferentes, e só o dono do erro sabe reprocessá-lo |
+| Janela do antifraude | Conta pela hora da compra, no intervalo (t − 60 min, t], com `ZCOUNT` em vez de `ZCARD`; sem a chave, o conjunto é refeito pelo banco | Webhooks atrasados não distorcem a janela, e um `FLUSHALL` não esconde fraude |
+| Avaliação antes do registro | O Cashback guarda a `CompraAvaliada` que chega antes da `CompraRegistrada` e a aplica quando o crédito nasce | São tópicos diferentes; a ordem entre eles não é garantida |
+| Corrida entre tópicos | Cashback trava por compra e Engajamento por usuário (`pg_advisory_xact_lock`) até o fim da transação | Dois consumidores de tópicos diferentes podem tratar o mesmo crédito ou a mesma indicação ao mesmo tempo |
+| Correlação | Compras e Antifraude guardam o `correlacao_id` da compra; a análise manual e a confirmação continuam a mesma cadeia | O `correlacaoId` da seção 9 liga a compra ao crédito mesmo quando um humano decide dias depois |
+| Lançamentos da Carteira | Seis tipos com valor sempre positivo, e o tipo diz o efeito: `CASHBACK_PENDENTE`, `CASHBACK_LIBERADO` (pendente para disponível), `CASHBACK_ESTORNADO`, `BONUS_INDICACAO`, `SAQUE` e `SAQUE_ESTORNO`. `CashbackRetido` não gera lançamento | O valor retido continua pendente (seção 16.5), e o saldo é sempre a soma do extrato |
+| Unicidade do lançamento | `UNIQUE (evento_origem, usuario_id)` em vez de só `evento_origem` | O `BonusIndicacaoConcedido` credita duas pessoas com o mesmo evento |
+| Versão do saldo | O número de lançamentos do usuário, calculado com a linha do usuário travada; o cache é gravado depois do commit, por script Lua | A versão só cresce, e o cache nunca mostra um saldo que o banco desfez |
+| Resposta do saldo | Traz `fonte` (`cache` ou `banco`) | O roteiro da seção 20.8 pede para ver de onde veio |
+| Saque | Debitado na solicitação (`SAQUE`); a falha do PIX devolve com `SAQUE_ESTORNO`; dois pedidos simultâneos são barrados pela trava do usuário e pelo índice parcial | RN11 e RN12 sem editar lançamento |
+| Dados pessoais | E-mail e chave PIX cifrados com AES-GCM; o e-mail tem ainda uma impressão HMAC para continuar único. O cifrador é copiado em cada serviço que o usa | Sem e-mail em claro no banco, e sem biblioteca comum com regra de segurança |
+| Código de indicação | Primeiro nome sem acento mais três caracteres sem ambiguidade (`RAFAEL-7K2`), sem diferença entre maiúsculas e minúsculas | É o formato do exemplo da seção 20.8 |
+| Janela de 12 meses | Pela data de confirmação; um recálculo diário às 3h30 desce o nível de quem perdeu compras da janela | Nenhum evento avisa que uma compra saiu da janela |
+| Indicação (RN14) | Decidida pela primeira compra confirmada, com ou sem bônus, uma vez só; se o cadastro chegar depois da compra, decide ao chegar | `UsuarioCadastrado` e `CompraConfirmada` vêm de tópicos diferentes |
+| Ranking | Mês no fuso de São Paulo; o `ZINCRBY` só soma num ranking que já existe; sem a chave, a leitura refaz o mês pelo banco. Sem Redis, 503. Só mostra ids | Depois de um `FLUSHALL` o ranking volta completo, e nomes ficam só na Carteira |
+| Multiplicador | Publicado com duas casas (`1.10`, `1.25`) | O Cashback guarda o que recebe e calcula com ele |
+| Notificações | `UNIQUE (evento_id, usuario_id)`; o horário de silêncio usa a hora em que a notificação foi criada, no fuso de São Paulo; o envio é um agendador com `SKIP LOCKED`, e o canal do MVP escreve no log | O bônus notifica duas pessoas, e um canal lento não segura a partição |
+| O que vira notificação | Compra registrada e cancelada, os quatro estados do cashback, saque solicitado, pago e com falha, nível e bônus. Avaliações e `SaldoAtualizado` não | São fatos internos ou repetiriam outra mensagem |
+| Saúde do Redis | Fora do `/actuator/health` | Com o Redis parado, os serviços continuam saudáveis, como pede a seção 11 |
+| Chaves da entrada | `APP` chega a `/api/v1/usuarios/**` e ao ranking; `PAINEL` chega a tudo. A ordem das rotas manda `/usuarios/*/compras`, `/cashbacks`, `/nivel` e `/notificacoes` a seus serviços antes do restante de `/usuarios`, que é da Carteira | Seção 18, *Broken Access Control*, sem um provedor de identidade no MVP |
+| Ponta a ponta | Os seis serviços sobem na mesma JVM, cada um no seu contexto, com o próprio `application.yml` indicado por `spring.config.location` | O roteiro usa os serviços de verdade sem depender do Compose |
