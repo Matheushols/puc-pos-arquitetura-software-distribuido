@@ -21,6 +21,7 @@
     <!-- One repository, several deployables: each service is published on its own (section 12). -->
     <modules>
         <module>pulso-banco</module>
+        <module>servico-matriculas</module>
     </modules>
 
     <properties>
