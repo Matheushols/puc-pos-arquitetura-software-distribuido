@@ -27,6 +27,7 @@
         <module>servico-antifraude</module>
         <module>servico-cashback</module>
         <module>servico-carteira</module>
+        <module>servico-engajamento</module>
     </modules>
 
     <properties>

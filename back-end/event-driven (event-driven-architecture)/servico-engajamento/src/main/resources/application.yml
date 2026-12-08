@@ -1,0 +1,17 @@
+spring:
+  application.name: servico-engajamento
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:volta_engajamento}
+    username: ${DB_USER:svc_engajamento}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/engajamento
+
+springdoc.paths-to-match: /api/**
+
+volta:
+  engajamento:
+    bonus-indicador: 10.00
+    bonus-indicado: 5.00
+    compra-minima-indicacao: 50.00
+    fuso: America/Sao_Paulo
+    validade-ranking: 90d
