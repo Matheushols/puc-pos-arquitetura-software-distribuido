@@ -10,6 +10,7 @@ import br.pucminas.pulso.acesso.negocio.PassagemOffline;
 import br.pucminas.pulso.acesso.negocio.ServicoAcesso;
 import br.pucminas.pulso.acesso.negocio.ServicoCatracas;
 import br.pucminas.pulso.acesso.negocio.ServicoListaLocal;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
@@ -49,20 +50,20 @@ public class AcessoController {
     /** 200 even when the answer is no: the question was answered (section 14.3). */
     @PostMapping("/verificacoes")
     VerificacaoResponse verificar(@Valid @RequestBody VerificacaoRequest pedido,
-                                  @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave) {
+                                  @Parameter(hidden = true) @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave) {
         return VerificacaoResponse.de(acesso.verificar(pedido.carteirinha(), pedido.catraca(), catracaDaChave));
     }
 
     @GetMapping("/catracas/{identificador}/lista-local")
     ListaLocalResponse listaLocal(@PathVariable String identificador,
-                                  @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave) {
+                                  @Parameter(hidden = true) @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave) {
         return ListaLocalResponse.de(listaLocal.gerar(identificador, catracaDaChave));
     }
 
     @PostMapping("/catracas/{identificador}/passagens-offline")
     ResponseEntity<Map<String, Integer>> passagensOffline(
             @PathVariable String identificador,
-            @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave,
+            @Parameter(hidden = true) @RequestHeader(name = CATRACA_DA_CHAVE, required = false) String catracaDaChave,
             @RequestBody @Size(max = MAXIMO_POR_LOTE) List<@Valid PassagemOfflineRequest> passagens) {
         int novas = listaLocal.receberOffline(identificador, catracaDaChave, passagens.stream()
                 .map(p -> new PassagemOffline(p.carteirinha(), p.ocorridaEm(), p.liberada(), p.motivo()))

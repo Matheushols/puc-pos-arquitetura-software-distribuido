@@ -25,11 +25,44 @@ spring:
               uri: ${FINANCEIRO_URL:http://localhost:8084}
               predicates:
                 - Path=/api/v1/mensalidades/**,/api/v1/pagamentos/**,/api/v1/relatorios/**
+            # OpenAPI documents of the services, read by the Swagger UI of the entry API. Public, no key.
+            - id: documentacao-matriculas
+              uri: ${MATRICULAS_URL:http://localhost:8081}
+              predicates: [Path=/documentacao/matriculas]
+              filters: [SetPath=/v3/api-docs]
+            - id: documentacao-aulas
+              uri: ${AULAS_URL:http://localhost:8082}
+              predicates: [Path=/documentacao/aulas]
+              filters: [SetPath=/v3/api-docs]
+            - id: documentacao-acesso
+              uri: ${ACESSO_URL:http://localhost:8083}
+              predicates: [Path=/documentacao/acesso]
+              filters: [SetPath=/v3/api-docs]
+            - id: documentacao-financeiro
+              uri: ${FINANCEIRO_URL:http://localhost:8084}
+              predicates: [Path=/documentacao/financeiro]
+              filters: [SetPath=/v3/api-docs]
 
 server:
   port: 8080
 
 management.endpoints.web.exposure.include: health
+
+# One Swagger UI for the four services, at /swagger-ui.html. "Authorize" takes the API key of a client.
+springdoc:
+  api-docs.enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    urls:
+      - name: Matrículas
+        url: /documentacao/matriculas
+      - name: Aulas
+        url: /documentacao/aulas
+      - name: Acesso
+        url: /documentacao/acesso
+      - name: Financeiro
+        url: /documentacao/financeiro
 
 # Section 17. Local keys only: production sets each one through its environment variable.
 pulso:

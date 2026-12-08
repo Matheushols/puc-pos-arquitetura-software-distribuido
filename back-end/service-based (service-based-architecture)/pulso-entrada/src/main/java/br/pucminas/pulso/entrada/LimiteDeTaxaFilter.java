@@ -33,6 +33,9 @@ public class LimiteDeTaxaFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange troca, GatewayFilterChain cadeia) {
         EntradaProperties.Cliente cliente = troca.getAttribute(AutenticacaoFilter.ATRIBUTO_CLIENTE);
+        if (cliente == null) {
+            return cadeia.filter(troca);
+        }
         Balde balde = baldes.computeIfAbsent(cliente.chave(), chave -> new Balde(limitePorMinuto, relogio.millis()));
         if (!balde.consumir(relogio.millis())) {
             troca.getResponse().getHeaders().set("Retry-After", "60");

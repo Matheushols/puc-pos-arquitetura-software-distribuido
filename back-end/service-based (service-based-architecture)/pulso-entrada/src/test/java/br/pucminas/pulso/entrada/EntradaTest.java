@@ -96,4 +96,13 @@ class EntradaTest {
         cliente.get().uri("/api/v1/planos").header("X-Api-Key", "chave-painel-local").exchange()
                 .expectStatus().isOk();
     }
+
+    @Test
+    @DisplayName("Swagger: a interface e os documentos OpenAPI dos serviços abrem sem chave")
+    void documentacaoPublica() {
+        cliente.get().uri("/swagger-ui.html").exchange().expectStatus().is3xxRedirection();
+        cliente.get().uri("/documentacao/aulas").exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.caminho").isEqualTo("/v3/api-docs");
+    }
 }

@@ -20,6 +20,8 @@ public class AutenticacaoFilter implements GlobalFilter, Ordered {
     static final String CLIENTE = "X-Pulso-Cliente";
     static final String CATRACA = "X-Pulso-Catraca";
     static final String ATRIBUTO_CLIENTE = AutenticacaoFilter.class.getName() + ".cliente";
+    /** The OpenAPI documents are public: they describe the API, they do not reach any data. */
+    private static final String DOCUMENTACAO = "/documentacao/";
 
     private final Clientes clientes;
 
@@ -29,6 +31,9 @@ public class AutenticacaoFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange troca, GatewayFilterChain cadeia) {
+        if (troca.getRequest().getPath().value().startsWith(DOCUMENTACAO)) {
+            return cadeia.filter(troca);
+        }
         var cliente = clientes.daChave(troca.getRequest().getHeaders().getFirst(CHAVE));
         if (cliente.isEmpty()) {
             return Problemas.responder(troca, HttpStatus.UNAUTHORIZED, "Não autenticado",

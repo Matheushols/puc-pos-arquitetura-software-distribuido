@@ -27,6 +27,10 @@ server:
 management.endpoints.web.exposure.include: health
 
 # Section 19.
+# Only the public API is documented: /interno is never published by the entry API.
+springdoc:
+  paths-to-match: /api/**
+
 pulso:
   fuso-horario: America/Sao_Paulo
   agendamento.habilitado: true
