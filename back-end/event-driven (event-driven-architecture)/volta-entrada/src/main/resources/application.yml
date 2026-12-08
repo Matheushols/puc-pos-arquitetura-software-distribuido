@@ -106,6 +106,7 @@ spring:
                 - Path=/documentacao/compras
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=compras
             - id: documentacao-antifraude
               uri: ${ANTIFRAUDE_URL:http://localhost:8082}
               order: 0
@@ -113,6 +114,7 @@ spring:
                 - Path=/documentacao/antifraude
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=antifraude
             - id: documentacao-cashback
               uri: ${CASHBACK_URL:http://localhost:8083}
               order: 0
@@ -120,6 +122,7 @@ spring:
                 - Path=/documentacao/cashback
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=cashback
             - id: documentacao-carteira
               uri: ${CARTEIRA_URL:http://localhost:8084}
               order: 0
@@ -127,6 +130,7 @@ spring:
                 - Path=/documentacao/carteira
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=carteira
             - id: documentacao-engajamento
               uri: ${ENGAJAMENTO_URL:http://localhost:8085}
               order: 0
@@ -134,6 +138,7 @@ spring:
                 - Path=/documentacao/engajamento
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=engajamento
             - id: documentacao-notificacoes
               uri: ${NOTIFICACOES_URL:http://localhost:8086}
               order: 0
@@ -141,6 +146,7 @@ spring:
                 - Path=/documentacao/notificacoes
               filters:
                 - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada=notificacoes
 
 server:
   port: 8080

@@ -107,7 +107,28 @@ class EntradaTest {
     void documentacaoDosServicosEPublica() {
         cliente.get().uri("/documentacao/carteira").exchange()
                 .expectStatus().isOk()
-                .expectBody().jsonPath("$.caminho").isEqualTo("/v3/api-docs");
+                .expectBody()
+                .jsonPath("$.caminho").isEqualTo("/v3/api-docs")
+                .jsonPath("$.servers[0].url").isEqualTo("/")
+                .jsonPath("$.components.securitySchemes.chave.name").isEqualTo("X-Api-Key")
+                .jsonPath("$.security[0].chave").isArray();
+    }
+
+    @Test
+    void aDocumentacaoMostraOsCaminhosDaEntradaEWebhooksSemChave() {
+        String documento = """
+                {"servers":[{"url":"http://compras:8080"}],"paths":{
+                  "/api/v1/admin/dlq/{topico}":{"get":{}},
+                  "/api/v1/lojas/{lojaId}/webhook":{"post":{}},
+                  "/api/v1/lojas":{"get":{}}}}""";
+
+        String ajustado = new DocumentacaoDaEntradaGatewayFilterFactory(null).ajustar(documento, "compras");
+
+        org.assertj.core.api.Assertions.assertThat(ajustado)
+                .contains("\"/api/v1/admin/compras/dlq/{topico}\"")
+                .doesNotContain("compras:8080")
+                .contains("\"/api/v1/lojas/{lojaId}/webhook\":{\"post\":{\"security\":[]}}")
+                .contains("\"/api/v1/lojas\":{\"get\":{}}");
     }
 
     private static int portaLivre() {
