@@ -15,7 +15,7 @@ public class ConfiguracaoAcesso {
 
     @Bean
     @ConditionalOnMissingBean
-    Clock relogio(@Value("${pulso.fuso-horario}") String fuso) {
+    Clock relogioDoSistema(@Value("${pulso.fuso-horario}") String fuso) {
         return Clock.system(ZoneId.of(fuso));
     }
 
