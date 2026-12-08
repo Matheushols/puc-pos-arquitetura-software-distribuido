@@ -24,6 +24,7 @@
         <module>volta-mensageria</module>
         <module>volta-testes</module>
         <module>servico-compras</module>
+        <module>servico-antifraude</module>
     </modules>
 
     <properties>

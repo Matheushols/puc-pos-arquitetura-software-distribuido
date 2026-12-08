@@ -1,0 +1,9 @@
+spring:
+  application.name: servico-antifraude
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:volta_antifraude}
+    username: ${DB_USER:svc_antifraude}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/antifraude
+
+springdoc.paths-to-match: /api/**
