@@ -23,6 +23,7 @@
         <module>volta-eventos</module>
         <module>volta-mensageria</module>
         <module>volta-testes</module>
+        <module>servico-compras</module>
     </modules>
 
     <properties>

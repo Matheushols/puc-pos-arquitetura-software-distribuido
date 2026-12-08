@@ -1,0 +1,29 @@
+spring:
+  application.name: servico-compras
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:volta_compras}
+    username: ${DB_USER:svc_compras}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/compras
+
+springdoc.paths-to-match: /api/**
+
+volta:
+  cifragem.chave: ${VOLTA_CHAVE_CIFRAGEM:dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
+  compras:
+    fuso-horario: America/Sao_Paulo
+    prazo-confirmacao: 90d
+    tolerancia-assinatura: 5m
+    limite-webhooks-por-minuto: ${LIMITE_WEBHOOKS_POR_MINUTO:6000}
+    # The partner stores of section 16, created on start-up so the walkthrough runs on an empty database.
+    lojas-exemplo:
+      - id: 10000000-0000-4000-8000-000000000001
+        nome: Passo Firme Calçados
+        percentual: 6.00
+        teto: 40.00
+        segredo: ${SEGREDO_PASSO_FIRME:segredo-passo-firme-local}
+      - id: 10000000-0000-4000-8000-000000000002
+        nome: Som Total
+        percentual: 4.00
+        teto: 25.00
+        segredo: ${SEGREDO_SOM_TOTAL:segredo-som-total-local}
