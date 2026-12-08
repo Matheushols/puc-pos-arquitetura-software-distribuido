@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.pucminas</groupId>
+        <artifactId>volta</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>volta-testes</artifactId>
+    <name>volta-testes</name>
+    <description>Infraestrutura de teste: PostgreSQL, Kafka e Redis em Testcontainers, com as mesmas imagens do Compose</description>
+
+    <!-- Services only use this module in test scope. -->
+    <dependencies>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>volta-eventos</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.kafka</groupId>
+            <artifactId>kafka-clients</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- The init script is the one Docker Compose mounts, so tests create the databases the same way. -->
+        <resources>
+            <resource>
+                <directory>../docker/db/init</directory>
+                <targetPath>volta-testes/db/init</targetPath>
+            </resource>
+        </resources>
+    </build>
+</project>
