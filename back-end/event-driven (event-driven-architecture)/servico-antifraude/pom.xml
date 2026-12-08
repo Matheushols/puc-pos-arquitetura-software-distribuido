@@ -12,7 +12,7 @@
 
     <artifactId>servico-antifraude</artifactId>
     <name>servico-antifraude</name>
-    <description>Regras automaticas de fraude com janela deslizante no Redis e fila de analise manual</description>
+    <description>Regras automaticas de fraude com janela deslizante no banco e fila de analise manual</description>
 
     <dependencies>
         <dependency>

@@ -2,10 +2,3 @@ spring:
   application.name: servico-teste
   flyway.locations: classpath:db/migration/mensageria,classpath:db/migration/teste
   main.banner-mode: off
-
-volta:
-  outbox:
-    # The tests decide when the relay runs, to play a service that stopped between commit and publication (T24).
-    relay-automatico: false
-  consumidor:
-    tentativas: [100ms, 100ms]

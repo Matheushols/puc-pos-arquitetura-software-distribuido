@@ -129,7 +129,7 @@ class EngajamentoTest {
     }
 
     @Test
-    void rankingSomaAsComprasDoMesESeReconstroiSemRedis() {
+    void rankingSomaAsComprasDoMesNoBanco() {
         UUID grande = cadastrado(null);
         UUID medio = cadastrado(null);
         confirmar(grande, "900000.00");
@@ -142,25 +142,15 @@ class EngajamentoTest {
         await().untilAsserted(() -> assertThat(totalNoRanking(mes, grande)).isEqualByComparingTo("1000000.00"));
         assertThat(totalNoRanking(mes, medio)).isEqualByComparingTo("500000.00");
 
-        INFRA.limparRedis();
-        assertThat(totalNoRanking(mes, grande)).as("reconstruído do banco").isEqualByComparingTo("1000000.00");
         confirmar(medio, "600000.00");
         await().untilAsserted(() -> assertThat(totalNoRanking(mes, medio)).isEqualByComparingTo("1100000.00"));
     }
 
     @Test
-    void rankingSemRedisFicaIndisponivelERankingDeMesSemComprasEVazio() {
+    void rankingDeMesSemComprasEVazioEMesInvalidoDa400() {
         assertThat(http.getForObject("/api/v1/ranking/2001-01", JsonNode.class).get("posicoes")).isEmpty();
         assertThat(http.getForEntity("/api/v1/ranking/janeiro", JsonNode.class).getStatusCode())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
-
-        INFRA.pausarRedis();
-        try {
-            assertThat(http.getForEntity("/api/v1/ranking/2026-12", JsonNode.class).getStatusCode())
-                    .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
-        } finally {
-            INFRA.retomarRedis();
-        }
     }
 
     @Test

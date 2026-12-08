@@ -18,7 +18,7 @@
     <name>volta</name>
     <description>Plataforma de cashback em arquitetura orientada a eventos</description>
 
-    <!-- Two libraries without domain rules, six services that only talk through Kafka, and the entry API (section 13). -->
+    <!-- Two libraries without domain rules, six services that only talk through events sent by HTTP, and the entry API. -->
     <modules>
         <module>volta-eventos</module>
         <module>volta-mensageria</module>

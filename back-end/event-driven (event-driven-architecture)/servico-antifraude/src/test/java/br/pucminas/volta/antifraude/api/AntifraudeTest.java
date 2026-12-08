@@ -31,7 +31,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Antifraude consuming real events: the sliding window in Redis and its database fallback (T10-T14). */
+/** Antifraude receiving real events: the sliding window counted in the database (T10-T14). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AntifraudeTest {
 
@@ -88,27 +88,11 @@ class AntifraudeTest {
     }
 
     @Test
-    void comORedisApagadoNoMeioDaJanelaASextaContinuaSuspeita() {
+    void comprasEmChamadasSeparadasSomamNaMesmaJanela() {
         UUID usuario = UUID.randomUUID();
         comprar(usuario, "14:00", "14:05", "14:10", "14:15", "14:20");
 
-        INFRA.limparRedis();
-
         assertThat(comprar(usuario, "14:25")).containsExactly(Resultado.SUSPEITA);
-    }
-
-    @Test
-    void comORedisForaAJanelaEContadaPeloBanco() {
-        UUID usuario = UUID.randomUUID();
-        List<Resultado> resultados;
-        INFRA.pausarRedis();
-        try {
-            resultados = comprar(usuario, "16:00", "16:05", "16:10", "16:15", "16:20", "16:25");
-        } finally {
-            INFRA.retomarRedis();
-        }
-
-        assertThat(resultados.getLast()).isEqualTo(Resultado.SUSPEITA);
     }
 
     @Test

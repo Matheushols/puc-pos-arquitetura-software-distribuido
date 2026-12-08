@@ -17,7 +17,7 @@ import br.pucminas.volta.eventos.compras.CompraConfirmada;
 import br.pucminas.volta.eventos.compras.CompraRegistrada;
 import br.pucminas.volta.eventos.engajamento.NivelAlterado;
 import br.pucminas.volta.mensageria.consumo.EventoRejeitadoException;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

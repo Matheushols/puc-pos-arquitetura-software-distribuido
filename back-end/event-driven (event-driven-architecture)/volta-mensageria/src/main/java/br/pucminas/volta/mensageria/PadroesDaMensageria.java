@@ -11,8 +11,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 
 /**
- * Adds the settings shared by every service (section 20.7) with the lowest priority: Kafka with acks=all and an
- * idempotent producer, manual offset commits, short Redis timeouts. A service's own application.yml still wins.
+ * Adds the settings shared by every service (section 20.7) with the lowest priority: who subscribes to each topic,
+ * JPA, Problem Details and logs. A service's own application.yml still wins.
  */
 public class PadroesDaMensageria implements EnvironmentPostProcessor {
 

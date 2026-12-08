@@ -21,6 +21,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -31,7 +32,7 @@ import static org.awaitility.Awaitility.await;
 
 /**
  * Section 16 with the six real services: Júlia's tennis shoes, the cancelled headphones, the level, the referral
- * bonus and the PIX withdrawal. T28: with Redis paused the final values are the same.
+ * bonus and the PIX withdrawal, with the events delivered by direct HTTP calls between the services.
  */
 class RoteiroDaSecao16Test {
 
@@ -49,17 +50,22 @@ class RoteiroDaSecao16Test {
 
     @BeforeAll
     static void subirOsSeisServicos() {
-        compras = Servico.iniciar(INFRA, ComprasApplication.class, "servico-compras", "volta_compras", "svc_compras");
+        Map<String, Integer> portas = Servico.portasLivres("COMPRAS", "ANTIFRAUDE", "CASHBACK", "CARTEIRA",
+                "ENGAJAMENTO", "NOTIFICACOES");
+        Map<String, String> enderecos = new HashMap<>();
+        portas.forEach((servico, porta) -> enderecos.put(servico + "_URL", "http://localhost:" + porta));
+        compras = Servico.iniciar(INFRA, ComprasApplication.class, "servico-compras", "volta_compras", "svc_compras",
+                portas.get("COMPRAS"), enderecos);
         Servico antifraude = Servico.iniciar(INFRA, AntifraudeApplication.class, "servico-antifraude",
-                "volta_antifraude", "svc_antifraude");
+                "volta_antifraude", "svc_antifraude", portas.get("ANTIFRAUDE"), enderecos);
         Servico cashback = Servico.iniciar(INFRA, CashbackApplication.class, "servico-cashback", "volta_cashback",
-                "svc_cashback");
+                "svc_cashback", portas.get("CASHBACK"), enderecos);
         carteira = Servico.iniciar(INFRA, CarteiraApplication.class, "servico-carteira", "volta_carteira",
-                "svc_carteira");
+                "svc_carteira", portas.get("CARTEIRA"), enderecos);
         engajamento = Servico.iniciar(INFRA, EngajamentoApplication.class, "servico-engajamento",
-                "volta_engajamento", "svc_engajamento");
+                "volta_engajamento", "svc_engajamento", portas.get("ENGAJAMENTO"), enderecos);
         notificacoes = Servico.iniciar(INFRA, NotificacoesApplication.class, "servico-notificacoes",
-                "volta_notificacoes", "svc_notificacoes");
+                "volta_notificacoes", "svc_notificacoes", portas.get("NOTIFICACOES"), enderecos);
         servicos = List.of(compras, antifraude, cashback, carteira, engajamento, notificacoes);
         bancoDoCashback = new JdbcTemplate(new DriverManagerDataSource(INFRA.urlDoBanco("volta_cashback"),
                 "svc_cashback", InfraVolta.SENHA_SERVICOS));
@@ -73,19 +79,6 @@ class RoteiroDaSecao16Test {
     @Test
     void roteiroCompleto() {
         Valores valores = executarRoteiro();
-
-        assertThat(valores).isEqualTo(Valores.DA_SECAO_16);
-    }
-
-    @Test
-    void comORedisParadoOsValoresFinaisSaoOsMesmos() {
-        INFRA.pausarRedis();
-        Valores valores;
-        try {
-            valores = executarRoteiro();
-        } finally {
-            INFRA.retomarRedis();
-        }
 
         assertThat(valores).isEqualTo(Valores.DA_SECAO_16);
     }

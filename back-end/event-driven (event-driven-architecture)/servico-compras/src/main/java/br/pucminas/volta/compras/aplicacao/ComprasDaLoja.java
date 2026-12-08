@@ -4,7 +4,7 @@ import br.pucminas.volta.compras.dominio.Compra;
 import br.pucminas.volta.compras.dominio.LojaParceira;
 import br.pucminas.volta.compras.persistencia.CompraRepository;
 import br.pucminas.volta.eventos.Causa;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

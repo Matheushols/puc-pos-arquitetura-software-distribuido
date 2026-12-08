@@ -12,7 +12,7 @@
 
     <artifactId>volta-ponta-a-ponta</artifactId>
     <name>volta-ponta-a-ponta</name>
-    <description>O roteiro da secao 16 com os seis servicos de verdade, com e sem Redis</description>
+    <description>O roteiro da secao 16 com os seis servicos de verdade chamando uns aos outros</description>
 
     <!-- Only tests: the six services run in one JVM, each in its own Spring context, over the same containers. -->
     <dependencies>

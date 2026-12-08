@@ -31,7 +31,7 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-/** Compras with PostgreSQL, Kafka and Redis: webhook, signature, transitions and RN03 (T04, T16, T29). */
+/** Compras with PostgreSQL and events delivered by HTTP: webhook, signature, transitions and RN03 (T04, T16). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ComprasApiTest {
 
@@ -91,7 +91,6 @@ class ComprasApiTest {
         assertThat(repetido.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(repetido.getBody().get("efeito").asBoolean()).isFalse();
         assertThat(contarCompras(pedido)).isEqualTo(1);
-        aguardarOutboxVazia();
         assertThat(publicados.todos(CompraRegistrada.class, c -> c.pedidoLoja().equals(pedido))).hasSize(1);
     }
 
@@ -136,7 +135,6 @@ class ComprasApiTest {
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         Envelope<CompraRegistrada> registrada = publicados.aguardar(CompraRegistrada.class, c -> c.pedidoLoja().equals(pedido));
         publicados.aguardar(CompraCancelada.class, c -> c.compraId().equals(registrada.dados().compraId()));
-        aguardarOutboxVazia();
         assertThat(publicados.todos(CompraConfirmada.class, c -> c.compraId().equals(registrada.dados().compraId()))).isEmpty();
     }
 
@@ -220,17 +218,13 @@ class ComprasApiTest {
     }
 
     @Test
-    void comOKafkaParadoOWebhookContinuaAceitoEOEventoSaiDepois() {
+    void semBrokerOEventoJaFoiEntregueQuandoOWebhookResponde() {
         UUID usuario = UUID.randomUUID();
-        INFRA.pausarKafka();
-        try {
-            assertThat(passoFirme().compraFeita("PF-SEM-KAFKA", usuario, "45.00").getStatusCode())
-                    .isEqualTo(HttpStatus.ACCEPTED);
-        } finally {
-            INFRA.retomarKafka();
-        }
 
-        publicados.aguardar(CompraRegistrada.class, c -> c.usuarioId().equals(usuario));
+        assertThat(passoFirme().compraFeita("PF-SINCRONO", usuario, "45.00").getStatusCode())
+                .isEqualTo(HttpStatus.ACCEPTED);
+
+        assertThat(publicados.todos(CompraRegistrada.class, c -> c.usuarioId().equals(usuario))).hasSize(1);
     }
 
     private int contarCompras(String pedido) {
@@ -239,10 +233,5 @@ class ComprasApiTest {
 
     private String status(String pedido) {
         return jdbc.queryForObject("SELECT status FROM compra WHERE pedido_loja = ?", String.class, pedido);
-    }
-
-    private void aguardarOutboxVazia() {
-        await().atMost(Duration.ofSeconds(30)).until(() ->
-                jdbc.queryForObject("SELECT count(*) FROM outbox WHERE publicado_em IS NULL", Integer.class) == 0);
     }
 }

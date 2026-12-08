@@ -175,14 +175,11 @@ class CashbackTest {
     }
 
     @Test
-    void confirmacaoDeUmaCompraSemCreditoVaiParaADlq() {
+    void confirmacaoDeUmaCompraSemCreditoERecusadaParaQuemEntregou() {
         Envelope<CompraRegistrada> nuncaRegistrada = registrada(UUID.randomUUID(), "10.00");
         Envelope<CompraConfirmada> confirmada = confirmada(nuncaRegistrada);
 
-        publicar(confirmada);
-
-        await().atMost(Duration.ofSeconds(30)).until(() -> publicados.naDlq(br.pucminas.volta.eventos.Topico.COMPRAS)
-                .stream().anyMatch(r -> r.value().contains(confirmada.eventoId().toString())));
+        assertThat(produtor.publicar(confirmada)).as("sem DLQ, o erro volta para o serviço que publicou").isEqualTo(422);
     }
 
     private void publicar(Envelope<?> evento) {

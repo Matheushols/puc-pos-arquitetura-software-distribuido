@@ -8,7 +8,7 @@ import br.pucminas.volta.carteira.persistencia.SomaPorTipo;
 import br.pucminas.volta.carteira.persistencia.UsuarioRepository;
 import br.pucminas.volta.eventos.Causa;
 import br.pucminas.volta.eventos.carteira.SaldoAtualizado;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,22 +22,20 @@ import java.util.UUID;
 
 /**
  * RN10, RN12: the only way money moves. Each entry locks the user, is appended to the statement, recomputes the
- * balance from it, publishes {@code SaldoAtualizado} and refreshes the cache after the commit.
+ * balance from it and publishes {@code SaldoAtualizado}.
  */
 @Service
 public class LivroDeLancamentos {
 
     private final UsuarioRepository usuarios;
     private final LancamentoRepository lancamentos;
-    private final CacheDeSaldo cache;
     private final Publicador publicador;
     private final Clock relogio;
 
-    public LivroDeLancamentos(UsuarioRepository usuarios, LancamentoRepository lancamentos, CacheDeSaldo cache,
-                              Publicador publicador, Clock relogio) {
+    public LivroDeLancamentos(UsuarioRepository usuarios, LancamentoRepository lancamentos, Publicador publicador,
+                              Clock relogio) {
         this.usuarios = usuarios;
         this.lancamentos = lancamentos;
-        this.cache = cache;
         this.publicador = publicador;
         this.relogio = relogio;
     }
@@ -59,7 +57,6 @@ public class LivroDeLancamentos {
         Saldo saldo = saldoDoBanco(novo.usuarioId());
         publicador.publicar(new SaldoAtualizado(novo.usuarioId(), saldo.disponivel(), saldo.pendente(), saldo.versao()),
                 causa);
-        cache.gravarDepoisDoCommit(novo.usuarioId(), saldo, agora);
         return saldo;
     }
 
@@ -69,7 +66,7 @@ public class LivroDeLancamentos {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário " + usuarioId + " não encontrado."));
     }
 
-    /** Section 11.1, the fallback: the sum of the entries, read with the index on (usuario_id, criado_em). */
+    /** The sum of the entries, read with the index on (usuario_id, criado_em). */
     @Transactional(readOnly = true)
     public Saldo saldoDoBanco(UUID usuarioId) {
         Map<TipoLancamento, BigDecimal> somas = new EnumMap<>(TipoLancamento.class);

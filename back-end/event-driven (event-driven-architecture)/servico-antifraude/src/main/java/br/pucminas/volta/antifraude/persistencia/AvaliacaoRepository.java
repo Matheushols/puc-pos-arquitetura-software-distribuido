@@ -17,7 +17,7 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, UUID> {
             from Avaliacao a where a.usuarioId = :usuarioId""")
     ResumoDoUsuario resumir(UUID usuarioId);
 
-    /** The purchases of the user in the window (inicio, fim], for the fallback and to rebuild the Redis set. */
+    /** The purchases of the user in the window (inicio, fim], counted by RN08 rule 1. */
     @Query("""
             select a from Avaliacao a
             where a.usuarioId = :usuarioId and a.compradaEm > :inicio and a.compradaEm <= :fim""")

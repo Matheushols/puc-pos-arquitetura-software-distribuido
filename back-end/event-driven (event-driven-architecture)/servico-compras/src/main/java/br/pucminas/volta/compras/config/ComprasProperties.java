@@ -11,7 +11,7 @@ import java.util.UUID;
 /**
  * @param prazoConfirmacao        RN03: after this, the platform confirms the purchase itself
  * @param toleranciaAssinatura    how old a signed webhook may be (section 18)
- * @param limiteWebhooksPorMinuto per store, counted in Redis (section 11.1)
+ * @param limiteWebhooksPorMinuto per store, counted in memory by each instance (section 11.1)
  * @param lojasExemplo            the stores of section 16, created on start-up
  */
 @ConfigurationProperties("volta.compras")

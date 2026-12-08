@@ -12,7 +12,7 @@
 
     <artifactId>servico-carteira</artifactId>
     <name>servico-carteira</name>
-    <description>Usuarios, extrato imutavel, saldo com cache versionado no Redis e saques por PIX</description>
+    <description>Usuarios, extrato imutavel, saldo lido do banco e saques por PIX</description>
 
     <dependencies>
         <dependency>

@@ -5,7 +5,7 @@ import br.pucminas.volta.carteira.persistencia.UsuarioRepository;
 import br.pucminas.volta.carteira.seguranca.Cifrador;
 import br.pucminas.volta.eventos.Causa;
 import br.pucminas.volta.eventos.carteira.UsuarioCadastrado;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

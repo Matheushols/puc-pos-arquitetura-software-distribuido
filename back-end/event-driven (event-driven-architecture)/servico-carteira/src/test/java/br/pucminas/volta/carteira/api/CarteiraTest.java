@@ -1,7 +1,5 @@
 package br.pucminas.volta.carteira.api;
 
-import br.pucminas.volta.carteira.aplicacao.CacheDeSaldo;
-import br.pucminas.volta.carteira.dominio.Saldo;
 import br.pucminas.volta.carteira.seguranca.AssinaturaDeWebhook;
 import br.pucminas.volta.eventos.Causa;
 import br.pucminas.volta.eventos.Envelope;
@@ -56,8 +54,6 @@ class CarteiraTest {
     TestRestTemplate http;
     @Autowired
     JdbcTemplate jdbc;
-    @Autowired
-    CacheDeSaldo cache;
 
     @DynamicPropertySource
     static void infraestrutura(DynamicPropertyRegistry registro) {
@@ -154,29 +150,13 @@ class CarteiraTest {
     }
 
     @Test
-    void saldoVemDoCacheEComRedisVazioVemDoBanco() {
+    void saldoVemSempreDoBancoEJaRefleteOLancamento() {
         UUID usuario = comDisponivel("50.00");
-        await().until(() -> "cache".equals(saldo(usuario).get("fonte").asText()));
 
-        INFRA.limparRedis();
+        JsonNode saldo = saldo(usuario);
 
-        JsonNode doBanco = saldo(usuario);
-        assertThat(doBanco.get("fonte").asText()).isEqualTo("banco");
-        assertThat(doBanco.get("disponivel").decimalValue()).isEqualByComparingTo("50.00");
-        assertThat(saldo(usuario).get("fonte").asText()).as("a leitura do banco repõe o cache").isEqualTo("cache");
-    }
-
-    @Test
-    void saldoSemRedisContinuaRespondendoPeloBanco() {
-        UUID usuario = comDisponivel("30.00");
-        INFRA.pausarRedis();
-        try {
-            JsonNode saldo = saldo(usuario);
-            assertThat(saldo.get("fonte").asText()).isEqualTo("banco");
-            assertThat(saldo.get("disponivel").decimalValue()).isEqualByComparingTo("30.00");
-        } finally {
-            INFRA.retomarRedis();
-        }
+        assertThat(saldo.get("fonte").asText()).isEqualTo("banco");
+        assertThat(saldo.get("disponivel").decimalValue()).isEqualByComparingTo("50.00");
     }
 
     @Test
@@ -255,20 +235,6 @@ class CarteiraTest {
 
         assertThat(lancamentos(usuario, "SAQUE_ESTORNO")).isEqualTo(1);
         assertThat(saldoDoBanco(usuario)).isEqualByComparingTo("60.00");
-    }
-
-    @Test
-    void escritasForaDeOrdemNoCachePrevaleceAMaiorVersao() {
-        UUID usuario = UUID.randomUUID();
-        Instant agora = Instant.now();
-
-        assertThat(cache.gravar(usuario, new Saldo(new BigDecimal("30.00"), BigDecimal.ZERO, 7), agora)).isTrue();
-        assertThat(cache.gravar(usuario, new Saldo(new BigDecimal("10.00"), BigDecimal.ZERO, 6), agora)).isFalse();
-        assertThat(cache.gravar(usuario, new Saldo(new BigDecimal("99.00"), BigDecimal.ZERO, 7), agora)).isFalse();
-
-        CacheDeSaldo.SaldoEmCache emCache = cache.ler(usuario).orElseThrow();
-        assertThat(emCache.versao()).isEqualTo(7);
-        assertThat(emCache.disponivel()).isEqualByComparingTo("30.00");
     }
 
     @Test

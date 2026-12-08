@@ -23,7 +23,6 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -53,8 +52,6 @@ class NotificacoesTest {
     @Autowired
     RelogioDeTeste relogio;
     @Autowired
-    KafkaListenerEndpointRegistry ouvintes;
-    @Autowired
     EnvioDeNotificacoes envio;
 
     @TestConfiguration
@@ -83,7 +80,6 @@ class NotificacoesTest {
     @AfterEach
     void soltarRelogio() {
         relogio.soltar();
-        ouvintes.getListenerContainer("notificacoes").start();
     }
 
     @Test
@@ -124,9 +120,8 @@ class NotificacoesTest {
     }
 
     @Test
-    void servicoParadoAoVoltarEnviaOAtrasadoSemDuplicar() {
+    void tresEventosEUmRepetidoGeramTresNotificacoes() {
         UUID julia = UUID.randomUUID();
-        ouvintes.getListenerContainer("notificacoes").stop();
 
         Envelope<CashbackLiberado> liberado = liberado(julia, "23.99");
         produtor.publicar(liberado);
@@ -135,13 +130,10 @@ class NotificacoesTest {
         produtor.publicar(Envelope.novo(new BonusIndicacaoConcedido(UUID.randomUUID(), julia, new BigDecimal("10.00"),
                 new BigDecimal("5.00"), UUID.randomUUID()), "servico-engajamento", Causa.inicial(), Instant.now()));
         produtor.publicar(liberado);
-        assertThat(total(julia)).isZero();
-
-        ouvintes.getListenerContainer("notificacoes").start();
 
         aguardarEnviadas(julia, 3);
         aguardarMarcador(julia);
-        assertThat(total(julia)).as("três atrasadas e o marcador, nenhuma em dobro").isEqualTo(4);
+        assertThat(total(julia)).as("três e o marcador, nenhuma em dobro").isEqualTo(4);
     }
 
     @Test

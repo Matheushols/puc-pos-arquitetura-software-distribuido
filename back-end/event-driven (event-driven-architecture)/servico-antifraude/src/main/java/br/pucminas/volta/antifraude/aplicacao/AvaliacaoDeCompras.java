@@ -9,7 +9,7 @@ import br.pucminas.volta.antifraude.persistencia.ResumoDoUsuario;
 import br.pucminas.volta.eventos.Causa;
 import br.pucminas.volta.eventos.Envelope;
 import br.pucminas.volta.eventos.compras.CompraRegistrada;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

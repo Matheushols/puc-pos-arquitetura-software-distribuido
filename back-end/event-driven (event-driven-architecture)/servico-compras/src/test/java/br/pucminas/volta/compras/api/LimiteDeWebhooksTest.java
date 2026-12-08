@@ -17,7 +17,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Section 11.1: per-store limit counted in Redis; without Redis, no per-store limit (no error either). */
+/** Section 11.1: per-store limit counted in memory, one counter per store. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "volta.compras.limite-webhooks-por-minuto=3")
 class LimiteDeWebhooksTest {
@@ -54,17 +54,14 @@ class LimiteDeWebhooksTest {
     }
 
     @Test
-    void semRedisOLimiteDaLojaFicaSuspensoEOWebhookSegueAceito() {
-        Loja loja = novaLoja();
-        INFRA.pausarRedis();
-        try {
-            for (int i = 0; i < 5; i++) {
-                assertThat(loja.compraFeita("SR-" + i, UUID.randomUUID(), "10.00").getStatusCode())
-                        .isEqualTo(HttpStatus.ACCEPTED);
-            }
-        } finally {
-            INFRA.retomarRedis();
+    void cadaLojaTemSeuProprioContador() {
+        Loja cheia = novaLoja();
+        for (int i = 0; i < 3; i++) {
+            cheia.compraFeita("C-" + i, UUID.randomUUID(), "10.00");
         }
+
+        assertThat(novaLoja().compraFeita("O-1", UUID.randomUUID(), "10.00").getStatusCode())
+                .isEqualTo(HttpStatus.ACCEPTED);
     }
 
     private Loja novaLoja() {

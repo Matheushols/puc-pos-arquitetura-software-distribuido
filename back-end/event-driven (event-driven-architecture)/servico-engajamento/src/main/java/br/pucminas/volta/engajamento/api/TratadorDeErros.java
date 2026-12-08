@@ -1,7 +1,6 @@
 package br.pucminas.volta.engajamento.api;
 
 import br.pucminas.volta.engajamento.aplicacao.PerfilNaoEncontradoException;
-import br.pucminas.volta.engajamento.aplicacao.RankingIndisponivelException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -18,11 +17,6 @@ public class TratadorDeErros {
     @ExceptionHandler(PerfilNaoEncontradoException.class)
     ProblemDetail naoEncontrado(PerfilNaoEncontradoException e) {
         return problema(HttpStatus.NOT_FOUND, "Não encontrado", e.getMessage());
-    }
-
-    @ExceptionHandler(RankingIndisponivelException.class)
-    ProblemDetail rankingIndisponivel(RankingIndisponivelException e) {
-        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Ranking indisponível", e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

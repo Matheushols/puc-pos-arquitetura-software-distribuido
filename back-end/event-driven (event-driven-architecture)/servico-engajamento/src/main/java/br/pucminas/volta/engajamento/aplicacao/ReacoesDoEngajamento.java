@@ -11,7 +11,7 @@ import br.pucminas.volta.eventos.Causa;
 import br.pucminas.volta.eventos.Envelope;
 import br.pucminas.volta.eventos.carteira.UsuarioCadastrado;
 import br.pucminas.volta.eventos.compras.CompraConfirmada;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,19 +34,17 @@ public class ReacoesDoEngajamento {
     private final IndicacaoRepository indicacoes;
     private final CompraConfirmadaLocalRepository compras;
     private final TravaDoUsuario trava;
-    private final RankingMensal ranking;
     private final Publicador publicador;
     private final Clock relogio;
     private final Indicacao.Bonus bonus;
 
     public ReacoesDoEngajamento(PerfilRepository perfis, IndicacaoRepository indicacoes,
-                                CompraConfirmadaLocalRepository compras, TravaDoUsuario trava, RankingMensal ranking,
-                                Publicador publicador, Clock relogio, EngajamentoProperties propriedades) {
+                                CompraConfirmadaLocalRepository compras, TravaDoUsuario trava, Publicador publicador,
+                                Clock relogio, EngajamentoProperties propriedades) {
         this.perfis = perfis;
         this.indicacoes = indicacoes;
         this.compras = compras;
         this.trava = trava;
-        this.ranking = ranking;
         this.publicador = publicador;
         this.relogio = relogio;
         this.bonus = new Indicacao.Bonus(propriedades.compraMinimaIndicacao(), propriedades.bonusIndicador(),
@@ -74,7 +72,6 @@ public class ReacoesDoEngajamento {
         Causa causa = Causa.de(evento);
         recalcularNivel(compra.usuarioId(), causa);
         decidirIndicacao(compra.usuarioId(), causa);
-        ranking.somarDepoisDoCommit(compra.usuarioId(), compra.valor(), compra.confirmadaEm());
     }
 
     /** RN13. Also used by the nightly job, when old purchases leave the 12-month window. */

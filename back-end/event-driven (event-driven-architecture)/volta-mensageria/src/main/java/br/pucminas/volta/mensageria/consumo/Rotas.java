@@ -21,7 +21,7 @@ public final class Rotas {
         this.consumidor = consumidor;
     }
 
-    /** @param consumidor short name used in the processed-events table and in the Redis keys ({@code evt:<name>:<id>}) */
+    /** @param consumidor short name used in the processed-events table */
     public static Rotas doConsumidor(String consumidor) {
         return new Rotas(consumidor);
     }

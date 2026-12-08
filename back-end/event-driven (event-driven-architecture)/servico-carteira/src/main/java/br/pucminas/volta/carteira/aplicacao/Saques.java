@@ -9,7 +9,7 @@ import br.pucminas.volta.carteira.persistencia.SaqueRepository;
 import br.pucminas.volta.carteira.persistencia.UsuarioRepository;
 import br.pucminas.volta.carteira.seguranca.Cifrador;
 import br.pucminas.volta.eventos.Causa;
-import br.pucminas.volta.mensageria.outbox.Publicador;
+import br.pucminas.volta.mensageria.publicacao.Publicador;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;

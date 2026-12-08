@@ -12,7 +12,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** RN08 without Spring, Kafka or Redis. */
+/** RN08 without Spring or a database. */
 class AvaliadorDeFraudeTest {
 
     private final AvaliadorDeFraude avaliador = AvaliadorDeFraude.padrao();

@@ -12,7 +12,6 @@ volta:
   cifragem.chave: ${VOLTA_CHAVE_CIFRAGEM:dm9sdGEtY2hhdmUtbG9jYWwtZGUtMzItYnl0ZXMhISE=}
   carteira:
     saque-minimo: 20.00
-    validade-cache-saldo: 24h
   pix:
     segredo-webhook: ${PIX_SEGREDO_WEBHOOK:segredo-pix-local}
     tolerancia-assinatura: 5m
