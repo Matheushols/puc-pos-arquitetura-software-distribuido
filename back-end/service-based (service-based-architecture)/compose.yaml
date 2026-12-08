@@ -1,0 +1,109 @@
+# Section 19: the five processes and the database. Only the entry API is published on the host.
+# Start with: docker compose up --build
+
+x-servico: &servico
+  build:
+    context: .
+  restart: on-failure
+  networks: [interna]
+  environment: &ambiente
+    PULSO_DB_URL: jdbc:postgresql://pg:5432/pulso
+    MATRICULAS_DB_PASSWORD: ${MATRICULAS_DB_PASSWORD:-svc_matriculas}
+    FINANCEIRO_DB_PASSWORD: ${FINANCEIRO_DB_PASSWORD:-svc_financeiro}
+    ACESSO_DB_PASSWORD: ${ACESSO_DB_PASSWORD:-svc_acesso}
+    AULAS_DB_PASSWORD: ${AULAS_DB_PASSWORD:-svc_aulas}
+
+# Answers healthy when /actuator/health says UP. The JRE image has bash but no curl.
+x-saude: &saude
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 20s
+
+services:
+  pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pulso
+      POSTGRES_USER: pulso_admin
+      POSTGRES_PASSWORD: ${PULSO_ADMIN_PASSWORD:-pulso_admin}
+    volumes:
+      - ./pulso-banco/init:/docker-entrypoint-initdb.d:ro
+      - dados:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pulso_admin", "-d", "pulso"]
+      interval: 2s
+      retries: 30
+
+  # Migrations run in this order: Acesso publishes a view over the views of Matriculas and Financeiro.
+  servico-matriculas:
+    <<: *servico
+    build: { context: ., args: { MODULO: servico-matriculas } }
+    environment:
+      <<: *ambiente
+      FINANCEIRO_URL: http://servico-financeiro:8084
+    depends_on:
+      pg: { condition: service_healthy }
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8081 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+
+  servico-financeiro:
+    <<: *servico
+    build: { context: ., args: { MODULO: servico-financeiro } }
+    environment:
+      <<: *ambiente
+      GATEWAY_WEBHOOK_SECRET: ${GATEWAY_WEBHOOK_SECRET:-segredo-local-do-gateway}
+    depends_on:
+      servico-matriculas: { condition: service_healthy }
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8084 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+
+  # The most critical service runs twice (section 19); both share the database, so either can answer.
+  servico-acesso:
+    <<: *servico
+    build: { context: ., args: { MODULO: servico-acesso } }
+    deploy:
+      replicas: 2
+    depends_on:
+      servico-financeiro: { condition: service_healthy }
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8083 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+
+  servico-aulas:
+    <<: *servico
+    build: { context: ., args: { MODULO: servico-aulas } }
+    depends_on:
+      servico-acesso: { condition: service_healthy }
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8082 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+
+  # The entry API does not wait for the services: a service that is down answers 503 on its own routes only.
+  pulso-entrada:
+    build: { context: ., args: { MODULO: pulso-entrada } }
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    networks: [publica, interna]
+    environment:
+      MATRICULAS_URL: http://servico-matriculas:8081
+      AULAS_URL: http://servico-aulas:8082
+      ACESSO_URL: http://servico-acesso:8083
+      FINANCEIRO_URL: http://servico-financeiro:8084
+      CHAVE_APP: ${CHAVE_APP:-chave-app-local}
+      CHAVE_PAINEL: ${CHAVE_PAINEL:-chave-painel-local}
+      CHAVE_GATEWAY_PAGAMENTO: ${CHAVE_GATEWAY_PAGAMENTO:-chave-gateway-pagamento-local}
+      CHAVE_CATRACA_SAV_01: ${CHAVE_CATRACA_SAV_01:-chave-catraca-sav-01-local}
+      CHAVE_CATRACA_PAM_01: ${CHAVE_CATRACA_PAM_01:-chave-catraca-pam-01-local}
+
+networks:
+  publica:
+  interna:
+    internal: true
+
+volumes:
+  dados:
