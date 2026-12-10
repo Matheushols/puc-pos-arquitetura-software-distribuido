@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: plateia-unidade
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 20
+        # A request never waits on Kafka for long: async changes queue in the unit, sales get 503 (section 16).
+        max.block.ms: 5000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 30000
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+plateia:
+  hazelcast:
+    nome-cluster: ${HZ_CLUSTER_NAME:plateia}
+    descoberta: ${HZ_DESCOBERTA:tcp}
+    membros: ${HZ_MEMBROS:127.0.0.1}
+    porta: 5701
+  segredos:
+    hash-cpf: ${SEGREDO_HASH_CPF}
+    cifra-cpf: ${SEGREDO_CIFRA_CPF}
+    qr: ${SEGREDO_QR}
+    admissao: ${SEGREDO_ADMISSAO}
+    webhook: ${SEGREDO_WEBHOOK}
+  chave-produtora: ${CHAVE_PRODUTORA}
+  reserva:
+    duracao: 10m
+  fila:
+    janela: 5m
+    ritmo-por-minuto: ${RITMO_ADMISSAO_POR_MINUTO:6000}
+  bomba:
+    limite-pendentes: 50000
+
+logging:
+  level:
+    com.hazelcast: INFO
+    org.apache.kafka: WARN
