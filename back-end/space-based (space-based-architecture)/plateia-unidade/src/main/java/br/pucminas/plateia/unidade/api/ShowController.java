@@ -9,6 +9,11 @@ import br.pucminas.plateia.unidade.grade.Grade;
 import br.pucminas.plateia.unidade.show.PedidoShow;
 import br.pucminas.plateia.unidade.show.ServicoShow;
 import jakarta.validation.Valid;
+import br.pucminas.plateia.unidade.config.ConfiguracaoDocumentacao;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +31,7 @@ import java.util.Map;
 
 /** RF01, for the producer, plus the public page of the show and the live admission pace (RN02). */
 @RestController
+@Tag(name = "1. Shows", description = "RF01, para a produtora")
 public class ShowController {
 
     private final ServicoShow shows;
@@ -51,21 +57,24 @@ public class ShowController {
     public record PedidoRitmo(int porMinuto) {
     }
 
+    @Operation(summary = "Cadastra show, setores, lugares e preços", security = @SecurityRequirement(name = ConfiguracaoDocumentacao.PRODUTORA))
     @PostMapping("/api/v1/shows")
     @ResponseStatus(HttpStatus.CREATED)
-    VisaoShow cadastrar(@RequestHeader(value = Cabecalhos.CHAVE_PRODUTORA, required = false) String chave,
+    VisaoShow cadastrar(@Parameter(hidden = true) @RequestHeader(value = Cabecalhos.CHAVE_PRODUTORA, required = false) String chave,
                         @Valid @RequestBody PedidoShow pedido) {
         Cabecalhos.exigirProdutora(chave, propriedades.chaveProdutora());
         return visao(shows.cadastrar(pedido));
     }
 
+    @Operation(summary = "Show, setores e preços")
     @GetMapping("/api/v1/shows/{id}")
     VisaoShow detalhar(@PathVariable String id) {
         return visao(grade.show(id).orElseThrow(() -> Erros.naoEncontrado("Show " + id + " não encontrado.")));
     }
 
+    @Operation(summary = "Muda o ritmo de admissão ao vivo (RN02)", security = @SecurityRequirement(name = ConfiguracaoDocumentacao.PRODUTORA))
     @PutMapping("/api/v1/shows/{id}/ritmo-admissao")
-    Map<String, Integer> definirRitmo(@RequestHeader(value = Cabecalhos.CHAVE_PRODUTORA, required = false) String chave,
+    Map<String, Integer> definirRitmo(@Parameter(hidden = true) @RequestHeader(value = Cabecalhos.CHAVE_PRODUTORA, required = false) String chave,
                                       @PathVariable String id, @RequestBody PedidoRitmo pedido) {
         Cabecalhos.exigirProdutora(chave, propriedades.chaveProdutora());
         fila.definirRitmo(pedido.porMinuto());

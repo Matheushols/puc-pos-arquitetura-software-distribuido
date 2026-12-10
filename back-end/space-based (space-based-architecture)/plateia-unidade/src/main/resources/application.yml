@@ -30,6 +30,19 @@ management:
       probes:
         enabled: true
 
+springdoc:
+  paths-to-match: /api/**
+  swagger-ui:
+    # One page for the whole entry: the sale (units) and the report (data writer), both through Nginx.
+    urls:
+      - name: Venda (unidades)
+        url: /v3/api-docs
+      - name: Relatório (gravador)
+        url: /docs/gravador/v3/api-docs
+    urls-primary-name: Venda (unidades)
+    tags-sorter: alpha
+    persist-authorization: true
+
 plateia:
   hazelcast:
     nome-cluster: ${HZ_CLUSTER_NAME:plateia}

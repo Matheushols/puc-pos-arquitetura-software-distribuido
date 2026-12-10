@@ -9,6 +9,11 @@ import br.pucminas.plateia.unidade.pagamento.ServicoPagamento;
 import br.pucminas.plateia.unidade.reserva.PedidoReserva;
 import br.pucminas.plateia.unidade.reserva.ServicoReserva;
 import jakarta.validation.Valid;
+import br.pucminas.plateia.unidade.config.ConfiguracaoDocumentacao;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +33,7 @@ import java.util.List;
 
 /** RF05 to RF08. The view never shows the CPF hash nor the encrypted CPF. */
 @RestController
+@Tag(name = "4. Reservas e ingressos", description = "RF05 a RF08")
 public class ReservaController {
 
     private final ServicoReserva reservas;
@@ -52,10 +58,11 @@ public class ReservaController {
                                 boolean utilizado) {
     }
 
+    @Operation(summary = "Reserva de 1 a 4 ingressos de um setor", description = "Pista: itens sem lugarId. Repetir a Idempotency-Key devolve a mesma reserva (200).", security = @SecurityRequirement(name = ConfiguracaoDocumentacao.ADMISSAO))
     @PostMapping("/api/v1/reservas")
     ResponseEntity<VisaoReserva> reservar(
             @RequestHeader(value = Cabecalhos.IDEMPOTENCIA, required = false) String chave,
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
+            @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
             @RequestHeader(value = Cabecalhos.DISPOSITIVO, required = false) String dispositivo,
             @Valid @RequestBody PedidoReserva pedido) {
         ServicoReserva.Resultado resultado = reservas.reservar(pedido, chave, Cabecalhos.bearer(autorizacao),
@@ -64,17 +71,20 @@ public class ReservaController {
                 .body(visao(resultado.reserva()));
     }
 
+    @Operation(summary = "Detalhe e tempo restante")
     @GetMapping("/api/v1/reservas/{id}")
     VisaoReserva detalhar(@PathVariable String id) {
         return visao(reservas.buscar(id));
     }
 
+    @Operation(summary = "Inicia o pagamento (simulado)", description = "Devolve o idPagamento; a confirmação chega pelo webhook.")
     @PostMapping("/api/v1/reservas/{id}/pagamento")
     @ResponseStatus(HttpStatus.ACCEPTED)
     RespostaPagamento pagar(@PathVariable String id) {
         return pagamentos.iniciar(id);
     }
 
+    @Operation(summary = "Ingressos com QR")
     @GetMapping("/api/v1/reservas/{id}/ingressos")
     List<VisaoIngresso> ingressos(@PathVariable String id) {
         return pagamentos.ingressos(id).stream().map(ReservaController::visao).toList();
