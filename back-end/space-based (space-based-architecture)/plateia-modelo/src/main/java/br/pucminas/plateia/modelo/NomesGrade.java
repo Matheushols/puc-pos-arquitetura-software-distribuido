@@ -16,6 +16,8 @@ public final class NomesGrade {
     public static final String IDEMPOTENCIA = "idempotencia";
     public static final String PAGAMENTOS = "pagamentos";
     public static final String CONTROLE = "controle";
+    /** Queue positions and admission line, one entry per show (the CP subsystem is not in the open source edition). */
+    public static final String SEQUENCIAS = "sequencias";
 
     /** Key in CONTROLE that the data reader sets when the grid is loaded. */
     public static final String GRADE_PRONTA = "grade-pronta";
