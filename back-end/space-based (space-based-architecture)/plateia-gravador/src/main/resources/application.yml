@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: plateia-gravador
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/plateia}
+    username: ${DB_USER:plateia}
+    password: ${DB_PASSWORD:plateia}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: gravador
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      # Batches of up to 500 changes, or whatever arrived within one second (section 9.5).
+      fetch-min-size: 262144
+      fetch-max-wait: 1s
+    listener:
+      type: batch
+      ack-mode: batch
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+plateia:
+  chave-produtora: ${CHAVE_PRODUTORA}
+
+logging:
+  level:
+    org.apache.kafka: WARN
