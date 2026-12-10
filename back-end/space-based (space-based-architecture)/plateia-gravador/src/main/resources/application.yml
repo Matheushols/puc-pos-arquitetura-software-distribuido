@@ -28,6 +28,9 @@ management:
       exposure:
         include: health,info
 
+springdoc:
+  paths-to-match: /api/**
+
 plateia:
   chave-produtora: ${CHAVE_PRODUTORA}
 

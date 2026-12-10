@@ -20,6 +20,7 @@ import java.util.List;
  * for memory. dadosAte tells how far behind the grid the database is (section 15.9).
  */
 @RestController
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Relatório", description = "RF11, para a produtora")
 public class RelatorioController {
 
     private final JdbcTemplate jdbc;
@@ -36,9 +37,10 @@ public class RelatorioController {
     public record LinhaSetor(String setor, long vendidos, long reservados) {
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary = "Vendas por setor, lido do banco (RF11)", description = "dadosAte mostra quanto o banco está atrás da grade.")
     @GetMapping("/api/v1/shows/{id}/relatorio")
     Relatorio relatorio(@PathVariable String id,
-                        @RequestHeader(value = "X-Chave-Produtora", required = false) String chave) {
+                        @io.swagger.v3.oas.annotations.Parameter(hidden = true) @RequestHeader(value = "X-Chave-Produtora", required = false) String chave) {
         if (chave == null || !MessageDigest.isEqual(chave.getBytes(StandardCharsets.UTF_8),
                 chaveProdutora.getBytes(StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Envie a chave da produtora.");
