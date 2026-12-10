@@ -21,6 +21,9 @@ public final class ConfiguracaoGrade {
         config.setClusterName(propriedades.nomeCluster());
         config.setProperty("hazelcast.logging.type", "slf4j");
         config.setProperty("hazelcast.phone.home.enabled", "false");
+        // Section 15.8: a fallen unit is noticed in a few seconds, not in the default 60.
+        config.setProperty("hazelcast.heartbeat.interval.seconds", "1");
+        config.setProperty("hazelcast.max.no.heartbeat.seconds", "5");
         configurarRede(config, propriedades);
         configurarMapas(config);
         return config;
