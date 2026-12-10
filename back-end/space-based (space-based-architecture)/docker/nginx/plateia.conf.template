@@ -20,6 +20,15 @@ server {
     proxy_pass http://relatorios;
   }
 
+  # Swagger UI of the units, with the report's description fetched from the data writer.
+  location ~ ^/(swagger-ui|v3/api-docs) {
+    proxy_pass http://unidades;
+  }
+
+  location /docs/gravador/ {
+    proxy_pass http://relatorios/;
+  }
+
   location /api/ {
     limit_req zone=por_ip burst=${NGINX_RAJADA} nodelay;
     proxy_pass http://unidades;
