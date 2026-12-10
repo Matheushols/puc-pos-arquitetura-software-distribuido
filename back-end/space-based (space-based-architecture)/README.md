@@ -4,7 +4,7 @@
 > Sexto backend da série do curso. O domínio segue as plataformas de venda de ingressos que já existem no mercado, como Ticketmaster e Eventim, no momento mais difícil delas: a abertura da venda de um show grande. O nome "Plateia", o show, os preços e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Hazelcast (grade de dados em memória), Kafka (bomba de dados), PostgreSQL (banco), Nginx (balanceador) e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As etapas 1 a 9 do [plano](#20-plano-de-implementação) estão concluídas, com 47 testes verdes cobrindo os casos T01 a T21. As regras da grade rodam num cluster Hazelcast de 3 membros dentro do próprio teste (disputas, cotas e queda de membro), o gravador e o leitor rodam contra PostgreSQL e Kafka de verdade (Testcontainers), e as regras de dependência da seção 12 são verificadas pelo Maven e pelo ArchUnit. O roteiro da seção 19.8 rodou de ponta a ponta no Compose, incluindo a queda de uma unidade no meio da disputa, a queda de todas (T19) e o Kafka fora do ar. A etapa 10 (T22, carga de 30.800 req/s) exige um ambiente dedicado e não foi feita. Para rodar, veja [Como rodar](#24-como-rodar). Onde a implementação difere da especificação, ou onde ela era omissa, está em [Decisões de implementação](#25-decisões-de-implementação).
 
 ---
 
@@ -33,6 +33,8 @@
 21. [Evolução nas próximas unidades](#21-evolução-nas-próximas-unidades)
 22. [Glossário](#22-glossário)
 23. [Referências](#23-referências)
+24. [Como rodar](#24-como-rodar)
+25. [Decisões de implementação](#25-decisões-de-implementação)
 
 ---
 
@@ -651,7 +653,7 @@ Os passos de 1 a 12 acontecem **só em memória**. Os passos 13 a 15 acontecem d
 | `reservas` | `IMap` | Distribuída | 1 | Expiram em 10 min |
 | `ingressos` | `IMap` | Distribuída | 1 | Lidos pela portaria no dia do show |
 | `fila` | `IMap` | Distribuída | 1 | 300.000 entradas efêmeras |
-| `sequencia-fila` | `IAtomicLong` (subsistema CP) | Consenso entre 3 unidades | — | Posição de fila sem repetição nem buraco |
+| `sequencias` | `IMap` alterado só por `EntryProcessor` | Distribuída | 1 | Posição de fila e linha de admissão, sem repetição nem buraco. O subsistema CP (`IAtomicLong`) é pago no Hazelcast 5.5: ver [decisão 1](#25-decisões-de-implementação) |
 
 **Replicada ou distribuída?** Richards e Ford discutem os dois tipos de cache. A **replicada** é mais rápida para ler (o dado está na própria unidade), mas cada escrita é copiada para todas as unidades e o tamanho fica limitado à memória de uma unidade. A **distribuída** divide o dado entre as unidades e escala em tamanho, mas uma leitura pode precisar de um salto na rede até a unidade dona. O Plateia usa as duas: replicada para o que é pequeno e quase só lido, e distribuída para o que é grande e muito escrito.
 
@@ -783,9 +785,11 @@ plateia/
 ├── .env.exemplo
 ├── docker/
 │   ├── Dockerfile                       (parametrizado por módulo)
-│   ├── nginx/nginx.conf
+│   ├── nginx/plateia.conf.template      (limite por IP vindo do .env)
 │   ├── kafka/criar-topicos.sh
 │   └── db/init/01_banco.sql
+├── exemplos/turne-horizonte.json        (o show da seção 15, com os 60.000 lugares)
+├── scripts/                             (cadastrar-show.sh, webhook.sh, disputa.py)
 ├── pom.xml
 ├── plateia-modelo/                      (records da grade e das mudanças, serializáveis)
 ├── plateia-unidade/
@@ -794,12 +798,14 @@ plateia/
 │       │                 PagamentoWebhookController, PortariaController
 │       ├── fila/         ServicoFila, AdmissaoAgendada
 │       ├── reserva/      ServicoReserva, ExpiracaoAgendada, CalculadoraPreco
-│       ├── grade/        configuração do Hazelcast, EntryProcessors
+│       ├── grade/        configuração do Hazelcast, fachada Grade, sequências, EntryProcessors
+│       ├── show/         ServicoShow (cadastro, RF01)
+│       ├── privacidade/  hash e cifra do CPF, HMAC
 │       ├── pagamento/    ServicoPagamento
 │       ├── portaria/     ServicoPortaria, AssinadorQr
 │       └── bomba/        PublicadorMudancas (Kafka)
 ├── plateia-gravador/
-│   └── br/pucminas/plateia/gravador     ConsumidorMudancas, AplicadorPorVersao, repositórios JPA
+│   └── br/pucminas/plateia/gravador     ConsumidorMudancas, AplicadorPorVersao (JdbcTemplate), RelatorioController
 └── plateia-leitor/
     └── br/pucminas/plateia/leitor       CarregadorGrade (cliente Hazelcast), EsperaGravador
 ```
@@ -861,7 +867,9 @@ stateDiagram-v2
 
 | Método | Caminho | Descrição | Sucesso |
 |---|---|---|---|
-| POST | `/api/v1/shows` | Cadastra show, setores, lugares e preços (produtora) | 201 |
+| POST | `/api/v1/shows` | Cadastra show, setores, lugares e preços (produtora, cabeçalho `X-Chave-Produtora`) | 201 |
+| GET | `/api/v1/shows/{id}` | Show, setores e preços | 200 |
+| PUT | `/api/v1/shows/{id}/ritmo-admissao` | `{porMinuto}`: muda o ritmo de admissão ao vivo (RN02, `X-Chave-Produtora`) | 200 |
 | POST | `/api/v1/shows/{id}/fila` | Entra na sala de espera. Devolve um `tokenFila` | 201 |
 | GET | `/api/v1/fila/{token}` | Posição, estimativa e aviso de esgotamento | 200 |
 | GET | `/api/v1/shows/{id}/disponibilidade` | Contadores por setor (exige token admitido) | 200 |
@@ -872,7 +880,9 @@ stateDiagram-v2
 | POST | `/api/v1/pagamentos/webhook` | Retorno do provedor | 200 |
 | GET | `/api/v1/reservas/{id}/ingressos` | Ingressos com QR | 200 |
 | POST | `/api/v1/portaria/validacoes` | `{qr}`: libera ou recusa | 200 |
-| GET | `/api/v1/shows/{id}/relatorio` | Vendas por setor, **lido do banco** | 200 |
+| GET | `/api/v1/shows/{id}/relatorio` | Vendas por setor, **lido do banco** (servido pelo gravador, `X-Chave-Produtora`) | 200 |
+
+As rotas do comprador depois da admissão recebem o token em `Authorization: Bearer <tokenAdmissao>` e, se ele informou um dispositivo ao entrar na fila, o mesmo valor em `X-Dispositivo`. O webhook leva a assinatura do provedor em `X-Assinatura: sha256=<hmac>`.
 
 **Exemplo de consulta à fila**
 
@@ -1127,9 +1137,6 @@ docker compose exec nginx nginx -s reload      # o Nginx passa a enxergar as nov
 name: plateia
 
 x-app: &app
-  build:
-    context: .
-    dockerfile: docker/Dockerfile
   restart: unless-stopped
   networks: [plateia]
 
@@ -1188,12 +1195,13 @@ services:
   gravador:
     <<: *app
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-gravador } }
+    image: plateia/gravador
     environment:
-      SPRING_PROFILES_ACTIVE: docker
       DB_URL: jdbc:postgresql://postgres:5432/plateia
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: kafka:9092
+      CHAVE_PRODUTORA: ${CHAVE_PRODUTORA}
     depends_on:
       postgres: { condition: service_healthy }
       kafka-init: { condition: service_completed_successfully }
@@ -1204,20 +1212,24 @@ services:
       retries: 12
       start_period: 30s
 
+  # No database variables at all: section 12 applied to the infrastructure.
   unidade:
     <<: *app
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-unidade } }
+    image: plateia/unidade
     deploy:
       replicas: 3
     environment:
-      SPRING_PROFILES_ACTIVE: docker
       KAFKA_BOOTSTRAP: kafka:9092
-      HZ_CLUSTER_NAME: plateia
-      HZ_CLUSTER_PASSWORD: ${HZ_CLUSTER_PASSWORD}
+      HZ_CLUSTER_NAME: ${HZ_CLUSTER_NAME}
       HZ_DESCOBERTA: multicast
-      HZ_CP_MEMBROS: "3"
       SEGREDO_HASH_CPF: ${SEGREDO_HASH_CPF}
+      SEGREDO_CIFRA_CPF: ${SEGREDO_CIFRA_CPF}
       SEGREDO_QR: ${SEGREDO_QR}
+      SEGREDO_ADMISSAO: ${SEGREDO_ADMISSAO}
+      SEGREDO_WEBHOOK: ${SEGREDO_WEBHOOK}
+      CHAVE_PRODUTORA: ${CHAVE_PRODUTORA}
+      RITMO_ADMISSAO_POR_MINUTO: ${RITMO_ADMISSAO_POR_MINUTO}
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
     depends_on:
       kafka-init: { condition: service_completed_successfully }
@@ -1231,16 +1243,15 @@ services:
   leitor:
     <<: *app
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-leitor } }
+    image: plateia/leitor
     restart: "no"
     environment:
-      SPRING_PROFILES_ACTIVE: docker
       DB_URL: jdbc:postgresql://postgres:5432/plateia
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: kafka:9092
-      HZ_CLUSTER_NAME: plateia
-      HZ_CLUSTER_PASSWORD: ${HZ_CLUSTER_PASSWORD}
-      HZ_MEMBROS: unidade
+      HZ_CLUSTER_NAME: ${HZ_CLUSTER_NAME}
+      HZ_MEMBROS: unidade:5701
     depends_on:
       postgres: { condition: service_healthy }
       gravador: { condition: service_healthy }
@@ -1248,10 +1259,14 @@ services:
 
   nginx:
     image: nginx:1.27-alpine
+    environment:
+      NGINX_LIMITE_POR_IP: ${NGINX_LIMITE_POR_IP}
+      NGINX_RAJADA: ${NGINX_RAJADA}
     volumes:
-      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/plateia.conf.template:/etc/nginx/templates/default.conf.template:ro
     depends_on:
       unidade: { condition: service_healthy }
+      gravador: { condition: service_healthy }
     ports:
       - "8080:80"
     networks: [plateia]
@@ -1260,7 +1275,7 @@ services:
     image: hazelcast/management-center:5.5.0
     profiles: [ferramentas]
     environment:
-      MC_DEFAULT_CLUSTER: plateia
+      MC_DEFAULT_CLUSTER: ${HZ_CLUSTER_NAME}
       MC_DEFAULT_CLUSTER_MEMBERS: unidade
     ports:
       - "8091:8080"
@@ -1280,50 +1295,71 @@ networks:
 - As unidades se encontram por **multicast** na rede do Docker. Em Kubernetes, troca-se pelo plugin de descoberta do Kubernetes, sem mudar o código.
 - O `leitor` roda uma vez: espera as unidades estarem vivas e o gravador sem atraso, carrega a grade, marca como pronta e termina. Até lá, as unidades respondem **503 com `Retry-After`** (seção 16).
 - As unidades **não têm** variáveis de banco. É a seção 12 aplicada à infraestrutura.
+- `image:` dá um nome fixo a cada imagem, para o `--scale` reaproveitar a mesma imagem em vez de construir uma por réplica.
+- Recriar **todas** as unidades de uma vez (por exemplo, `docker compose up --build` depois de mudar o código) apaga a grade, como na queda de todas (T19): as unidades voltam respondendo 503 até `docker compose up leitor` carregar a grade de novo.
 
 ### 19.3 `docker/Dockerfile`
 
 ```dockerfile
-FROM maven:3.9-eclipse-temurin-21 AS build
+# syntax=docker/dockerfile:1
+# One image definition for every process: docker compose picks the Maven module through MODULO (section 19.3).
+
+# Stage 1: build with the Maven wrapper and JDK 21
+FROM eclipse-temurin:21-jdk AS build
 ARG MODULO
 WORKDIR /src
 COPY . .
-RUN mvn -q -B -pl ${MODULO} -am package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    sed -i 's/\r$//' mvnw && chmod +x mvnw \
+    && ./mvnw -q -B -pl "${MODULO}" -am package -DskipTests \
+    && cp "${MODULO}"/target/"${MODULO}"-*-exec.jar /app.jar
 
+# Stage 2: only the JRE, with an unprivileged user
 FROM eclipse-temurin:21-jre-alpine
-ARG MODULO
 RUN addgroup -S plateia && adduser -S plateia -G plateia
 WORKDIR /app
-COPY --from=build /src/${MODULO}/target/*.jar /app/app.jar
+COPY --from=build /app.jar /app/app.jar
 USER plateia
 EXPOSE 8080 5701
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-### 19.4 `docker/nginx/nginx.conf`
+### 19.4 `docker/nginx/plateia.conf.template`
+
+A imagem do Nginx passa os arquivos de `/etc/nginx/templates` pelo `envsubst` na subida, então o limite por IP vem do `.env` (`NGINX_LIMITE_POR_IP` e `NGINX_RAJADA`) sem editar o arquivo.
 
 ```nginx
-events { worker_connections 4096; }
+# The messaging grid (section 19.4). Rendered by the nginx image with envsubst, so the rate limit per IP can be
+# raised for the dispute and load scripts without editing the file.
+limit_req_zone $binary_remote_addr zone=por_ip:10m rate=${NGINX_LIMITE_POR_IP};
+limit_req_status 429;
 
-http {
-  limit_req_zone $binary_remote_addr zone=por_ip:10m rate=20r/s;
+upstream unidades {
+  server unidade:8080;        # Docker's DNS returns every replica
+  keepalive 64;
+}
 
-  upstream unidades {
-    server unidade:8080;        # o DNS do Docker devolve todas as réplicas
-    keepalive 64;
+# Reports read the database, so they go to the data writer and never compete with the sale.
+upstream relatorios {
+  server gravador:8080;
+}
+
+server {
+  listen 80;
+
+  location ~ ^/api/v1/shows/[^/]+/relatorio$ {
+    proxy_pass http://relatorios;
   }
 
-  server {
-    listen 80;
-
-    location /api/ {
-      limit_req zone=por_ip burst=40 nodelay;
-      proxy_pass http://unidades;
-      proxy_http_version 1.1;
-      proxy_set_header Connection "";
-      proxy_next_upstream error timeout;   # unidade caída: tenta outra
-      proxy_next_upstream_tries 2;
-    }
+  location /api/ {
+    limit_req zone=por_ip burst=${NGINX_RAJADA} nodelay;
+    proxy_pass http://unidades;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_connect_timeout 2s;            # a killed container never answers the connection
+    proxy_next_upstream error timeout;   # a fallen unit: try another one
+    proxy_next_upstream_tries 2;
   }
 }
 ```
@@ -1346,30 +1382,46 @@ echo "Tópico criado."
 ```dotenv
 POSTGRES_USER=plateia
 POSTGRES_PASSWORD=troque-esta-senha
-HZ_CLUSTER_PASSWORD=troque-esta-senha
-SEGREDO_HASH_CPF=troque-este-segredo
-SEGREDO_QR=troque-este-segredo
+HZ_CLUSTER_NAME=plateia
+SEGREDO_HASH_CPF=troque-este-segredo-hash
+SEGREDO_CIFRA_CPF=troque-este-segredo-cifra
+SEGREDO_QR=troque-este-segredo-qr
+SEGREDO_ADMISSAO=troque-este-segredo-admissao
+SEGREDO_WEBHOOK=troque-este-segredo-webhook
+CHAVE_PRODUTORA=troque-esta-chave
+# Section 19.4 asks for 20 requests per second per IP. The dispute script runs from one machine: raise it there.
+NGINX_LIMITE_POR_IP=20r/s
+NGINX_RAJADA=40
+RITMO_ADMISSAO_POR_MINUTO=6000
 ```
 
 ### 19.7 Configuração do Hazelcast na unidade (trecho)
 
+A configuração é montada em código, em `ConfiguracaoGrade`, para que os testes subam exatamente a mesma grade. O equivalente em YAML:
+
 ```yaml
 hazelcast:
   cluster-name: ${HZ_CLUSTER_NAME}
+  properties:
+    hazelcast.heartbeat.interval.seconds: 1   # unidade caída percebida em 5 s, não nos 60 do padrão
+    hazelcast.max.no.heartbeat.seconds: 5
   network:
     join:
       multicast:
-        enabled: true
-  cp-subsystem:
-    cp-member-count: ${HZ_CP_MEMBROS}
+        enabled: true                         # nos testes: tcp-ip com a lista de membros
   map:
-    lugares:     { backup-count: 1, in-memory-format: OBJECT }
-    contadores:  { backup-count: 1 }
-    cotas:       { backup-count: 1 }
-    cotas-cpf:   { backup-count: 1 }
-    reservas:    { backup-count: 1 }
-    ingressos:   { backup-count: 1 }
-    fila:        { backup-count: 1, time-to-live-seconds: 21600 }
+    lugares:      { backup-count: 1, in-memory-format: OBJECT }
+    contadores:   { backup-count: 1 }
+    cotas:        { backup-count: 1 }
+    cotas-cpf:    { backup-count: 1 }
+    reservas:     { backup-count: 1 }
+    ingressos:    { backup-count: 1 }
+    pagamentos:   { backup-count: 1 }
+    controle:     { backup-count: 1 }         # grade pronta, sorteio feito, ritmo de admissão
+    sequencias:   { backup-count: 1 }         # no lugar do IAtomicLong do subsistema CP
+    fila:         { backup-count: 1, time-to-live-seconds: 21600 }
+    fila-indice:  { backup-count: 1, time-to-live-seconds: 21600 }
+    idempotencia: { backup-count: 1, time-to-live-seconds: 21600 }
   replicatedmap:
     shows:   { in-memory-format: OBJECT }
     setores: { in-memory-format: OBJECT }
@@ -1379,41 +1431,57 @@ A `fila` tem validade de 6 horas só para limpeza. Nenhuma regra de negócio dep
 
 ### 19.8 Roteiro de teste depois de subir
 
+Os scripts leem as chaves do `.env`. Exemplos com Git Bash ou um terminal Linux/macOS; `disputa.py` usa só a biblioteca padrão do Python 3.
+
 ```bash
 # 1. tudo de pé? (o leitor deve aparecer como "exited (0)")
-docker compose ps
+docker compose ps -a
 
-# 2. cadastrar o show de exemplo (abertura daqui a 1 minuto)
-curl -X POST localhost:8080/api/v1/shows -H "Content-Type: application/json" -d @exemplos/turne-horizonte.json
+# 2. cadastrar o show de exemplo, com a abertura daqui a 60 segundos
+./scripts/cadastrar-show.sh 60
 
-# 3. entrar na fila e acompanhar a posição
-curl -X POST localhost:8080/api/v1/shows/turne-horizonte/fila -H "Content-Type: application/json" -d '{"cpf":"<cpf-teste>"}'
-curl localhost:8080/api/v1/fila/<tokenFila>
+# 3. entrar na fila (fica na antessala até a abertura) e acompanhar a posição
+curl -X POST localhost:8080/api/v1/shows/turne-horizonte/fila -H "Content-Type: application/json" \
+  -d '{"cpf":"529.982.247-25","dispositivo":"celular-ana"}'
+curl localhost:8080/api/v1/fila/<tokenFila>          # depois da abertura: "ADMITIDO" e o tokenAdmissao
 
-# 4. reservar quando admitido
+# 4. reservar quando admitido (o CPF precisa ter dígitos verificadores válidos)
 curl -X POST localhost:8080/api/v1/reservas -H "Idempotency-Key: $(uuidgen)" -H "Authorization: Bearer <tokenAdmissao>" \
-  -H "Content-Type: application/json" \
-  -d '{"setorId":"CI","itens":[{"lugarId":"CI-C-12-18","tipo":"MEIA","cpf":"<cpf-teste>"},{"lugarId":"CI-C-12-17","tipo":"INTEIRA","cpf":"<cpf-amiga>"}]}'
+  -H "X-Dispositivo: celular-ana" -H "Content-Type: application/json" \
+  -d '{"setorId":"CI","itens":[{"lugarId":"CI-C-12-18","tipo":"MEIA","cpf":"529.982.247-25"},{"lugarId":"CI-C-12-17","tipo":"INTEIRA","cpf":"111.444.777-35"}]}'
 # → total 858.00
 
-# 5. disputa: dois clientes no mesmo lugar ao mesmo tempo
-./scripts/disputa.sh CI-C-12-19 200      # 200 pedidos simultâneos → 1 sucesso, 199 respostas 409
+# 5. pagar: inicia o pagamento e manda o webhook assinado do provedor
+curl -X POST localhost:8080/api/v1/reservas/<reservaId>/pagamento      # → idPagamento
+./scripts/webhook.sh <reservaId> <idPagamento>                          # → VENDIDA, com os ingressos
+curl localhost:8080/api/v1/reservas/<reservaId>/ingressos               # → QR de cada ingresso
+curl -X POST localhost:8080/api/v1/portaria/validacoes -H "Content-Type: application/json" -d '{"qr":"<qr>"}'
 
-# 6. escala e queda de unidade
-docker compose up -d --scale unidade=5 && docker compose exec nginx nginx -s reload
-docker compose kill unidade               # derruba uma das réplicas
-./scripts/disputa.sh CI-C-12-20 200      # continua: 1 sucesso
+# 6. disputa: 200 pessoas admitidas pela fila pedem o mesmo lugar ao mesmo tempo
+#    (de uma máquina só, suba antes o limite por IP: NGINX_LIMITE_POR_IP=5000r/s e NGINX_RAJADA=2000 no .env)
+docker compose up -d nginx
+python scripts/disputa.py CI-C-12-19 200      # → 1 sucesso, 199 respostas 409 com sugestões
 
-# 7. banco atrás da grade
-curl localhost:8080/api/v1/shows/turne-horizonte/relatorio      # veja "dadosAte"
+# 7. escala e queda de uma unidade no meio da disputa
+docker compose up -d --scale unidade=5 --no-recreate && docker compose exec nginx nginx -s reload
+(sleep 5; docker kill plateia-unidade-3) & python scripts/disputa.py CI-C-12-20 200   # continua: 1 sucesso
 
-# 8. painel do Hazelcast
+# 8. banco atrás da grade (servido pelo gravador, com a chave da produtora)
+curl localhost:8080/api/v1/shows/turne-horizonte/relatorio -H "X-Chave-Produtora: <CHAVE_PRODUTORA>"   # veja "dadosAte"
+
+# 9. queda de todas as unidades (T19): a grade volta do banco, com as vendas pagas
+docker compose kill unidade                   # derruba todas as réplicas
+docker compose up -d unidade                  # voltam respondendo 503
+docker compose up leitor                      # espera o gravador, carrega a grade e termina
+docker compose exec nginx nginx -s reload
+
+# 10. painel do Hazelcast
 docker compose --profile ferramentas up -d hazelcast-mc        # http://localhost:8091
 ```
 
 ### 19.9 Testes de integração
 
-O gravador e o leitor usam **Testcontainers** com `postgres:16-alpine` e `apache/kafka:3.9.0`. As unidades são testadas com um cluster Hazelcast de 3 membros no próprio processo de teste, o que permite testar partições, cópias e queda de membro sem contêineres.
+O gravador e o leitor usam **Testcontainers** com `postgres:16-alpine` e `apache/kafka:3.9.0`. As unidades são testadas com um cluster Hazelcast de 3 membros no próprio processo de teste, o que permite testar partições, cópias e queda de membro sem contêineres. O leitor sobe um membro Hazelcast no processo e se conecta a ele como cliente, como faz no Compose.
 
 ---
 
@@ -1485,3 +1553,84 @@ O gravador e o leitor usam **Testcontainers** com `postgres:16-alpine` e `apache
 - Docker Compose, especificação: https://docs.docker.com/reference/compose-file/
 - Lei nº 12.933/2013 (meia-entrada): https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12933.htm
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
+
+---
+
+## 24. Como rodar
+
+**Requisitos:** JDK 21 e Docker (Docker Desktop no Windows). O Maven vem pelo `mvnw`.
+
+```bash
+# todos os testes: grade com 3 membros no processo, gravador e leitor com Testcontainers, regras da seção 12
+./mvnw verify
+
+# o sistema inteiro
+cp .env.exemplo .env
+docker compose up --build -d
+```
+
+Depois de subir, o roteiro da [seção 19.8](#198-roteiro-de-teste-depois-de-subir) exercita a fila, a compra, a disputa, a queda de uma e de todas as unidades e o relatório.
+
+**O que os testes cobrem**
+
+| Casos | Onde | Como |
+|---|---|---|
+| T01, T02 | `CalculadoraPrecoTest` | Unitário |
+| T03, T04, T07, T10, T11, T14 | `ReservaTest` | Cluster de 3 membros, chamadas espalhadas entre as unidades. Também: a disputa da Ana e do Bruno com sugestões, a reserva do Carlos que expira, meia esgotada, pista esgotada e "uma admissão, uma reserva" |
+| T05, T06 | `ConcorrenciaTest` | 10.000 e 24.010 *threads* virtuais nas 3 unidades |
+| T08, T09, T21 | `PagamentoTest` | Venda síncrona na bomba, webhook repetido, pagamento atrasado, numeração da pista, Kafka fora na venda, QR inventado |
+| T12, T13, T15 | `FilaTest` | Antessala de 1.000 pessoas, ritmo de admissão, perda da vez, fila encerrada |
+| T16 | `QuedaDeUnidadeTest` | Um dos 3 membros é derrubado (`terminate`) no meio de 300 reservas |
+| T17, T18 | `GravadorTest` | PostgreSQL e Kafka em Testcontainers, com o consumo em lote e o relatório |
+| T19 | `CarregadorGradeTest` e roteiro 19.8, passo 9 | Carga derivando contadores e cotas; no Compose, a venda paga volta depois da queda de todas as unidades |
+| T20 | `maven-enforcer-plugin` e `ArquiteturaTest` | Driver do PostgreSQL, JPA ou Spring JDBC na unidade quebram o build; `java.sql` no código da unidade quebra o ArchUnit |
+| T22 | — | Não feito: exige o ambiente de carga dedicado da etapa 10 |
+
+**Resultados no Compose** (notebook com Docker Desktop, 3 a 5 unidades):
+
+| Passo | Resultado |
+|---|---|
+| Cadastro do show com 60.000 ingressos | ~6 s, com os 30.000 lugares numerados enviados à bomba antes de entrarem na grade |
+| Disputa de 200 pessoas pelo `CI-C-12-19` | 1 × 201 e 199 × 409, sugestões `CI-C-12-20` e `CI-C-12-21` |
+| A mesma disputa com 5 unidades e `plateia-unidade-3` derrubada no meio | 1 × 201 e 199 × 409 |
+| Todas as unidades derrubadas e o leitor rodado de novo | 503 até o leitor terminar; depois, a venda paga da Ana, os ingressos e a reserva ativa da disputa estavam na grade |
+| Kafka parado | Reserva aceita (201) com as mudanças guardadas na unidade; webhook da venda com 503; com o Kafka de volta, o reenvio do webhook concluiu a venda e o banco recebeu a reserva e a venda |
+
+---
+
+## 25. Decisões de implementação
+
+Onde a implementação difere do texto acima, ou onde ele era omisso.
+
+**Grade de dados**
+
+1. **Sem subsistema CP.** No Hazelcast 5.5 de código aberto, o subsistema CP é pago, inclusive o `IAtomicLong` sem consenso: a chamada falha com *"CP subsystem is a licensed feature"*. A sequência da fila e a linha de admissão ficam num `IMap` chamado `sequencias`, alteradas só por um `EntryProcessor` na partição dona, com uma cópia de reserva. A atomicidade por chave é a mesma do resto da grade; o que se perde é o consenso entre 3 membros, que aguentaria duas quedas ao mesmo tempo. `HZ_CP_MEMBROS` saiu do Compose.
+2. **Sem senha de cluster.** A edição aberta não autentica membros (é recurso pago de segurança). O cluster tem só nome (`HZ_CLUSTER_NAME`) e existe apenas na rede interna do Docker, como a seção 17 prevê para o MVP. `HZ_CLUSTER_PASSWORD` saiu do Compose.
+3. **Queda percebida em 5 s.** O padrão do Hazelcast declara um membro morto depois de 60 s sem *heartbeat*; durante esse tempo, as operações nas partições dele ficam esperando. Com *heartbeat* a cada 1 s e limite de 5 s, a promoção das cópias acontece em poucos segundos, como na seção 15.8. O Nginx tem `proxy_connect_timeout 2s` pelo mesmo motivo: um contêiner morto nunca responde à conexão.
+4. **`ReplicatedMap` é assíncrono.** Um show cadastrado numa unidade aparece nas outras alguns milissegundos depois. Na operação real isso não importa (o cadastro é feito dias antes); os testes esperam a replicação.
+5. **Lugares por blocos.** Cada setor numerado descreve os lugares por blocos (`nome`, `filas`, `lugaresPorFila`), e o id é `setor-bloco-fila-número` (`CI-C-12-18`, fila `C-12`). Assim, os lugares de uma fila e as sugestões são calculados, e não buscados com consultas na grade.
+6. **Admissão preguiçosa.** A cada segundo, só a unidade dona da partição da chave do show avança a linha de admissão (100 posições por segundo) e faz o sorteio da antessala; se ela cair, a nova dona assume no tique seguinte, sem eleição. A passagem de `AGUARDANDO` para `ADMITIDO`, com a janela de 5 minutos, acontece quando a pessoa consulta a posição, para não reescrever 300.000 entradas por segundo. Quem chega no instante da abertura, enquanto o sorteio roda, entra no fim da fila por ordem de chegada.
+7. **Uma admissão, uma reserva.** Antes de prender os lugares, a reserva troca a posição de `ADMITIDO` para `CONCLUIDO`, numa operação atômica. Se a reserva falhar (lugar ocupado, cota), a admissão é devolvida e a pessoa tenta outro lugar dentro da mesma janela. Duas requisições com o mesmo token não reservam duas vezes.
+8. **Ritmo ao vivo.** RN02 ganhou a rota `PUT /api/v1/shows/{id}/ritmo-admissao`, com a chave da produtora. O valor fica na grade e todas as unidades o veem em até 2 s.
+9. **Sugestões.** Os lugares livres mais próximos da mesma fila; no empate, o da direita (é o que dá `CI-C-12-19` e `CI-C-12-20` para o Bruno na seção 15.4).
+
+**Bomba de dados, gravador e leitor**
+
+10. **Só cinco entidades na bomba.** A bomba leva `SHOW`, `SETOR`, `LUGAR`, `RESERVA` e `INGRESSO`, sempre com o estado inteiro. Contadores e cotas não têm tabela: o leitor os recalcula a partir dos lugares, das reservas e dos itens, que é exatamente o que eles resumem.
+11. **Sem chave estrangeira entre entidades.** O Kafka só garante ordem por chave, e cada entidade tem a sua; um ingresso pode chegar antes do lugar de pista que ele usa. Só `item_reserva → reserva` tem chave estrangeira, porque os itens chegam na mesma mensagem da reserva. A barreira contra venda dupla é o índice único de `ingresso.lugar_id`; uma mudança recusada pelo banco é registrada no log sem travar o lote (um *savepoint* por mudança).
+12. **`JdbcTemplate` em vez de JPA no gravador.** O *upsert* só quando a versão é maior é um `INSERT ... ON CONFLICT ... WHERE versao < EXCLUDED.versao`, mais claro em SQL do que num repositório.
+13. **Lugar órfão.** Se todas as unidades caírem, um lugar pode ter chegado ao banco como `RESERVADO` sem que a reserva tenha chegado (eram mensagens diferentes, e as reservas são assíncronas). O leitor devolve esse lugar ao estoque, subindo a versão.
+14. **Leitor idempotente.** Se a grade já está pronta, o leitor termina sem carregar nada: rodá-lo de novo com as unidades vivas não sobrescreve a venda em andamento.
+15. **Relatório no gravador.** A unidade não pode tocar no banco, e a seção 8.1 põe os relatórios fora dela. O gravador, que já tem o banco, serve `GET /api/v1/shows/{id}/relatorio`, e o Nginx encaminha só essa rota para ele. `dadosAte` é a `ocorridaEm` mais recente aplicada.
+16. **Fila da bomba na unidade.** As mudanças assíncronas vão para uma fila em memória esvaziada por uma *thread* própria, então uma requisição nunca espera o Kafka. Com 50.000 mudanças pendentes, novas reservas recebem 503. A venda é enviada direto, com até 10 s de espera, e responde 503 ao provedor se o Kafka não confirmar.
+
+**Pagamento, segurança e API**
+
+17. **Segredos a mais.** `SEGREDO_CIFRA_CPF` (AES-256-GCM: a unidade cifra o CPF, que chega ao banco sem que o gravador o leia), `SEGREDO_ADMISSAO` (token de admissão), `SEGREDO_WEBHOOK` (assinatura do provedor) e `CHAVE_PRODUTORA` (cadastro, ritmo e relatório).
+18. **Webhook.** O corpo é `{"idPagamento", "reservaId", "status": "CONFIRMADO" | "RECUSADO"}` e a assinatura é o HMAC-SHA256 do corpo. O `idPagamento` precisa ter sido criado por `POST /reservas/{id}/pagamento` para aquela reserva: é a "consulta ao provedor" do pagamento simulado. Um pagamento recusado não mexe na reserva, que segue até o prazo. Um segundo pagamento de uma reserva já paga é estornado.
+19. **Venda que caiu no meio.** Se a unidade cair depois de marcar a reserva como paga e antes de o Kafka confirmar, o reenvio do webhook conclui a venda (ou, se ela já estava completa, só a reenvia, de forma síncrona). O gravador ignora as versões repetidas.
+20. **Pista.** A reserva de pista tem itens sem `lugarId`. Os lugares `PISTA-000001` em diante nascem na venda, numerados pelo contador de vendidos do setor.
+21. **CPF validado.** O CPF precisa ter os dígitos verificadores corretos (422 caso contrário), antes de virar *hash*.
+22. **Limite por IP configurável.** O Nginx usa um *template* com `NGINX_LIMITE_POR_IP` e `NGINX_RAJADA`. O padrão é o da seção 19.4 (20 por segundo, rajada de 40); a disputa de 200 pessoas de uma máquina só precisa de um limite maior.
+23. **Correção do roteiro.** `docker compose kill unidade` derruba **todas** as réplicas, e não uma. Para derrubar uma só, `docker kill plateia-unidade-3`; o comando original virou o passo da queda de todas (T19).
+
