@@ -1569,6 +1569,8 @@ cp .env.exemplo .env
 docker compose up --build -d
 ```
 
+**Swagger:** com o Compose de pé, `http://localhost:8080/swagger-ui/index.html`, pelo Nginx. O seletor do topo troca entre a venda (unidades) e o relatório (gravador). No **Authorize**: `produtora` recebe a `CHAVE_PRODUTORA`; `admissao` recebe o `tokenAdmissao` que a fila devolve quando a pessoa é admitida (e as rotas pedem o mesmo `X-Dispositivo` usado ao entrar na fila); `provedor` recebe `sha256=<HMAC-SHA256 do corpo exato com o SEGREDO_WEBHOOK>`, que o `scripts/webhook.sh` calcula.
+
 Depois de subir, o roteiro da [seção 19.8](#198-roteiro-de-teste-depois-de-subir) exercita a fila, a compra, a disputa, a queda de uma e de todas as unidades e o relatório.
 
 **O que os testes cobrem**
