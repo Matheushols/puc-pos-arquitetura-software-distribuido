@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: plateia-leitor
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/plateia}
+    username: ${DB_USER:plateia}
+    password: ${DB_PASSWORD:plateia}
+
+plateia:
+  leitor:
+    kafka-bootstrap: ${KAFKA_BOOTSTRAP:localhost:9092}
+    grupo-gravador: gravador
+    intervalo-espera: 2s
+    nome-cluster: ${HZ_CLUSTER_NAME:plateia}
+    membros: ${HZ_MEMBROS:127.0.0.1:5701}
+
+logging:
+  level:
+    org.apache.kafka: WARN
+    com.hazelcast: WARN
