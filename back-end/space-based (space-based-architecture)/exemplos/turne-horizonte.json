@@ -1,0 +1,135 @@
+{
+  "id": "turne-horizonte",
+  "nome": "Turnê Horizonte",
+  "local": "Mineirão, Belo Horizonte",
+  "abertura": "2026-12-12T13:00:00Z",
+  "inicio": "2027-02-20T23:00:00Z",
+  "taxaConveniencia": 0.1,
+  "setores": [
+    {
+      "id": "PISTA",
+      "nome": "Pista",
+      "tipo": "PISTA",
+      "precoInteira": 380.0,
+      "capacidade": 30000
+    },
+    {
+      "id": "CI",
+      "nome": "Cadeira Inferior",
+      "tipo": "NUMERADO",
+      "precoInteira": 520.0,
+      "capacidade": 15000,
+      "blocos": [
+        {
+          "nome": "A",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "B",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "C",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "D",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "E",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "F",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "G",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "H",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "I",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "J",
+          "filas": 50,
+          "lugaresPorFila": 30
+        }
+      ]
+    },
+    {
+      "id": "CS",
+      "nome": "Cadeira Superior",
+      "tipo": "NUMERADO",
+      "precoInteira": 290.0,
+      "capacidade": 15000,
+      "blocos": [
+        {
+          "nome": "A",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "B",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "C",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "D",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "E",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "F",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "G",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "H",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "I",
+          "filas": 50,
+          "lugaresPorFila": 30
+        },
+        {
+          "nome": "J",
+          "filas": 50,
+          "lugaresPorFila": 30
+        }
+      ]
+    }
+  ]
+}
