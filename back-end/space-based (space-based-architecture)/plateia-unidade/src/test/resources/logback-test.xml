@@ -1,0 +1,14 @@
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <!-- Member loss in T16 makes Hazelcast log a lot on purpose. -->
+    <logger name="com.hazelcast" level="ERROR"/>
+    <logger name="com.hazelcast.spi.impl.operationservice.impl.Invocation" level="OFF"/>
+    <logger name="com.hazelcast.internal.partition" level="OFF"/>
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
