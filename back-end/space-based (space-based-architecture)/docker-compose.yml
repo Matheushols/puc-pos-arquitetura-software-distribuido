@@ -1,0 +1,153 @@
+name: plateia
+
+x-app: &app
+  restart: unless-stopped
+  networks: [plateia]
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: plateia
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d plateia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [plateia]
+
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka-dados:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    networks: [plateia]
+
+  kafka-init:
+    image: apache/kafka:3.9.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./docker/kafka/criar-topicos.sh:/criar-topicos.sh:ro
+    entrypoint: ["/bin/sh", "/criar-topicos.sh"]
+    restart: "no"
+    networks: [plateia]
+
+  gravador:
+    <<: *app
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-gravador } }
+    image: plateia/gravador
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/plateia
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+      CHAVE_PRODUTORA: ${CHAVE_PRODUTORA}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  # No database variables at all: section 12 applied to the infrastructure.
+  unidade:
+    <<: *app
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-unidade } }
+    image: plateia/unidade
+    deploy:
+      replicas: 3
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      HZ_CLUSTER_NAME: ${HZ_CLUSTER_NAME}
+      HZ_DESCOBERTA: multicast
+      SEGREDO_HASH_CPF: ${SEGREDO_HASH_CPF}
+      SEGREDO_CIFRA_CPF: ${SEGREDO_CIFRA_CPF}
+      SEGREDO_QR: ${SEGREDO_QR}
+      SEGREDO_ADMISSAO: ${SEGREDO_ADMISSAO}
+      SEGREDO_WEBHOOK: ${SEGREDO_WEBHOOK}
+      CHAVE_PRODUTORA: ${CHAVE_PRODUTORA}
+      RITMO_ADMISSAO_POR_MINUTO: ${RITMO_ADMISSAO_POR_MINUTO}
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/liveness"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+
+  leitor:
+    <<: *app
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: plateia-leitor } }
+    image: plateia/leitor
+    restart: "no"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/plateia
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+      HZ_CLUSTER_NAME: ${HZ_CLUSTER_NAME}
+      HZ_MEMBROS: unidade:5701
+    depends_on:
+      postgres: { condition: service_healthy }
+      gravador: { condition: service_healthy }
+      unidade: { condition: service_healthy }
+
+  nginx:
+    image: nginx:1.27-alpine
+    environment:
+      NGINX_LIMITE_POR_IP: ${NGINX_LIMITE_POR_IP}
+      NGINX_RAJADA: ${NGINX_RAJADA}
+    volumes:
+      - ./docker/nginx/plateia.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      unidade: { condition: service_healthy }
+      gravador: { condition: service_healthy }
+    ports:
+      - "8080:80"
+    networks: [plateia]
+
+  hazelcast-mc:
+    image: hazelcast/management-center:5.5.0
+    profiles: [ferramentas]
+    environment:
+      MC_DEFAULT_CLUSTER: ${HZ_CLUSTER_NAME}
+      MC_DEFAULT_CLUSTER_MEMBERS: unidade
+    ports:
+      - "8091:8080"
+    networks: [plateia]
+
+volumes:
+  pg-dados:
+  kafka-dados:
+
+networks:
+  plateia:
