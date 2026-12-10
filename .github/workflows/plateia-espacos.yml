@@ -1,0 +1,40 @@
+name: Plateia · Baseado em espaços
+
+# Runs only when the space-based back-end changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "back-end/space-based (space-based-architecture)/**"
+      - ".github/workflows/plateia-espacos.yml"
+  pull_request:
+    paths:
+      - "back-end/space-based (space-based-architecture)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plateia-espacos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/space-based (space-based-architecture)"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Grid rules on a three member Hazelcast cluster inside the test process (disputes, quotas, member loss),
+      # the data writer and reader against PostgreSQL and Kafka in Testcontainers, and the dependency rules of
+      # section 12 enforced by Maven and ArchUnit.
+      - run: ./mvnw -B verify
+      - name: Docker Compose válido
+        run: cp .env.exemplo .env && docker compose config -q
