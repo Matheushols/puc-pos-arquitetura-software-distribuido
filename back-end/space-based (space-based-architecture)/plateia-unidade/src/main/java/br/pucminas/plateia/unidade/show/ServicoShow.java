@@ -88,8 +88,8 @@ public class ServicoShow {
     private static Setor paraSetor(String showId, PedidoShow.PedidoSetor pedido) {
         List<Bloco> blocos = pedido.blocos() == null ? List.of()
                 : pedido.blocos().stream().map(PedidoShow.PedidoBloco::paraBloco).toList();
-        return new Setor(pedido.id(), showId, pedido.nome(), pedido.tipo(), pedido.precoInteira(),
-                pedido.capacidade(), blocos);
+        return new Setor(pedido.id(), showId, pedido.nome(), pedido.tipo(),
+                pedido.precoInteira().setScale(2, java.math.RoundingMode.HALF_UP), pedido.capacidade(), blocos);
     }
 
     private static Show paraShow(PedidoShow pedido, List<Setor> setores) {
