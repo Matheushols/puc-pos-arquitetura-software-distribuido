@@ -1,0 +1,14 @@
+package br.pucminas.aval.pagamentos;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class PagamentosApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(PagamentosApplication.class, args);
+    }
+}

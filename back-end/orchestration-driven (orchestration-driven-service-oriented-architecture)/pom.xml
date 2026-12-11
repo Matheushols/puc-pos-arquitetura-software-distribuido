@@ -29,6 +29,7 @@
         <module>servico-simulador</module>
         <module>servico-credito</module>
         <module>servico-clientes</module>
+        <module>servico-pagamentos</module>
     </modules>
 
     <properties>

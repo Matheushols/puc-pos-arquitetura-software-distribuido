@@ -1,0 +1,23 @@
+spring:
+  application.name: servico-pagamentos
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:aval_pagamentos}
+    username: ${DB_USER:svc_pagamentos}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway:
+    placeholders:
+      caixaInicial: ${CAIXA_INICIAL:5000000.00}
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8084}
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
+  pagamentos:
+    pix-url: ${PIX_URL:http://localhost:8089/pix}
+    segredo-cifra: ${SEGREDO_CIFRA:segredo-cifra-local-123}
