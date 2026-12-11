@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.8</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>br.pucminas</groupId>
+    <artifactId>aval</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>aval</name>
+    <description>Concessao de emprestimo pessoal em arquitetura orientada a orquestracao de servicos</description>
+
+    <!--
+        Section 12: the records exchanged with the orchestrator, the contract of the flow, shared web plumbing,
+        then one module per layer of the service taxonomy and the entry API.
+    -->
+    <modules>
+        <module>aval-contratos-api</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <temporal.version>1.42.0</temporal.version>
+        <archunit.version>1.4.1</archunit.version>
+        <springdoc.version>2.8.13</springdoc.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <wiremock.version>3.13.2</wiremock.version>
+        <!-- 1.21.4 speaks the Docker API version that Docker Engine 29 still accepts. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>aval-contratos-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>aval-fluxo-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>aval-comum</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.temporal</groupId>
+                <artifactId>temporal-sdk</artifactId>
+                <version>${temporal.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.temporal</groupId>
+                <artifactId>temporal-testing</artifactId>
+                <version>${temporal.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wiremock</groupId>
+                <artifactId>wiremock-standalone</artifactId>
+                <version>${wiremock.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- The executable JAR gets a classifier, so the Dockerfile picks it without guessing. -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <classifier>exec</classifier>
+                    </configuration>
+                </plugin>
+                <!--
+                    Section 12, rules 1 and 2: a corporate, application or infrastructure service depends on no other
+                    service and does not know it is orchestrated. Those modules only declare this plugin.
+                -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>servico-nao-sabe-que-e-orquestrado</id>
+                            <goals>
+                                <goal>enforce</goal>
+                            </goals>
+                            <configuration>
+                                <rules>
+                                    <bannedDependencies>
+                                        <searchTransitive>true</searchTransitive>
+                                        <excludes>
+                                            <exclude>io.temporal</exclude>
+                                            <exclude>br.pucminas:aval-fluxo-api</exclude>
+                                            <exclude>br.pucminas:aval-orquestrador</exclude>
+                                            <exclude>br.pucminas:servico-*</exclude>
+                                        </excludes>
+                                        <message>Servicos reutilizaveis nao dependem do Temporal nem de outros servicos (secao 12).</message>
+                                    </bannedDependencies>
+                                </rules>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>
