@@ -5,6 +5,7 @@ import br.pucminas.lastro.pipeline.nucleo.Consumidor;
 import br.pucminas.lastro.pipeline.nucleo.Desviado;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Consumer of the side channel: collects the rejected lines with their reasons (RN08). */
@@ -20,7 +21,11 @@ public final class GravadorQuarentena implements Consumidor<Desviado> {
         rejeicoes.add(rejeicao);
     }
 
+    /**
+     * In file order: rejections come from filters running on different threads, so their arrival order is a race;
+     * the report lists them by line, the way the person reading the statement checks them.
+     */
     public List<Rejeicao> rejeicoes() {
-        return List.copyOf(rejeicoes);
+        return rejeicoes.stream().sorted(Comparator.comparingInt(Rejeicao::linha)).toList();
     }
 }
