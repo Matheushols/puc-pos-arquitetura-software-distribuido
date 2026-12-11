@@ -1,0 +1,22 @@
+spring:
+  application.name: servico-contratos
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:aval_contratos}
+    username: ${DB_USER:svc_contratos}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8083}
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
+  contratos:
+    assinatura-url: ${ASSINATURA_URL:http://localhost:8089/assinatura}
+    segredo-callback: ${SEGREDO_CALLBACK:segredo-callback-local}
+    avisos-url: ${AVISOS_URL:http://localhost:8086}
+    chave-servico: ${aval.servico.chave}

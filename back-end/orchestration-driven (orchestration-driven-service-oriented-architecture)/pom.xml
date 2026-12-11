@@ -30,6 +30,7 @@
         <module>servico-credito</module>
         <module>servico-clientes</module>
         <module>servico-pagamentos</module>
+        <module>servico-contratos</module>
     </modules>
 
     <properties>
