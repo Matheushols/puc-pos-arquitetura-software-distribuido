@@ -1,0 +1,214 @@
+name: aval
+
+x-servico: &servico
+  restart: unless-stopped
+  networks: [aval]
+  depends_on:
+    postgres:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+    interval: 10s
+    timeout: 3s
+    retries: 12
+    start_period: 40s
+
+x-ambiente: &ambiente
+  SPRING_PROFILES_ACTIVE: docker
+  PORT: "8080"
+  DB_HOST: postgres
+  DB_PASSWORD: ${AVAL_DB_PASSWORD}
+  CHAVE_SERVICO: ${CHAVE_SERVICO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
+      AVAL_DB_PASSWORD: ${AVAL_DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [aval]
+
+  temporal:
+    image: temporalio/auto-setup:1.29.7
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${AVAL_DB_PASSWORD}
+      DEFAULT_NAMESPACE: aval
+      SKIP_DB_CREATE: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Healthy only once the "aval" namespace exists: the worker and Solicitações need it.
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "describe", "-n", "aval", "--address", "temporal:7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+    networks: [aval]
+
+  temporal-ui:
+    image: temporalio/ui:2.60.1
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_DEFAULT_NAMESPACE: aval
+    depends_on:
+      temporal:
+        condition: service_healthy
+    ports:
+      - "8233:8080"
+    restart: unless-stopped
+    networks: [aval]
+
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    command: ["--global-response-templating", "--disable-banner"]
+    volumes:
+      - ./docker/wiremock:/home/wiremock:ro
+    networks: [aval]
+
+  clientes:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-clientes } }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_clientes
+      DB_USER: svc_clientes
+      IDENTIDADE_URL: http://wiremock:8080/identidade
+      SEGREDO_CPF: ${SEGREDO_CPF}
+      SEGREDO_CIFRA: ${SEGREDO_CIFRA}
+
+  credito:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-credito } }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_credito
+      DB_USER: svc_credito
+      BIRO_URL: http://wiremock:8080/biro
+      AVISOS_URL: http://solicitacoes:8080
+      SEGREDO_CPF: ${SEGREDO_CPF}
+
+  contratos:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-contratos } }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_contratos
+      DB_USER: svc_contratos
+      ASSINATURA_URL: http://wiremock:8080/assinatura
+      AVISOS_URL: http://solicitacoes:8080
+      SEGREDO_CALLBACK: ${SEGREDO_CALLBACK}
+
+  pagamentos:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-pagamentos } }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_pagamentos
+      DB_USER: svc_pagamentos
+      PIX_URL: http://wiremock:8080/pix
+      SEGREDO_CIFRA: ${SEGREDO_CIFRA}
+
+  simulador:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-simulador } }
+    depends_on: {}
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
+      CHAVE_SERVICO: ${CHAVE_SERVICO}
+
+  infra:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-infra } }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_infra
+      DB_USER: svc_infra
+
+  solicitacoes:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-solicitacoes } }
+    depends_on:
+      postgres: { condition: service_healthy }
+      temporal: { condition: service_healthy }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_solicitacoes
+      DB_USER: svc_solicitacoes
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: aval
+      TEMPORAL_FILA: concessao
+      SEGREDO_CPF: ${SEGREDO_CPF}
+      SEGREDO_TEMPORAL: ${SEGREDO_TEMPORAL}
+
+  orquestrador:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: aval-orquestrador } }
+    depends_on:
+      temporal: { condition: service_healthy }
+      clientes: { condition: service_healthy }
+      credito: { condition: service_healthy }
+      contratos: { condition: service_healthy }
+      pagamentos: { condition: service_healthy }
+      simulador: { condition: service_healthy }
+      infra: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: aval
+      TEMPORAL_FILA: concessao
+      SEGREDO_TEMPORAL: ${SEGREDO_TEMPORAL}
+      CHAVE_SERVICO: ${CHAVE_SERVICO}
+      CLIENTES_URL: http://clientes:8080
+      CREDITO_URL: http://credito:8080
+      CONTRATOS_URL: http://contratos:8080
+      PAGAMENTOS_URL: http://pagamentos:8080
+      SIMULADOR_URL: http://simulador:8080
+      INFRA_URL: http://infra:8080
+      PRAZO_ANALISE_MANUAL: ${PRAZO_ANALISE_MANUAL:-24h}
+      PRAZO_ACEITE_OFERTA: ${PRAZO_ACEITE_OFERTA:-72h}
+      PRAZO_ASSINATURA: ${PRAZO_ASSINATURA:-48h}
+      PRAZO_NOVA_CHAVE_PIX: ${PRAZO_NOVA_CHAVE_PIX:-24h}
+
+  entrada:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: aval-entrada } }
+    depends_on:
+      solicitacoes: { condition: service_healthy }
+      credito: { condition: service_healthy }
+      simulador: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
+      SOLICITACOES_URL: http://solicitacoes:8080
+      SIMULADOR_URL: http://simulador:8080
+      CLIENTES_URL: http://clientes:8080
+      CREDITO_URL: http://credito:8080
+      CONTRATOS_URL: http://contratos:8080
+      INFRA_URL: http://infra:8080
+      CHAVE_APP: ${CHAVE_APP}
+      CHAVE_PAINEL: ${CHAVE_PAINEL}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pg-dados:
+
+networks:
+  aval:
