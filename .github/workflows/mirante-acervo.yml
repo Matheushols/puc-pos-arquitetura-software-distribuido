@@ -32,8 +32,8 @@ jobs:
       run:
         working-directory: ${{ env.RAIZ }}/apps/acervo-front
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -48,7 +48,7 @@ jobs:
       run:
         working-directory: ${{ env.RAIZ }}/apps/acervo-servico
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
@@ -72,7 +72,7 @@ jobs:
             contexto: apps/acervo-servico
             dockerfile: apps/acervo-servico/Dockerfile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: dono
         run: echo "nome=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3
