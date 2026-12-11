@@ -33,6 +33,7 @@
         <module>servico-contratos</module>
         <module>servico-infra</module>
         <module>aval-fluxo-api</module>
+        <module>aval-orquestrador</module>
     </modules>
 
     <properties>
