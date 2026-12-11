@@ -28,6 +28,7 @@
         <module>aval-testes</module>
         <module>servico-simulador</module>
         <module>servico-credito</module>
+        <module>servico-clientes</module>
     </modules>
 
     <properties>

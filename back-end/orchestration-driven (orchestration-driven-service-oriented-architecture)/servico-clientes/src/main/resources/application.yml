@@ -1,0 +1,24 @@
+spring:
+  application.name: servico-clientes
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:aval_clientes}
+    username: ${DB_USER:svc_clientes}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  jackson:
+    default-property-inclusion: non_null
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 11MB
+
+server:
+  port: ${PORT:8081}
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
+  clientes:
+    identidade-url: ${IDENTIDADE_URL:http://localhost:8089/identidade}
+    segredo-cpf: ${SEGREDO_CPF:segredo-cpf-local-123}
+    segredo-cifra: ${SEGREDO_CIFRA:segredo-cifra-local-123}
