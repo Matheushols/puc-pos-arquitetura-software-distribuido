@@ -1,0 +1,16 @@
+{
+  "priority": 1,
+  "scenarioName": "pix-instavel",
+  "requiredScenarioState": "falhou-duas",
+  
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@instavel" } } ]
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": { "status": "PAGO", "idFimAFim": "E{{randomValue length=31 type='NUMERIC'}}" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@outro-titular" } } ]
+  },
+  "response": {
+    "status": 422,
+    "jsonBody": { "codigo": "TITULAR_DIFERENTE", "mensagem": "A chave pertence a outro CPF" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

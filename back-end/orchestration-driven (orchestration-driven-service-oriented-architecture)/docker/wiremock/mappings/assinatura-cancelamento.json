@@ -1,0 +1,4 @@
+{
+  "request": { "method": "POST", "urlPathPattern": "/assinatura/v1/envelopes/[^/]+/cancelamento" },
+  "response": { "status": 204 }
+}

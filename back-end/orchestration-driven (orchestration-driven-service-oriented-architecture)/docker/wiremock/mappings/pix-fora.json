@@ -1,0 +1,9 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@fora" } } ]
+  },
+  "response": { "status": 503, "body": "provedor PIX indisponível" }
+}

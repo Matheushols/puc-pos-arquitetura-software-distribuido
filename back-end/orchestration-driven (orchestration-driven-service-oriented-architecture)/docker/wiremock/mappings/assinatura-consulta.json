@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "urlPathPattern": "/assinatura/v1/envelopes/env-[0-9a-f-]{36}" },
+  "response": {
+    "status": 200,
+    "jsonBody": { "envelopeId": "{{request.path.[3]}}", "status": "ASSINADO" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

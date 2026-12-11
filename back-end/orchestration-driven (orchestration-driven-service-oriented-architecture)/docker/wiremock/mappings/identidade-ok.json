@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/identidade/v1/verificacoes",
+    "bodyPatterns": [ { "matchesJsonPath": "$.clienteId" } ]
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": { "aprovada": true, "referencia": "idv-{{randomValue length=12 type='ALPHANUMERIC'}}" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

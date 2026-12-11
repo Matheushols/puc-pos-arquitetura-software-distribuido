@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@inexistente" } } ]
+  },
+  "response": {
+    "status": 422,
+    "jsonBody": { "codigo": "CHAVE_INEXISTENTE", "mensagem": "Chave PIX não encontrada no diretório" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

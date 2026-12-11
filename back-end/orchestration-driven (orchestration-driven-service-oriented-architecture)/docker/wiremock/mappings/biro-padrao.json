@@ -1,0 +1,9 @@
+{
+  "priority": 5,
+  "request": { "method": "GET", "urlPathPattern": "/biro/v1/score/[0-9]{10}[0-9]" },
+  "response": {
+    "status": 200,
+    "jsonBody": { "score": 700, "restricao": false },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

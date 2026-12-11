@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/assinatura/v1/envelopes",
+    "bodyPatterns": [ { "matchesJsonPath": "$.pedidoId" } ]
+  },
+  "response": {
+    "status": 201,
+    "jsonBody": { "envelopeId": "env-{{jsonPath request.body '$.pedidoId'}}", "status": "AGUARDANDO_ASSINATURA" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}

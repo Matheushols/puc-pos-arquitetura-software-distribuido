@@ -1,0 +1,12 @@
+{
+  "priority": 1,
+  "scenarioName": "pix-instavel",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "falhou-uma",
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@instavel" } } ]
+  },
+  "response": { "status": 503, "body": "instabilidade" }
+}

@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/pix/v1/transferencias",
+    "bodyPatterns": [ { "matchesJsonPath": { "expression": "$.chave", "matches": ".*@encerrada" } } ]
+  },
+  "response": {
+    "status": 422,
+    "jsonBody": { "codigo": "CONTA_ENCERRADA", "mensagem": "A conta de destino foi encerrada" },
+    "headers": { "Content-Type": "application/json" }
+  }
+}
