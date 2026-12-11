@@ -35,6 +35,7 @@
         <module>aval-fluxo-api</module>
         <module>aval-orquestrador</module>
         <module>servico-solicitacoes</module>
+        <module>aval-entrada</module>
     </modules>
 
     <properties>

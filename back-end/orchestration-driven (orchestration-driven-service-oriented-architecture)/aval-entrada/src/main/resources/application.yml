@@ -1,0 +1,112 @@
+spring:
+  application.name: aval-entrada
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 10s
+          # Section 14. Only the public APIs; /interno/** is refused before routing.
+          routes:
+            - id: simulacoes
+              uri: ${SIMULADOR_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/simulacoes
+            - id: solicitacoes
+              uri: ${SOLICITACOES_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/v1/solicitacoes,/api/v1/solicitacoes/**
+            - id: clientes
+              uri: ${CLIENTES_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/clientes/**
+            - id: analises
+              uri: ${CREDITO_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/analises,/api/v1/analises/**
+            - id: assinaturas
+              uri: ${CONTRATOS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/assinaturas/callback
+            - id: auditoria
+              uri: ${INFRA_URL:http://localhost:8087}
+              predicates:
+                - Path=/api/v1/auditoria/**,/api/v1/notificacoes/**
+            # OpenAPI documents of the services, read by the Swagger UI of the entry API. Public, no key.
+            - id: documentacao-solicitacoes
+              uri: ${SOLICITACOES_URL:http://localhost:8086}
+              predicates:
+                - Path=/documentacao/solicitacoes
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+            - id: documentacao-simulador
+              uri: ${SIMULADOR_URL:http://localhost:8085}
+              predicates:
+                - Path=/documentacao/simulador
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+            - id: documentacao-clientes
+              uri: ${CLIENTES_URL:http://localhost:8081}
+              predicates:
+                - Path=/documentacao/clientes
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+            - id: documentacao-credito
+              uri: ${CREDITO_URL:http://localhost:8082}
+              predicates:
+                - Path=/documentacao/credito
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+            - id: documentacao-contratos
+              uri: ${CONTRATOS_URL:http://localhost:8083}
+              predicates:
+                - Path=/documentacao/contratos
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+            - id: documentacao-infra
+              uri: ${INFRA_URL:http://localhost:8087}
+              predicates:
+                - Path=/documentacao/infra
+              filters:
+                - SetPath=/v3/api-docs
+                - DocumentacaoDaEntrada
+
+server:
+  port: ${PORT:8080}
+
+management.endpoints.web.exposure.include: health
+
+# One Swagger UI for the public APIs, at /swagger-ui.html. "Authorize" takes the API key.
+springdoc:
+  api-docs.enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    urls:
+      - name: Solicitações
+        url: /documentacao/solicitacoes
+      - name: Simulador
+        url: /documentacao/simulador
+      - name: Clientes
+        url: /documentacao/clientes
+      - name: Crédito (analista)
+        url: /documentacao/credito
+      - name: Contratos (callback)
+        url: /documentacao/contratos
+      - name: Auditoria
+        url: /documentacao/infra
+
+# Section 17. Local keys only: Compose sets each one from .env.
+aval:
+  entrada:
+    clientes:
+      - chave: ${CHAVE_APP:chave-app-local}
+        tipo: APP
+      - chave: ${CHAVE_PAINEL:chave-painel-local}
+        tipo: PAINEL
