@@ -145,7 +145,8 @@ class SolicitacoesTest {
     @Test
     void foraDosLimites() throws Exception {
         String cpf = CpfsDeTeste.BIRO_FORA;
-        pedido(cpf, "60000", "4200").andExpect(status().isUnprocessableEntity());
+        pedido(cpf, "60000", "4200").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("deve ser menor que ou igual")));
         pedido(cpf, "5000", "1000").andExpect(status().isUnprocessableEntity());
         mvc.perform(post("/api/v1/solicitacoes").header("X-Cliente-Cpf", cpf).contentType(MediaType.APPLICATION_JSON)
                         .content(corpo(cpf, "5000", "4200").replace("1992-03-10", "1940-01-01")))
