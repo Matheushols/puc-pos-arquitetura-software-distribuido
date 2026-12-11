@@ -34,7 +34,7 @@ class SimulacaoControllerTest {
         mvc.perform(post("/api/v1/simulacoes").contentType(MediaType.APPLICATION_JSON).content("""
                         {"valor":60000,"prazoMeses":36,"taxaMensal":0.0349}"""))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.detail").value("prazoMeses: must be less than or equal to 24; valor: must be less than or equal to 50000.00"));
+                .andExpect(jsonPath("$.detail").value("prazoMeses: deve ser menor que ou igual à 24; valor: deve ser menor que ou igual a 50000.00"));
     }
 
     @Test
