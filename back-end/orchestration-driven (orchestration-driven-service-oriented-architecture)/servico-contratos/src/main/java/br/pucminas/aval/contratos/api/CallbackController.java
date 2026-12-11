@@ -6,6 +6,9 @@ import br.pucminas.aval.contratos.assinatura.AssinaturaDoCallback;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -40,6 +43,10 @@ public class CallbackController {
     public ResponseEntity<?> receber(
             @Parameter(description = "sha256=<HMAC-SHA256 do corpo com o SEGREDO_CALLBACK>")
             @RequestHeader(value = ASSINATURA, required = false) String cabecalho,
+            // Read as bytes for the HMAC, but documented as the JSON the provider sends.
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
+                    mediaType = "application/json", schema = @Schema(implementation = Evento.class),
+                    examples = @ExampleObject("{\"envelopeId\":\"env-<pedidoId>\",\"status\":\"ASSINADO\"}")))
             @RequestBody byte[] corpo) throws IOException {
         if (!assinatura.valida(corpo, cabecalho)) {
             ProblemDetail problema = TratadorDeErrosComum.problema(HttpStatus.UNAUTHORIZED, "Callback não autenticado",
@@ -53,6 +60,6 @@ public class CallbackController {
         return ResponseEntity.ok().build();
     }
 
-    record Evento(String envelopeId, String status) {
+    public record Evento(String envelopeId, String status) {
     }
 }
