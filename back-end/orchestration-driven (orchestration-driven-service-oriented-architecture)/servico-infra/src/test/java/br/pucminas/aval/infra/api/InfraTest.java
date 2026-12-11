@@ -44,7 +44,7 @@ class InfraTest {
         }
         mvc.perform(get("/api/v1/notificacoes/" + pedido))
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].detalhe").value("Sua oferta está disponível"));
+                .andExpect(jsonPath("$[0].mensagem").value("Sua oferta está disponível"));
         mvc.perform(get("/api/v1/auditoria/" + pedido))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].passo").value("POLITICA"))

@@ -58,15 +58,19 @@ public class RepositorioInfra {
                 .list();
     }
 
-    public List<Linha> notificacoesDo(UUID pedidoId) {
+    public List<NotificacaoEnviada> notificacoesDo(UUID pedidoId) {
         return banco.sql("SELECT canal, mensagem, enviada_em FROM notificacao WHERE pedido_id = :p ORDER BY enviada_em")
                 .param("p", pedidoId)
-                .query((r, i) -> new Linha(r.getString("canal"), r.getString("mensagem"), null,
+                .query((r, i) -> new NotificacaoEnviada(r.getString("canal"), r.getString("mensagem"),
                         r.getTimestamp("enviada_em").toInstant()))
                 .list();
     }
 
-    /** One line of the audit trail or of the notifications, as the panel shows it. */
+    /** One line of the audit trail, as the panel shows it. */
     public record Linha(String passo, String detalhe, String ator, Instant quando) {
+    }
+
+    /** One message sent to the customer. */
+    public record NotificacaoEnviada(String canal, String mensagem, Instant enviadaEm) {
     }
 }

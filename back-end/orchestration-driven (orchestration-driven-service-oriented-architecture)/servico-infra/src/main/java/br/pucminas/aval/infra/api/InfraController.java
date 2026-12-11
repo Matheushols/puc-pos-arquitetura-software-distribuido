@@ -66,7 +66,7 @@ public class InfraController {
 
     @GetMapping("/api/v1/notificacoes/{pedidoId}")
     @Operation(summary = "Notificações enviadas ao cliente sobre um pedido")
-    public List<Linha> notificacoes(@PathVariable UUID pedidoId) {
+    public List<RepositorioInfra.NotificacaoEnviada> notificacoes(@PathVariable UUID pedidoId) {
         return repositorio.notificacoesDo(pedidoId);
     }
 }
