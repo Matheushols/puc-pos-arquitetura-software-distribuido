@@ -4,7 +4,7 @@
 > Sétimo backend da série do curso. O domínio segue as plataformas de crédito pessoal digital que já existem no mercado, como as fintechs de crédito e os bancos digitais: o cliente pede um valor pelo app, passa por análise e recebe o dinheiro por PIX. O nome "Aval", as pessoas, as taxas e os sistemas externos deste documento são fictícios.
 > **Tecnologias combinadas:** Temporal (motor de orquestração), PostgreSQL, Spring Boot, WireMock (simula birô de crédito, verificação de identidade, assinatura digital e PIX) e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. Treze módulos Maven com testes (fluxo no servidor de teste do Temporal com tempo avançado, serviços contra PostgreSQL em Testcontainers e WireMock, regras de arquitetura), sistema completo no Docker Compose e roteiro da seção 19.8 conferido de ponta a ponta. Como rodar na [seção 24](#24-como-rodar); diferenças em relação a esta especificação na [seção 25](#25-decisões-de-implementação).
 
 > **Aviso:** as taxas, regras de política de crédito e alíquotas de IOF deste documento servem para o exemplo didático. Numa implementação real, as alíquotas de IOF e as regras de cálculo do custo efetivo total precisam ser conferidas na legislação e nas normas do Banco Central vigentes.
 
@@ -35,6 +35,8 @@
 21. [Evolução nas próximas unidades](#21-evolução-nas-próximas-unidades)
 22. [Glossário](#22-glossário)
 23. [Referências](#23-referências)
+24. [Como rodar](#24-como-rodar)
+25. [Decisões de implementação](#25-decisões-de-implementação)
 
 ---
 
@@ -1129,7 +1131,7 @@ Esta seção liga com o OWASP Top Ten, visto no Módulo 01.
 | T01 | 10.000,00, 12 meses, 3,49% | parcela 1.034,23, última 1.034,26, total 12.410,79 |
 | T02 | IOF do T01 com liberação em 14/12/2026 | 210,12, liberado 9.789,88 |
 | T03 | CET do T01 | 3,80% ao mês, 56,51% ao ano |
-| T04 | Renda 2.500,00, pedido 10.000,00 em 12 meses a 3,49% | parcela acima de 30%: oferta recalculada para o maior valor com parcela ≤ 750,00 |
+| T04 | Renda 2.500,00, pedido 10.000,00 em 12 meses a 3,49% | parcela acima de 30%: oferta recalculada para o maior valor com parcela ≤ 750,00 (7.251,81) |
 | T05 | Score 499 | recusado sem análise manual |
 | T06 | Score 660, valor ≤ 2× renda, antifraude normal | aprovado automaticamente |
 | T07 | Valor > 2× renda | análise manual |
@@ -1165,9 +1167,9 @@ docker compose up --build
 | Contêiner | Imagem | Porta interna | Publicada no host | Papel |
 |---|---|---|---|---|
 | `postgres` | `postgres:16-alpine` | 5432 | não | Bancos dos serviços e do Temporal |
-| `temporal` | `temporalio/auto-setup:1.25.2` | 7233 | não | Motor de orquestração |
-| `temporal-ui` | `temporalio/ui:2.31.2` | 8080 | **8233** | Painel dos processos |
-| `wiremock` | `wiremock/wiremock:3.9.1` | 8080 | não | Birô, identidade, assinatura e PIX simulados |
+| `temporal` | `temporalio/auto-setup:1.29.7` | 7233 | não | Motor de orquestração |
+| `temporal-ui` | `temporalio/ui:2.60.1` | 8080 | **8233** | Painel dos processos |
+| `wiremock` | `wiremock/wiremock:3.13.2` | 8080 | não | Birô, identidade, assinatura e PIX simulados |
 | `entrada` | build local | 8080 | **8080** | API de entrada |
 | `solicitacoes` | build local | 8080 | não | Serviço de negócio |
 | `orquestrador` | build local | — | não | *Worker* do Temporal (fluxo e atividades) |
@@ -1183,9 +1185,6 @@ A imagem `temporalio/auto-setup` cria o esquema do banco do Temporal na primeira
 name: aval
 
 x-servico: &servico
-  build:
-    context: .
-    dockerfile: docker/Dockerfile
   restart: unless-stopped
   networks: [aval]
   depends_on:
@@ -1200,8 +1199,10 @@ x-servico: &servico
 
 x-ambiente: &ambiente
   SPRING_PROFILES_ACTIVE: docker
+  PORT: "8080"
   DB_HOST: postgres
   DB_PASSWORD: ${AVAL_DB_PASSWORD}
+  CHAVE_SERVICO: ${CHAVE_SERVICO}
 
 services:
   postgres:
@@ -1221,7 +1222,7 @@ services:
     networks: [aval]
 
   temporal:
-    image: temporalio/auto-setup:1.25.2
+    image: temporalio/auto-setup:1.29.7
     environment:
       DB: postgres12
       DB_PORT: 5432
@@ -1229,25 +1230,35 @@ services:
       POSTGRES_USER: temporal
       POSTGRES_PWD: ${AVAL_DB_PASSWORD}
       DEFAULT_NAMESPACE: aval
+      SKIP_DB_CREATE: "true"
     depends_on:
       postgres:
         condition: service_healthy
+    # Healthy only once the "aval" namespace exists: the worker and Solicitações need it.
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "describe", "-n", "aval", "--address", "temporal:7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
     restart: unless-stopped
     networks: [aval]
 
   temporal-ui:
-    image: temporalio/ui:2.31.2
+    image: temporalio/ui:2.60.1
     environment:
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_DEFAULT_NAMESPACE: aval
     depends_on:
-      - temporal
+      temporal:
+        condition: service_healthy
     ports:
       - "8233:8080"
+    restart: unless-stopped
     networks: [aval]
 
   wiremock:
-    image: wiremock/wiremock:3.9.1
+    image: wiremock/wiremock:3.13.2
     command: ["--global-response-templating", "--disable-banner"]
     volumes:
       - ./docker/wiremock:/home/wiremock:ro
@@ -1256,44 +1267,84 @@ services:
   clientes:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-clientes } }
-    environment: { <<: *ambiente, DB_NAME: aval_clientes, DB_USER: svc_clientes, IDENTIDADE_URL: "http://wiremock:8080/identidade" }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_clientes
+      DB_USER: svc_clientes
+      IDENTIDADE_URL: http://wiremock:8080/identidade
+      SEGREDO_CPF: ${SEGREDO_CPF}
+      SEGREDO_CIFRA: ${SEGREDO_CIFRA}
 
   credito:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-credito } }
-    environment: { <<: *ambiente, DB_NAME: aval_credito, DB_USER: svc_credito, BIRO_URL: "http://wiremock:8080/biro", TEMPORAL_ADDRESS: "temporal:7233" }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_credito
+      DB_USER: svc_credito
+      BIRO_URL: http://wiremock:8080/biro
+      AVISOS_URL: http://solicitacoes:8080
+      SEGREDO_CPF: ${SEGREDO_CPF}
 
   contratos:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-contratos } }
-    environment: { <<: *ambiente, DB_NAME: aval_contratos, DB_USER: svc_contratos, ASSINATURA_URL: "http://wiremock:8080/assinatura", TEMPORAL_ADDRESS: "temporal:7233" }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_contratos
+      DB_USER: svc_contratos
+      ASSINATURA_URL: http://wiremock:8080/assinatura
+      AVISOS_URL: http://solicitacoes:8080
+      SEGREDO_CALLBACK: ${SEGREDO_CALLBACK}
 
   pagamentos:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-pagamentos } }
-    environment: { <<: *ambiente, DB_NAME: aval_pagamentos, DB_USER: svc_pagamentos, PIX_URL: "http://wiremock:8080/pix" }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_pagamentos
+      DB_USER: svc_pagamentos
+      PIX_URL: http://wiremock:8080/pix
+      SEGREDO_CIFRA: ${SEGREDO_CIFRA}
 
   simulador:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-simulador } }
     depends_on: {}
-    environment: { SPRING_PROFILES_ACTIVE: docker }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
+      CHAVE_SERVICO: ${CHAVE_SERVICO}
 
   infra:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-infra } }
-    environment: { <<: *ambiente, DB_NAME: aval_infra, DB_USER: svc_infra }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_infra
+      DB_USER: svc_infra
 
   solicitacoes:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-solicitacoes } }
-    environment: { <<: *ambiente, DB_NAME: aval_solicitacoes, DB_USER: svc_solicitacoes, TEMPORAL_ADDRESS: "temporal:7233" }
+    depends_on:
+      postgres: { condition: service_healthy }
+      temporal: { condition: service_healthy }
+    environment:
+      <<: *ambiente
+      DB_NAME: aval_solicitacoes
+      DB_USER: svc_solicitacoes
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: aval
+      TEMPORAL_FILA: concessao
+      SEGREDO_CPF: ${SEGREDO_CPF}
+      SEGREDO_TEMPORAL: ${SEGREDO_TEMPORAL}
 
   orquestrador:
     <<: *servico
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: aval-orquestrador } }
     depends_on:
-      temporal: { condition: service_started }
+      temporal: { condition: service_healthy }
       clientes: { condition: service_healthy }
       credito: { condition: service_healthy }
       contratos: { condition: service_healthy }
@@ -1302,15 +1353,22 @@ services:
       infra: { condition: service_healthy }
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: aval
       TEMPORAL_FILA: concessao
+      SEGREDO_TEMPORAL: ${SEGREDO_TEMPORAL}
+      CHAVE_SERVICO: ${CHAVE_SERVICO}
       CLIENTES_URL: http://clientes:8080
       CREDITO_URL: http://credito:8080
       CONTRATOS_URL: http://contratos:8080
       PAGAMENTOS_URL: http://pagamentos:8080
       SIMULADOR_URL: http://simulador:8080
       INFRA_URL: http://infra:8080
+      PRAZO_ANALISE_MANUAL: ${PRAZO_ANALISE_MANUAL:-24h}
+      PRAZO_ACEITE_OFERTA: ${PRAZO_ACEITE_OFERTA:-72h}
+      PRAZO_ASSINATURA: ${PRAZO_ASSINATURA:-48h}
+      PRAZO_NOVA_CHAVE_PIX: ${PRAZO_NOVA_CHAVE_PIX:-24h}
 
   entrada:
     <<: *servico
@@ -1319,7 +1377,17 @@ services:
       solicitacoes: { condition: service_healthy }
       credito: { condition: service_healthy }
       simulador: { condition: service_healthy }
-    environment: { SPRING_PROFILES_ACTIVE: docker }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: "8080"
+      SOLICITACOES_URL: http://solicitacoes:8080
+      SIMULADOR_URL: http://simulador:8080
+      CLIENTES_URL: http://clientes:8080
+      CREDITO_URL: http://credito:8080
+      CONTRATOS_URL: http://contratos:8080
+      INFRA_URL: http://infra:8080
+      CHAVE_APP: ${CHAVE_APP}
+      CHAVE_PAINEL: ${CHAVE_PAINEL}
     ports:
       - "8080:8080"
 
@@ -1332,24 +1400,33 @@ networks:
 
 **Observações:**
 
-- `credito`, `contratos` e `solicitacoes` têm `TEMPORAL_ADDRESS` porque **enviam sinais** ao fluxo (decisão do analista, assinatura concluída, aceite). Eles não executam o fluxo: quem executa é só o `orquestrador`.
+- Só `solicitacoes` e `orquestrador` falam com o Temporal. `credito` (decisão do analista) e `contratos` (assinatura concluída) avisam o `solicitacoes` em `/interno/v1/avisos`, e é ele que envia o sinal ao fluxo. Assim os serviços corporativos não conhecem o motor (seção 25).
+- O `temporal` só fica saudável quando o namespace `aval` existe. O `solicitacoes` e o `orquestrador` esperam por isso.
+- Cada serviço escuta na porta 8080 dentro da rede (`PORT=8080`). Fora do Docker, cada um tem a sua porta padrão (8081 a 8088) para rodar vários na mesma máquina.
 - O `orquestrador` não publica porta: ele **busca** tarefas no Temporal, em vez de recebê-las por HTTP. Para ter mais capacidade, basta `docker compose up --scale orquestrador=3`.
 - O `simulador` não usa banco. Por isso o `depends_on: {}` remove a espera pelo PostgreSQL herdada da âncora.
 
 ### 19.3 `docker/Dockerfile`
 
 ```dockerfile
-FROM maven:3.9-eclipse-temurin-21 AS build
+# syntax=docker/dockerfile:1
+# One image definition for every process: docker compose picks the Maven module through MODULO.
+
+# Stage 1: build with the Maven wrapper and JDK 21
+FROM eclipse-temurin:21-jdk AS build
 ARG MODULO
 WORKDIR /src
 COPY . .
-RUN mvn -q -B -pl ${MODULO} -am package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    sed -i 's/\r$//' mvnw && chmod +x mvnw \
+    && ./mvnw -q -B -pl "${MODULO}" -am package -DskipTests \
+    && cp "${MODULO}"/target/"${MODULO}"-*-exec.jar /app.jar
 
+# Stage 2: only the JRE, with an unprivileged user
 FROM eclipse-temurin:21-jre-alpine
-ARG MODULO
 RUN addgroup -S aval && adduser -S aval -G aval
 WORKDIR /app
-COPY --from=build /src/${MODULO}/target/*.jar /app/app.jar
+COPY --from=build /app.jar /app/app.jar
 USER aval
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
@@ -1360,8 +1437,10 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
 ```sql
 \set senha `echo "$AVAL_DB_PASSWORD"`
 
--- Temporal: usuário com permissão de criar os próprios bancos (o auto-setup cria "temporal" e "temporal_visibility")
-CREATE USER temporal PASSWORD :'senha' CREATEDB;
+-- Temporal: its two databases are created here; auto-setup only creates the schema (SKIP_DB_CREATE in Compose)
+CREATE USER temporal PASSWORD :'senha';
+CREATE DATABASE temporal            OWNER temporal;
+CREATE DATABASE temporal_visibility OWNER temporal;
 
 CREATE USER svc_solicitacoes PASSWORD :'senha';
 CREATE USER svc_clientes     PASSWORD :'senha';
@@ -1377,8 +1456,9 @@ CREATE DATABASE aval_contratos    OWNER svc_contratos;
 CREATE DATABASE aval_pagamentos   OWNER svc_pagamentos;
 CREATE DATABASE aval_infra        OWNER svc_infra;
 
+-- One database per service: no service user can open another service's database.
 REVOKE CONNECT ON DATABASE aval_solicitacoes, aval_clientes, aval_credito,
-       aval_contratos, aval_pagamentos, aval_infra FROM PUBLIC;
+       aval_contratos, aval_pagamentos, aval_infra, temporal, temporal_visibility FROM PUBLIC;
 ```
 
 ### 19.5 Sistemas externos simulados (WireMock)
@@ -1400,73 +1480,132 @@ Outros mapeamentos:
 
 | Arquivo | Comportamento |
 |---|---|
+| `biro-score-alto.json` | CPF terminado em 1: score 820 |
+| `biro-score-medio.json` | CPF terminado em 2: score 560 |
 | `biro-score-baixo.json` | CPF terminado em 9: score 450 |
+| `biro-restricao.json` | CPF terminado em 7: score 700 com restrição |
 | `biro-fora.json` | CPF terminado em 8: responde 503 (testa birô indisponível) |
+| `biro-padrao.json` | Qualquer outro CPF: score 700 |
 | `identidade-ok.json` | Sempre aprovado |
-| `assinatura-envelope.json` | Cria envelope e devolve `envelopeId` |
-| `pix-ok.json` | Chave `@ok`: pago |
+| `assinatura-envelope.json` | Cria o envelope `env-<pedidoId>` |
+| `assinatura-consulta.json` | Confirma o envelope como `ASSINADO` (o Contratos consulta antes de avisar) |
+| `assinatura-cancelamento.json` | Cancela o envelope |
+| `pix-ok.json` | Qualquer chave sem sufixo especial: pago |
 | `pix-conta-encerrada.json` | Chave `@encerrada`: falha definitiva |
-| `pix-instavel.json` | Chave `@instavel`: falha 2 vezes e paga na terceira (cenário com estado do WireMock) |
+| `pix-chave-inexistente.json`, `pix-outro-titular.json` | Chaves `@inexistente` e `@outro-titular`: falha definitiva |
+| `pix-fora.json` | Chave `@fora`: 503 sempre |
+| `pix-instavel-1/2/3.json` | Chave `@instavel`: falha 2 vezes e paga na terceira (cenário com estado do WireMock) |
+
+CPFs de teste válidos para cada mapeamento: `12345670240` (660), `12345670401` (820), `12345670592` (560), `12345670673` (700), `12345671807` (restrição), `12345670088` (birô fora), `12345670169` (450).
 
 ### 19.6 `.env.exemplo`
 
 ```dotenv
+# Copy to .env and change every value. Never commit the .env.
 POSTGRES_ADMIN_USER=aval_admin
 POSTGRES_ADMIN_PASSWORD=troque-esta-senha
 AVAL_DB_PASSWORD=troque-esta-senha
+
+# Keys of the CPF hash, of the data encrypted at rest and of the Temporal history codec (at least 16 characters)
+SEGREDO_CPF=troque-este-segredo-do-cpf
+SEGREDO_CIFRA=troque-este-segredo-da-cifra
+SEGREDO_TEMPORAL=troque-este-segredo-do-temporal
+# Shared with the signature provider: signs the callback (scripts/assinar.sh reads it from here)
+SEGREDO_CALLBACK=troque-este-segredo-do-callback
+
+# X-Chave-Servico of the internal APIs, and the API keys of the app and of the analyst panel
+CHAVE_SERVICO=troque-esta-chave-de-servico
+CHAVE_APP=troque-esta-chave-do-app
+CHAVE_PAINEL=troque-esta-chave-do-painel
+
+# Short deadlines to watch the timers in the demo; production uses 24h, 72h, 48h and 24h
+PRAZO_ANALISE_MANUAL=24h
+PRAZO_ACEITE_OFERTA=72h
+PRAZO_ASSINATURA=48h
+PRAZO_NOVA_CHAVE_PIX=2m
 ```
 
 ### 19.7 Configuração do *worker* (trecho)
 
 ```yaml
 aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
   temporal:
-    endereco: ${TEMPORAL_ADDRESS}
-    namespace: ${TEMPORAL_NAMESPACE}
-    fila: ${TEMPORAL_FILA}
+    endereco: ${TEMPORAL_ADDRESS:localhost:7233}
+    namespace: ${TEMPORAL_NAMESPACE:aval}
+    fila: ${TEMPORAL_FILA:concessao}
+    segredo: ${SEGREDO_TEMPORAL:segredo-temporal-local}
   prazos:
-    analise-manual: 24h
-    aceite-oferta: 72h
-    assinatura: 48h
-    nova-chave-pix: 24h
+    analise-manual: ${PRAZO_ANALISE_MANUAL:24h}
+    aceite-oferta: ${PRAZO_ACEITE_OFERTA:72h}
+    assinatura: ${PRAZO_ASSINATURA:48h}
+    nova-chave-pix: ${PRAZO_NOVA_CHAVE_PIX:24h}
+  # Section 9.3. "tentativas" counts the retries after the first attempt; 0 means no limit.
   atividades:
-    padrao:      { timeout: 10s, tentativas: 5,  backoff-inicial: 1s, backoff-maximo: 30s }
-    dinheiro:    { timeout: 15s, tentativas: 3 }
-    compensacao: { timeout: 15s, tentativas: 0, backoff-maximo: 10m }   # 0 = sem limite
+    padrao:      { timeout: 10s, tentativas: 5, backoff-inicial: 1s, backoff-maximo: 30s }
+    dinheiro:    { timeout: 15s, tentativas: 3, backoff-inicial: 1s, backoff-maximo: 30s }
+    compensacao: { timeout: 15s, tentativas: 0, backoff-inicial: 1s, backoff-maximo: 10m }
+  servicos:
+    clientes: ${CLIENTES_URL:http://localhost:8081}
+    credito: ${CREDITO_URL:http://localhost:8082}
+    contratos: ${CONTRATOS_URL:http://localhost:8083}
+    pagamentos: ${PAGAMENTOS_URL:http://localhost:8084}
+    simulador: ${SIMULADOR_URL:http://localhost:8085}
+    infra: ${INFRA_URL:http://localhost:8087}
+    chave: ${aval.servico.chave}
+    tempo-limite: 9s
 ```
 
 ### 19.8 Roteiro de teste depois de subir
 
+O app e o painel do analista se identificam pela chave de API (`X-Api-Key`, valores do `.env`). O cliente é identificado pelo cabeçalho `X-Cliente-Cpf` e o analista por `X-Analista` e `X-Analista-Cpf`, porque login fica fora do escopo (seção 3.2).
+
 ```bash
+APP=troque-esta-chave-do-app; PAINEL=troque-esta-chave-do-painel; CPF=12345670240
+
 # 1. tudo de pé?
 docker compose ps
 
 # 2. simular
-curl -X POST localhost:8080/api/v1/simulacoes -H "Content-Type: application/json" \
+curl -X POST localhost:8080/api/v1/simulacoes -H "X-Api-Key: $APP" -H "Content-Type: application/json" \
   -d '{"valor":10000,"prazoMeses":12,"taxaMensal":0.0349,"dataLiberacao":"2026-12-14"}'
 # → parcela 1034.23, iof 210.12, liberado 9789.88
 
-# 3. pedir (CPF de teste terminado em 0 → score 660; valor > 2× renda → análise manual)
-curl -X POST localhost:8080/api/v1/solicitacoes -H "Content-Type: application/json" \
-  -d '{"cpf":"<cpf-teste-final-0>","valor":10000,"prazoMeses":12,"renda":4200,"chavePix":"lucas@ok"}'
+# 3. pedir (CPF terminado em 0 → score 660; valor > 2× renda → análise manual)
+curl -X POST localhost:8080/api/v1/solicitacoes -H "X-Api-Key: $APP" -H "X-Cliente-Cpf: $CPF" \
+  -H "Content-Type: application/json" -d '{"cpf":"12345670240","nome":"Lucas Andrade","nascimento":"1992-03-10",
+  "email":"lucas@exemplo.com","telefone":"31999990000","valor":10000,"prazoMeses":12,"renda":4200,"chavePix":"lucas@ok"}'
+# → 202 {"pedidoId": "...", "situacao": "EM_ANALISE"}
 
 # 4. acompanhar no painel: http://localhost:8233 (namespace "aval")
-curl localhost:8080/api/v1/solicitacoes/<pedidoId>          # ANALISE_MANUAL
+curl localhost:8080/api/v1/solicitacoes/<pedidoId> -H "X-Api-Key: $APP" -H "X-Cliente-Cpf: $CPF"   # ANALISE_MANUAL
 
-# 5. analista aprova
-curl -X POST localhost:8080/api/v1/analises/<pedidoId>/decisao -H "Content-Type: application/json" \
-  -d '{"aprovada":true,"parecer":"Renda comprovada"}'
+# 5. analista vê a fila e aprova
+curl "localhost:8080/api/v1/analises?status=PENDENTE" -H "X-Api-Key: $PAINEL"
+curl -X POST localhost:8080/api/v1/analises/<pedidoId>/decisao -H "X-Api-Key: $PAINEL" \
+  -H "X-Analista: ana" -H "X-Analista-Cpf: 12345670401" -H "Content-Type: application/json" \
+  -d '{"aprovada":true,"parecer":"Renda comprovada"}'                                              # OFERTA_DISPONIVEL
 
-# 6. cliente aceita e assina (o script simula o callback do provedor)
-curl -X POST localhost:8080/api/v1/solicitacoes/<pedidoId>/aceite -H "Content-Type: application/json" -d '{"aceita":true}'
+# 6. cliente aceita e assina (o script faz o papel do provedor e assina o callback com o SEGREDO_CALLBACK)
+curl -X POST localhost:8080/api/v1/solicitacoes/<pedidoId>/aceite -H "X-Api-Key: $APP" -H "X-Cliente-Cpf: $CPF" \
+  -H "Content-Type: application/json" -d '{"aceita":true}'
 ./scripts/assinar.sh <pedidoId>
-curl localhost:8080/api/v1/solicitacoes/<pedidoId>          # CONCLUIDO
+curl localhost:8080/api/v1/solicitacoes/<pedidoId> -H "X-Api-Key: $APP" -H "X-Cliente-Cpf: $CPF"   # CONCLUIDO
+curl localhost:8080/api/v1/auditoria/<pedidoId> -H "X-Api-Key: $PAINEL"     # POLITICA, ANALISE, ..., PIX, CONCLUSAO
 
-# 7. caso de compensação: chave "@encerrada", sem enviar nova chave
-#    (para não esperar 24 h, o perfil "docker" tem prazos reduzidos via aval.prazos.nova-chave-pix=2m)
+# 7. caso de compensação: outro CPF (12345670401, aprovado direto) com chavePix "marta@encerrada";
+#    depois de assinar, a situação fica AGUARDANDO_NOVA_CHAVE. Sem nova chave, o prazo de 2 min do .env
+#    (PRAZO_NOVA_CHAVE_PIX) vence e o pedido termina CANCELADO, com envelope, contrato e caixa desfeitos
+#    na auditoria. Para enviar outra chave dentro do prazo:
+curl -X POST localhost:8080/api/v1/solicitacoes/<pedidoId>/chave-pix -H "X-Api-Key: $APP" \
+  -H "X-Cliente-Cpf: 12345670401" -H "Content-Type: application/json" -d '{"chave":"marta@ok"}'
 
 # 8. queda do orquestrador no meio do processo
 docker compose restart orquestrador                         # o processo continua de onde parou
+
+# 9. rotas internas não saem da rede, nem com a chave do painel
+curl -i -X POST localhost:8080/interno/v1/pix -H "X-Api-Key: $PAINEL"                            # 404
 ```
 
 ---
@@ -1543,3 +1682,63 @@ docker compose restart orquestrador                         # o processo continu
 - Padrão Saga: https://microservices.io/patterns/data/saga.html
 - Banco Central do Brasil, custo efetivo total: https://www.bcb.gov.br/
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
+
+---
+
+## 24. Como rodar
+
+**Pré-requisitos:** JDK 21 para os testes e Docker para os testes de integração (Testcontainers) e para o sistema completo.
+
+```bash
+# testes de todos os módulos (unitários, fluxo com tempo avançado, integração com PostgreSQL e WireMock, ArchUnit)
+./mvnw verify
+
+# sistema completo
+cp .env.exemplo .env          # troque as senhas, segredos e chaves
+docker compose up --build
+```
+
+| Endereço | O que é |
+|---|---|
+| http://localhost:8080/swagger-ui.html | Swagger único das APIs públicas (botão *Authorize* recebe a chave de API) |
+| http://localhost:8233 | Painel do Temporal, namespace `aval` |
+
+Sem Docker, cada serviço sobe com `./mvnw -pl <modulo> spring-boot:run` na sua porta padrão (Clientes 8081, Crédito 8082, Contratos 8083, Pagamentos 8084, Simulador 8085, Solicitações 8086, Infra 8087, Orquestrador 8088, entrada 8080), desde que haja PostgreSQL, Temporal (`temporal server start-dev --namespace aval`) e WireMock com `docker/wiremock` na porta 8089.
+
+**Onde cada caso da seção 18.2 é testado:**
+
+| Casos | Teste |
+|---|---|
+| T01–T03 | `servico-simulador`: `CalculadoraDeOfertaTest` (Price, IOF e CET) e `SimulacaoControllerTest` |
+| T04–T08 | `servico-credito`: `PoliticaDeCreditoTest`, `RegrasDeFraudeTest`, `CreditoTest` (birô no WireMock, PostgreSQL) |
+| T09–T14, T19 | `aval-orquestrador`: `ConcessaoWorkflowTest` (servidor de teste do Temporal com tempo avançado; 72 h em milissegundos) |
+| T15 | `aval-orquestrador`: `ReinicioDoOrquestradorTest` (*worker* sem cache: cada tarefa refaz o estado pelo histórico) |
+| T16 | `servico-pagamentos`: `PagamentosTest` (mesma chave de idempotência em paralelo, um PIX só) |
+| T17, T18 | `servico-solicitacoes`: `SolicitacoesTest` (PostgreSQL e servidor de teste do Temporal) |
+| T20 | `aval-orquestrador`: `ReplayTest` (histórico gravado reexecuta no código atual; mudança de ordem sem versão é detectada) |
+| T21 | `aval-orquestrador`: `ArquiteturaTest` (regra de determinismo e exemplo com `LocalDate.now()` que a quebra) |
+| T22 | `aval-testes`: `RegrasDosServicosTest`, e o `maven-enforcer-plugin` nos serviços corporativos |
+| Seções 14 e 17 | `aval-entrada`: `EntradaTest` (rotas, chaves por tipo de cliente, rotas internas fechadas, 503 por serviço) |
+| Ponta a ponta | Roteiro da seção 19.8 no Compose |
+
+---
+
+## 25. Decisões de implementação
+
+O que a implementação fez diferente desta especificação, ou detalhou onde ela não dizia.
+
+1. **Avisos em vez de sinais nos serviços corporativos.** A seção 8.1 faz Crédito e Contratos enviarem sinais ao Temporal, mas a regra 2 da seção 12 proíbe que eles conheçam o motor. Venceu a regra: Crédito (decisão do analista) e Contratos (assinatura confirmada) fazem `POST /interno/v1/avisos` no Solicitações, e só ele envia o sinal. O `maven-enforcer-plugin` e o ArchUnit garantem que nenhum serviço corporativo depende do Temporal, e o Compose não passa `TEMPORAL_ADDRESS` a eles.
+2. **Módulo `aval-fluxo-api`.** A interface `ConcessaoWorkflow`, os registros de sinais e consulta e o *codec* ficam num módulo próprio, que o Solicitações usa para iniciar, sinalizar e consultar sem depender da implementação do fluxo.
+3. **Compensações pelo `pedidoId`.** `liberarCaixa`, `cancelarContrato` e `cancelarEnvelope` recebem o pedido, não o id do recurso. Assim a compensação é registrada *antes* do passo, e funciona mesmo se o passo criou o recurso e caiu antes de responder. Cancelar o que não existe deixa uma marca (reserva `LIBERADA`, contrato `CANCELADO`), e um passo repetido depois disso é recusado: passo e compensação comutam.
+4. **Cronograma depois do PIX.** O contrato é ativado com o cronograma calculado a partir da data real do depósito: o orquestrador chama o Simulador de novo depois do PIX e envia as parcelas ao Contratos.
+5. **Id do processo.** `concessao-` mais os 32 primeiros caracteres hexadecimais do HMAC do CPF. Junto com o índice único parcial do Solicitações, garante um processo ativo por CPF (RN02) sem pôr o CPF no painel. Um processo encerrado libera o id para um novo pedido.
+6. **Histórico cifrado.** O *codec* AES-256-GCM cifra entradas e saídas no histórico. O painel do Temporal mostra os eventos, mas os dados aparecem cifrados (`binary/aes-256-gcm`). Para lê-los no painel seria preciso um *codec server*, que fica para depois.
+7. **PIX indisponível.** Quando as falhas temporárias esgotam as novas tentativas, o fluxo trata como falha definitiva ("Provedor PIX indisponível") e abre a espera por outra chave, em vez de compensar na hora.
+8. **Novas tentativas.** `tentativas` na seção 9.3 conta as novas tentativas depois da primeira: `maximumAttempts = tentativas + 1`, e 0 é sem limite.
+9. **Antifraude.** Regras mínimas: 3 ou mais pedidos do mesmo CPF em 24 h é `ALTO_RISCO`; valor a partir de 40.000 ou renda acima de 50.000 é `ATENCAO`. Com o birô indisponível, a taxa usada é a da faixa mais alta (4,99%).
+10. **T04.** Como a parcela é arredondada a centavos, o maior valor com parcela até 750,00 é 7.251,81, encontrado por busca centavo a centavo.
+11. **Identidade nas chamadas.** O cliente é identificado pelo cabeçalho `X-Cliente-Cpf` e o analista por `X-Analista` e `X-Analista-Cpf`, enviados pelo app e pelo painel depois do login (fora do escopo). A API de entrada separa as chaves por tipo: só a chave do painel chega à fila e à decisão do analista.
+12. **APIs a mais.** O Infra tem `GET /api/v1/auditoria/{pedidoId}` e `GET /api/v1/notificacoes/{pedidoId}` (só painel), e a auditoria também usa chave de idempotência, porque a atividade que a grava pode ser repetida pelo motor.
+13. **Rotas internas.** Exigem `X-Chave-Servico` além de `Idempotency-Key`, e a API de entrada responde 404 a qualquer caminho com `/interno`.
+14. **Temporal no Compose.** `temporalio/auto-setup:1.29.7` com os bancos `temporal` e `temporal_visibility` criados pelo script de init (`SKIP_DB_CREATE`), e SDK Java 1.42. O *healthcheck* só passa quando o namespace `aval` existe. A UI é a 2.60.1, e o WireMock é o 3.13.2.
+15. **Prazos curtos no Compose.** O `.env.exemplo` traz `PRAZO_NOVA_CHAVE_PIX=2m` para ver a compensação no roteiro sem esperar 24 h. Os outros prazos continuam os da especificação.
