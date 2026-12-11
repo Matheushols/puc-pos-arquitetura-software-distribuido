@@ -1,0 +1,13 @@
+spring:
+  application.name: servico-simulador
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8085}
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}

@@ -25,6 +25,7 @@
     <modules>
         <module>aval-contratos-api</module>
         <module>aval-comum</module>
+        <module>servico-simulador</module>
     </modules>
 
     <properties>
