@@ -24,6 +24,7 @@
     -->
     <modules>
         <module>aval-contratos-api</module>
+        <module>aval-comum</module>
     </modules>
 
     <properties>
