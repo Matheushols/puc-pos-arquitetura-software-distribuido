@@ -25,6 +25,7 @@
     <modules>
         <module>aval-contratos-api</module>
         <module>aval-comum</module>
+        <module>aval-testes</module>
         <module>servico-simulador</module>
     </modules>
 
@@ -55,6 +56,11 @@
             <dependency>
                 <groupId>br.pucminas</groupId>
                 <artifactId>aval-comum</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>aval-testes</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
