@@ -1,0 +1,37 @@
+spring:
+  application.name: aval-orquestrador
+  lifecycle.timeout-per-shutdown-phase: 30s
+
+server:
+  port: ${PORT:8088}
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
+  temporal:
+    endereco: ${TEMPORAL_ADDRESS:localhost:7233}
+    namespace: ${TEMPORAL_NAMESPACE:aval}
+    fila: ${TEMPORAL_FILA:concessao}
+    segredo: ${SEGREDO_TEMPORAL:segredo-temporal-local}
+  prazos:
+    analise-manual: ${PRAZO_ANALISE_MANUAL:24h}
+    aceite-oferta: ${PRAZO_ACEITE_OFERTA:72h}
+    assinatura: ${PRAZO_ASSINATURA:48h}
+    nova-chave-pix: ${PRAZO_NOVA_CHAVE_PIX:24h}
+  # Section 9.3. "tentativas" counts the retries after the first attempt; 0 means no limit.
+  atividades:
+    padrao:      { timeout: 10s, tentativas: 5, backoff-inicial: 1s, backoff-maximo: 30s }
+    dinheiro:    { timeout: 15s, tentativas: 3, backoff-inicial: 1s, backoff-maximo: 30s }
+    compensacao: { timeout: 15s, tentativas: 0, backoff-inicial: 1s, backoff-maximo: 10m }
+  servicos:
+    clientes: ${CLIENTES_URL:http://localhost:8081}
+    credito: ${CREDITO_URL:http://localhost:8082}
+    contratos: ${CONTRATOS_URL:http://localhost:8083}
+    pagamentos: ${PAGAMENTOS_URL:http://localhost:8084}
+    simulador: ${SIMULADOR_URL:http://localhost:8085}
+    infra: ${INFRA_URL:http://localhost:8087}
+    chave: ${aval.servico.chave}
+    tempo-limite: 9s
