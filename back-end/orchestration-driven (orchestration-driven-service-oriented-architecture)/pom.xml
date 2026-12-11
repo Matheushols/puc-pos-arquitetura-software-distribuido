@@ -32,6 +32,7 @@
         <module>servico-pagamentos</module>
         <module>servico-contratos</module>
         <module>servico-infra</module>
+        <module>aval-fluxo-api</module>
     </modules>
 
     <properties>
