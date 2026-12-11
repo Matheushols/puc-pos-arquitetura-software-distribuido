@@ -100,6 +100,9 @@ class ConcessaoWorkflowTest {
         assertThat(fluxo.situacao().etapas()).extracting("situacao").containsExactly(Situacao.EM_ANALISE,
                 Situacao.ANALISE_MANUAL, Situacao.OFERTA_DISPONIVEL, Situacao.AGUARDANDO_ASSINATURA,
                 Situacao.DEPOSITANDO, Situacao.CONCLUIDO);
+        assertThat(fluxo.situacao().etapas()).extracting("descricao").containsExactly("Pedido recebido",
+                "Valor maior que 2 vezes a renda", "Oferta disponível", "Contrato enviado para assinatura",
+                "Depositando por PIX", "Dinheiro na conta");
         assertThat(servicos.auditoria).anyMatch(linha -> linha.startsWith("ANALISE: Aprovado"));
     }
 

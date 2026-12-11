@@ -327,7 +327,7 @@ public class ConcessaoWorkflowImpl implements ConcessaoWorkflow {
     }
 
     private void registrarEtapa(Situacao nova, String descricao) {
-        etapas.add(new Etapa(nova, descricao, agora()));
+        etapas.add(new Etapa(nova, descricao == null ? nova.descricao() : descricao, agora()));
     }
 
     /** Infrastructure is an operational concern: a notice that cannot go out does not undo a loan. */
