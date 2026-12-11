@@ -31,6 +31,7 @@
         <module>servico-clientes</module>
         <module>servico-pagamentos</module>
         <module>servico-contratos</module>
+        <module>servico-infra</module>
     </modules>
 
     <properties>

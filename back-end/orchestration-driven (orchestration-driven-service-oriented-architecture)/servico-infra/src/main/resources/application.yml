@@ -1,0 +1,17 @@
+spring:
+  application.name: servico-infra
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:aval_infra}
+    username: ${DB_USER:svc_infra}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8087}
+
+management.endpoints.web.exposure.include: health
+
+aval:
+  servico:
+    chave: ${CHAVE_SERVICO:chave-servico-local}
