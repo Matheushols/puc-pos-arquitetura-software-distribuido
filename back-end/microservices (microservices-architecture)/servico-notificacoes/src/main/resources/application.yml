@@ -1,0 +1,10 @@
+spring:
+  application.name: notificacoes
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+
+trilha:
+  notificacoes:
+    diretorio-url: ${KEYCLOAK_ADMIN_URL:http://localhost:8180/admin/realms/trilha}
+    url-publica: ${URL_PUBLICA:http://localhost:8080}

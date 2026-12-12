@@ -31,6 +31,7 @@
         <module>servico-avaliacoes</module>
         <module>servico-repasses</module>
         <module>servico-busca</module>
+        <module>servico-notificacoes</module>
     </modules>
 
     <properties>

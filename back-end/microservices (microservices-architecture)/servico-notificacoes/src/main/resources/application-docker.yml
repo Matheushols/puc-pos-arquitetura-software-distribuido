@@ -1,0 +1,5 @@
+# The service account of section 19.2: Notificações reads names and e-mails from Keycloak with its own token.
+trilha:
+  servico-cliente:
+    token-uri: ${SERVICO_TOKEN_URI:http://keycloak:8180/realms/trilha/protocol/openid-connect/token}
+    client-secret: ${SERVICO_CLIENT_SECRET}
