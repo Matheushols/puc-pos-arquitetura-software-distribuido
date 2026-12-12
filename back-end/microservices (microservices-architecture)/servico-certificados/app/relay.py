@@ -5,6 +5,7 @@ import threading
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import rastreamento
 from app.banco import transacao
 
 LOG = logging.getLogger(__name__)
@@ -16,9 +17,10 @@ def publicar_pendentes(sessoes: sessionmaker[Session], produtor, limite: int = 1
             "SELECT id, topico, chave, envelope, traceparent FROM outbox WHERE enviado_em IS NULL "
             "ORDER BY criado_em LIMIT :limite FOR UPDATE SKIP LOCKED"), {"limite": limite}).all()
         for evento in pendentes:
-            cabecalhos = [("traceparent", evento.traceparent.encode())] if evento.traceparent else []
-            produtor.produce(evento.topico, key=evento.chave.encode(), value=evento.envelope.encode(),
-                             headers=cabecalhos)
+            with rastreamento.publicacao(evento.topico, evento.traceparent) as traceparent:
+                cabecalhos = [("traceparent", traceparent.encode())] if traceparent else []
+                produtor.produce(evento.topico, key=evento.chave.encode(), value=evento.envelope.encode(),
+                                 headers=cabecalhos)
         if pendentes and produtor.flush(10) > 0:
             raise RuntimeError("O Kafka não confirmou todos os eventos; tentando de novo.")
         for evento in pendentes:

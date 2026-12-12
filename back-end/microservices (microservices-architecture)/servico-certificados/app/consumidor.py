@@ -5,7 +5,7 @@ import threading
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app import eventos, servico
+from app import eventos, rastreamento, servico
 from app.banco import transacao
 
 LOG = logging.getLogger(__name__)
@@ -74,7 +74,8 @@ class Consumidor(threading.Thread):
     def _tratar(self, mensagem, dlq) -> None:
         for tentativa in range(1, self.tentativas + 1):
             try:
-                processar(self.sessoes, mensagem.value())
+                with rastreamento.processamento(mensagem.topic(), rastreamento.traceparent_do(mensagem)):
+                    processar(self.sessoes, mensagem.value())
                 return
             except eventos.EventoIlegivel as erro:
                 LOG.error("Evento ilegível, direto para a DLQ: %s", erro)

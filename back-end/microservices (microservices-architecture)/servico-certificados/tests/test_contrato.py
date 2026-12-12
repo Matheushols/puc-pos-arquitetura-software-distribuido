@@ -57,3 +57,17 @@ def test_envelope_ilegivel():
         eventos.ler(b"{nao e json")
     with pytest.raises(eventos.EventoIlegivel):
         eventos.ler(json.dumps({"tipo": "CursoConcluido"}))
+
+
+def test_rastro_continua_o_traceparent_do_evento():
+    from opentelemetry.sdk.trace import TracerProvider
+
+    from app import rastreamento
+
+    rastreamento.TRACER = TracerProvider().get_tracer("teste")
+    pai = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+    with rastreamento.processamento("aprendizado", pai) as span:
+        assert format(span.get_span_context().trace_id, "032x") == "4bf92f3577b34da6a3ce929d0e0e4736"
+        assert eventos.traceparent_atual().split("-")[1] == "4bf92f3577b34da6a3ce929d0e0e4736"
+    with rastreamento.publicacao("certificados", pai) as traceparent:
+        assert traceparent.split("-")[1] == "4bf92f3577b34da6a3ce929d0e0e4736"
