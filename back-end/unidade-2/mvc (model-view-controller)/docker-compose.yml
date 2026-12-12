@@ -1,0 +1,58 @@
+name: navalha
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: navalha
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d navalha"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [navalha]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    networks: [navalha]
+
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://postgres:5432/navalha
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      PIX_WEBHOOK_SECRET: ${PIX_WEBHOOK_SECRET}
+      URL_PUBLICA: http://localhost:8080
+      PAINEL_SENHA: ${PAINEL_SENHA}
+      RELOGIO_INICIO: ${RELOGIO_INICIO:-}
+      PIX_SIMULADO: ${PIX_SIMULADO:-true}
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-false}
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks: [navalha]
+
+volumes:
+  pg-dados:
+
+networks:
+  navalha:
