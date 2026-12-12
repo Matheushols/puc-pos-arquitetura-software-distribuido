@@ -1,0 +1,7 @@
+spring.application.name: busca
+
+springdoc.paths-to-match: /api/**
+
+trilha:
+  opensearch.url: ${OPENSEARCH_URL:http://localhost:9200}
+  catalogo.url: ${CATALOGO_URL:http://localhost:8081}

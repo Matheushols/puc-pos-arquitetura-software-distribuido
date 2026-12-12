@@ -1,0 +1,5 @@
+# The service account of section 19.2: Busca calls the Catalogo with its own token, never the student's.
+trilha:
+  servico-cliente:
+    token-uri: ${SERVICO_TOKEN_URI:http://keycloak:8180/realms/trilha/protocol/openid-connect/token}
+    client-secret: ${SERVICO_CLIENT_SECRET}

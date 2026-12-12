@@ -30,6 +30,7 @@
         <module>servico-aprendizado</module>
         <module>servico-avaliacoes</module>
         <module>servico-repasses</module>
+        <module>servico-busca</module>
     </modules>
 
     <properties>
