@@ -24,6 +24,7 @@
     -->
     <modules>
         <module>trilha-plataforma</module>
+        <module>trilha-testes</module>
     </modules>
 
     <properties>

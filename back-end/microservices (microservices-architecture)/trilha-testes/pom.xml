@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.pucminas</groupId>
+        <artifactId>trilha</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>trilha-testes</artifactId>
+    <name>trilha-testes</name>
+    <description>
+        Infraestrutura de teste (secao 20): bancos, Kafka e OpenSearch em Testcontainers com as imagens do Compose,
+        tokens assinados como os do Keycloak e os testes de contrato de eventos contra contratos/eventos.
+    </description>
+
+    <!-- Services only use this module in test scope. -->
+    <dependencies>
+        <dependency>
+            <groupId>br.pucminas</groupId>
+            <artifactId>trilha-plataforma</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mongodb</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-test</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- The init script is the one Docker Compose mounts, so tests create the databases the same way. -->
+            <resource>
+                <directory>../infra/postgres/init</directory>
+                <targetPath>trilha-testes/postgres</targetPath>
+            </resource>
+            <!-- The contracts are the shared artifact of section 14: tests read the same files every team reads. -->
+            <resource>
+                <directory>../contratos/eventos</directory>
+                <targetPath>trilha-testes/contratos</targetPath>
+            </resource>
+        </resources>
+    </build>
+</project>
