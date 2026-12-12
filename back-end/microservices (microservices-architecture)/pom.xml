@@ -29,6 +29,7 @@
         <module>servico-assinaturas</module>
         <module>servico-aprendizado</module>
         <module>servico-avaliacoes</module>
+        <module>servico-repasses</module>
     </modules>
 
     <properties>

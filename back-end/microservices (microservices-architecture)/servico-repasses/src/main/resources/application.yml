@@ -1,0 +1,9 @@
+spring:
+  application.name: repasses
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trilha_repasses}
+    username: ${DB_USER:svc_repasses}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/plataforma,classpath:db/migration/repasses
+
+springdoc.paths-to-match: /api/**
