@@ -10,6 +10,8 @@ public interface ServicoRepository extends JpaRepository<Servico, Long> {
 
     List<Servico> findBySalaoIdOrderByNome(Long salaoId);
 
+    List<Servico> findBySalaoIdOrderById(Long salaoId);
+
     List<Servico> findBySalaoIdAndAtivoTrueOrderByNome(Long salaoId);
 
     Optional<Servico> findByIdAndSalaoId(Long id, Long salaoId);
