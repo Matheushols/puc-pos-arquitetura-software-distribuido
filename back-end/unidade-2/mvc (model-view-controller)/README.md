@@ -4,7 +4,7 @@
 > Primeiro backend da Unidade 2. O domínio segue os sistemas de agendamento para barbearias e salões que já existem no mercado, como Trinks, Booksy e AppBarber: o cliente escolhe serviço, profissional e horário numa página do salão, e o salão gerencia a agenda num painel. O nome "Navalha", a barbearia, as pessoas e os preços deste documento são fictícios.
 > **Tecnologias:** Spring Boot com Spring MVC, Thymeleaf (telas geradas no servidor), HTMX (atualização parcial de página), PostgreSQL, Mailpit (caixa de e-mail de teste) e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 68 testes verdes e os casos T01 a T25 cobertos. Os testes de integração rodam contra PostgreSQL e Mailpit de verdade (Testcontainers), as regras de dependência da seção 13 são verificadas pelo ArchUnit e o roteiro da seção 20.6 foi repetido no Compose. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 ---
 
@@ -34,6 +34,8 @@
 22. [Ponte para os próximos padrões da Unidade 2](#22-ponte-para-os-próximos-padrões-da-unidade-2)
 23. [Glossário](#23-glossário)
 24. [Referências](#24-referências)
+25. [Como rodar](#25-como-rodar)
+26. [Decisões de implementação](#26-decisões-de-implementação)
 
 ---
 
@@ -1268,3 +1270,67 @@ A migração `V3__dados_exemplo.sql` cria a Barbearia Esquina, os serviços, os 
 - OWASP, *Cross-Site Request Forgery Prevention Cheat Sheet*: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
 - OWASP, *Cross Site Scripting Prevention Cheat Sheet*: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
+
+---
+
+## 25. Como rodar
+
+Pré-requisitos: JDK 21 e Docker (os testes sobem PostgreSQL e Mailpit com Testcontainers, nas mesmas imagens do Compose). O Maven vem pelo *wrapper*.
+
+```bash
+./mvnw verify                                        # 68 testes: unidade, integração, web e arquitetura
+cp .env.exemplo .env && docker compose up --build    # app em :8080 e Mailpit em :8025; o banco não fica exposto
+```
+
+| Endereço | O que é |
+|---|---|
+| `http://localhost:8080/s/esquina` | Página pública da Barbearia Esquina |
+| `http://localhost:8080/painel` | Painel; entre com `gerente@esquina.com.br` (ou `rafael@`, `thiago@`, `marcos@esquina.com.br`) e a senha de `PAINEL_SENHA` |
+| `http://localhost:8025` | Mailpit: confirmações, cancelamentos e lembretes |
+
+O `.env.exemplo` já traz `RELOGIO_INICIO=2026-12-19T08:00:00-03:00`: o relógio da aplicação começa no sábado da seção 16 às 08:00 e anda normalmente a partir daí, então o roteiro da seção 20.6 funciona sem mexer nas datas do script. Deixe a variável vazia para usar o relógio real. Como o relógio anda, para marcar uma falta (passo 6) espere até 15 minutos depois do início de um atendimento, ou suba de novo com um `RELOGIO_INICIO` mais tarde, como `2026-12-19T09:20:00-03:00`.
+
+Os usuários do painel nascem no script sem senha. Na primeira subida, quem ainda não tem senha recebe `PAINEL_SENHA`, gravada com BCrypt; trocar a variável depois não muda as senhas já gravadas (para recomeçar, `docker compose down -v`).
+
+Para ver o sinal (RN09), agende como **Caio** (`caio@exemplo.com`), que tem 3 faltas nos últimos 90 dias. A tela do sinal mostra o QR code e o PIX copia e cola e verifica o pagamento a cada 3 segundos. Com `PIX_SIMULADO=true`, o botão *Simular o pagamento do PIX* faz o papel do provedor: chama `POST /webhooks/pix` com o corpo assinado por HMAC, e a tela vai sozinha para a confirmação. O webhook também pode ser chamado à mão:
+
+```bash
+CORPO='{"idPix":"<idPix da tela>","valor":22.50,"status":"PAGO"}'
+ASSINATURA=$(printf '%s' "$CORPO" | openssl dgst -sha256 -hmac 'troque-este-segredo' | sed 's/^.* //')
+curl -i localhost:8080/webhooks/pix -H 'Content-Type: application/json' -H "X-Assinatura: sha256=$ASSINATURA" -d "$CORPO"
+```
+
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `DB_USER`, `DB_PASSWORD` | — | Credenciais do PostgreSQL |
+| `PIX_WEBHOOK_SECRET` | — | Segredo do HMAC do webhook do PIX |
+| `PAINEL_SENHA` | — | Senha inicial dos usuários de exemplo do painel |
+| `RELOGIO_INICIO` | vazio | Instante em que o relógio da aplicação começa |
+| `PIX_SIMULADO` | `true` | Liga o botão que simula o provedor PIX; desligue em produção |
+| `COOKIE_SEGURO` | `false` | Marca o cookie de sessão como `Secure`; ligue atrás de HTTPS |
+
+## 26. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher:
+
+| Ponto | Escolha | Por quê |
+|---|---|---|
+| Data do exemplo | Relógio ajustável por `RELOGIO_INICIO`, que começa no instante dado e anda a partir dele; nos testes, um relógio controlado pelo próprio teste | O script de exemplo fica com as datas da seção 16, e o roteiro funciona em qualquer dia |
+| Senha do painel | Usuários criados sem senha no script; a senha vem de `PAINEL_SENHA` na primeira subida | Nenhum segredo (nem um hash de senha conhecida) fica no repositório |
+| Valores fora das entidades | `StatusAgendamento`, `Perfil` e `ResultadoCancelamento` ficam em `modelo.valores` | A regra 3 proíbe `web.tela` de depender de `modelo.entidades`, mas a tela precisa saber o status |
+| Dados das telas de cadastro | Os cadastros recebem os *records* de `modelo.dados` direto; agenda, horários e comissões passam por `web.tela`, já formatados | Os cadastros só mostram o que foi digitado; formatar data, dinheiro e rótulo é trabalho da tela |
+| Cancelar com sinal pendente | `AGUARDANDO_SINAL` cancela sem custo a qualquer momento | Nada foi pago, e o horário ainda não estava garantido |
+| Sinal pago depois do prazo | O pagamento é registrado e o webhook responde `PAGO_APOS_EXPIRAR`; o agendamento continua `EXPIRADO` | O horário já pode ter outro dono; a devolução fica com o salão |
+| Lembrete | Enviado 24 h antes só para agendamentos criados mais de 24 h antes do início | Quem agenda para daqui a duas horas acabou de receber a confirmação |
+| Encaixe (RF12) | Só o gerente; sem antecedência mínima (aceita até 10 minutos atrás), sem sinal, com e-mail obrigatório | É o cliente que está no balcão; o e-mail leva o link de cancelamento |
+| Confirmação e sinal | As páginas de confirmação e de sinal só abrem na sessão que criou o agendamento; fora dela, 404 | Os ids são sequenciais; sem isso, qualquer um veria nome e horário de outro cliente (LGPD) |
+| Grade da agenda | Linhas de 10 minutos, do primeiro início ao último fim entre jornadas e agendamentos do dia | Um encaixe fora da jornada também aparece |
+| Rota a mais | `GET/POST /painel/salao` para nome, endereço, fuso, antecedência e janela (RF01) | A seção 15 não listava a tela do salão |
+| Jornada e bloqueio | Mudar a jornada ou criar um bloqueio não cancela agendamentos já feitos | O salão decide com o cliente; o sistema não desmarca ninguém sozinho |
+| Limite de tentativas de login | 5 falhas bloqueiam o e-mail por 15 minutos, contadas em memória | Uma instância só no MVP; com várias, o contador iria para o banco |
+| Cookie de sessão | `HttpOnly` e `SameSite=Lax` sempre; `Secure` por `COOKIE_SEGURO` | Em `http://localhost` um cookie `Secure` não volta e o login não funcionaria |
+| PIX simulado | Um controller separado (`pixsimulado`), ligado por `PIX_SIMULADO`, que chama o webhook por HTTP com o corpo assinado | O caminho do webhook é o mesmo de um provedor real, inclusive a conferência do HMAC |
+| Redirecionamentos | Todo `redirect:` responde 303 | Depois de um `POST`, o navegador sempre faz `GET` (PRG) |
+| Erros em HTMX | Respostas 4xx e 5xx de HTMX trazem um aviso que vai para `#avisos` (`HX-Retarget`) | A linha ou a lista não é trocada por uma mensagem de erro |
+| Comissões | Colunas de serviço na ordem do cadastro e profissionais em ordem de cadastro | É a ordem da tabela da seção 16.6 |
+| Teste ponta a ponta | O fluxo no navegador (Playwright, seção 19.1) não foi automatizado; os testes web usam MockMvc com Jsoup sobre o HTML gerado, e o roteiro 20.6 foi repetido à mão no Compose | Evita um navegador no `verify`; o que o Playwright veria está coberto pelo HTML e pelos fragmentos |
