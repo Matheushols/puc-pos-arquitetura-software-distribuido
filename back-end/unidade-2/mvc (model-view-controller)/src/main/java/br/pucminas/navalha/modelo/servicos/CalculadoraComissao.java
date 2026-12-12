@@ -4,7 +4,7 @@ import br.pucminas.navalha.modelo.dados.ComissaoProfissional;
 import br.pucminas.navalha.modelo.dados.Operador;
 import br.pucminas.navalha.modelo.dados.RelatorioComissoes;
 import br.pucminas.navalha.modelo.entidades.Salao;
-import br.pucminas.navalha.modelo.entidades.StatusAgendamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import br.pucminas.navalha.modelo.excecoes.RecursoNaoEncontradoException;
 import br.pucminas.navalha.modelo.repositorios.AgendamentoRepository;
 import br.pucminas.navalha.modelo.repositorios.ProfissionalRepository;
@@ -23,8 +23,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONCLUIDO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.FALTA;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONCLUIDO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.FALTA;
 
 /** RN12 and section 11.3: commission = percentage x (finished bookings + deposits retained by no-shows). */
 @Service

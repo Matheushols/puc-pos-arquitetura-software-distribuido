@@ -1,6 +1,6 @@
 package br.pucminas.navalha.modelo.dados;
 
-import br.pucminas.navalha.modelo.entidades.StatusAgendamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 
 import java.time.LocalTime;
 

@@ -1,7 +1,7 @@
 package br.pucminas.navalha.modelo.repositorios;
 
 import br.pucminas.navalha.modelo.entidades.Agendamento;
-import br.pucminas.navalha.modelo.entidades.StatusAgendamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -31,7 +31,7 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     /** RN09: the starts of the client's no-shows in the salon since the given instant. */
     @Query("""
             select a.inicio from Agendamento a
-            where a.cliente.id = :clienteId and a.status = br.pucminas.navalha.modelo.entidades.StatusAgendamento.FALTA
+            where a.cliente.id = :clienteId and a.status = br.pucminas.navalha.modelo.valores.StatusAgendamento.FALTA
               and a.inicio >= :desde""")
     List<Instant> faltasDoClienteDesde(Long clienteId, Instant desde);
 
@@ -43,14 +43,14 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     /** RN10: bookings still waiting for the deposit that were created before the limit. */
     @Query("""
             select a from Agendamento a
-            where a.status = br.pucminas.navalha.modelo.entidades.StatusAgendamento.AGUARDANDO_SINAL
+            where a.status = br.pucminas.navalha.modelo.valores.StatusAgendamento.AGUARDANDO_SINAL
               and a.criadoEm <= :limite""")
     List<Agendamento> aguardandoSinalCriadosAte(Instant limite);
 
     /** RF14: confirmed bookings without a reminder that start inside (agora, ate]. */
     @Query("""
             select a from Agendamento a
-            where a.status = br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONFIRMADO
+            where a.status = br.pucminas.navalha.modelo.valores.StatusAgendamento.CONFIRMADO
               and a.lembreteEnviadoEm is null
               and a.inicio > :agora and a.inicio <= :ate""")
     List<Agendamento> confirmadosSemLembreteEntre(Instant agora, Instant ate);

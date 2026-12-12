@@ -1,5 +1,6 @@
 package br.pucminas.navalha.modelo.entidades;
 
+import br.pucminas.navalha.modelo.valores.Perfil;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

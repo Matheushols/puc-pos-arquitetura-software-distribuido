@@ -1,4 +1,4 @@
-package br.pucminas.navalha.modelo.entidades;
+package br.pucminas.navalha.modelo.valores;
 
 import java.util.Set;
 

@@ -1,5 +1,7 @@
 package br.pucminas.navalha.modelo.entidades;
 
+import br.pucminas.navalha.modelo.valores.ResultadoCancelamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import br.pucminas.navalha.modelo.excecoes.RegraNegocioException;
 import br.pucminas.navalha.modelo.excecoes.TransicaoInvalidaException;
 import org.junit.jupiter.api.DisplayName;

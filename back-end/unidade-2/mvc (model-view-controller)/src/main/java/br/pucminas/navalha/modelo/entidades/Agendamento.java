@@ -1,5 +1,7 @@
 package br.pucminas.navalha.modelo.entidades;
 
+import br.pucminas.navalha.modelo.valores.ResultadoCancelamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import br.pucminas.navalha.modelo.excecoes.RegraNegocioException;
 import br.pucminas.navalha.modelo.excecoes.TransicaoInvalidaException;
 import jakarta.persistence.Entity;
@@ -19,12 +21,12 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.HexFormat;
 
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.AGUARDANDO_SINAL;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CANCELADO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONCLUIDO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONFIRMADO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.EXPIRADO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.FALTA;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.AGUARDANDO_SINAL;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CANCELADO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONCLUIDO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONFIRMADO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.EXPIRADO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.FALTA;
 
 /**
  * A rich entity (section 7.4): it knows which state changes are valid and when it may be cancelled without cost.

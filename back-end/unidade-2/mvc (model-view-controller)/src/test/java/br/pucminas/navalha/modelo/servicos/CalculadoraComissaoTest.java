@@ -2,7 +2,7 @@ package br.pucminas.navalha.modelo.servicos;
 
 import br.pucminas.navalha.modelo.dados.ComissaoProfissional;
 import br.pucminas.navalha.modelo.dados.RelatorioComissoes;
-import br.pucminas.navalha.modelo.entidades.StatusAgendamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import br.pucminas.navalha.modelo.servicos.CalculadoraComissao.Atendimento;
 import br.pucminas.navalha.modelo.servicos.CalculadoraComissao.Participante;
 import br.pucminas.navalha.modelo.servicos.CalculadoraComissao.ServicoDoRelatorio;
@@ -14,9 +14,9 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CANCELADO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONCLUIDO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.FALTA;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CANCELADO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONCLUIDO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.FALTA;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CalculadoraComissaoTest {

@@ -23,10 +23,10 @@ import br.pucminas.navalha.modelo.entidades.Bloqueio;
 import br.pucminas.navalha.modelo.entidades.Cliente;
 import br.pucminas.navalha.modelo.entidades.PagamentoSinal;
 import br.pucminas.navalha.modelo.entidades.Profissional;
-import br.pucminas.navalha.modelo.entidades.ResultadoCancelamento;
+import br.pucminas.navalha.modelo.valores.ResultadoCancelamento;
 import br.pucminas.navalha.modelo.entidades.Salao;
 import br.pucminas.navalha.modelo.entidades.Servico;
-import br.pucminas.navalha.modelo.entidades.StatusAgendamento;
+import br.pucminas.navalha.modelo.valores.StatusAgendamento;
 import br.pucminas.navalha.modelo.eventos.AgendamentoCancelado;
 import br.pucminas.navalha.modelo.eventos.AgendamentoConfirmado;
 import br.pucminas.navalha.modelo.excecoes.AcessoNegadoException;
@@ -66,10 +66,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.AGUARDANDO_SINAL;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONCLUIDO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONFIRMADO;
-import static br.pucminas.navalha.modelo.entidades.StatusAgendamento.FALTA;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.AGUARDANDO_SINAL;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONCLUIDO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.CONFIRMADO;
+import static br.pucminas.navalha.modelo.valores.StatusAgendamento.FALTA;
 
 /**
  * Section 8.2: the model's entry point for the controllers. Each user action is one method, with its transaction.

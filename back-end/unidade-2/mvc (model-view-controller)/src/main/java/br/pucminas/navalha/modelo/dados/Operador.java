@@ -1,6 +1,6 @@
 package br.pucminas.navalha.modelo.dados;
 
-import br.pucminas.navalha.modelo.entidades.Perfil;
+import br.pucminas.navalha.modelo.valores.Perfil;
 import br.pucminas.navalha.modelo.excecoes.AcessoNegadoException;
 
 /** Who is acting in the panel: the salon, and the professional when the profile is PROFISSIONAL (section 18). */
