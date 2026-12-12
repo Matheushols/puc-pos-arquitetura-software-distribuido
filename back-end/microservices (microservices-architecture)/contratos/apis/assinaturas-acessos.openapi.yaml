@@ -1,0 +1,43 @@
+# Section 9.5: Aprendizado -> Assinaturas, only when AcessoConcedido has not arrived yet (T16, T17).
+# Timeout of 300 ms, circuit breaker, positive answers cached for 5 minutes on the consumer side.
+openapi: 3.0.3
+info:
+  title: Assinaturas - consulta de acesso
+  version: 1.0.0
+paths:
+  /api/v1/acessos:
+    get:
+      summary: Este aluno tem acesso a este curso?
+      security:
+        - tokenDeServico: []
+      parameters:
+        - { name: alunoId, in: query, required: true, schema: { type: string } }
+        - { name: cursoId, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Resposta, com ou sem acesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Acesso'
+              examples:
+                compra:
+                  value: { acesso: true, origem: COMPRA, referenciaId: 0b5e2c1a-9d7f-4e3b-8a6c-2f1d0e9c8b7a }
+                semAcesso:
+                  value: { acesso: false, origem: null, referenciaId: null }
+        "403":
+          description: Token sem o perfil servico
+components:
+  securitySchemes:
+    tokenDeServico:
+      type: http
+      scheme: bearer
+      description: Token do cliente trilha-servicos (client credentials), com o perfil servico.
+  schemas:
+    Acesso:
+      type: object
+      required: [acesso]
+      properties:
+        acesso: { type: boolean }
+        origem: { type: string, nullable: true, enum: [ASSINATURA, COMPRA, null] }
+        referenciaId: { type: string, format: uuid, nullable: true }
