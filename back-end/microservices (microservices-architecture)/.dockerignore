@@ -1,0 +1,9 @@
+**/target
+.git
+.idea
+.vscode
+*.iml
+.env
+**/__pycache__
+**/.venv
+**/.pytest_cache
