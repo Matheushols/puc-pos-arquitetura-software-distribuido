@@ -1,0 +1,67 @@
+spring:
+  application.name: gateway
+  threads.virtual.enabled: true
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 10s
+          default-filters:
+            - RemoveRequestHeader=Cookie
+          globalcors:
+            cors-configurations:
+              '[/api/**]':
+                allowed-origins: ${CORS_ORIGENS:http://localhost:3000}
+                allowed-methods: [GET, POST, PUT, DELETE, OPTIONS]
+                allowed-headers: [Authorization, Content-Type, X-Correlacao-Id]
+                exposed-headers: [X-Correlacao-Id, Retry-After]
+                max-age: 3600
+          # Section 9.1. "order" matters: the review of a course belongs to Avaliações, not to the Catalogo.
+          routes:
+            - id: avaliacao-do-curso
+              uri: ${AVALIACOES_URL:http://localhost:8085}
+              order: 0
+              predicates:
+                - Path=/api/v1/cursos/*/avaliacao
+            - id: catalogo
+              uri: ${CATALOGO_URL:http://localhost:8081}
+              order: 10
+              predicates:
+                - Path=/api/v1/cursos,/api/v1/cursos/**
+            - id: busca
+              uri: ${BUSCA_URL:http://localhost:8087}
+              predicates:
+                - Path=/api/v1/busca,/api/v1/busca/**
+            - id: assinaturas
+              uri: ${ASSINATURAS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/assinaturas,/api/v1/assinaturas/**,/api/v1/compras,/api/v1/compras/**,/api/v1/pagamentos/webhook
+            - id: aprendizado
+              uri: ${APRENDIZADO_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/matriculas,/api/v1/matriculas/**,/api/v1/progresso,/api/v1/progresso/**
+            - id: certificados
+              uri: ${CERTIFICADOS_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/certificados/**
+            - id: avaliacoes
+              uri: ${AVALIACOES_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/avaliacoes/**
+            - id: repasses
+              uri: ${REPASSES_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/v1/repasses/**
+
+management:
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true
+
+trilha:
+  gateway:
+    emissor: ${JWT_ISSUER:http://localhost:8180/realms/trilha}
+    jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/trilha/protocol/openid-connect/certs}
+
+logging.pattern.level: "%5p [${spring.application.name:},%X{trace_id:-},%X{span_id:-}]"
