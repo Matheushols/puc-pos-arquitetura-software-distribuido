@@ -1,0 +1,14 @@
+# Section 21.8: Prometheus reads the metrics of each service directly.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: servicos-java
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [gateway:8080, catalogo:8080, assinaturas:8080, aprendizado:8080,
+                  avaliacoes:8080, repasses:8080, notificacoes:8080, busca:8080]
+  - job_name: certificados
+    metrics_path: /metrics
+    static_configs:
+      - targets: [certificados:8000]
