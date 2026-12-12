@@ -1,0 +1,62 @@
+# What every Java service shares (section 11.1). Each service's application.yml only names itself and its data.
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        # With Kafka down the relay gives up fast and tries again on the next round.
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+    consumer:
+      group-id: ${spring.application.name}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      # The offset is committed after each event, once its transaction is committed.
+      ack-mode: record
+  # The outbox relay and the service jobs share the scheduler: one slow job must not stop the relay.
+  task.scheduling.pool.size: 4
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  mvc:
+    problemdetails.enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    serialization.write-dates-as-timestamps: false
+    generator.write-bigdecimal-as-plain: true
+  threads.virtual.enabled: true
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+
+# Section 12: health for Docker, metrics for Prometheus. Nothing else of the actuator is exposed.
+management:
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.probes.enabled: true
+  metrics.tags.application: ${spring.application.name}
+
+trilha:
+  seguranca:
+    emissor: ${JWT_ISSUER:http://localhost:8180/realms/trilha}
+    jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/trilha/protocol/openid-connect/certs}
+    publico: trilha-api
+  outbox:
+    intervalo-ms: 200
+  consumidor:
+    tentativas: [1s, 5s, 30s]
+
+# The trace and correlation ids appear in every log line. In Docker the lines are JSON (LOGGING_STRUCTURED_FORMAT_CONSOLE).
+logging:
+  pattern:
+    level: "%5p [%X{trace_id:-}] [%X{correlacaoId:-}]"
+  level:
+    org.apache.kafka: WARN
