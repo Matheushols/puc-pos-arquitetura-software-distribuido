@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: navalha
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/navalha}
+    username: ${DB_USER:navalha}
+    password: ${DB_PASSWORD:navalha}
+  jpa:
+    # Section 7.4: a View that tries to load data while rendering fails right away.
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  messages:
+    basename: messages
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+
+server:
+  error:
+    include-stacktrace: never
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SEGURO:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+navalha:
+  url-publica: ${URL_PUBLICA:http://localhost:8080}
+  lembrete-horas-antes: 24
+  sinal:
+    percentual: 30
+    prazo-minutos: 15
+  faltas:
+    limite: 3
+    janela-dias: 90
+  pix:
+    segredo-webhook: ${PIX_WEBHOOK_SECRET:segredo-local}
+    simulado: ${PIX_SIMULADO:true}
+  painel:
+    senha-exemplo: ${PAINEL_SENHA:}
+    tentativas-login: 5
+    bloqueio-login-minutos: 15
+  relogio:
+    inicio: ${RELOGIO_INICIO:}

@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: true
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+
+server:
+  error:
+    include-stacktrace: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+navalha:
+  url-publica: ${URL_PUBLICA}
+  lembrete-horas-antes: 24
+  sinal:
+    percentual: 30
+    prazo-minutos: 15
+  faltas:
+    limite: 3
+    janela-dias: 90
