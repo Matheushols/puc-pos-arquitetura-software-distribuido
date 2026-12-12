@@ -27,21 +27,8 @@
       {
         "name": "servico",
         "description": "Conta de serviço: chamadas entre microsserviços"
-      },
-      {
-        "name": "default-roles-trilha",
-        "composite": true,
-        "composites": {
-          "realm": [
-            "offline_access",
-            "uma_authorization"
-          ]
-        }
       }
     ]
-  },
-  "defaultRole": {
-    "name": "default-roles-trilha"
   },
   "clients": [
     {
@@ -139,7 +126,6 @@
         }
       ],
       "realmRoles": [
-        "default-roles-trilha",
         "instrutor"
       ]
     },
@@ -159,7 +145,6 @@
         }
       ],
       "realmRoles": [
-        "default-roles-trilha",
         "aluno"
       ]
     },
@@ -179,7 +164,6 @@
         }
       ],
       "realmRoles": [
-        "default-roles-trilha",
         "aluno"
       ]
     },
@@ -199,7 +183,6 @@
         }
       ],
       "realmRoles": [
-        "default-roles-trilha",
         "admin"
       ]
     },
@@ -208,7 +191,6 @@
       "enabled": true,
       "serviceAccountClientId": "trilha-servicos",
       "realmRoles": [
-        "default-roles-trilha",
         "servico"
       ],
       "clientRoles": {
