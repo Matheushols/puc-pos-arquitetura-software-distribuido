@@ -27,6 +27,7 @@
         <module>trilha-testes</module>
         <module>servico-catalogo</module>
         <module>servico-assinaturas</module>
+        <module>servico-aprendizado</module>
     </modules>
 
     <properties>

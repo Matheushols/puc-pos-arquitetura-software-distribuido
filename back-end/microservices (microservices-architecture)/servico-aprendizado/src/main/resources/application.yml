@@ -1,0 +1,17 @@
+spring:
+  application.name: aprendizado
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trilha_aprendizado}
+    username: ${DB_USER:svc_aprendizado}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/plataforma,classpath:db/migration/aprendizado
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+
+springdoc.paths-to-match: /api/**
+
+trilha:
+  assinaturas:
+    url: ${ASSINATURAS_URL:http://localhost:8082}
