@@ -1,0 +1,47 @@
+# Section 9.5: Busca -> Catalogo, plan B of the search page when OpenSearch is down.
+# The provider (Catalogo) and the consumer (Busca) both test against this file.
+openapi: 3.0.3
+info:
+  title: Catálogo - cursos em destaque
+  version: 1.0.0
+paths:
+  /api/v1/cursos/destaques:
+    get:
+      summary: Os 10 cursos publicados mais recentes
+      security:
+        - tokenDeServico: []
+      responses:
+        "200":
+          description: Lista de cursos, talvez vazia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CursoResumo'
+              example:
+                - cursoId: docker-do-zero
+                  titulo: Docker do zero
+                  descricao: Contêineres, imagens, volumes, redes e Compose.
+                  categoria: devops
+                  nivel: INICIANTE
+                  precoAvulso: 197.00
+                  duracaoHoras: 10
+components:
+  securitySchemes:
+    tokenDeServico:
+      type: http
+      scheme: bearer
+      description: Público; a Busca envia o token do cliente trilha-servicos.
+  schemas:
+    CursoResumo:
+      type: object
+      required: [cursoId, titulo, categoria, nivel, precoAvulso, duracaoHoras]
+      properties:
+        cursoId: { type: string }
+        titulo: { type: string }
+        descricao: { type: string }
+        categoria: { type: string }
+        nivel: { type: string, enum: [INICIANTE, INTERMEDIARIO, AVANCADO] }
+        precoAvulso: { type: number }
+        duracaoHoras: { type: integer }
