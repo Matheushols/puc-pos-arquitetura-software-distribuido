@@ -261,10 +261,14 @@ public class ServicoAgenda {
 
     // ---------------------------------------------------------------- panel
 
-    /** RF10: a manager sees every active professional; a professional sees only their own column. */
+    /**
+     * RF10: a manager sees every active professional; a professional sees only their own column. Without a day,
+     * today in the salon's time zone.
+     */
     @Transactional(readOnly = true)
-    public AgendaDoDia agendaDoDia(Operador operador, LocalDate dia) {
+    public AgendaDoDia agendaDoDia(Operador operador, LocalDate diaPedido) {
         Salao salao = salaoDoOperador(operador);
+        LocalDate dia = diaPedido != null ? diaPedido : hoje(salao);
         List<Profissional> visiveis = operador.gerente()
                 ? profissionais.findBySalaoIdAndAtivoTrueOrderByNome(salao.getId())
                 : List.of(profissionalDoOperador(operador));

@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
@@ -44,21 +46,28 @@ public class CalculadoraComissao {
     private final ServicoRepository servicos;
     private final ProfissionalRepository profissionais;
     private final AgendamentoRepository agendamentos;
+    private final Clock relogio;
 
     public CalculadoraComissao(SalaoRepository saloes, ServicoRepository servicos,
-                               ProfissionalRepository profissionais, AgendamentoRepository agendamentos) {
+                               ProfissionalRepository profissionais, AgendamentoRepository agendamentos,
+                               Clock relogio) {
         this.saloes = saloes;
         this.servicos = servicos;
         this.profissionais = profissionais;
         this.agendamentos = agendamentos;
+        this.relogio = relogio;
     }
 
-    /** The month is taken in the salon's time zone. Only the manager sees commissions (section 18). */
+    /**
+     * The month is taken in the salon's time zone; without one, the current month. Only the manager sees
+     * commissions (section 18).
+     */
     @Transactional(readOnly = true)
-    public RelatorioComissoes doMes(Operador operador, YearMonth mes) {
+    public RelatorioComissoes doMes(Operador operador, YearMonth mesPedido) {
         operador.exigirGerente();
         Salao salao = saloes.findById(operador.salaoId()).orElseThrow(() -> new RecursoNaoEncontradoException("Salão"));
         ZoneId zona = salao.zona();
+        YearMonth mes = mesPedido != null ? mesPedido : YearMonth.from(LocalDate.ofInstant(relogio.instant(), zona));
         Instant desde = mes.atDay(1).atStartOfDay(zona).toInstant();
         Instant ate = mes.plusMonths(1).atDay(1).atStartOfDay(zona).toInstant();
         return calcular(mes,
