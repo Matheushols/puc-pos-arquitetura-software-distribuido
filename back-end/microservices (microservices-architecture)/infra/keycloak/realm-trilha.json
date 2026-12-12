@@ -1,0 +1,221 @@
+{
+  "realm": "trilha",
+  "enabled": true,
+  "displayName": "Trilha",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "aluno",
+        "description": "Assiste, compra, assina, avalia e recebe certificados"
+      },
+      {
+        "name": "instrutor",
+        "description": "Publica cursos e acompanha os repasses"
+      },
+      {
+        "name": "admin",
+        "description": "Aprova cursos, modera avaliações e fecha repasses"
+      },
+      {
+        "name": "servico",
+        "description": "Conta de serviço: chamadas entre microsserviços"
+      },
+      {
+        "name": "default-roles-trilha",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "offline_access",
+            "uma_authorization"
+          ]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-trilha"
+  },
+  "clients": [
+    {
+      "clientId": "trilha-web",
+      "name": "Trilha (site)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "publico trilha-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "trilha-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "trilha-cli",
+      "name": "Trilha (roteiro local, só desenvolvimento)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "publico trilha-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "trilha-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "trilha-servicos",
+      "name": "Chamadas entre microsserviços",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TRILHA_SERVICOS_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "publico trilha-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "trilha-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "5f1c2a9e-3b7d-4c8a-9e21-7a4b6d0c1f01",
+      "username": "paulo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Paulo",
+      "lastName": "Mendes",
+      "email": "paulo@trilha.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TRILHA_USUARIOS_SENHA}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-trilha",
+        "instrutor"
+      ]
+    },
+    {
+      "id": "8d2e4f6a-1c3b-4a5d-8e7f-9a0b1c2d3e02",
+      "username": "beatriz",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Beatriz",
+      "lastName": "Souza",
+      "email": "beatriz@trilha.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TRILHA_USUARIOS_SENHA}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-trilha",
+        "aluno"
+      ]
+    },
+    {
+      "id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d603",
+      "username": "diego",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Diego",
+      "lastName": "Rocha",
+      "email": "diego@trilha.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TRILHA_USUARIOS_SENHA}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-trilha",
+        "aluno"
+      ]
+    },
+    {
+      "id": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c04",
+      "username": "ana",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "Admin",
+      "email": "ana@trilha.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${TRILHA_USUARIOS_SENHA}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-trilha",
+        "admin"
+      ]
+    },
+    {
+      "username": "service-account-trilha-servicos",
+      "enabled": true,
+      "serviceAccountClientId": "trilha-servicos",
+      "realmRoles": [
+        "default-roles-trilha",
+        "servico"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "view-users"
+        ]
+      }
+    }
+  ]
+}
