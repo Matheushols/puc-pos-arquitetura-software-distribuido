@@ -1274,7 +1274,7 @@ Sem o perfil `observabilidade`, os serviços continuam funcionando: o exportador
 | `mailpit` | `axllent/mailpit:v1.21` | **8025** | padrão (caixa de e-mail de teste) |
 | `opensearch` | `opensearchproject/opensearch:2.18.0` | não | `busca` |
 | `busca` | build local (Java) | não | `busca` |
-| `otel-collector` | `otel/opentelemetry-collector-contrib:0.115.0` | não | `observabilidade` |
+| `otel-collector` | `otel/opentelemetry-collector-contrib:0.115.1` | não | `observabilidade` |
 | `jaeger` | `jaegertracing/all-in-one:1.64.0` | **16686** | `observabilidade` |
 | `prometheus` | `prom/prometheus:v3.0.1` | **9090** | `observabilidade` |
 | `grafana` | `grafana/grafana:11.4.0` | **3000** | `observabilidade` |
@@ -1545,7 +1545,7 @@ services:
 
   # ---------- observabilidade ----------
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.115.0
+    image: otel/opentelemetry-collector-contrib:0.115.1
     profiles: [observabilidade]
     command: ["--config=/etc/otel/collector.yaml"]
     volumes:
