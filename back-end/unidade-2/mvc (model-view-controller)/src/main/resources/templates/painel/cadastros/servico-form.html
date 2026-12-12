@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Serviço · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1 th:text="${servicoId == null} ? 'Novo serviço' : 'Editar serviço'">Novo serviço</h1>
+    <form class="formulario" method="post" novalidate th:object="${servico}"
+          th:action="${servicoId == null} ? @{/painel/servicos} : @{/painel/servicos/{id}(id=${servicoId})}">
+        <p class="erro-campo" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}">Erro</p>
+        <label for="nome">Nome</label>
+        <input type="text" th:field="*{nome}" maxlength="80">
+        <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+        <label for="duracaoMin">Duração (minutos, múltiplo de 10)</label>
+        <input type="number" min="10" max="480" step="10" th:field="*{duracaoMin}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('duracaoMin')}" th:errors="*{duracaoMin}">Erro</p>
+        <p class="erro-campo" th:if="${#fields.hasErrors('duracaoNaGrade')}" th:errors="*{duracaoNaGrade}">Erro</p>
+        <label for="preco">Preço (R$)</label>
+        <input type="number" min="0" step="0.01" th:field="*{preco}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}">Erro</p>
+        <label class="marcavel"><input type="checkbox" th:field="*{ativo}"> Ativo (aparece na página pública)</label>
+        <button type="submit">Salvar</button>
+    </form>
+    <p><a th:href="@{/painel/servicos}">Voltar para os serviços</a></p>
+</main>
+</body>
+</html>

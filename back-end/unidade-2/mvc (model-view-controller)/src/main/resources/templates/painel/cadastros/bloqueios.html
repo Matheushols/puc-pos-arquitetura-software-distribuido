@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Bloqueios · Navalha</title></head>
+<body>
+<main class="conteudo largo">
+    <h1>Bloqueios</h1>
+    <p class="alerta sucesso" th:if="${sucesso != null}" th:text="${sucesso}">Salvo.</p>
+    <div class="alerta erro" role="alert" th:if="${erroRegra != null}"><p th:text="${erroRegra}">Erro</p></div>
+    <p th:if="${#lists.isEmpty(bloqueios)}">Nenhum bloqueio daqui para a frente.</p>
+    <table class="tabela-cadastro" th:unless="${#lists.isEmpty(bloqueios)}">
+        <thead>
+        <tr><th scope="col">Profissional</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Motivo</th><th scope="col"></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${bloqueios}">
+            <th scope="row" th:text="${b.profissional}">Rafael</th>
+            <td th:text="${#temporals.format(b.inicio, 'dd/MM/yyyy HH:mm')}">22/12/2026 09:00</td>
+            <td th:text="${#temporals.format(b.fim, 'dd/MM/yyyy HH:mm')}">22/12/2026 12:00</td>
+            <td th:text="${b.motivo}">Médico</td>
+            <td>
+                <form method="post" th:action="@{/painel/bloqueios/{id}/remover(id=${b.id})}">
+                    <button type="submit" class="secundario">Remover</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Novo bloqueio</h2>
+    <form class="formulario" method="post" novalidate th:action="@{/painel/bloqueios}" th:object="${bloqueio}">
+        <label for="profissional">Profissional</label>
+        <select th:field="*{profissional}">
+            <option th:each="p : ${opcoesProfissionais}" th:value="${p.id}" th:text="${p.nome}">Rafael</option>
+        </select>
+        <label for="inicio">Início</label>
+        <input type="datetime-local" step="600" th:field="*{inicio}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('inicio')}" th:errors="*{inicio}">Erro</p>
+        <label for="fim">Fim</label>
+        <input type="datetime-local" step="600" th:field="*{fim}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('fim')}" th:errors="*{fim}">Erro</p>
+        <label for="motivo">Motivo</label>
+        <input type="text" maxlength="120" placeholder="Folga, médico, curso..." th:field="*{motivo}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</p>
+        <button type="submit">Bloquear</button>
+    </form>
+</main>
+</body>
+</html>

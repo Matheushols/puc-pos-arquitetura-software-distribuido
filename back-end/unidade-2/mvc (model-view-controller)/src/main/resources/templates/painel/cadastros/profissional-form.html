@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Profissional · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1 th:text="${profissionalId == null} ? 'Novo profissional' : 'Editar profissional'">Novo profissional</h1>
+    <form class="formulario" method="post" novalidate th:object="${profissional}"
+          th:action="${profissionalId == null} ? @{/painel/profissionais} : @{/painel/profissionais/{id}(id=${profissionalId})}">
+        <label for="nome">Nome</label>
+        <input type="text" th:field="*{nome}" maxlength="80">
+        <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+        <label for="percentualComissao">Comissão (%)</label>
+        <input type="number" min="0" max="100" step="0.01" th:field="*{percentualComissao}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('percentualComissao')}" th:errors="*{percentualComissao}">Erro</p>
+        <fieldset>
+            <legend>Serviços que faz</legend>
+            <label class="marcavel" th:each="s : ${opcoesServicos}">
+                <input type="checkbox" th:field="*{servicos}" th:value="${s.id}"> <span th:text="${s.nome}">Corte</span>
+            </label>
+        </fieldset>
+        <label class="marcavel"><input type="checkbox" th:field="*{ativo}"> Ativo (recebe agendamentos)</label>
+        <button type="submit">Salvar</button>
+    </form>
+    <p><a th:href="@{/painel/profissionais}">Voltar para os profissionais</a></p>
+</main>
+</body>
+</html>

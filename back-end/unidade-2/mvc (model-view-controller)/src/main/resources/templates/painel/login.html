@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Entrar · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Entrar no painel</h1>
+    <p class="alerta erro" role="alert" th:if="${param.erro != null}">
+        E-mail ou senha inválidos, ou acesso bloqueado por excesso de tentativas. Tente de novo em alguns minutos.
+    </p>
+    <p class="alerta sucesso" th:if="${param.saiu != null}">Você saiu do painel.</p>
+    <form class="formulario" method="post" th:action="@{/painel/login}">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" name="email" autocomplete="username" required>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" name="senha" autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

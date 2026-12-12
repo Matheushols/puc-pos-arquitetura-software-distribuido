@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Jornada · Navalha</title></head>
+<body>
+<main class="conteudo largo">
+    <h1 th:text="|Jornada semanal de ${profissionalNome}|">Jornada semanal de Rafael</h1>
+    <p class="alerta sucesso" th:if="${sucesso != null}" th:text="${sucesso}">Salvo.</p>
+    <div class="alerta erro" role="alert" th:if="${erroRegra != null}"><p th:text="${erroRegra}">Erro</p></div>
+    <form method="post" novalidate th:object="${jornada}"
+          th:action="@{/painel/profissionais/{id}/jornada(id=${profissionalId})}">
+        <div class="rolagem">
+            <table class="jornada">
+                <thead>
+                <tr><th scope="col">Dia</th><th scope="col">Trabalha</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Pausa, início</th><th scope="col">Pausa, fim</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="d, i : *{dias}">
+                    <th scope="row">
+                        <span th:text="${d.nome}">segunda-feira</span>
+                        <input type="hidden" th:field="*{dias[__${i.index}__].dia}">
+                    </th>
+                    <td><input type="checkbox" th:field="*{dias[__${i.index}__].trabalha}" th:attr="aria-label=|${d.nome}: trabalha|"></td>
+                    <td><input type="time" step="600" th:field="*{dias[__${i.index}__].inicio}" th:attr="aria-label=|${d.nome}: início|"></td>
+                    <td><input type="time" step="600" th:field="*{dias[__${i.index}__].fim}" th:attr="aria-label=|${d.nome}: fim|"></td>
+                    <td><input type="time" step="600" th:field="*{dias[__${i.index}__].pausaInicio}" th:attr="aria-label=|${d.nome}: início da pausa|"></td>
+                    <td><input type="time" step="600" th:field="*{dias[__${i.index}__].pausaFim}" th:attr="aria-label=|${d.nome}: fim da pausa|">
+                        <p class="erro-campo" th:if="${#fields.hasErrors('dias[__${i.index}__].horarioCompleto')}"
+                           th:errors="*{dias[__${i.index}__].horarioCompleto}">Erro</p>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="nota">A nova jornada vale para os horários livres; os agendamentos já feitos continuam.</p>
+        <button type="submit">Salvar jornada</button>
+    </form>
+    <p><a th:href="@{/painel/profissionais}">Voltar para os profissionais</a></p>
+</main>
+</body>
+</html>

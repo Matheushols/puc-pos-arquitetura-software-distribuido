@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Profissionais · Navalha</title></head>
+<body>
+<main class="conteudo largo">
+    <div class="acoes-topo">
+        <h1>Profissionais</h1>
+        <a class="botao" th:href="@{/painel/profissionais/novo}">Novo profissional</a>
+    </div>
+    <p class="alerta sucesso" th:if="${sucesso != null}" th:text="${sucesso}">Salvo.</p>
+    <table class="tabela-cadastro">
+        <thead>
+        <tr><th scope="col">Profissional</th><th scope="col" class="numero">Comissão</th><th scope="col">Serviços</th><th scope="col">Situação</th><th scope="col"></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${profissionais}">
+            <th scope="row" th:text="${p.nome}">Rafael</th>
+            <td class="numero" th:text="|${#numbers.formatDecimal(p.percentualComissao, 1, 'POINT', 0, 'COMMA')}%|">50%</td>
+            <td th:text="${#strings.listJoin(p.servicos, ', ')}">Corte, Barba</td>
+            <td th:text="${p.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
+            <td>
+                <a th:href="@{/painel/profissionais/{id}(id=${p.id})}">Editar</a> ·
+                <a th:href="@{/painel/profissionais/{id}/jornada(id=${p.id})}">Jornada</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Salão · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Dados do salão</h1>
+    <p class="alerta sucesso" th:if="${sucesso != null}" th:text="${sucesso}">Salvo.</p>
+    <div class="alerta erro" role="alert" th:if="${erroRegra != null}"><p th:text="${erroRegra}">Erro</p></div>
+    <form class="formulario" method="post" novalidate th:action="@{/painel/salao}" th:object="${salao}">
+        <label for="nome">Nome</label>
+        <input type="text" maxlength="120" th:field="*{nome}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+        <label for="slug">Endereço da página pública (/s/...)</label>
+        <input type="text" maxlength="40" th:field="*{slug}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}">Erro</p>
+        <label for="fuso">Fuso horário</label>
+        <select th:field="*{fuso}">
+            <option th:each="f : ${fusos}" th:value="${f}" th:text="${f}">America/Sao_Paulo</option>
+        </select>
+        <label for="antecedenciaMinimaMin">Antecedência mínima pela página pública (minutos)</label>
+        <input type="number" min="0" max="1440" th:field="*{antecedenciaMinimaMin}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('antecedenciaMinimaMin')}" th:errors="*{antecedenciaMinimaMin}">Erro</p>
+        <label for="janelaDias">Janela de agendamento (dias à frente)</label>
+        <input type="number" min="1" max="365" th:field="*{janelaDias}">
+        <p class="erro-campo" th:if="${#fields.hasErrors('janelaDias')}" th:errors="*{janelaDias}">Erro</p>
+        <button type="submit">Salvar</button>
+    </form>
+</main>
+</body>
+</html>

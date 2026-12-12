@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Comissões · Navalha</title></head>
+<body>
+<main class="conteudo largo">
+    <div class="cabecalho-agenda">
+        <a th:href="@{/painel/comissoes(mes=${relatorio.mesAnterior})}">← Mês anterior</a>
+        <h1 th:text="|Comissões de ${relatorio.mesFormatado}|">Comissões de dezembro de 2026</h1>
+        <a th:href="@{/painel/comissoes(mes=${relatorio.mesSeguinte})}">Mês seguinte →</a>
+    </div>
+    <p class="nota">Comissão = percentual × (atendimentos concluídos + sinais retidos por falta).</p>
+    <div class="rolagem">
+        <table class="tabela-cadastro">
+            <thead>
+            <tr>
+                <th scope="col">Profissional</th>
+                <th scope="col" class="numero" th:each="s : ${relatorio.servicos}" th:text="${s}">Corte</th>
+                <th scope="col" class="numero">Concluídos</th>
+                <th scope="col" class="numero">Sinais retidos</th>
+                <th scope="col" class="numero">Base</th>
+                <th scope="col" class="numero">%</th>
+                <th scope="col" class="numero">Comissão</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${relatorio.linhas}">
+                <th scope="row" th:text="${l.profissional}">Rafael</th>
+                <td class="numero" th:each="q : ${l.quantidades}" th:text="${q}">60</td>
+                <td class="numero" th:text="${l.concluidos}">R$ 7.355,00</td>
+                <td class="numero" th:text="${l.sinaisRetidos}">—</td>
+                <td class="numero" th:text="${l.base}">R$ 7.355,00</td>
+                <td class="numero" th:text="${l.percentual}">50%</td>
+                <td class="numero"><strong th:text="${l.comissao}">R$ 3.677,50</strong></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <th scope="row" th:colspan="${#lists.size(relatorio.servicos) + 5}">Total</th>
+                <td class="numero"><strong th:text="${relatorio.total}">R$ 8.859,50</strong></td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+</main>
+</body>
+</html>

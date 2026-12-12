@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/painel :: pagina(~{::title}, ~{::main})}">
+<head><title>Agenda do dia · Navalha</title></head>
+<body>
+<main class="conteudo largo">
+    <div class="cabecalho-agenda">
+        <a th:href="@{/painel/agenda(dia=${agenda.diaAnterior})}">← Dia anterior</a>
+        <h1 th:text="|Agenda de ${agenda.diaFormatado}|">Agenda de sábado, 19/12/2026</h1>
+        <a th:href="@{/painel/agenda(dia=${agenda.diaSeguinte})}">Dia seguinte →</a>
+        <form method="get" th:action="@{/painel/agenda}">
+            <label for="ir-dia" class="visualmente-oculto">Ir para o dia</label>
+            <input id="ir-dia" type="date" name="dia" th:value="${agenda.dia}">
+            <button type="submit" class="secundario">Ir</button>
+        </form>
+    </div>
+
+    <p class="alerta sucesso" th:if="${sucesso != null}" th:text="${sucesso}">Encaixe marcado.</p>
+    <p th:if="${#lists.isEmpty(agenda.linhas)}">Nenhum profissional trabalha neste dia.</p>
+
+    <div class="rolagem" th:unless="${#lists.isEmpty(agenda.linhas)}" th:with="dia=${agenda.dia}">
+        <table class="grade">
+            <caption class="visualmente-oculto">Agenda em linhas de 10 minutos, uma coluna por profissional</caption>
+            <thead>
+            <tr>
+                <th scope="col">Hora</th>
+                <th scope="col" th:each="p : ${agenda.profissionais}" th:text="${p}">Marcos</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="fileira : ${agenda.linhas}" th:classappend="${fileira.horaCheia} ? 'hora-cheia'">
+                <th scope="row" th:text="${fileira.hora}">09:00</th>
+                <td th:each="celula : ${fileira.celulas}" th:class="${celula.classeCss}">
+                    <span class="rotulo" th:if="${celula.rotulo != ''}" th:text="${celula.rotulo}">Pausa</span>
+                    <th:block th:each="linha : ${celula.agendamentos}">
+                        <div th:replace="~{::linha}"></div>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section th:if="${agenda.gerente}" aria-labelledby="titulo-encaixe">
+        <h2 id="titulo-encaixe">Encaixar um cliente</h2>
+        <div class="alerta erro" role="alert" th:if="${erroEncaixe != null}"><p th:text="${erroEncaixe}">Erro</p></div>
+        <form class="formulario" method="post" th:action="@{/painel/encaixes}" th:object="${encaixe}" novalidate>
+            <input type="hidden" name="dia" th:value="${agenda.dia}">
+            <label for="encaixe-profissional">Profissional</label>
+            <select id="encaixe-profissional" th:field="*{profissional}">
+                <option th:each="p : ${agenda.opcoesProfissionais}" th:value="${p.valor}" th:text="${p.rotulo}">Marcos</option>
+            </select>
+            <label for="encaixe-servico">Serviço</label>
+            <select id="encaixe-servico" th:field="*{servico}">
+                <option th:each="s : ${agenda.servicos}" th:value="${s.valor}" th:text="${s.rotulo}">Corte</option>
+            </select>
+            <label for="encaixe-hora">Hora</label>
+            <input id="encaixe-hora" type="time" step="600" th:field="*{hora}">
+            <p class="erro-campo" th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}">Erro</p>
+            <label for="encaixe-nome">Nome do cliente</label>
+            <input id="encaixe-nome" type="text" th:field="*{nome}">
+            <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+            <label for="encaixe-email">E-mail</label>
+            <input id="encaixe-email" type="email" th:field="*{email}">
+            <p class="erro-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro</p>
+            <label for="encaixe-telefone">Telefone</label>
+            <input id="encaixe-telefone" type="tel" th:field="*{telefone}">
+            <p class="erro-campo" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}">Erro</p>
+            <button type="submit">Encaixar</button>
+        </form>
+    </section>
+</main>
+
+<!-- Section 9.1, "Linha da agenda": one booking; HTMX swaps it alone after a status change (section 16.5). -->
+<div th:fragment="linha" class="cartao" th:id="|ag-${linha.id}|" th:classappend="${linha.classeCss}">
+    <strong th:text="|${linha.hora}–${linha.fim}|">12:10–13:00</strong>
+    <span class="cliente" th:text="${linha.cliente}">Júnior</span>
+    <span class="servico" th:text="${linha.servico}">Corte + barba</span>
+    <span class="status" th:text="${linha.status}">Confirmado</span>
+    <div class="acoes-linha" th:if="${linha.mostrarAcoes}">
+        <form class="acoes" method="post" th:action="@{/painel/agendamentos/{id}/concluir(id=${linha.id})}"
+              th:hx-post="@{/painel/agendamentos/{id}/concluir(id=${linha.id})}"
+              th:hx-target="|#ag-${linha.id}|" hx-swap="outerHTML">
+            <input type="hidden" name="dia" th:value="${dia}">
+            <button type="submit" th:disabled="${!linha.podeConcluir}">Concluído</button>
+        </form>
+        <form class="acoes" method="post" th:action="@{/painel/agendamentos/{id}/falta(id=${linha.id})}"
+              th:hx-post="@{/painel/agendamentos/{id}/falta(id=${linha.id})}"
+              th:hx-target="|#ag-${linha.id}|" hx-swap="outerHTML">
+            <input type="hidden" name="dia" th:value="${dia}">
+            <button type="submit" class="secundario" th:disabled="${!linha.podeMarcarFalta}"
+                    th:title="${linha.podeMarcarFalta} ? 'Marcar falta' : 'A falta só pode ser marcada 15 minutos depois do início'">
+                Falta
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
