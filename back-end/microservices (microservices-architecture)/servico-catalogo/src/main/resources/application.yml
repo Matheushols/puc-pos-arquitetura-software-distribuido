@@ -1,0 +1,13 @@
+spring:
+  application.name: catalogo
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/trilha_catalogo}
+      auto-index-creation: true
+
+springdoc.paths-to-match: /api/**
+
+trilha:
+  catalogo:
+    # The example course of section 17 is created only by the docker profile.
+    curso-de-exemplo: false
