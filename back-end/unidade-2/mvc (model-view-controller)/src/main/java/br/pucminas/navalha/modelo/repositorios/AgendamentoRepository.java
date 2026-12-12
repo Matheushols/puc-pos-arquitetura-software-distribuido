@@ -47,14 +47,13 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
               and a.criadoEm <= :limite""")
     List<Agendamento> aguardandoSinalCriadosAte(Instant limite);
 
-    /** RF14: confirmed bookings that start inside the reminder window, were booked before it and got no reminder. */
+    /** RF14: confirmed bookings without a reminder that start inside (agora, ate]. */
     @Query("""
-            select a.id from Agendamento a
+            select a from Agendamento a
             where a.status = br.pucminas.navalha.modelo.entidades.StatusAgendamento.CONFIRMADO
               and a.lembreteEnviadoEm is null
-              and a.inicio > :agora and a.inicio <= :ate
-              and a.criadoEm < :criadoAntesDe""")
-    List<Long> semLembreteEntre(Instant agora, Instant ate, Instant criadoAntesDe);
+              and a.inicio > :agora and a.inicio <= :ate""")
+    List<Agendamento> confirmadosSemLembreteEntre(Instant agora, Instant ate);
 
     /** Section 11.3: finished bookings and no-shows of the salon in the month. */
     @Query("""
