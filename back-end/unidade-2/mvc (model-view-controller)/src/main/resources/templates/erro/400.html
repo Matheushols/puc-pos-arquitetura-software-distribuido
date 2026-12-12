@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Pedido inválido · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Pedido inválido</h1>
+    <p th:text="${mensagem != null} ? ${mensagem} : 'O endereço tem um parâmetro inválido.'">O endereço tem um parâmetro inválido.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Página não encontrada · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Página não encontrada</h1>
+    <p th:text="${mensagem != null} ? ${mensagem} : 'Não encontramos o que você procurou.'">Não encontramos o que você procurou.</p>
+</main>
+</body>
+</html>

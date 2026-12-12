@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Algo deu errado · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Algo deu errado</h1>
+    <p th:text="${mensagem != null} ? ${mensagem} : 'Algo deu errado do nosso lado. Tente de novo em instantes.'">Algo deu errado do nosso lado. Tente de novo em instantes.</p>
+</main>
+</body>
+</html>

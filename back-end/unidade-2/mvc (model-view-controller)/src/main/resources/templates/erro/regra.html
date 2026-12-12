@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Não foi possível concluir · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Não foi possível concluir</h1>
+    <p th:text="${mensagem != null} ? ${mensagem} : 'A ação não pôde ser concluída.'">A ação não pôde ser concluída.</p>
+</main>
+</body>
+</html>

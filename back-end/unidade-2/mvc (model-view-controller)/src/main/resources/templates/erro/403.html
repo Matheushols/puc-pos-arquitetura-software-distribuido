@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Acesso negado · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Acesso negado</h1>
+    <p th:text="${mensagem != null} ? ${mensagem} : 'Você não tem acesso a esta página.'">Você não tem acesso a esta página.</p>
+</main>
+</body>
+</html>
