@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Lembrete do seu horário</title></head>
+<body style="font-family: Arial, sans-serif; color: #222;">
+<p>Olá, <span th:text="${dados.cliente}">Júnior</span>!</p>
+<p>Lembrete: seu horário na <strong th:text="${dados.salao}">Barbearia Esquina</strong> é
+    <strong th:text="${#temporals.format(dados.inicio, 'EEEE, dd/MM ''às'' HH:mm')}">sábado, 19/12 às 12:10</strong>,
+    <span th:text="${dados.servico}">Corte + barba</span> com <span th:text="${dados.profissional}">Marcos</span>.</p>
+<p>Não vai conseguir vir? Cancele sem custo até 2 horas antes:</p>
+<p><a th:href="${linkCancelamento}" th:text="${linkCancelamento}">link</a></p>
+</body>
+</html>

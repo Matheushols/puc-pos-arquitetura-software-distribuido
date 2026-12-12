@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Agendamento confirmado</title></head>
+<body style="font-family: Arial, sans-serif; color: #222;">
+<p>Olá, <span th:text="${dados.cliente}">Júnior</span>!</p>
+<p>Seu horário na <strong th:text="${dados.salao}">Barbearia Esquina</strong> está confirmado:</p>
+<ul>
+    <li><strong th:text="${dados.servico}">Corte + barba</strong> com <span th:text="${dados.profissional}">Marcos</span></li>
+    <li th:text="${#temporals.format(dados.inicio, 'EEEE, dd/MM/yyyy ''às'' HH:mm')}">sábado, 19/12/2026 às 12:10</li>
+    <li>Valor: <span th:text="${#numbers.formatCurrency(dados.preco)}">R$ 75,00</span></li>
+    <li th:if="${dados.sinal.signum() > 0}">
+        Sinal pago: <span th:text="${#numbers.formatCurrency(dados.sinal)}">R$ 22,50</span>.
+        No salão, você paga <span th:text="${#numbers.formatCurrency(dados.aPagarNoSalao)}">R$ 52,50</span>.
+    </li>
+</ul>
+<p>Você recebe um lembrete na véspera. Se não puder vir, cancele sem custo até 2 horas antes:</p>
+<p><a th:href="${linkCancelamento}" th:text="${linkCancelamento}">link</a></p>
+<p style="color: #666; font-size: 12px;">Cancelamentos com menos de 2 horas contam como falta.</p>
+</body>
+</html>

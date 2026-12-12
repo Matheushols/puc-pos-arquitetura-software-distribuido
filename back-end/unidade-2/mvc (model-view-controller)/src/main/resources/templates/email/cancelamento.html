@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Agendamento cancelado</title></head>
+<body style="font-family: Arial, sans-serif; color: #222;">
+<p>Olá, <span th:text="${dados.cliente}">Júnior</span>.</p>
+<p>Seu horário de <span th:text="${dados.servico}">Corte + barba</span> na
+    <strong th:text="${dados.salao}">Barbearia Esquina</strong>,
+    <span th:text="${#temporals.format(dados.inicio, 'EEEE, dd/MM ''às'' HH:mm')}">sábado, 19/12 às 12:10</span>,
+    foi cancelado.</p>
+<p th:if="${dados.status.name() == 'FALTA'}">
+    Como o cancelamento foi feito com menos de 2 horas, ele conta como falta<span th:if="${dados.sinal.signum() > 0}">
+    e o sinal de <span th:text="${#numbers.formatCurrency(dados.sinal)}">R$ 22,50</span> fica com o salão</span>.
+</p>
+<p th:unless="${dados.status.name() == 'FALTA'}">O cancelamento foi feito sem custo.</p>
+</body>
+</html>
