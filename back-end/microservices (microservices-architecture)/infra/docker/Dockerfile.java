@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B -pl ${MODULO} -am package -Dma
 FROM eclipse-temurin:21-jre-alpine
 # Section 12: the OpenTelemetry agent traces HTTP, JDBC, Kafka, MongoDB and Redis without code in the services.
 ARG OTEL_AGENTE=2.11.0
-ADD --chmod=644 https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v${OTEL_AGENTE}/opentelemetry-javaagent.jar /otel/opentelemetry-javaagent.jar
+ADD --chmod=755 https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v${OTEL_AGENTE}/opentelemetry-javaagent.jar /otel/opentelemetry-javaagent.jar
 RUN addgroup -S trilha && adduser -S trilha -G trilha
 WORKDIR /app
 COPY --from=build /app.jar /app/app.jar
