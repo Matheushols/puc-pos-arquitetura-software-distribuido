@@ -1,0 +1,15 @@
+spring:
+  application.name: assinaturas
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trilha_assinaturas}
+    username: ${DB_USER:svc_assinaturas}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/plataforma,classpath:db/migration/assinaturas
+
+springdoc.paths-to-match: /api/**
+
+trilha:
+  pagamento:
+    segredo-webhook: ${WEBHOOK_SECRET:troque-este-segredo}
+    aprovacao-automatica: ${PAGAMENTO_SIMULADO_AUTOMATICO:true}
+    url-do-webhook: ${PAGAMENTO_WEBHOOK_URL:http://localhost:8080/api/v1/pagamentos/webhook}

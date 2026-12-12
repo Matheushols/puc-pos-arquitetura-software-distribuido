@@ -26,6 +26,7 @@
         <module>trilha-plataforma</module>
         <module>trilha-testes</module>
         <module>servico-catalogo</module>
+        <module>servico-assinaturas</module>
     </modules>
 
     <properties>
