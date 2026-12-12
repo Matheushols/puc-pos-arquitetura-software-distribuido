@@ -1,0 +1,9 @@
+spring:
+  application.name: avaliacoes
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trilha_avaliacoes}
+    username: ${DB_USER:svc_avaliacoes}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  flyway.locations: classpath:db/migration/plataforma,classpath:db/migration/avaliacoes
+
+springdoc.paths-to-match: /api/**

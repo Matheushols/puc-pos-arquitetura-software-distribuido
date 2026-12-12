@@ -28,6 +28,7 @@
         <module>servico-catalogo</module>
         <module>servico-assinaturas</module>
         <module>servico-aprendizado</module>
+        <module>servico-avaliacoes</module>
     </modules>
 
     <properties>
