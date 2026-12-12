@@ -1,0 +1,15 @@
+{
+  "eventoId": "00000000-0000-4000-8000-000000001004",
+  "tipo": "VendaAvulsaConfirmada",
+  "versao": 1,
+  "ocorridoEm": "2026-12-03T18:20:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-000000002004",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "compraId": "4e9c6f5b-2d7a-4b1c-a4f5-6a7b8c9d0e13",
+    "alunoId": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d603",
+    "cursoId": "docker-do-zero",
+    "valor": 197.0,
+    "pagaEm": "2026-12-03T18:20:00Z"
+  }
+}

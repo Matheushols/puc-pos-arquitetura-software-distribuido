@@ -1,0 +1,13 @@
+{
+  "eventoId": "00000000-0000-4000-8000-000000001010",
+  "tipo": "RepasseFechado",
+  "versao": 1,
+  "ocorridoEm": "2027-01-05T09:00:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-000000002010",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "instrutorId": "5f1c2a9e-3b7d-4c8a-9e21-7a4b6d0c1f01",
+    "competencia": "2026-12",
+    "total": 3989.94
+  }
+}

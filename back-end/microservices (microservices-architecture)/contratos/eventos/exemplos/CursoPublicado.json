@@ -1,0 +1,316 @@
+{
+  "eventoId": "00000000-0000-4000-8000-000000001000",
+  "tipo": "CursoPublicado",
+  "versao": 1,
+  "ocorridoEm": "2026-11-20T13:00:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-000000002000",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "cursoId": "docker-do-zero",
+    "versao": 1,
+    "instrutorId": "5f1c2a9e-3b7d-4c8a-9e21-7a4b6d0c1f01",
+    "instrutorNome": "Paulo Mendes",
+    "titulo": "Docker do zero",
+    "descricao": "Contêineres, imagens, volumes, redes e Compose, do primeiro comando ao ambiente completo.",
+    "categoria": "devops",
+    "nivel": "INICIANTE",
+    "precoAvulso": 197.0,
+    "duracaoTotalSegundos": 33600,
+    "aulas": [
+      {
+        "aulaId": "aula-01",
+        "modulo": 1,
+        "ordem": 1,
+        "titulo": "Aula 1",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-02",
+        "modulo": 1,
+        "ordem": 2,
+        "titulo": "Aula 2",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-03",
+        "modulo": 1,
+        "ordem": 3,
+        "titulo": "Aula 3",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-04",
+        "modulo": 1,
+        "ordem": 4,
+        "titulo": "Aula 4",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-05",
+        "modulo": 1,
+        "ordem": 5,
+        "titulo": "Aula 5",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-06",
+        "modulo": 1,
+        "ordem": 6,
+        "titulo": "Aula 6",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-07",
+        "modulo": 1,
+        "ordem": 7,
+        "titulo": "Aula 7",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-08",
+        "modulo": 2,
+        "ordem": 1,
+        "titulo": "Aula 8",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-09",
+        "modulo": 2,
+        "ordem": 2,
+        "titulo": "Aula 9",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-10",
+        "modulo": 2,
+        "ordem": 3,
+        "titulo": "Aula 10",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-11",
+        "modulo": 2,
+        "ordem": 4,
+        "titulo": "Aula 11",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-12",
+        "modulo": 2,
+        "ordem": 5,
+        "titulo": "Aula 12",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-13",
+        "modulo": 2,
+        "ordem": 6,
+        "titulo": "Aula 13",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-14",
+        "modulo": 2,
+        "ordem": 7,
+        "titulo": "Aula 14",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-15",
+        "modulo": 3,
+        "ordem": 1,
+        "titulo": "Aula 15",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-16",
+        "modulo": 3,
+        "ordem": 2,
+        "titulo": "Aula 16",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-17",
+        "modulo": 3,
+        "ordem": 3,
+        "titulo": "Aula 17",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-18",
+        "modulo": 3,
+        "ordem": 4,
+        "titulo": "Aula 18",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-19",
+        "modulo": 3,
+        "ordem": 5,
+        "titulo": "Aula 19",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-20",
+        "modulo": 3,
+        "ordem": 6,
+        "titulo": "Aula 20",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-21",
+        "modulo": 3,
+        "ordem": 7,
+        "titulo": "Aula 21",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-22",
+        "modulo": 4,
+        "ordem": 1,
+        "titulo": "Aula 22",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-23",
+        "modulo": 4,
+        "ordem": 2,
+        "titulo": "Aula 23",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-24",
+        "modulo": 4,
+        "ordem": 3,
+        "titulo": "Aula 24",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-25",
+        "modulo": 4,
+        "ordem": 4,
+        "titulo": "Aula 25",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-26",
+        "modulo": 4,
+        "ordem": 5,
+        "titulo": "Aula 26",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-27",
+        "modulo": 4,
+        "ordem": 6,
+        "titulo": "Aula 27",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-28",
+        "modulo": 4,
+        "ordem": 7,
+        "titulo": "Aula 28",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-29",
+        "modulo": 5,
+        "ordem": 1,
+        "titulo": "Aula 29",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-30",
+        "modulo": 5,
+        "ordem": 2,
+        "titulo": "Aula 30",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-31",
+        "modulo": 5,
+        "ordem": 3,
+        "titulo": "Aula 31",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-32",
+        "modulo": 5,
+        "ordem": 4,
+        "titulo": "Aula 32",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-33",
+        "modulo": 5,
+        "ordem": 5,
+        "titulo": "Aula 33",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-34",
+        "modulo": 5,
+        "ordem": 6,
+        "titulo": "Aula 34",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-35",
+        "modulo": 5,
+        "ordem": 7,
+        "titulo": "Aula 35",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-36",
+        "modulo": 6,
+        "ordem": 1,
+        "titulo": "Aula 36",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-37",
+        "modulo": 6,
+        "ordem": 2,
+        "titulo": "Aula 37",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-38",
+        "modulo": 6,
+        "ordem": 3,
+        "titulo": "Aula 38",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-39",
+        "modulo": 6,
+        "ordem": 4,
+        "titulo": "Aula 39",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-40",
+        "modulo": 6,
+        "ordem": 5,
+        "titulo": "Aula 40",
+        "duracaoSegundos": 800
+      },
+      {
+        "aulaId": "aula-41",
+        "modulo": 6,
+        "ordem": 6,
+        "titulo": "Aula 41",
+        "duracaoSegundos": 760
+      },
+      {
+        "aulaId": "aula-42",
+        "modulo": 6,
+        "ordem": 7,
+        "titulo": "Aula 42",
+        "duracaoSegundos": 840
+      }
+    ]
+  }
+}

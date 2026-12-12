@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/AssinaturaCobrada.json",
+  "title": "AssinaturaCobrada",
+  "type": "object",
+  "properties": {
+    "assinaturaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "cobrancaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valor": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cobradaEm": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "assinaturaId",
+    "cobrancaId",
+    "alunoId",
+    "valor",
+    "cobradaEm"
+  ],
+  "description": "Cobrança de assinatura aprovada (primeira ou renovação). Entra na receita do mês (RN16)."
+}

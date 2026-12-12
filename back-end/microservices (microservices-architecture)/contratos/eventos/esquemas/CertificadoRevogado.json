@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/CertificadoRevogado.json",
+  "title": "CertificadoRevogado",
+  "type": "object",
+  "properties": {
+    "certificadoId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "codigo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "certificadoId",
+    "codigo",
+    "alunoId",
+    "cursoId"
+  ],
+  "description": "Certificado revogado por reembolso (RN12)."
+}

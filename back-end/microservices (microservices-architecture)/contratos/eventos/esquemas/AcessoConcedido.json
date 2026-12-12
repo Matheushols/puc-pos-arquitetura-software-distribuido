@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/AcessoConcedido.json",
+  "title": "AcessoConcedido",
+  "type": "object",
+  "properties": {
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origem": {
+      "type": "string",
+      "enum": [
+        "ASSINATURA",
+        "COMPRA"
+      ]
+    },
+    "referenciaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "cursoId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "alunoId",
+    "origem",
+    "referenciaId"
+  ],
+  "description": "O aluno passou a ter acesso: a todo o catálogo (ASSINATURA, sem cursoId) ou a um curso (COMPRA)."
+}

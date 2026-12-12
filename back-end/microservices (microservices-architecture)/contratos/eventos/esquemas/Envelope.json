@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/Envelope.json",
+  "title": "Envelope",
+  "description": "Envelope comum de todos os eventos (seção 16.2). Os dados do evento vão em dados.",
+  "type": "object",
+  "properties": {
+    "eventoId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tipo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versao": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ocorridoEm": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlacaoId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "traceparent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "dados": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "eventoId",
+    "tipo",
+    "versao",
+    "ocorridoEm",
+    "correlacaoId",
+    "dados"
+  ]
+}

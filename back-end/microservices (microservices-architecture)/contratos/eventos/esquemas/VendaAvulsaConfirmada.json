@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/VendaAvulsaConfirmada.json",
+  "title": "VendaAvulsaConfirmada",
+  "type": "object",
+  "properties": {
+    "compraId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valor": {
+      "type": "number",
+      "minimum": 0
+    },
+    "pagaEm": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "compraId",
+    "alunoId",
+    "cursoId",
+    "valor",
+    "pagaEm"
+  ],
+  "description": "Compra avulsa paga (RN04). Gera o lançamento provisório do instrutor (RN15)."
+}

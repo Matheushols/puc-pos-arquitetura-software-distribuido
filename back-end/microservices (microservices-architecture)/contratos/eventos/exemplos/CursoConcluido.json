@@ -1,0 +1,18 @@
+{
+  "eventoId": "00000000-0000-4000-8000-00000000100a",
+  "tipo": "CursoConcluido",
+  "versao": 1,
+  "ocorridoEm": "2026-12-19T21:30:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-00000000200a",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "matriculaId": "6abe8b7d-4f9c-4d3e-86b7-8c9d0e1f2a35",
+    "alunoId": "8d2e4f6a-1c3b-4a5d-8e7f-9a0b1c2d3e02",
+    "nomeAluno": "Beatriz Souza",
+    "cursoId": "docker-do-zero",
+    "tituloCurso": "Docker do zero",
+    "instrutorNome": "Paulo Mendes",
+    "duracaoTotalSegundos": 33600,
+    "concluidoEm": "2026-12-19"
+  }
+}

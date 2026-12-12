@@ -1,0 +1,14 @@
+{
+  "eventoId": "00000000-0000-4000-8000-00000000100e",
+  "tipo": "CertificadoRevogado",
+  "versao": 1,
+  "ocorridoEm": "2026-12-20T10:00:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-00000000200e",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "certificadoId": "8cd0ad9f-6b1e-4f5a-a8d9-0e1f2a3b4c57",
+    "codigo": "TRL-7K2M-9QXA",
+    "alunoId": "8d2e4f6a-1c3b-4a5d-8e7f-9a0b1c2d3e02",
+    "cursoId": "docker-do-zero"
+  }
+}

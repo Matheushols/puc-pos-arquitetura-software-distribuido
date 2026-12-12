@@ -1,0 +1,483 @@
+# Contrato de todos os eventos da Trilha (seções 11.1 e 16.2).
+# Cada time escreve as próprias classes a partir daqui: não existe biblioteca de domínio compartilhada.
+# Os testes de contrato validam o que cada produtor publica contra esquemas/<Tipo>.json e cada consumidor lê
+# exemplos/<Tipo>.json (T24).
+asyncapi: 3.0.0
+info:
+  title: Trilha - eventos
+  version: 1.0.0
+  description: |
+    Todos os eventos viajam no envelope comum (esquemas/Envelope.json), com chave de partição pelo id
+    principal e DLQ <tópico>.dlq. O cabeçalho Kafka traceparent repete o campo do envelope.
+defaultContentType: application/json
+servers:
+  local:
+    host: kafka:9092
+    protocol: kafka
+channels:
+  catalogo:
+    address: catalogo
+    description: "Produtor: Catálogo. Consumidores: Busca, Aprendizado, Assinaturas, Repasses. Chave de partição: cursoId."
+    messages:
+      CursoPublicado:
+        $ref: '#/components/messages/CursoPublicado'
+      CursoAtualizado:
+        $ref: '#/components/messages/CursoAtualizado'
+      CursoDespublicado:
+        $ref: '#/components/messages/CursoDespublicado'
+  catalogo.dlq:
+    address: catalogo.dlq
+    description: Eventos que um consumidor de catalogo não conseguiu aplicar.
+  assinaturas:
+    address: assinaturas
+    description: "Produtor: Assinaturas. Consumidores: Aprendizado, Certificados, Repasses, Notificações. Chave de partição: alunoId."
+    messages:
+      AssinaturaCobrada:
+        $ref: '#/components/messages/AssinaturaCobrada'
+      VendaAvulsaConfirmada:
+        $ref: '#/components/messages/VendaAvulsaConfirmada'
+      AcessoConcedido:
+        $ref: '#/components/messages/AcessoConcedido'
+      PagamentoFalhou:
+        $ref: '#/components/messages/PagamentoFalhou'
+      AssinaturaSuspensa:
+        $ref: '#/components/messages/AssinaturaSuspensa'
+      Reembolsado:
+        $ref: '#/components/messages/Reembolsado'
+  assinaturas.dlq:
+    address: assinaturas.dlq
+    description: Eventos que um consumidor de assinaturas não conseguiu aplicar.
+  aprendizado:
+    address: aprendizado
+    description: "Produtor: Aprendizado. Consumidores: Certificados, Avaliações, Repasses. Chave de partição: alunoId."
+    messages:
+      ProgressoMarcado:
+        $ref: '#/components/messages/ProgressoMarcado'
+      CursoConcluido:
+        $ref: '#/components/messages/CursoConcluido'
+      AcessoRevogado:
+        $ref: '#/components/messages/AcessoRevogado'
+      MinutosAssistidosDoDia:
+        $ref: '#/components/messages/MinutosAssistidosDoDia'
+  aprendizado.dlq:
+    address: aprendizado.dlq
+    description: Eventos que um consumidor de aprendizado não conseguiu aplicar.
+  certificados:
+    address: certificados
+    description: "Produtor: Certificados. Consumidores: Notificações. Chave de partição: alunoId."
+    messages:
+      CertificadoEmitido:
+        $ref: '#/components/messages/CertificadoEmitido'
+      CertificadoRevogado:
+        $ref: '#/components/messages/CertificadoRevogado'
+  certificados.dlq:
+    address: certificados.dlq
+    description: Eventos que um consumidor de certificados não conseguiu aplicar.
+  avaliacoes:
+    address: avaliacoes
+    description: "Produtor: Avaliações. Consumidores: Busca. Chave de partição: cursoId."
+    messages:
+      NotaDoCursoAtualizada:
+        $ref: '#/components/messages/NotaDoCursoAtualizada'
+  avaliacoes.dlq:
+    address: avaliacoes.dlq
+    description: Eventos que um consumidor de avaliacoes não conseguiu aplicar.
+  repasses:
+    address: repasses
+    description: "Produtor: Repasses. Consumidores: Notificações. Chave de partição: instrutorId."
+    messages:
+      RepasseFechado:
+        $ref: '#/components/messages/RepasseFechado'
+  repasses.dlq:
+    address: repasses.dlq
+    description: Eventos que um consumidor de repasses não conseguiu aplicar.
+operations:
+  publicar-catalogo:
+    action: send
+    channel:
+      $ref: '#/channels/catalogo'
+    summary: Catálogo publica pela outbox.
+  publicar-assinaturas:
+    action: send
+    channel:
+      $ref: '#/channels/assinaturas'
+    summary: Assinaturas publica pela outbox.
+  publicar-aprendizado:
+    action: send
+    channel:
+      $ref: '#/channels/aprendizado'
+    summary: Aprendizado publica pela outbox.
+  publicar-certificados:
+    action: send
+    channel:
+      $ref: '#/channels/certificados'
+    summary: Certificados publica pela outbox.
+  publicar-avaliacoes:
+    action: send
+    channel:
+      $ref: '#/channels/avaliacoes'
+    summary: Avaliações publica pela outbox.
+  publicar-repasses:
+    action: send
+    channel:
+      $ref: '#/channels/repasses'
+    summary: Repasses publica pela outbox.
+components:
+  messages:
+    CursoPublicado:
+      name: CursoPublicado
+      summary: "Curso aprovado e publicado pela primeira vez (RN02)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CursoPublicado
+              dados:
+                $ref: './esquemas/CursoPublicado.json'
+      examples:
+        - name: CursoPublicado
+          payload:
+            $ref: './exemplos/CursoPublicado.json'
+    CursoAtualizado:
+      name: CursoAtualizado
+      summary: "Nova versão de um curso publicado (RN02). Também republicado toda madrugada como estado atual (seção 9.2)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CursoAtualizado
+              dados:
+                $ref: './esquemas/CursoAtualizado.json'
+      examples:
+        - name: CursoAtualizado
+          payload:
+            $ref: './exemplos/CursoAtualizado.json'
+    CursoDespublicado:
+      name: CursoDespublicado
+      summary: "Curso retirado do catálogo."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CursoDespublicado
+              dados:
+                $ref: './esquemas/CursoDespublicado.json'
+      examples:
+        - name: CursoDespublicado
+          payload:
+            $ref: './exemplos/CursoDespublicado.json'
+    AssinaturaCobrada:
+      name: AssinaturaCobrada
+      summary: "Cobrança de assinatura aprovada (primeira ou renovação). Entra na receita do mês (RN16)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: AssinaturaCobrada
+              dados:
+                $ref: './esquemas/AssinaturaCobrada.json'
+      examples:
+        - name: AssinaturaCobrada
+          payload:
+            $ref: './exemplos/AssinaturaCobrada.json'
+    VendaAvulsaConfirmada:
+      name: VendaAvulsaConfirmada
+      summary: "Compra avulsa paga (RN04). Gera o lançamento provisório do instrutor (RN15)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: VendaAvulsaConfirmada
+              dados:
+                $ref: './esquemas/VendaAvulsaConfirmada.json'
+      examples:
+        - name: VendaAvulsaConfirmada
+          payload:
+            $ref: './exemplos/VendaAvulsaConfirmada.json'
+    AcessoConcedido:
+      name: AcessoConcedido
+      summary: "O aluno passou a ter acesso: a todo o catálogo (ASSINATURA, sem cursoId) ou a um curso (COMPRA)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: AcessoConcedido
+              dados:
+                $ref: './esquemas/AcessoConcedido.json'
+      examples:
+        - name: AcessoConcedido
+          payload:
+            $ref: './exemplos/AcessoConcedido.json'
+    PagamentoFalhou:
+      name: PagamentoFalhou
+      summary: "Cobrança recusada pelo gateway de pagamento (RN06)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: PagamentoFalhou
+              dados:
+                $ref: './esquemas/PagamentoFalhou.json'
+      examples:
+        - name: PagamentoFalhou
+          payload:
+            $ref: './exemplos/PagamentoFalhou.json'
+    AssinaturaSuspensa:
+      name: AssinaturaSuspensa
+      summary: "Assinatura sem acesso: tentativas esgotadas (RN06) ou fim do período pago depois de cancelada."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: AssinaturaSuspensa
+              dados:
+                $ref: './esquemas/AssinaturaSuspensa.json'
+      examples:
+        - name: AssinaturaSuspensa
+          payload:
+            $ref: './exemplos/AssinaturaSuspensa.json'
+    Reembolsado:
+      name: Reembolsado
+      summary: "Reembolso dentro dos 7 dias (RN05). Início da saga da seção 9.4."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: Reembolsado
+              dados:
+                $ref: './esquemas/Reembolsado.json'
+      examples:
+        - name: Reembolsado
+          payload:
+            $ref: './exemplos/Reembolsado.json'
+    ProgressoMarcado:
+      name: ProgressoMarcado
+      summary: "O aluno passou de 30% do curso: pode avaliar (RN13)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: ProgressoMarcado
+              dados:
+                $ref: './esquemas/ProgressoMarcado.json'
+      examples:
+        - name: ProgressoMarcado
+          payload:
+            $ref: './exemplos/ProgressoMarcado.json'
+    CursoConcluido:
+      name: CursoConcluido
+      summary: "Todas as aulas concluídas (RN08). Leva o nome do aluno, a única exceção de dado pessoal num evento (seção 6.2)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CursoConcluido
+              dados:
+                $ref: './esquemas/CursoConcluido.json'
+      examples:
+        - name: CursoConcluido
+          payload:
+            $ref: './exemplos/CursoConcluido.json'
+    AcessoRevogado:
+      name: AcessoRevogado
+      summary: "Matrícula revogada: o progresso fica guardado, o acesso não."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: AcessoRevogado
+              dados:
+                $ref: './esquemas/AcessoRevogado.json'
+      examples:
+        - name: AcessoRevogado
+          payload:
+            $ref: './exemplos/AcessoRevogado.json'
+    MinutosAssistidosDoDia:
+      name: MinutosAssistidosDoDia
+      summary: "Evento agregado: tempo assistido num dia por aluno e curso, já com o limite da RN09."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: MinutosAssistidosDoDia
+              dados:
+                $ref: './esquemas/MinutosAssistidosDoDia.json'
+      examples:
+        - name: MinutosAssistidosDoDia
+          payload:
+            $ref: './exemplos/MinutosAssistidosDoDia.json'
+    CertificadoEmitido:
+      name: CertificadoEmitido
+      summary: "Certificado emitido (RN10)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CertificadoEmitido
+              dados:
+                $ref: './esquemas/CertificadoEmitido.json'
+      examples:
+        - name: CertificadoEmitido
+          payload:
+            $ref: './exemplos/CertificadoEmitido.json'
+    CertificadoRevogado:
+      name: CertificadoRevogado
+      summary: "Certificado revogado por reembolso (RN12)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: CertificadoRevogado
+              dados:
+                $ref: './esquemas/CertificadoRevogado.json'
+      examples:
+        - name: CertificadoRevogado
+          payload:
+            $ref: './exemplos/CertificadoRevogado.json'
+    NotaDoCursoAtualizada:
+      name: NotaDoCursoAtualizada
+      summary: "Média das avaliações (RN14). Com menos de 5 avaliações, nota nula e novo verdadeiro."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: NotaDoCursoAtualizada
+              dados:
+                $ref: './esquemas/NotaDoCursoAtualizada.json'
+      examples:
+        - name: NotaDoCursoAtualizada
+          payload:
+            $ref: './exemplos/NotaDoCursoAtualizada.json'
+    RepasseFechado:
+      name: RepasseFechado
+      summary: "Repasse do mês fechado para um instrutor (RN17)."
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        allOf:
+          - $ref: './esquemas/Envelope.json'
+          - type: object
+            properties:
+              tipo:
+                const: RepasseFechado
+              dados:
+                $ref: './esquemas/RepasseFechado.json'
+      examples:
+        - name: RepasseFechado
+          payload:
+            $ref: './exemplos/RepasseFechado.json'

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/CursoAtualizado.json",
+  "title": "CursoAtualizado",
+  "type": "object",
+  "properties": {
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versao": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "instrutorId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrutorNome": {
+      "type": "string",
+      "minLength": 1
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "descricao": {
+      "type": "string"
+    },
+    "categoria": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nivel": {
+      "type": "string",
+      "enum": [
+        "INICIANTE",
+        "INTERMEDIARIO",
+        "AVANCADO"
+      ]
+    },
+    "precoAvulso": {
+      "type": "number",
+      "minimum": 0
+    },
+    "duracaoTotalSegundos": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "aulas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "aulaId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modulo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ordem": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duracaoSegundos": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "aulaId",
+          "modulo",
+          "ordem",
+          "titulo",
+          "duracaoSegundos"
+        ]
+      }
+    }
+  },
+  "required": [
+    "cursoId",
+    "versao",
+    "instrutorId",
+    "instrutorNome",
+    "titulo",
+    "descricao",
+    "categoria",
+    "nivel",
+    "precoAvulso",
+    "duracaoTotalSegundos",
+    "aulas"
+  ],
+  "description": "Nova versão de um curso publicado (RN02). Também republicado toda madrugada como estado atual (seção 9.2)."
+}

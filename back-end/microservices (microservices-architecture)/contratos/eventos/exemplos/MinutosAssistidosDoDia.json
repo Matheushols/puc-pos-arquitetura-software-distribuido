@@ -1,0 +1,15 @@
+{
+  "eventoId": "00000000-0000-4000-8000-00000000100c",
+  "tipo": "MinutosAssistidosDoDia",
+  "versao": 1,
+  "ocorridoEm": "2026-12-06T03:10:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-00000000200c",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "alunoId": "8d2e4f6a-1c3b-4a5d-8e7f-9a0b1c2d3e02",
+    "cursoId": "docker-do-zero",
+    "dia": "2026-12-05",
+    "segundos": 2400,
+    "origem": "ASSINATURA"
+  }
+}

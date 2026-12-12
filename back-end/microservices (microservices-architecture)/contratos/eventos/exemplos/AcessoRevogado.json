@@ -1,0 +1,14 @@
+{
+  "eventoId": "00000000-0000-4000-8000-00000000100b",
+  "tipo": "AcessoRevogado",
+  "versao": 1,
+  "ocorridoEm": "2026-12-08T14:00:01Z",
+  "correlacaoId": "00000000-0000-4000-8000-00000000200b",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "matriculaId": "7bcf9c8e-5a0d-4e4f-97c8-9d0e1f2a3b46",
+    "alunoId": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d603",
+    "cursoId": "docker-do-zero",
+    "motivo": "REEMBOLSO"
+  }
+}

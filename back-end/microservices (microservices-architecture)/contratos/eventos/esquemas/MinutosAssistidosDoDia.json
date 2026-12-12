@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/MinutosAssistidosDoDia.json",
+  "title": "MinutosAssistidosDoDia",
+  "type": "object",
+  "properties": {
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dia": {
+      "type": "string",
+      "format": "date"
+    },
+    "segundos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "origem": {
+      "type": "string",
+      "enum": [
+        "ASSINATURA",
+        "COMPRA"
+      ]
+    }
+  },
+  "required": [
+    "alunoId",
+    "cursoId",
+    "dia",
+    "segundos",
+    "origem"
+  ],
+  "description": "Evento agregado: tempo assistido num dia por aluno e curso, já com o limite da RN09."
+}

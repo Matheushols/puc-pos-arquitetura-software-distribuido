@@ -1,0 +1,12 @@
+{
+  "eventoId": "00000000-0000-4000-8000-000000001002",
+  "tipo": "CursoDespublicado",
+  "versao": 1,
+  "ocorridoEm": "2027-02-01T12:00:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-000000002002",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "cursoId": "docker-do-zero",
+    "versao": 2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/CursoDespublicado.json",
+  "title": "CursoDespublicado",
+  "type": "object",
+  "properties": {
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "versao": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "cursoId",
+    "versao"
+  ],
+  "description": "Curso retirado do catálogo."
+}

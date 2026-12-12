@@ -1,0 +1,16 @@
+{
+  "eventoId": "00000000-0000-4000-8000-000000001006",
+  "tipo": "PagamentoFalhou",
+  "versao": 1,
+  "ocorridoEm": "2027-01-01T12:00:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-000000002006",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "alunoId": "8d2e4f6a-1c3b-4a5d-8e7f-9a0b1c2d3e02",
+    "cobrancaId": "2c7a4d3f-0b5e-4f9a-82d3-4e5f6a7b8c91",
+    "origem": "ASSINATURA",
+    "referenciaId": "1b6f3c2e-9a4d-4e8f-b1c2-3d4e5f6a7b80",
+    "tentativa": 1,
+    "motivo": "Cartão recusado pelo emissor"
+  }
+}

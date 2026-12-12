@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/CursoConcluido.json",
+  "title": "CursoConcluido",
+  "type": "object",
+  "properties": {
+    "matriculaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nomeAluno": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tituloCurso": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrutorNome": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duracaoTotalSegundos": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "concluidoEm": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "matriculaId",
+    "alunoId",
+    "nomeAluno",
+    "cursoId",
+    "tituloCurso",
+    "instrutorNome",
+    "duracaoTotalSegundos",
+    "concluidoEm"
+  ],
+  "description": "Todas as aulas concluídas (RN08). Leva o nome do aluno, a única exceção de dado pessoal num evento (seção 6.2)."
+}

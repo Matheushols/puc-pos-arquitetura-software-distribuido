@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/RepasseFechado.json",
+  "title": "RepasseFechado",
+  "type": "object",
+  "properties": {
+    "instrutorId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "competencia": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    },
+    "total": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "instrutorId",
+    "competencia",
+    "total"
+  ],
+  "description": "Repasse do mês fechado para um instrutor (RN17)."
+}

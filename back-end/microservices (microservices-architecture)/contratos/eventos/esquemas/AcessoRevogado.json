@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/AcessoRevogado.json",
+  "title": "AcessoRevogado",
+  "type": "object",
+  "properties": {
+    "matriculaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "motivo": {
+      "type": "string",
+      "enum": [
+        "REEMBOLSO"
+      ]
+    }
+  },
+  "required": [
+    "matriculaId",
+    "alunoId",
+    "cursoId",
+    "motivo"
+  ],
+  "description": "Matrícula revogada: o progresso fica guardado, o acesso não."
+}

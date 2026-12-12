@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/PagamentoFalhou.json",
+  "title": "PagamentoFalhou",
+  "type": "object",
+  "properties": {
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cobrancaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "origem": {
+      "type": "string",
+      "enum": [
+        "ASSINATURA",
+        "COMPRA"
+      ]
+    },
+    "referenciaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tentativa": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "motivo": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "alunoId",
+    "cobrancaId",
+    "origem",
+    "referenciaId",
+    "tentativa",
+    "motivo"
+  ],
+  "description": "Cobrança recusada pelo gateway de pagamento (RN06)."
+}

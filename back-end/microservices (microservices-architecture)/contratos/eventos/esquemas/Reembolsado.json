@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/Reembolsado.json",
+  "title": "Reembolsado",
+  "type": "object",
+  "properties": {
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origem": {
+      "type": "string",
+      "enum": [
+        "ASSINATURA",
+        "COMPRA"
+      ]
+    },
+    "referenciaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "cursoId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valor": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cobradoEm": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reembolsadoEm": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "alunoId",
+    "origem",
+    "referenciaId",
+    "valor",
+    "cobradoEm",
+    "reembolsadoEm"
+  ],
+  "description": "Reembolso dentro dos 7 dias (RN05). Início da saga da seção 9.4."
+}

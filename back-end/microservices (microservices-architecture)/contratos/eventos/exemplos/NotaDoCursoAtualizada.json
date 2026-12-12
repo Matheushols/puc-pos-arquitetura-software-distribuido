@@ -1,0 +1,14 @@
+{
+  "eventoId": "00000000-0000-4000-8000-00000000100f",
+  "tipo": "NotaDoCursoAtualizada",
+  "versao": 1,
+  "ocorridoEm": "2026-12-19T21:40:00Z",
+  "correlacaoId": "00000000-0000-4000-8000-00000000200f",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "dados": {
+    "cursoId": "docker-do-zero",
+    "nota": 4.8,
+    "totalAvaliacoes": 37,
+    "novo": false
+  }
+}

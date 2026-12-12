@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/ProgressoMarcado.json",
+  "title": "ProgressoMarcado",
+  "type": "object",
+  "properties": {
+    "matriculaId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "percentual": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "matriculaId",
+    "alunoId",
+    "cursoId",
+    "percentual"
+  ],
+  "description": "O aluno passou de 30% do curso: pode avaliar (RN13)."
+}

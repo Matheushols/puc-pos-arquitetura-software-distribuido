@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trilha.example/contratos/eventos/CertificadoEmitido.json",
+  "title": "CertificadoEmitido",
+  "type": "object",
+  "properties": {
+    "certificadoId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "codigo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alunoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cursoId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tituloCurso": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "certificadoId",
+    "codigo",
+    "alunoId",
+    "cursoId",
+    "tituloCurso"
+  ],
+  "description": "Certificado emitido (RN10)."
+}
