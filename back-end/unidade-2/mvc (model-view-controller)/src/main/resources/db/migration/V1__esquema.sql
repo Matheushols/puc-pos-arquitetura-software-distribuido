@@ -74,7 +74,7 @@ CREATE TABLE agendamento (
     preco               NUMERIC(10,2) NOT NULL,
     sinal               NUMERIC(10,2) NOT NULL DEFAULT 0,
     status              VARCHAR(20)   NOT NULL,
-    token_cancelamento  CHAR(32)      NOT NULL UNIQUE,
+    token_cancelamento  VARCHAR(32)   NOT NULL UNIQUE,
     criado_em           TIMESTAMPTZ   NOT NULL,
     lembrete_enviado_em TIMESTAMPTZ,
     versao              BIGINT        NOT NULL DEFAULT 0,

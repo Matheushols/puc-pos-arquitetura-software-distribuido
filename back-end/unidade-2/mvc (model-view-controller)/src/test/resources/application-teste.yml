@@ -1,0 +1,13 @@
+navalha:
+  agendador:
+    habilitado: false
+  painel:
+    senha-exemplo: senha-de-teste
+  pix:
+    segredo-webhook: segredo-de-teste
+    simulado: false
+
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
