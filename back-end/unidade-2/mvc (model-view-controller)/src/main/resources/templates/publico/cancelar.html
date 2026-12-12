@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Cancelar agendamento · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Cancelar agendamento</h1>
+    <th:block th:unless="${cancelamento.cancelavel}">
+        <p class="alerta aviso">Este agendamento não pode mais ser cancelado.</p>
+    </th:block>
+    <th:block th:if="${cancelamento.cancelavel}">
+        <section class="resumo">
+            <dl>
+                <dt>Salão</dt><dd th:text="${cancelamento.salao}">Barbearia Esquina</dd>
+                <dt>Serviço</dt><dd th:text="${cancelamento.servico}">Corte + barba</dd>
+                <dt>Profissional</dt><dd th:text="${cancelamento.profissional}">Marcos</dd>
+                <dt>Quando</dt><dd th:text="|${cancelamento.data}, ${cancelamento.hora}|">sábado, 19/12/2026, 12:10</dd>
+            </dl>
+        </section>
+        <p class="alerta sucesso" th:if="${cancelamento.semCusto}">O cancelamento é gratuito.</p>
+        <div class="alerta aviso" th:unless="${cancelamento.semCusto}">
+            <p>Faltam menos de 2 horas para o horário: o cancelamento vai contar como falta<span
+                    th:if="${cancelamento.temSinal}"> e o sinal de <strong th:text="${cancelamento.sinal}">R$ 22,50</strong>
+                fica com o salão</span>.</p>
+        </div>
+        <form method="post" th:action="@{/cancelar/{token}(token=${cancelamento.token})}">
+            <button type="submit" th:text="${cancelamento.semCusto} ? 'Cancelar agendamento' : 'Cancelar mesmo assim'">
+                Cancelar agendamento
+            </button>
+        </form>
+    </th:block>
+</main>
+</body>
+</html>

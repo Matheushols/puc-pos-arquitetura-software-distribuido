@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Agendamento confirmado · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1 th:text="${agendamento.confirmado} ? 'Agendamento confirmado' : ${agendamento.statusRotulo}">Agendamento confirmado</h1>
+    <p th:if="${agendamento.confirmado}">
+        Até lá, <span th:text="${agendamento.cliente}">Júnior</span>! Enviamos a confirmação para
+        <strong th:text="${agendamento.email}">junior@exemplo.com</strong>, com o link para cancelar, e mandamos um
+        lembrete na véspera.
+    </p>
+    <p class="alerta aviso" th:if="${agendamento.aguardaSinal}">
+        O agendamento ainda aguarda o sinal.
+        <a th:href="@{/s/{slug}/agendamentos/{id}/sinal(slug=${agendamento.slug},id=${agendamento.id})}">Pagar o sinal</a>
+    </p>
+    <section class="resumo">
+        <dl>
+            <dt>Salão</dt><dd th:text="${agendamento.salao}">Barbearia Esquina</dd>
+            <dt>Serviço</dt><dd th:text="${agendamento.servico}">Corte + barba</dd>
+            <dt>Profissional</dt><dd th:text="${agendamento.profissional}">Marcos</dd>
+            <dt>Dia</dt><dd th:text="${agendamento.data}">sábado, 19/12/2026</dd>
+            <dt>Hora</dt><dd th:text="${agendamento.hora}">12:10</dd>
+            <dt>Preço</dt><dd th:text="${agendamento.preco}">R$ 75,00</dd>
+            <th:block th:if="${agendamento.temSinal}">
+                <dt>Sinal pago</dt><dd th:text="${agendamento.sinal}">R$ 22,50</dd>
+                <dt>No salão</dt><dd th:text="${agendamento.aPagarNoSalao}">R$ 52,50</dd>
+            </th:block>
+        </dl>
+    </section>
+    <p class="nota">Cancelamento sem custo até 2 horas antes. Depois disso, o cancelamento conta como falta.</p>
+    <p><a th:href="@{/s/{slug}(slug=${agendamento.slug})}">Voltar para a página do salão</a></p>
+</main>
+</body>
+</html>

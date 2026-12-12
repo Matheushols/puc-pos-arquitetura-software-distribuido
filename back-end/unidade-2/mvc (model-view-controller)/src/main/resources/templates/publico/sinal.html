@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Pague o sinal · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Pague o sinal para confirmar</h1>
+
+    <!-- Polled every 3 s while the deposit is pending; HX-Redirect takes the client to the confirmation. -->
+    <div th:fragment="status" id="status-sinal" aria-live="polite"
+         th:hx-get="@{/s/{slug}/agendamentos/{id}/sinal/status(slug=${agendamento.slug},id=${agendamento.id})}"
+         th:attr="hx-trigger=${agendamento.aguardaSinal} ? 'every 3s' : null" hx-swap="outerHTML">
+        <p class="alerta aviso" th:if="${agendamento.aguardaSinal}">
+            Aguardando o pagamento. O horário fica reservado até <strong th:text="${agendamento.prazoSinal}">09:45</strong>
+            (15 minutos).
+        </p>
+        <p class="alerta sucesso" th:if="${agendamento.confirmado}">
+            Pagamento recebido.
+            <a th:href="@{/s/{slug}/agendamentos/{id}/confirmado(slug=${agendamento.slug},id=${agendamento.id})}">Ver a confirmação</a>
+        </p>
+        <p class="alerta erro" th:unless="${agendamento.aguardaSinal or agendamento.confirmado}">
+            O prazo do sinal terminou e o horário foi liberado. Escolha um novo horário.
+        </p>
+    </div>
+
+    <section class="resumo">
+        <dl>
+            <dt>Serviço</dt><dd th:text="${agendamento.servico}">Corte</dd>
+            <dt>Profissional</dt><dd th:text="${agendamento.profissional}">Rafael</dd>
+            <dt>Quando</dt><dd th:text="|${agendamento.data}, ${agendamento.hora}|">sábado, 19/12/2026, 14:00</dd>
+            <dt>Sinal</dt><dd th:text="${agendamento.sinal}">R$ 15,00</dd>
+            <dt>No salão</dt><dd th:text="${agendamento.aPagarNoSalao}">R$ 35,00</dd>
+        </dl>
+    </section>
+
+    <section class="pix" th:if="${agendamento.aguardaSinal}">
+        <img th:src="${qrCode}" alt="QR code do PIX do sinal">
+        <label for="copia-e-cola">PIX copia e cola</label>
+        <textarea id="copia-e-cola" rows="2" readonly th:text="${copiaECola}">PIX</textarea>
+        <form th:if="${pixSimulado}" method="post" th:action="@{/pix-simulado/pagar}">
+            <input type="hidden" name="idPix" th:value="${agendamento.idPix}">
+            <input type="hidden" name="valor" th:value="${valorSinal}">
+            <input type="hidden" name="voltar"
+                   th:value="@{/s/{slug}/agendamentos/{id}/confirmado(slug=${agendamento.slug},id=${agendamento.id})}">
+            <button type="submit" class="secundario">Simular o pagamento do PIX (ambiente de teste)</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

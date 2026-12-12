@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title th:text="|${pagina.nome} · Navalha|">Salão · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1 th:text="${pagina.nome}">Barbearia Esquina</h1>
+    <p class="subtitulo">Escolha o serviço, o profissional e o dia para ver os horários livres.</p>
+
+    <!-- Section 9.3: with HTMX, a change swaps only the slot list; without JavaScript, the form reloads the page. -->
+    <form class="escolha" method="get" th:action="@{/s/{slug}(slug=${pagina.slug})}"
+          th:hx-get="@{/s/{slug}/horarios(slug=${pagina.slug})}"
+          hx-target="#horarios" hx-swap="outerHTML" hx-trigger="load, change, submit">
+        <label for="servico">Serviço</label>
+        <select id="servico" name="servico" required>
+            <option th:each="s, i : ${pagina.servicos}" th:value="${s.valor}" th:text="${s.rotulo}"
+                    th:selected="${s.valor == escolha.servico or (escolha.servico == '' and i.first)}">Corte</option>
+        </select>
+
+        <label for="prof">Profissional</label>
+        <select id="prof" name="prof">
+            <option value="qualquer" th:selected="${escolha.prof == 'qualquer'}">Qualquer profissional</option>
+            <option th:each="p : ${pagina.profissionais}" th:value="${p.valor}" th:text="${p.rotulo}"
+                    th:selected="${p.valor == escolha.prof}">Rafael</option>
+        </select>
+
+        <label for="dia">Dia</label>
+        <input id="dia" type="date" name="dia" required th:value="${escolha.dia}"
+               th:min="${pagina.primeiroDia}" th:max="${pagina.ultimoDia}">
+
+        <button type="submit">Ver horários</button>
+    </form>
+
+    <th:block th:if="${horarios != null}">
+        <div th:replace="~{publico/horarios :: lista}"></div>
+    </th:block>
+    <div th:if="${horarios == null}" id="horarios" class="horarios">
+        <p class="dica">Os horários livres aparecem aqui.</p>
+    </div>
+</main>
+</body>
+</html>

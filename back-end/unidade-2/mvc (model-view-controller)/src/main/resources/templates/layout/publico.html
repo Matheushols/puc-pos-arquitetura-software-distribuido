@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, conteudo)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config"
+          content='{"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
+    <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:replace="${titulo}">Navalha</title>
+    <link rel="stylesheet" th:href="@{/css/navalha.css}">
+    <script th:src="@{/js/htmx.min.js}" defer></script>
+    <script th:src="@{/js/navalha.js}" defer></script>
+</head>
+<body>
+<header class="topo">
+    <span class="marca">Navalha</span>
+</header>
+<div id="avisos" aria-live="polite"></div>
+<main th:replace="${conteudo}">Conteúdo</main>
+<footer class="rodape">Navalha · agenda online para barbearias e salões</footer>
+</body>
+</html>

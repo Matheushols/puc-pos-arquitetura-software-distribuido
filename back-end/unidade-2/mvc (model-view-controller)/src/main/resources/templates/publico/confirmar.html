@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title th:text="|Confirmar horário · ${resumo.salao}|">Confirmar horário</title></head>
+<body>
+<main class="conteudo">
+    <h1>Confirmar horário</h1>
+
+    <div class="alerta erro" role="alert" th:if="${erroRegra != null}">
+        <p th:text="${erroRegra}">Este horário acabou de ser ocupado.</p>
+    </div>
+    <th:block th:if="${horarios != null}">
+        <div th:replace="~{publico/horarios :: lista}"></div>
+    </th:block>
+
+    <section class="resumo" aria-label="Resumo">
+        <dl>
+            <dt>Salão</dt><dd th:text="${resumo.salao}">Barbearia Esquina</dd>
+            <dt>Serviço</dt><dd th:text="|${resumo.servico} (${resumo.duracao})|">Corte + barba (50 min)</dd>
+            <dt>Profissional</dt><dd th:text="${resumo.profissional}">Qualquer profissional</dd>
+            <dt>Dia</dt><dd th:text="${resumo.data}">sábado, 19/12/2026</dd>
+            <dt>Hora</dt><dd th:text="${resumo.hora}">12:10</dd>
+            <dt>Preço</dt><dd th:text="${resumo.preco}">R$ 75,00</dd>
+        </dl>
+        <p class="nota">
+            Quem faltou 3 vezes nos últimos 90 dias paga um sinal de <span th:text="${resumo.percentualSinal}">30%</span>
+            (<span th:text="${resumo.sinalSeExigido}">R$ 22,50</span>) para confirmar. O sinal é abatido no salão.
+        </p>
+    </section>
+
+    <form class="formulario" method="post" novalidate
+          th:action="@{/s/{slug}/agendamentos(slug=${resumo.slug})}" th:object="${pedido}">
+        <input type="hidden" th:field="*{servico}">
+        <input type="hidden" th:field="*{prof}">
+        <input type="hidden" th:field="*{inicio}">
+
+        <label for="nome">Nome</label>
+        <input type="text" th:field="*{nome}" autocomplete="name" maxlength="80"
+               th:attr="aria-invalid=${#fields.hasErrors('nome')},aria-describedby=${#fields.hasErrors('nome')} ? 'nome-erro' : null">
+        <p id="nome-erro" class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+
+        <label for="email">E-mail</label>
+        <input type="email" th:field="*{email}" autocomplete="email" maxlength="160"
+               th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email')} ? 'email-erro' : null">
+        <p id="email-erro" class="erro-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro</p>
+
+        <label for="telefone">Telefone com DDD</label>
+        <input type="tel" th:field="*{telefone}" autocomplete="tel" placeholder="(31) 99999-9999"
+               th:attr="aria-invalid=${#fields.hasErrors('telefone')},aria-describedby=${#fields.hasErrors('telefone')} ? 'telefone-erro' : null">
+        <p id="telefone-erro" class="erro-campo" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}">Erro</p>
+
+        <button type="submit">Confirmar agendamento</button>
+    </form>
+    <p><a th:href="@{/s/{slug}(slug=${resumo.slug})}">Escolher outro horário</a></p>
+</main>
+</body>
+</html>

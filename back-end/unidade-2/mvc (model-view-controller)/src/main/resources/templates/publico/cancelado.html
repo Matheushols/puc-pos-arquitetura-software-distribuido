@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/publico :: pagina(~{::title}, ~{::main})}">
+<head><title>Cancelamento · Navalha</title></head>
+<body>
+<main class="conteudo">
+    <h1>Cancelamento</h1>
+    <p class="alerta aviso" th:if="${aviso != null}" th:text="${aviso}">Aviso</p>
+    <p class="alerta sucesso" th:if="${cancelamento.cancelado}">Agendamento cancelado sem custo.</p>
+    <p class="alerta aviso" th:if="${cancelamento.virouFalta}">
+        Agendamento cancelado com menos de 2 horas: ele conta como falta<span th:if="${cancelamento.temSinal}"> e o
+        sinal de <strong th:text="${cancelamento.sinal}">R$ 22,50</strong> fica com o salão</span>.
+    </p>
+    <p th:if="${cancelamento.valido}">
+        <a th:href="@{/s/{slug}(slug=${cancelamento.slug})}">Marcar outro horário</a>
+    </p>
+</main>
+</body>
+</html>

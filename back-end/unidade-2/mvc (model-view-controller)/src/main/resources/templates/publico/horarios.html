@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Section 9.2: the same fragment serves the full page and the HTMX answer. -->
+<div id="horarios" class="horarios" th:fragment="lista" aria-live="polite">
+    <h2 th:text="|Horários de ${horarios.diaFormatado}|">Horários de sábado, 19/12/2026</h2>
+    <p class="alerta aviso" th:if="${horarios.aviso != null}" th:text="${horarios.aviso}">Aviso</p>
+    <p th:if="${#lists.isEmpty(horarios.horarios) and horarios.aviso == null}">
+        Nenhum horário livre neste dia. Tente outro dia ou outro profissional.
+    </p>
+    <ul class="lista-horarios" th:unless="${#lists.isEmpty(horarios.horarios)}">
+        <li th:each="h : ${horarios.horarios}">
+            <a class="horario"
+               th:href="@{/s/{slug}/confirmar(slug=${horarios.slug},servico=${horarios.servico},prof=${horarios.prof},inicio=${h.inicio})}">
+                <strong th:text="${h.hora}">12:10</strong>
+                <span th:text="${h.profissionais}">Marcos</span>
+            </a>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

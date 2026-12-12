@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="pagina(titulo, conteudo)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config"
+          content='{"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
+    <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:replace="${titulo}">Painel · Navalha</title>
+    <link rel="stylesheet" th:href="@{/css/navalha.css}">
+    <script th:src="@{/js/htmx.min.js}" defer></script>
+    <script th:src="@{/js/navalha.js}" defer></script>
+</head>
+<body>
+<header class="topo">
+    <a class="marca" th:href="@{/painel/agenda}">Navalha · Painel</a>
+    <nav aria-label="Painel" sec:authorize="isAuthenticated()">
+        <a th:href="@{/painel/agenda}">Agenda</a>
+        <th:block sec:authorize="hasRole('GERENTE')">
+            <a th:href="@{/painel/servicos}">Serviços</a>
+            <a th:href="@{/painel/profissionais}">Profissionais</a>
+            <a th:href="@{/painel/bloqueios}">Bloqueios</a>
+            <a th:href="@{/painel/comissoes}">Comissões</a>
+            <a th:href="@{/painel/salao}">Salão</a>
+        </th:block>
+    </nav>
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/painel/sair}">
+        <span sec:authentication="name">usuario</span>
+        <button type="submit" class="sair">Sair</button>
+    </form>
+</header>
+<div id="avisos" aria-live="polite"></div>
+<main th:replace="${conteudo}">Conteúdo</main>
+<footer class="rodape">Navalha · painel do salão</footer>
+</body>
+</html>
