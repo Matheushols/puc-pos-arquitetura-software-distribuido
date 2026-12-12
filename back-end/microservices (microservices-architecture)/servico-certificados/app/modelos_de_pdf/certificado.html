@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    body { font-family: "DejaVu Serif", serif; margin: 0; color: #1f2937; }
+    .moldura { margin: 18mm; padding: 16mm 20mm; border: 3px double #0f766e; height: 135mm; text-align: center; }
+    .marca { font-family: "DejaVu Sans", sans-serif; letter-spacing: 6px; color: #0f766e; font-size: 14pt; }
+    h1 { font-size: 30pt; margin: 10mm 0 6mm; font-weight: normal; }
+    .nome { font-size: 24pt; margin: 6mm 0; border-bottom: 1px solid #9ca3af; display: inline-block; padding: 0 12mm 2mm; }
+    p { font-size: 13pt; line-height: 1.6; }
+    .rodape { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #6b7280; margin-top: 12mm; }
+    .revogado { color: #b91c1c; font-size: 20pt; font-family: "DejaVu Sans", sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="moldura">
+    <div class="marca">TRILHA</div>
+    <h1>Certificado de conclusão</h1>
+    <p>Certificamos que</p>
+    <div class="nome">$nome_aluno</div>
+    <p>concluiu o curso <strong>$titulo_curso</strong>, ministrado por $instrutor_nome,<br>
+       com carga horária de $carga_horas horas, em $concluido_em.</p>
+    $aviso
+    <div class="rodape">Código de verificação $codigo · verifique em $url_publica/api/v1/certificados/verificar/$codigo</div>
+  </div>
+</body>
+</html>
