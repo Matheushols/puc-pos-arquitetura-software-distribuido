@@ -1,0 +1,102 @@
+/* Navalha: one stylesheet for the public page and the panel. Mobile first, usable from 360px (section 6.2). */
+:root {
+    --tinta: #1f2328;
+    --suave: #5b636d;
+    --fundo: #f6f4f1;
+    --cartao: #ffffff;
+    --borda: #dcd7cf;
+    --marca: #8a3b12;
+    --marca-escura: #6b2c0b;
+    --ok: #1d6b3a;
+    --erro: #a1251b;
+    --aviso: #8a5a00;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--tinta);
+    background: var(--fundo);
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--marca); }
+h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.15rem; margin: 1.25rem 0 .5rem; }
+
+.topo { background: var(--tinta); color: #fff; padding: .75rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.topo .marca { font-weight: 700; letter-spacing: .04em; color: #fff; text-decoration: none; }
+.topo nav { display: flex; gap: .75rem; flex-wrap: wrap; flex: 1; }
+.topo nav a { color: #f3e3d6; text-decoration: none; }
+.topo nav a:hover, .topo nav a:focus { text-decoration: underline; }
+.topo form { margin: 0; }
+.topo .sair { background: transparent; border: 1px solid #f3e3d6; color: #f3e3d6; padding: .25rem .6rem; }
+
+.conteudo { width: 100%; max-width: 40rem; margin: 0 auto; padding: 1rem; flex: 1; }
+.conteudo.largo { max-width: 72rem; }
+.rodape { text-align: center; color: var(--suave); font-size: .85rem; padding: 1rem; }
+.subtitulo, .dica, .nota { color: var(--suave); }
+
+form.escolha, form.formulario { display: grid; gap: .35rem; background: var(--cartao); border: 1px solid var(--borda); border-radius: .5rem; padding: 1rem; }
+label { font-weight: 600; margin-top: .4rem; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { padding: .5rem; border: 1px solid var(--borda); border-radius: .35rem; background: #fff; width: 100%; }
+input[type="checkbox"] { width: auto; }
+input[aria-invalid="true"] { border-color: var(--erro); }
+button, .botao { background: var(--marca); color: #fff; border: 0; border-radius: .35rem; padding: .55rem 1rem; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .botao:hover { background: var(--marca-escura); }
+button:disabled { background: #b9b2a8; cursor: not-allowed; }
+button.secundario { background: transparent; color: var(--marca); border: 1px solid var(--marca); }
+.erro-campo { color: var(--erro); margin: 0; font-size: .9rem; }
+.marcavel { display: flex; gap: .5rem; align-items: center; font-weight: 400; }
+
+.alerta { border-radius: .5rem; padding: .6rem 1rem; margin: .75rem 0; border: 1px solid; }
+.alerta p { margin: 0; }
+.alerta.erro { color: var(--erro); background: #fbeceb; border-color: #efc4c0; }
+.alerta.sucesso { color: var(--ok); background: #e9f5ee; border-color: #bfe0cb; }
+.alerta.aviso { color: var(--aviso); background: #fff6e0; border-color: #f0dca8; }
+#avisos { max-width: 72rem; margin: 0 auto; padding: 0 1rem; width: 100%; }
+
+.horarios { margin-top: 1rem; }
+.lista-horarios { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .5rem; }
+.horario { display: block; background: var(--cartao); border: 1px solid var(--borda); border-radius: .5rem; padding: .5rem .75rem; text-decoration: none; color: var(--tinta); }
+.horario:hover, .horario:focus { border-color: var(--marca); }
+.horario strong { display: block; font-size: 1.15rem; color: var(--marca); }
+.horario span { color: var(--suave); font-size: .9rem; }
+
+.resumo { background: var(--cartao); border: 1px solid var(--borda); border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+.resumo dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; }
+.resumo dt { color: var(--suave); }
+.resumo dd { margin: 0; font-weight: 600; }
+.pix { display: grid; gap: .75rem; justify-items: center; text-align: center; }
+.pix img { width: 14rem; height: 14rem; image-rendering: pixelated; border: 1px solid var(--borda); }
+
+.cabecalho-agenda { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.cabecalho-agenda form { display: flex; gap: .5rem; }
+.cabecalho-agenda input { width: auto; }
+.rolagem { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--cartao); }
+th, td { border: 1px solid var(--borda); padding: .3rem .5rem; text-align: left; vertical-align: top; }
+thead th { background: #efe9e1; position: sticky; top: 0; }
+.grade th[scope="row"] { color: var(--suave); font-weight: 400; width: 4.5rem; font-size: .85rem; }
+.grade tr.hora-cheia th[scope="row"] { color: var(--tinta); font-weight: 600; }
+.grade td { min-width: 12rem; height: 2rem; }
+.celula-livre { background: #fff; }
+.celula-ocupado { background: #f7efe7; }
+.celula-pausa { background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 6px, #e6e6e6 6px, #e6e6e6 12px); color: var(--suave); }
+.celula-bloqueio { background: #fbeceb; color: var(--erro); }
+.celula-fora-da-jornada { background: #ece9e4; }
+.rotulo { font-size: .8rem; }
+
+.cartao { border-left: 4px solid var(--marca); background: #fff; border-radius: .35rem; padding: .35rem .5rem; margin: .1rem 0; display: grid; gap: .1rem; font-size: .9rem; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.cartao .status { font-size: .8rem; color: var(--suave); }
+.cartao .acoes { display: inline; margin: 0; }
+.cartao .acoes-linha { display: flex; gap: .35rem; margin-top: .2rem; }
+.cartao button { padding: .15rem .5rem; font-size: .8rem; }
+.status-confirmado { border-left-color: var(--marca); }
+.status-aguardando-sinal { border-left-color: var(--aviso); }
+.status-concluido { border-left-color: var(--ok); }
+.status-falta { border-left-color: #8d8d8d; background: #eeeeee; color: #6b6b6b; }
+
+.tabela-cadastro td.numero, .tabela-cadastro th.numero { text-align: right; }
+.acoes-topo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.jornada td input { min-width: 6rem; }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
