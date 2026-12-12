@@ -4,7 +4,7 @@
 > Oitavo e último backend da série da Unidade 1. O domínio segue as plataformas de cursos online que já existem no mercado, como Hotmart, Alura e Udemy: instrutores publicam cursos, alunos assinam ou compram, assistem, recebem certificado, e os instrutores recebem repasse. O nome "Trilha", os cursos, as pessoas e os valores deste documento são fictícios.
 > **Tecnologias combinadas:** Spring Boot e Python (FastAPI), PostgreSQL, MongoDB, Redis, OpenSearch, Kafka, Keycloak, Spring Cloud Gateway, OpenTelemetry, Jaeger, Prometheus, Grafana e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado. As dez etapas do [plano](#22-plano-de-implementação) estão concluídas, com 108 testes verdes (88 nos módulos Java e 20 no serviço de Certificados, em Python) e os casos T01 a T22 e T24 cobertos por testes automatizados. Cada serviço roda contra a infraestrutura real em Testcontainers (PostgreSQL, MongoDB, Redis, Kafka, OpenSearch e Mailpit), os contratos de evento são conferidos pelos dois lados e o isolamento entre serviços é verificado pelo Maven e pelo ArchUnit. O roteiro da seção 21.10 foi conferido de ponta a ponta no Docker Compose, inclusive com o OpenSearch parado e com a saga de reembolso, e o T23 foi conferido no Jaeger: a conclusão de um curso aparece num único rastro, do gateway ao e-mail do certificado. Para rodar, veja [Como rodar](#26-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#27-decisões-de-implementação).
 
 ---
 
@@ -35,6 +35,8 @@
 23. [Fechamento da série e evolução](#23-fechamento-da-série-e-evolução)
 24. [Glossário](#24-glossário)
 25. [Referências](#25-referências)
+26. [Como rodar](#26-como-rodar)
+27. [Decisões de implementação](#27-decisões-de-implementação)
 
 ---
 
@@ -1873,3 +1875,76 @@ Nenhum estilo é o melhor. Cada um troca simplicidade por alguma característica
 - Padrões de microsserviços: https://microservices.io/patterns/
 - Código de Defesa do Consumidor, art. 49 (direito de arrependimento): https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm
 - OWASP Top Ten: https://owasp.org/www-project-top-ten/
+
+---
+
+## 26. Como rodar
+
+Pré-requisitos: JDK 21, Python 3.12 e Docker (os testes sobem PostgreSQL, MongoDB, Redis, Kafka, OpenSearch e Mailpit com Testcontainers). O Maven vem pelo *wrapper*.
+
+```bash
+./mvnw verify                                   # os módulos Java e os seus testes
+./mvnw -pl servico-aprendizado -am verify       # um serviço só, com as bibliotecas de que ele precisa
+
+cd servico-certificados                         # o serviço em Python
+python -m venv .venv && .venv/Scripts/pip install -e ".[teste]"   # no Linux: .venv/bin/pip
+.venv/Scripts/pytest -q
+
+cp .env.exemplo .env                            # troque os valores antes de subir
+docker compose up --build                                               # o essencial
+docker compose --profile busca --profile observabilidade up --build     # tudo
+```
+
+| Módulo | O que é |
+|---|---|
+| `trilha-plataforma` | O *chassis* dos serviços Java: envelope de evento, outbox e relay, consumidor idempotente com DLQ, Problem Details, segurança por token do Keycloak e cliente HTTP entre serviços com token de serviço. Nenhuma regra de negócio |
+| `trilha-testes` | Contêineres com as imagens do Compose, tokens de teste, produtor e observador de eventos, verificação dos contratos (T24), relógio ajustável e regras ArchUnit |
+| `contratos` | Os 17 esquemas JSON dos eventos com um exemplo de cada, o `asyncapi.yaml` e os OpenAPI das duas chamadas síncronas entre serviços |
+| `gateway` | Spring Cloud Gateway: rotas, token e perfis por rota, limite de requisições, CORS, correlação e 503 por serviço |
+| `servico-catalogo` | Cursos no MongoDB, com a outbox no próprio documento |
+| `servico-assinaturas` | Plano mensal, compra avulsa, gateway de pagamento simulado com webhook assinado, renovação e reembolso |
+| `servico-aprendizado` | Matrículas e progresso (Redis na escrita, PostgreSQL a cada 5 minutos), conclusão e minutos do dia |
+| `servico-certificados` | Python (FastAPI): emissão na conclusão, PDF, verificação pública e revogação |
+| `servico-avaliacoes` | Notas de 1 a 5, média com mínimo de 5 avaliações e moderação |
+| `servico-repasses` | Livro de repasses: 70% das vendas avulsas e o fundo das assinaturas dividido por minutos assistidos |
+| `servico-busca` | Projeção dos cursos no OpenSearch, com os destaques do Catálogo como plano B |
+| `servico-notificacoes` | E-mails no Mailpit, com o endereço buscado no Keycloak |
+
+Com o Compose no ar, toda chamada passa pelo gateway em `localhost:8080`. Os quatro usuários de teste do realm (`beatriz` e `diego`, alunos; `paulo`, instrutor; `ana`, admin) usam a senha `TRILHA_USUARIOS_SENHA` do `.env`. Os scripts do roteiro da seção 21.10 precisam de `curl`, `jq` e `openssl`:
+
+```bash
+TOKEN=$(./scripts/token.sh beatriz)
+./scripts/assistir-aula.sh $TOKEN <matriculaId> aula-01 800   # uma aula
+./scripts/assistir-curso.sh $TOKEN <matriculaId>              # todas as aulas, até o certificado
+./scripts/webhook-pagamento.sh <idGateway> APROVADA           # o gateway de pagamento à mão
+```
+
+O gateway de pagamento é simulado dentro das Assinaturas: ele aceita a cobrança e, um segundo depois, chama o webhook assinado pelo gateway da Trilha, como faria um provedor real. O cartão `4000000000000002` é sempre recusado. Com `PAGAMENTO_SIMULADO_AUTOMATICO=false`, o webhook só chega pelo script.
+
+Endereços: Mailpit em `http://localhost:8025`, Keycloak em `http://localhost:8180`, e, no perfil `observabilidade`, Jaeger em `http://localhost:16686`, Prometheus em `http://localhost:9090` e Grafana em `http://localhost:3000` (usuário `admin`, senha `GRAFANA_PASSWORD`), com o painel *Trilha - microsserviços* já provisionado.
+
+---
+
+## 27. Decisões de implementação
+
+Pontos em que a especificação era omissa ou em que a implementação precisou escolher:
+
+| Ponto | Escolha | Por quê |
+|---|---|---|
+| Código comum dos serviços Java | Um *chassis* (`trilha-plataforma`) com mensageria, erros e segurança, e uma configuração padrão (`trilha-padroes.yml`) carregada com a menor prioridade. O Maven proíbe um serviço de depender de outro | É o padrão *Microservice chassis*: o que é técnico se repete igual, o que é de negócio fica em cada serviço (seção 14) |
+| Outbox do Catálogo | Os eventos pendentes ficam num vetor dentro do documento do curso, gravado na mesma operação | O MongoDB grava um documento de forma atômica sem precisar de transação |
+| Assinatura vencida e cancelada | Um estado `ENCERRADA` para a assinatura cancelada que chegou ao fim do período pago | A seção 15 diz que o acesso vai até o fim do período, mas não nomeava o estado seguinte |
+| Preço da compra avulsa | As Assinaturas consomem `CursoPublicado`, `CursoAtualizado` e `CursoDespublicado` e guardam o preço | A compra não depende do Catálogo estar no ar |
+| Taxa do gateway nas assinaturas | Os 4% saem do bruto agregado do mês, antes de separar o fundo | A seção 5 dá a taxa por cobrança; somar antes evita centavos perdidos em arredondamentos |
+| Venda avulsa ainda provisória no fechamento | Passa para a competência seguinte | O prazo de arrependimento (7 dias) ainda não acabou, e não se paga o que pode ser reembolsado |
+| Fechamento repetido | O segundo fechamento da mesma competência devolve 409 | O fechamento marca os lançamentos como pagos; repeti-lo pagaria duas vezes |
+| Índice da Busca fora do ar | O consumidor tenta de novo sem limite, a cada 5 segundos, em vez de mandar para a DLQ | Nenhum evento se perde, e o índice volta sozinho quando o OpenSearch volta (T18) |
+| Curso despublicado na Busca | Fica no índice com `publicado=false` e sai dos resultados | Uma atualização atrasada não ressuscita o curso, porque a versão continua sendo conferida |
+| Perfis no gateway | O gateway confere os perfis da tabela 9.1 além de cada serviço, e bloqueia `/api/v1/acessos` por completo | Defesa em profundidade; a consulta de acesso só existe entre serviços |
+| E-mail dos alunos | As Notificações buscam nome e e-mail no Keycloak, pela conta de serviço com `view-users`, e guardam em cache | Os eventos levam só o id do aluno; dado pessoal fica no provedor de identidade |
+| Revogação do certificado | Pelo `AcessoRevogado` (motivo `REEMBOLSO`) e pelo `Reembolsado` de uma compra avulsa com `cursoId` | Qualquer um dos dois que chegar primeiro revoga; o segundo não muda nada |
+| Migrações do Certificados | Um executor próprio, com os mesmos nomes de arquivo do Flyway (`V1__...sql`), uma tabela de versões e uma trava consultiva do PostgreSQL | O Flyway é da JVM; o executor tem trinta linhas e o mesmo comportamento |
+| Data da conclusão | `CursoConcluido.concluidoEm` é uma data (`2026-12-19`) no fuso de São Paulo | É o que o certificado imprime |
+| Rastro no serviço em Python | O consumidor e o relay do Certificados abrem os próprios *spans* a partir do `traceparent` do evento, como o *chassis* faz no Java | A instrumentação automática do `confluent-kafka` não liga o processamento da mensagem ao rastro de quem a publicou (T23) |
+| Limite de requisições no roteiro | Os scripts mandam o progresso de um curso inteiro de uma vez e esperam o `Retry-After` quando passam de 300 por minuto | Um player de verdade manda cerca de 4 por minuto; o limite da seção 19 fica como está |
+| Segredos do realm | O segredo do cliente `trilha-servicos` e a senha dos usuários de teste entram no `realm-trilha.json` por `${TRILHA_SERVICOS_SECRET}` e `${TRILHA_USUARIOS_SENHA}` | Nenhum segredo fica no repositório (padrões da série) |
