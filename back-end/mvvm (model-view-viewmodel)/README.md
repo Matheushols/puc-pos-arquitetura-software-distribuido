@@ -5,7 +5,7 @@
 > **Tecnologias:** Spring Boot, Vaadin Flow (telas escritas em Java, no próprio backend), PostgreSQL e Docker Compose.
 > **Repositório só de backend:** não existe módulo de front-end. A tela é escrita em Java, dentro da mesma aplicação, e o Vaadin gera o código do navegador durante o build do próprio projeto Maven.
 
-**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 104 testes verdes e os casos T01 a T22 cobertos. Os testes de integração rodam contra PostgreSQL de verdade (Testcontainers), com a aplicação conectada pelo seu próprio usuário de banco; as Views são testadas no servidor com Karibu Testing, sem navegador; as regras de dependência da seção 13 são verificadas pelo ArchUnit; e o roteiro da seção 20.6 foi repetido no Compose. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 105 testes verdes e os casos T01 a T22 cobertos. Os testes de integração rodam contra PostgreSQL de verdade (Testcontainers), com a aplicação conectada pelo seu próprio usuário de banco; as Views são testadas no servidor com Karibu Testing, sem navegador; as regras de dependência da seção 13 são verificadas pelo ArchUnit; e o roteiro da seção 20.6 foi repetido no Compose. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 > **Aviso:** o Protocolo de Manchester é uma metodologia com direitos e treinamento próprios. O Plantão **não implementa** os fluxogramas de decisão do protocolo: ele registra a cor que o enfermeiro definiu na triagem e usa os tempos-alvo de cada cor para ordenar e alertar. A decisão clínica é sempre do profissional.
 
@@ -1339,7 +1339,7 @@ A migração `V3__dados_exemplo.sql` cria os usuários de exemplo (recepção, e
 Pré-requisitos: JDK 21 e Docker (os testes sobem o PostgreSQL com Testcontainers, na mesma imagem do Compose). O Maven vem pelo *wrapper*.
 
 ```bash
-./mvnw verify          # 104 testes: modelo, ViewModels, Views (Karibu), integração e arquitetura
+./mvnw verify          # 105 testes: modelo, ViewModels, Views (Karibu), integração e arquitetura
 cp .env.exemplo .env   # depois troque as senhas e gere a chave: openssl rand -base64 32
 docker compose up --build
 ```
