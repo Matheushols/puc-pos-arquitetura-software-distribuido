@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+  jpa:
+    open-in-view: false
+  flyway:
+    enabled: true
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+vaadin:
+  productionMode: true
+  launch-browser: false
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+
+plantao:
+  fuso: America/Sao_Paulo
+  tique-segundos: 15
+  atencao-percentual: 80
+  chamadas-maximas: 3
+  intervalo-chamadas-minutos: 2

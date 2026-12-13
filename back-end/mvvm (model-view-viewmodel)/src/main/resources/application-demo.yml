@@ -1,0 +1,4 @@
+# Section 20.6, step 4: the clock runs 20 times faster, so 8 minutes of queue pass in 24 seconds.
+plantao:
+  relogio:
+    aceleracao: 20
