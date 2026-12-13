@@ -1,0 +1,77 @@
+/* Section 6.2: colours with enough contrast, always next to a text and an icon. */
+:root {
+  --cor-vermelho: #b3261e;
+  --cor-laranja: #c2410c;
+  --cor-amarelo: #a16207;
+  --cor-verde: #15803d;
+  --cor-azul: #1d4ed8;
+  --fundo-atencao: #fef3c7;
+  --fundo-fora: #fee2e2;
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--lumo-font-size-s);
+  color: #fff;
+}
+.selo-icone { width: 1em; height: 1em; }
+.cor-vermelho { background: var(--cor-vermelho); }
+.cor-laranja { background: var(--cor-laranja); }
+.cor-amarelo { background: var(--cor-amarelo); }
+.cor-verde { background: var(--cor-verde); }
+.cor-azul { background: var(--cor-azul); }
+
+.espera { font-variant-numeric: tabular-nums; }
+.situacao-atencao { font-weight: 600; color: #92400e; }
+.situacao-fora-do-prazo { font-weight: 700; color: var(--cor-vermelho); }
+
+/* Section 10.1: the whole queue line follows the situation computed by the ViewModel. */
+vaadin-grid.fila::part(atencao) { background: var(--fundo-atencao); }
+vaadin-grid.fila::part(fora-do-prazo) { background: var(--fundo-fora); }
+
+.cabecalho { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; font-size: var(--lumo-font-size-l); }
+.contagem-cores { display: inline-flex; gap: 0.5rem; }
+
+.faixa-emergencia, .alertas {
+  display: flex; flex-direction: column; gap: 0.4rem; width: 100%;
+  padding: 0.6rem 1rem; border-radius: var(--lumo-border-radius-m);
+}
+.faixa-emergencia { background: #fdecea; border-left: 6px solid var(--cor-vermelho); }
+.alertas { background: var(--fundo-atencao); border-left: 6px solid #d97706; }
+.linha-emergencia, .alerta { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+.consultorios { display: flex; flex-wrap: wrap; gap: 1rem; }
+.cartao-consultorio {
+  display: flex; flex-direction: column; gap: 0.3rem; min-width: 16rem;
+  padding: 0.8rem 1rem; border-radius: var(--lumo-border-radius-l);
+  border: 2px solid var(--lumo-contrast-20pct);
+}
+.cartao-consultorio h3 { margin: 0; }
+.cartao-consultorio[estado="livre"] { border-color: var(--cor-verde); }
+.cartao-consultorio[estado="ocupado"] { border-color: var(--cor-azul); }
+.cartao-consultorio[estado="deslocado"] { border-color: var(--cor-vermelho); background: #fdecea; }
+.cartao-consultorio[estado="fechado"] { opacity: 0.7; }
+.cartao-consultorio .estado { font-weight: 600; }
+.cartao-consultorio .acoes { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+.lista-pacientes { display: flex; flex-direction: column; align-items: flex-start; }
+
+.cartao-senha { display: flex; flex-direction: column; padding: 1rem 2rem; border-radius: var(--lumo-border-radius-l);
+  background: var(--lumo-primary-color-10pct); }
+.senha-gerada { font-size: 4rem; font-weight: 700; }
+.dica { color: var(--lumo-secondary-text-color); }
+
+.barra { width: 100%; padding-right: 1rem; }
+.barra .titulo-app { font-weight: 700; flex-grow: 1; }
+
+/* The waiting-room TV: large type, readable from the back of the room. */
+.tv { background: #0f172a; color: #f8fafc; padding: 3rem; }
+.tv-linha { display: flex; gap: 2rem; align-items: baseline; }
+.tv-rotulo { font-size: 2.5rem; min-width: 22rem; color: #cbd5e1; }
+.tv-senha, .tv-consultorio { font-size: 7rem; font-weight: 800; }
+.tv-ultimas { display: flex; gap: 3rem; font-size: 2.5rem; }
