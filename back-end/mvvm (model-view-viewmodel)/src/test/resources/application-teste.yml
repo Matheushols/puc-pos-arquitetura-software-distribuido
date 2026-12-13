@@ -1,0 +1,14 @@
+spring:
+  flyway:
+    clean-disabled: false
+
+plantao:
+  # A fixed key for the tests only; the real one comes from CHAVE_CIFRA_DADOS.
+  chave-cifra-dados: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  senha-inicial: senha-de-teste
+
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
+    com.vaadin: warn
