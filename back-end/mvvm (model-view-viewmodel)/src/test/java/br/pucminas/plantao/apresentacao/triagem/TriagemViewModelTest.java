@@ -21,6 +21,7 @@ import static br.pucminas.plantao.modelo.Exemplos.item;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -119,5 +120,23 @@ class TriagemViewModelTest {
 
         assertThat(vm.modo().get()).isEqualTo(ModoTriagem.NENHUM);
         assertThat(vm.aviso().get()).contains("P01");
+    }
+
+    @Test
+    @DisplayName("O evento da própria classificação não vira aviso de que outra tela tratou o paciente")
+    void eventoDaPropriaTelaNaoAvisa() {
+        doAnswer(chamada -> {
+            when(consultas.aguardandoTriagem()).thenReturn(List.of());
+            barramento.publicar(new EventoFila.PacienteClassificado(p01));
+            return null;
+        }).when(servico).classificar(eq(p01), any());
+        vm.selecionar(p01);
+        vm.queixa().definir("febre");
+        vm.corEscolhida().definir(Cor.AMARELO);
+
+        vm.classificar().executar();
+
+        assertThat(vm.aviso().get()).isNull();
+        assertThat(vm.modo().get()).isEqualTo(ModoTriagem.NENHUM);
     }
 }

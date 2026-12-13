@@ -53,6 +53,8 @@ public class TriagemViewModel extends ViewModelAoVivo {
 
     private final Propriedade<ModoTriagem> modo = new Propriedade<>(ModoTriagem.NENHUM);
     private final Propriedade<String> selecionado = new Propriedade<>("");
+    // The patient this screen is sending to the model: its own event must not look like another screen's work.
+    private volatile UUID emEnvio;
     private final Propriedade<Cor> corAtual = new Propriedade<>(null);
     private final Propriedade<String> queixa = new Propriedade<>("");
     private final Propriedade<Cor> corEscolhida = new Propriedade<>(null);
@@ -167,17 +169,24 @@ public class TriagemViewModel extends ViewModelAoVivo {
     private void enviarClassificacao() {
         UUID atendimentoId = atendimentoSelecionado;
         DadosTriagem dados = new DadosTriagem(queixa.get(), sinais(), corEscolhida.get());
-        if (executarNoModelo(() -> servico.classificar(atendimentoId, dados))) {
-            cancelar();
-        }
+        enviar(atendimentoId, () -> servico.classificar(atendimentoId, dados));
     }
 
     private void enviarReclassificacao() {
         UUID atendimentoId = atendimentoSelecionado;
         Cor nova = corEscolhida.get();
         String texto = justificativa.get();
-        if (executarNoModelo(() -> servico.reclassificar(atendimentoId, nova, texto))) {
-            cancelar();
+        enviar(atendimentoId, () -> servico.reclassificar(atendimentoId, nova, texto));
+    }
+
+    private void enviar(UUID atendimentoId, Runnable acao) {
+        emEnvio = atendimentoId;
+        try {
+            if (executarNoModelo(acao)) {
+                cancelar();
+            }
+        } finally {
+            emEnvio = null;
         }
     }
 
@@ -242,7 +251,7 @@ public class TriagemViewModel extends ViewModelAoVivo {
     }
 
     private void desfazerSelecaoQueSumiu() {
-        if (atendimentoSelecionado == null) {
+        if (atendimentoSelecionado == null || atendimentoSelecionado.equals(emEnvio)) {
             return;
         }
         boolean aindaDisponivel = modo.get() == ModoTriagem.CLASSIFICAR
