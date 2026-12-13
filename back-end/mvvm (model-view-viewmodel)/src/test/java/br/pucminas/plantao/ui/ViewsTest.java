@@ -31,9 +31,12 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.data.provider.DataChangeEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -87,6 +90,28 @@ class ViewsTest extends TelaDeTeste {
         Grid<LinhaFilaViewModel> grade = _get(Grid.class);
         assertThat(grade.getListDataView().getItems().map(LinhaFilaViewModel::senha)).containsExactly("P04");
         assertThat(_get(Span.class, spec -> spec.withText("Aguardando: 1"))).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Painel: o tique do relógio atualiza a espera da linha na grade que está na tela")
+    void painelTiqueAtualizaLinha() {
+        when(consultas.filaAtual()).thenReturn(List.of(item("P11", Cor.LARANJA, as("20:15"))));
+        when(consultas.consultorios()).thenReturn(List.of());
+        abrir(new PainelFilaView(painelViewModel()));
+        @SuppressWarnings("unchecked")
+        Grid<LinhaFilaViewModel> grade = _get(Grid.class);
+        List<Object> atualizadas = new ArrayList<>();
+        // The provider the grid holds now, after setItems: the one the browser is reading rows from.
+        grade.getDataProvider().addDataProviderListener(evento -> {
+            if (evento instanceof DataChangeEvent.DataRefreshEvent<?> refresh) {
+                atualizadas.add(refresh.getItem());
+            }
+        });
+
+        relogio.tique(Duration.ofMinutes(1));
+        idaEVolta();
+
+        assertThat(atualizadas).extracting(linha -> ((LinhaFilaViewModel) linha).senha()).containsExactly("P11");
     }
 
     @Test

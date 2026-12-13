@@ -50,8 +50,9 @@ public class PainelFilaView extends VerticalLayout {
                 emergencia(), alertas(), new H2("Fila"), grade, new H2("Consultórios"), Consultorios.de(vm));
 
         vinculos.lista(vm.fila(), grade::setItems);
+        // Looked up on each change: every setItems replaces the grid's data provider.
         vinculos.itens(vm.fila(), linha -> List.of(linha.textoEspera(), linha.situacao(), linha.cor()),
-                grade.getDataProvider()::refreshItem);
+                linha -> grade.getDataProvider().refreshItem(linha));
         vinculos.ao(vm.aviso(), Avisos::mostrar);
     }
 
