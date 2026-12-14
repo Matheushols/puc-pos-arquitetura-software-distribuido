@@ -1,0 +1,107 @@
+spring:
+  application:
+    name: chave
+  # The application connects with its own user, which can only insert rent reviews (section 20).
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chave}
+    username: ${DB_APP_USER:chave_app}
+    password: ${DB_APP_PASSWORD:chave_app}
+  # The migrations run as the owner of the tables, one Flyway per module and schema (section 22.3).
+  flyway:
+    enabled: true
+    user: ${DB_USER:chave}
+    password: ${DB_PASSWORD:chave}
+    placeholders:
+      usuarioAplicacao: ${DB_APP_USER:chave_app}
+  modulith:
+    events:
+      jdbc:
+        schema: modulith
+        schema-initialization:
+          enabled: false
+      republish-outstanding-events-on-restart: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+chave:
+  fuso: America/Sao_Paulo
+  taxa-administracao-pct: 8
+  dias-uteis-para-repasse: 2
+  dias-de-antecedencia-da-cobranca: 10
+  encargos-padrao:
+    multa-pct: 10
+    juros-mes-pct: 1
+  multa-rescisoria-padrao-alugueis: 3
+  analise:
+    renda-minima-em-alugueis: 3
+    dias-para-apagar-rendas: 90
+  caucao:
+    maximo-em-alugueis: 3
+  negociacao:
+    rodadas-maximas: 5
+    validade-horas: 48
+  assinatura:
+    prazo-dias: 7
+  contestacao:
+    prazo-dias: 5
+  chave-cifra-dados: ${CHAVE_CIFRA_DADOS:}
+  webhook-secret: ${WEBHOOK_SECRET:}
+  senha-inicial: ${SENHA_INICIAL:}
+  email-remetente: avisos@chave.exemplo
+  relogio:
+    inicio: ${RELOGIO_INICIO:}
+    ajustavel: false
+  integracoes:
+    indices-url: ${INDICES_URL:http://localhost:8089/indices}
+    assinatura-url: ${ASSINATURA_URL:http://localhost:8089/assinatura}
+    pagamento-url: ${PAGAMENTO_URL:http://localhost:8089/pagamento}
+  # Section 8: the anticorruption layer only knows the public series codes; the domain only knows the index.
+  series-de-indices:
+    IPCA:
+      codigo: 13522
+      tipo: ACUMULADO_12_MESES
+    IGPM:
+      codigo: 189
+      tipo: MENSAL
+  # Identity is a generic subdomain (section 7.1): the sample people come from configuration.
+  usuarios:
+    - login: antonio
+      pessoa-id: 00000000-0000-0000-0000-00000000a001
+      nome: Antônio Pereira
+      email: antonio@exemplo.com
+    - login: carla
+      pessoa-id: 00000000-0000-0000-0000-00000000c001
+      nome: Carla Ribeiro
+      email: carla@exemplo.com
+    - login: bruno
+      pessoa-id: 00000000-0000-0000-0000-00000000b001
+      nome: Bruno Lima
+      email: bruno@exemplo.com
+    - login: diana
+      pessoa-id: 00000000-0000-0000-0000-00000000d001
+      nome: Diana Souza
+      email: diana@exemplo.com
+    - login: marina
+      pessoa-id: 00000000-0000-0000-0000-00000000e001
+      nome: Marina Costa
+      email: marina@chave.exemplo
+      papeis: [ANALISTA]
+    - login: paulo
+      pessoa-id: 00000000-0000-0000-0000-00000000e002
+      nome: Paulo Mendes
+      email: paulo@chave.exemplo
+      papeis: [VISTORIADOR]
+    - login: operacao
+      pessoa-id: 00000000-0000-0000-0000-00000000e003
+      nome: Operação Chave
+      email: operacao@chave.exemplo
+      papeis: [OPERACAO]
