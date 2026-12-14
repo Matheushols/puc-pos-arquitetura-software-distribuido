@@ -66,6 +66,11 @@ public record Dinheiro(@JsonValue BigDecimal valor) implements Comparable<Dinhei
                 .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP));
     }
 
+    /** This amount times {@code numerador / denominador}, rounded once at the end. */
+    public Dinheiro fracao(BigDecimal numerador, BigDecimal denominador) {
+        return new Dinheiro(valor.multiply(numerador).divide(denominador, 2, RoundingMode.HALF_UP));
+    }
+
     public boolean maiorQue(Dinheiro outro) {
         return compareTo(outro) > 0;
     }
