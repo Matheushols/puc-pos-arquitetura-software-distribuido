@@ -1,6 +1,12 @@
 spring:
   application:
     name: chave
+  # HTTP/1.1 client for the providers: the JDK client tries an h2c upgrade on POST, which some servers reset.
+  http:
+    client:
+      factory: simple
+      connect-timeout: 2s
+      read-timeout: 10s
   # The application connects with its own user, which can only insert rent reviews (section 20).
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/chave}
