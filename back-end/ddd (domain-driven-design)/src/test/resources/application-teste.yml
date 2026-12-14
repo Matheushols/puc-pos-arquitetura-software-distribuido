@@ -1,0 +1,15 @@
+spring:
+  flyway:
+    clean-disabled: false
+
+chave:
+  # Fixed secrets for the tests only; the real ones come from the environment.
+  chave-cifra-dados: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  webhook-secret: segredo-de-teste
+  senha-inicial: senha-de-teste
+
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
+    org.flywaydb: warn
