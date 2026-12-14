@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/assinatura/envelopes",
+    "bodyPatterns": [{ "matchesJsonPath": "$.reference" }]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "envelope_id": "env-{{randomValue length=10 type='ALPHANUMERIC'}}", "status": "sent" },
+    "transformers": ["response-template"]
+  }
+}

@@ -61,7 +61,6 @@ chave:
   integracoes:
     indices-url: ${INDICES_URL:http://localhost:8089/indices}
     assinatura-url: ${ASSINATURA_URL:http://localhost:8089/assinatura}
-    pagamento-url: ${PAGAMENTO_URL:http://localhost:8089/pagamento}
   # Section 8: the anticorruption layer only knows the public series codes; the domain only knows the index.
   series-de-indices:
     IPCA:

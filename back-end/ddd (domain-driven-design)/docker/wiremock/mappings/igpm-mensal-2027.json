@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/indices/dados/serie/bcdata.sgs.189/dados",
+    "queryParameters": {
+      "dataInicial": { "equalTo": "01/01/2027" },
+      "dataFinal": { "equalTo": "31/12/2027" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "igpm-2027.json"
+  }
+}

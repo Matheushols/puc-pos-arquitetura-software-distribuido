@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/indices/dados/serie/bcdata.sgs.13522/dados",
+    "queryParameters": {
+      "formato": { "equalTo": "json" },
+      "dataInicial": { "matches": "01/\\d{2}/\\d{4}" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "[{\"data\": \"{{request.query.dataInicial}}\", \"valor\": \"4,50\"}]",
+    "transformers": ["response-template"]
+  }
+}
