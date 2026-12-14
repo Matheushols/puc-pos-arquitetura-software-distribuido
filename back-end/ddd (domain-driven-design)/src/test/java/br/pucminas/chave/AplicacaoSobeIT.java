@@ -13,13 +13,14 @@ class AplicacaoSobeIT extends TesteDeIntegracao {
     @Autowired
     private JdbcClient jdbc;
 
+    /** pg_tables lists every table; information_schema hides the ones the application user cannot read. */
     @Test
     void cadaModuloTemSeuEsquemaComSuasMigracoes() {
         List<String> esquemas = jdbc.sql("""
-                        SELECT DISTINCT table_schema FROM information_schema.tables
-                         WHERE table_name = 'flyway_schema_history' ORDER BY 1""")
+                        SELECT schemaname FROM pg_catalog.pg_tables
+                         WHERE tablename = 'flyway_schema_history' ORDER BY 1""")
                 .query(String.class).list();
 
-        assertThat(esquemas).containsAll(List.of("anuncios", "modulith"));
+        assertThat(esquemas).containsExactly("anuncios", "financeiro", "locacao", "modulith", "vistorias");
     }
 }
