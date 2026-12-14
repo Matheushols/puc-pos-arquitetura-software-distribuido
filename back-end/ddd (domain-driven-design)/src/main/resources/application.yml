@@ -26,6 +26,11 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+logging:
+  level:
+    # jMolecules annotations still use attribute aliases by convention; Spring only warns about it.
+    org.springframework.core.annotation.AnnotationTypeMapping: error
+
 management:
   endpoints:
     web:
@@ -46,13 +51,6 @@ chave:
     dias-para-apagar-rendas: 90
   caucao:
     maximo-em-alugueis: 3
-  negociacao:
-    rodadas-maximas: 5
-    validade-horas: 48
-  assinatura:
-    prazo-dias: 7
-  contestacao:
-    prazo-dias: 5
   chave-cifra-dados: ${CHAVE_CIFRA_DADOS:}
   webhook-secret: ${WEBHOOK_SECRET:}
   senha-inicial: ${SENHA_INICIAL:}
