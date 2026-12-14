@@ -17,6 +17,13 @@ public class UsuarioAtual {
         throw new IllegalStateException("Nenhuma pessoa autenticada");
     }
 
+    /** The login name, recorded where the user acts as staff (e.g. the inspector). */
+    public String login() {
+        Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacao == null) throw new IllegalStateException("Nenhuma pessoa autenticada");
+        return autenticacao.getName();
+    }
+
     public boolean temPapel(String papel) {
         Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
         return autenticacao != null && autenticacao.getAuthorities().stream()
