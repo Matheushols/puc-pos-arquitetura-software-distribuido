@@ -29,6 +29,7 @@ class ConfiguracaoSeguranca {
                 .httpBasic(Customizer.withDefaults())
                 .authorizeHttpRequests(pedidos -> pedidos
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/webhooks/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("OPERACAO")
                         .anyRequest().authenticated());
