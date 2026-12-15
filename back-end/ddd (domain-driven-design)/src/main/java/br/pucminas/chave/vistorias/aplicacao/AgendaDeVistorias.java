@@ -8,6 +8,8 @@ import br.pucminas.chave.linguagem.locacao.RescisaoSolicitada;
 import br.pucminas.chave.vistorias.dominio.TipoVistoria;
 import br.pucminas.chave.vistorias.dominio.Vistoria;
 import br.pucminas.chave.vistorias.dominio.Vistorias;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +18,8 @@ import java.time.LocalDate;
 /** Vistorias follows the lease: the entry inspection when it is signed, the exit one when the move-out is known. */
 @Component
 class AgendaDeVistorias {
+
+    private static final Logger log = LoggerFactory.getLogger(AgendaDeVistorias.class);
 
     private final Vistorias vistorias;
 
@@ -26,7 +30,10 @@ class AgendaDeVistorias {
     @ApplicationModuleListener
     void contratoAssinado(ContratoAssinado evento) {
         if (vistorias.doContrato(evento.contratoId(), TipoVistoria.ENTRADA).isPresent()) return;
-        vistorias.salvar(Vistoria.agendarEntrada(evento.contratoId(), evento.inquilino(), evento.inicio()));
+        Vistoria entrada = Vistoria.agendarEntrada(evento.contratoId(), evento.inquilino(), evento.inicio());
+        vistorias.salvar(entrada);
+        log.info("Vistorias: vistoria de entrada do contrato {} agendada para {}", evento.contratoId(),
+                entrada.agendadaPara());
     }
 
     @ApplicationModuleListener

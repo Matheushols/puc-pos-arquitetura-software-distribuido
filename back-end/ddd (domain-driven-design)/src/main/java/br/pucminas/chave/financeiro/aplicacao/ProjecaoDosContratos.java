@@ -11,6 +11,8 @@ import br.pucminas.chave.linguagem.locacao.AluguelReajustado;
 import br.pucminas.chave.linguagem.locacao.ContratoAssinado;
 import br.pucminas.chave.linguagem.locacao.FimDoPrazoAlcancado;
 import br.pucminas.chave.linguagem.locacao.RescisaoSolicitada;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +24,8 @@ import java.util.function.Consumer;
  */
 @Component
 class ProjecaoDosContratos {
+
+    private static final Logger log = LoggerFactory.getLogger(ProjecaoDosContratos.class);
 
     private final ContratosFinanceiros contratos;
     private final ContasCaucao contas;
@@ -37,12 +41,15 @@ class ProjecaoDosContratos {
     void criarProjecao(ContratoAssinado evento) {
         if (contratos.porId(evento.contratoId()).isPresent()) return;
         contratos.salvar(ContratoFinanceiro.aPartirDe(evento, regras.taxaAdministracaoPct()));
+        log.info("Financeiro: projeção do contrato {} criada", evento.contratoId());
     }
 
     @ApplicationModuleListener
     void abrirContaDaCaucao(ContratoAssinado evento) {
         if (contas.porId(evento.contratoId()).isPresent()) return;
         contas.salvar(ContaCaucao.abrir(evento.contratoId(), evento.caucao()));
+        log.info("Financeiro: conta da caução do contrato {} aberta com {}", evento.contratoId(),
+                evento.caucao().formatado());
     }
 
     @ApplicationModuleListener
