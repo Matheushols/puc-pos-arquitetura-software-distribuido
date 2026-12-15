@@ -70,8 +70,8 @@ class AnalisesJdbc implements Analises {
         String rendas = analise.rendasApagadas() ? null : gravarRendas(analise.rendas());
         if (analise.versao() == 0) {
             jdbc.sql("""
-                            INSERT INTO locacao.analise_inquilino (proposta_id, analista_id, aluguel, renda_total_cifrada,
-                                                                   rendas_cifradas, decidida_em, versao)
+                            INSERT INTO locacao.analise_inquilino (proposta_id, analista_id, aluguel,
+                                   renda_total_cifrada, rendas_cifradas, decidida_em, versao)
                             VALUES (?, ?, ?, ?, ?, ?, 1)""")
                     .params(analise.propostaId().valor(), analise.analista().valor(), analise.aluguel().valor(),
                             cifrador.cifrar(analise.rendaTotal().valor().toPlainString()), rendas,

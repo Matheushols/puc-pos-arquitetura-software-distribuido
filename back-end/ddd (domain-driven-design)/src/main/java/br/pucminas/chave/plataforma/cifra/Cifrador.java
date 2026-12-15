@@ -82,13 +82,15 @@ public final class Cifrador {
 
     private static byte[] decodificar(String chaveBase64) {
         if (chaveBase64 == null || chaveBase64.isBlank()) {
-            throw new IllegalStateException("CHAVE_CIFRA_DADOS não foi informada. Gere uma com: openssl rand -base64 32");
+            throw new IllegalStateException(
+                    "CHAVE_CIFRA_DADOS não foi informada. Gere uma com: openssl rand -base64 32");
         }
         byte[] chave;
         try {
             chave = Base64.getDecoder().decode(chaveBase64.trim());
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("CHAVE_CIFRA_DADOS não está em base64. Gere uma com: openssl rand -base64 32");
+            throw new IllegalStateException(
+                    "CHAVE_CIFRA_DADOS não está em base64. Gere uma com: openssl rand -base64 32");
         }
         if (chave.length != 32) {
             throw new IllegalStateException("CHAVE_CIFRA_DADOS precisa ter 32 bytes (256 bits); tem " + chave.length);

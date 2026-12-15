@@ -64,7 +64,8 @@ class PropostaController {
     }
 
     record GerarContrato(@NotNull @Valid GarantiaInformada garantia, LocalDate inicio,
-                         @Min(12) @Max(60) Integer meses, IndiceReajuste indice, @Min(1) @Max(28) Integer diaVencimento) {
+                         @Min(12) @Max(60) Integer meses, IndiceReajuste indice,
+                         @Min(1) @Max(28) Integer diaVencimento) {
     }
 
     record RodadaResposta(int numero, String autor, Dinheiro valor, Instant em, Instant validaAte) {

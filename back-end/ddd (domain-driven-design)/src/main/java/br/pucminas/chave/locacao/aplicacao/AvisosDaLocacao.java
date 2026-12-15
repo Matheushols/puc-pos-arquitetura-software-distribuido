@@ -32,9 +32,9 @@ class AvisosDaLocacao {
 
     @ApplicationModuleListener
     void aluguelReajustado(AluguelReajustado evento) {
-        avisarPartes(evento.contratoId(), "Aluguel reajustado", "Em " + evento.data() + " o aluguel foi reajustado pelo "
-                + evento.indice() + " acumulado de " + evento.percentual() + "%: de " + evento.valorAnterior().formatado()
-                + " para " + evento.novoValor().formatado() + ".");
+        avisarPartes(evento.contratoId(), "Aluguel reajustado", "Em " + evento.data()
+                + " o aluguel foi reajustado pelo " + evento.indice() + " acumulado de " + evento.percentual()
+                + "%: de " + evento.valorAnterior().formatado() + " para " + evento.novoValor().formatado() + ".");
     }
 
     @ApplicationModuleListener

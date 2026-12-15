@@ -19,7 +19,8 @@ final class ContratoDoExemplo {
     static ContratoAssinado assinado() {
         return new ContratoAssinado(ContratoId.novo(), AnuncioId.novo(), Pessoas.ANTONIO, Pessoas.CARLA,
                 LocalDate.of(2027, 1, 15), LocalDate.of(2029, 7, 14), Dinheiro.de("2800.00"), 10,
-                BigDecimal.TEN, BigDecimal.ONE, "CAUCAO", Dinheiro.de("5600.00"), Instant.parse("2027-01-12T13:00:00Z"));
+                BigDecimal.TEN, BigDecimal.ONE, "CAUCAO", Dinheiro.de("5600.00"),
+                Instant.parse("2027-01-12T13:00:00Z"));
     }
 
     static ContratoFinanceiro projecao() {

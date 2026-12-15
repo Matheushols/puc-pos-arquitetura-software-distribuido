@@ -6,6 +6,7 @@ import br.pucminas.chave.comum.ExcecaoDeDominio;
 public class ReparoSemPiora extends ExcecaoDeDominio {
 
     public ReparoSemPiora(String item, EstadoItem entrada, EstadoItem saida) {
-        super(Natureza.REGRA_VIOLADA, "O item " + item + " estava " + entrada + " na entrada e está " + saida + ": desgaste natural não é reparo");
+        super(Natureza.REGRA_VIOLADA, "O item " + item + " estava " + entrada + " na entrada e está " + saida
+                + ": desgaste natural não é reparo");
     }
 }

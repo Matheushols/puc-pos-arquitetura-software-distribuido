@@ -7,6 +7,7 @@ import br.pucminas.chave.comum.Dinheiro;
 public class CaucaoAcimaDoLimite extends ExcecaoDeDominio {
 
     public CaucaoAcimaDoLimite(Dinheiro caucao, Dinheiro maximo) {
-        super(Natureza.REGRA_VIOLADA, "Caução de " + caucao.formatado() + " acima do limite de " + maximo.formatado());
+        super(Natureza.REGRA_VIOLADA,
+                "Caução de " + caucao.formatado() + " acima do limite de " + maximo.formatado());
     }
 }

@@ -69,7 +69,8 @@ class PropostasJdbc implements Propostas {
         return jdbc.sql("""
                         SELECT p.id FROM locacao.proposta p
                          WHERE p.status = 'EM_NEGOCIACAO'
-                           AND (SELECT max(r.valida_ate) FROM locacao.rodada_negociacao r WHERE r.proposta_id = p.id) < ?""")
+                           AND (SELECT max(r.valida_ate) FROM locacao.rodada_negociacao r
+                                WHERE r.proposta_id = p.id) < ?""")
                 .param(Timestamp.from(agora))
                 .query((rs, linha) -> new PropostaId(rs.getObject("id", UUID.class))).list();
     }

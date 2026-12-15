@@ -59,7 +59,9 @@ class ContasCaucaoJdbc implements ContasCaucao {
                         acerto == null ? null : acerto.aCobrar().valor(),
                         conta.contratoId().valor(), conta.versao())
                 .update();
-        if (linhas == 0) throw new OptimisticLockingFailureException("Conta da caução " + conta.contratoId() + " mudou");
+        if (linhas == 0) {
+            throw new OptimisticLockingFailureException("Conta da caução " + conta.contratoId() + " mudou");
+        }
     }
 
     private ContaCaucao mapear(ContratoId contratoId, ResultSet rs) throws SQLException {

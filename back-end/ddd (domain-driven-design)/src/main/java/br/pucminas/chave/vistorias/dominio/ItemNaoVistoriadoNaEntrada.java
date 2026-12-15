@@ -6,6 +6,7 @@ import br.pucminas.chave.comum.ExcecaoDeDominio;
 public class ItemNaoVistoriadoNaEntrada extends ExcecaoDeDominio {
 
     public ItemNaoVistoriadoNaEntrada(String ambiente, String item) {
-        super(Natureza.REGRA_VIOLADA, "O item " + item + " do ambiente " + ambiente + " não consta da vistoria de entrada");
+        super(Natureza.REGRA_VIOLADA,
+                "O item " + item + " do ambiente " + ambiente + " não consta da vistoria de entrada");
     }
 }

@@ -84,8 +84,8 @@ class ContratosJdbc implements Contratos {
         return jdbc.sql("""
                         SELECT c.id FROM locacao.contrato c
                          WHERE c.status = 'VIGENTE'
-                           AND (COALESCE((SELECT max(r.data) FROM locacao.reajuste r WHERE r.contrato_id = c.id), c.inicio)
-                                + INTERVAL '1 year') <= ?""")
+                           AND (COALESCE((SELECT max(r.data) FROM locacao.reajuste r WHERE r.contrato_id = c.id),
+                                        c.inicio) + INTERVAL '1 year') <= ?""")
                 .param(Date.valueOf(data)).query(this::id).list();
     }
 
@@ -119,10 +119,10 @@ class ContratosJdbc implements Contratos {
 
     private void inserir(Contrato c) {
         jdbc.sql("""
-                        INSERT INTO locacao.contrato (id, proposta_id, anuncio_id, proprietario_id, inquilino_id, inicio,
-                               fim, aluguel_inicial, dia_vencimento, indice, garantia_modalidade, garantia_dados,
-                               multa_alugueis, encargo_multa_pct, encargo_juros_mes_pct, assinaturas_pendentes,
-                               criado_em, status, versao)
+                        INSERT INTO locacao.contrato (id, proposta_id, anuncio_id, proprietario_id, inquilino_id,
+                               inicio, fim, aluguel_inicial, dia_vencimento, indice, garantia_modalidade,
+                               garantia_dados, multa_alugueis, encargo_multa_pct, encargo_juros_mes_pct,
+                               assinaturas_pendentes, criado_em, status, versao)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)""")
                 .params(c.id().valor(), c.propostaId().valor(), c.anuncioId().valor(),
                         c.partes().proprietario().valor(), c.partes().inquilino().valor(), c.vigencia().inicio(),
@@ -155,7 +155,8 @@ class ContratosJdbc implements Contratos {
         ContratoId id = new ContratoId(rs.getObject("id", UUID.class));
         LocalDate devolucao = data(rs, "rescisao_devolucao");
         Rescisao rescisao = devolucao == null ? null : new Rescisao(devolucao,
-                MotivoRescisao.valueOf(rs.getString("rescisao_motivo")), Dinheiro.de(rs.getBigDecimal("rescisao_multa")),
+                MotivoRescisao.valueOf(rs.getString("rescisao_motivo")),
+                Dinheiro.de(rs.getBigDecimal("rescisao_multa")),
                 rs.getTimestamp("rescisao_solicitada_em").toInstant());
         Timestamp assinadoEm = rs.getTimestamp("assinado_em");
         return Contrato.reconstituir(id,

@@ -70,8 +70,8 @@ class AcertoDaCaucao {
             cobrancas.salvar(cobranca);
         });
         if (acerto.aCobrar().ehPositivo()) {
-            cobrancas.salvar(Cobranca.avulsa(contrato, TipoCobranca.DIFERENCA_ACERTO, "Diferença do acerto da caução",
-                    acerto.aCobrar(), hoje.plusDays(DIAS_PARA_PAGAR_DIFERENCA)));
+            cobrancas.salvar(Cobranca.avulsa(contrato, TipoCobranca.DIFERENCA_ACERTO,
+                    "Diferença do acerto da caução", acerto.aCobrar(), hoje.plusDays(DIAS_PARA_PAGAR_DIFERENCA)));
         }
         contas.salvar(conta);
         contrato.marcarAcertado();

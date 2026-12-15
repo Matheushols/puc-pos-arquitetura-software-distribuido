@@ -45,8 +45,8 @@ class ContratosFinanceirosJdbc implements ContratosFinanceiros {
         BigDecimal multa = c.multaRescisoria() == null ? null : c.multaRescisoria().valor();
         if (c.versao() == 0) {
             jdbc.sql("""
-                            INSERT INTO financeiro.contrato_financeiro (contrato_id, proprietario_id, inquilino_id, inicio,
-                                   fim, dia_vencimento, multa_pct, juros_mes_pct, taxa_adm_pct, devolucao,
+                            INSERT INTO financeiro.contrato_financeiro (contrato_id, proprietario_id, inquilino_id,
+                                   inicio, fim, dia_vencimento, multa_pct, juros_mes_pct, taxa_adm_pct, devolucao,
                                    multa_rescisoria, status, versao)
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)""")
                     .params(c.contratoId().valor(), c.proprietario().valor(), c.inquilino().valor(), c.inicio(),
