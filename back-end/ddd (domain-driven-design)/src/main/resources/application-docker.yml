@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+chave:
+  # Section 22.7: POST /admin/relogio moves the application clock, only in this profile.
+  relogio:
+    ajustavel: true

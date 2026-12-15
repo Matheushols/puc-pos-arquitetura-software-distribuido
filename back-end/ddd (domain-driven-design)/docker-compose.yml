@@ -1,0 +1,74 @@
+name: chave
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: chave
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Sao_Paulo
+      # Read by docker/db/init: the application connects with its own user.
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d chave"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [chave]
+
+  wiremock:
+    image: wiremock/wiremock:3.9.1
+    command: ["--disable-banner"]
+    volumes:
+      - ./docker/wiremock:/home/wiremock:ro
+    networks: [chave]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    networks: [chave]
+
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://postgres:5432/chave
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      INDICES_URL: http://wiremock:8080/indices
+      ASSINATURA_URL: http://wiremock:8080/assinatura
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CHAVE_CIFRA_DADOS: ${CHAVE_CIFRA_DADOS}
+      SENHA_INICIAL: ${SENHA_INICIAL}
+      RELOGIO_INICIO: ${RELOGIO_INICIO:-}
+      TZ: America/Sao_Paulo
+    depends_on:
+      postgres: { condition: service_healthy }
+      wiremock: { condition: service_started }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks: [chave]
+
+volumes:
+  pg-dados:
+
+networks:
+  chave:
