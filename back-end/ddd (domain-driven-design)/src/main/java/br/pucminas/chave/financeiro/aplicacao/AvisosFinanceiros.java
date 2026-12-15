@@ -1,6 +1,8 @@
 package br.pucminas.chave.financeiro.aplicacao;
 
 import br.pucminas.chave.comum.Notificador;
+import br.pucminas.chave.financeiro.dominio.Cobranca;
+import br.pucminas.chave.financeiro.dominio.Cobrancas;
 import br.pucminas.chave.financeiro.dominio.ContratosFinanceiros;
 import br.pucminas.chave.financeiro.dominio.eventos.CobrancaGerada;
 import br.pucminas.chave.linguagem.financeiro.CaucaoAcertada;
@@ -12,15 +14,19 @@ import org.springframework.stereotype.Component;
 class AvisosFinanceiros {
 
     private final ContratosFinanceiros contratos;
+    private final Cobrancas cobrancas;
     private final Notificador notificador;
 
-    AvisosFinanceiros(ContratosFinanceiros contratos, Notificador notificador) {
+    AvisosFinanceiros(ContratosFinanceiros contratos, Cobrancas cobrancas, Notificador notificador) {
         this.contratos = contratos;
+        this.cobrancas = cobrancas;
         this.notificador = notificador;
     }
 
+    /** A charge created and compensated in the same settlement is not news to the tenant. */
     @ApplicationModuleListener
     void cobrancaGerada(CobrancaGerada evento) {
+        if (cobrancas.porId(evento.cobrancaId()).filter(Cobranca::emAberto).isEmpty()) return;
         contratos.porId(evento.contratoId()).ifPresent(contrato -> notificador.enviar(contrato.inquilino(),
                 "Nova cobrança: " + evento.descricao(), evento.descricao() + ": " + evento.valor().formatado()
                         + ", com vencimento em " + evento.vencimento() + "."));
