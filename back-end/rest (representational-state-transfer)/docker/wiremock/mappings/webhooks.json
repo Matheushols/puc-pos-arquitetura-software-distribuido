@@ -1,0 +1,14 @@
+{
+  "mappings": [
+    {
+      "priority": 5,
+      "request": { "method": "POST", "urlPathPattern": "/hooks/.*" },
+      "response": { "status": 200, "jsonBody": { "recebido": true }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "POST", "urlPath": "/hooks/fora-do-ar" },
+      "response": { "status": 503 }
+    }
+  ]
+}
