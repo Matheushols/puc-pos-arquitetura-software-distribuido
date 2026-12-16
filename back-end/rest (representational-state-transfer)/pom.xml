@@ -127,7 +127,7 @@
             <!-- Section 11.1: the reviewed contract is also what the portal shows. -->
             <resource>
                 <directory>openapi</directory>
-                <targetPath>static/openapi</targetPath>
+                <targetPath>static</targetPath>
                 <includes>
                     <include>hospeda-v1.yaml</include>
                 </includes>
