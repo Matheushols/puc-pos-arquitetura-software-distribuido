@@ -18,12 +18,9 @@ spring:
     default-property-inclusion: non_null
     serialization:
       write-dates-as-timestamps: false
+  # Only the reviewed contract is served as a static file; any other unknown path is a 404 problem.
   mvc:
-    problemdetails:
-      enabled: true
-  web:
-    resources:
-      add-mappings: true
+    static-path-pattern: /openapi/**
 
 server:
   # Section 12, compression: done by the gateway, not here.

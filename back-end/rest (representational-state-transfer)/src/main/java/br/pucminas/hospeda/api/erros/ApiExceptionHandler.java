@@ -13,11 +13,13 @@ import br.pucminas.hospeda.webhooks.UrlNaoPermitida;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.Nullable;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -129,6 +131,9 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, @Nullable Object corpo,
                                                              HttpHeaders headers, HttpStatusCode status,
                                                              WebRequest request) {
+        if (corpo == null && e instanceof ErrorResponse erro) {
+            corpo = erro.updateAndGetBody(getMessageSource(), LocaleContextHolder.getLocale());
+        }
         if (corpo instanceof ProblemDetail problema) {
             TipoDeProblema tipo = tipoPorStatus(status);
             HttpServletRequest req = ((NativeWebRequest) request).getNativeRequest(HttpServletRequest.class);
