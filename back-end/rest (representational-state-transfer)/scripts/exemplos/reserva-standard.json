@@ -1,0 +1,8 @@
+{
+  "hotelId": "pousada-serra-sao-jose",
+  "tipo": "STD",
+  "chegada": "2027-06-04",
+  "saida": "2027-06-06",
+  "adultos": 2,
+  "hospede": { "nome": "Carlos Antunes", "email": "carlos.antunes@exemplo.com", "telefone": "+55 31 98888-1234" }
+}

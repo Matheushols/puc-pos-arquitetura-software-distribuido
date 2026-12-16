@@ -1,0 +1,8 @@
+{
+  "hotelId": "pousada-serra-sao-jose",
+  "tipo": "SUI",
+  "chegada": "2027-05-27",
+  "saida": "2027-05-30",
+  "adultos": 2,
+  "hospede": { "nome": "Ana Prado", "email": "ana.prado@exemplo.com", "chegadaPrevista": "15:00" }
+}
