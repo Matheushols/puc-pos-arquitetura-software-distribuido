@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,8 +133,11 @@ public class ServicoReserva {
         return reserva;
     }
 
-    public Instant fimDoPrazoGratuito(Reserva reserva) {
-        return politicaCancelamento.fimDoPrazoGratuito(reserva, hoteis.buscar(reserva.hotelId()).orElseThrow());
+    /** RN06, as shown to partners: the last minute without a fee, in the hotel's time zone (23:59). */
+    public OffsetDateTime cancelamentoGratisAte(Reserva reserva) {
+        Hotel hotel = hoteis.buscar(reserva.hotelId()).orElseThrow();
+        return politicaCancelamento.fimDoPrazoGratuito(reserva, hotel).minusSeconds(60)
+                .atZone(hotel.fuso()).toOffsetDateTime();
     }
 
     @Transactional
