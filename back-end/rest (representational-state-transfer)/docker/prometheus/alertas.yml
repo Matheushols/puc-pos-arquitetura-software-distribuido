@@ -1,0 +1,23 @@
+groups:
+  - name: hospeda
+    rules:
+      # Section 13: a partner cancelling more than 30% of what it books in an hour deserves a look.
+      - alert: TaxaDeCancelamentoAlta
+        expr: |
+          sum by (parceiro) (increase(hospeda_reservas_canceladas_total[1h]))
+            / clamp_min(sum by (parceiro) (increase(hospeda_reservas_criadas_total[1h])), 1) > 0.3
+        for: 10m
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "{{ $labels.parceiro }} cancelou mais de 30% das reservas na última hora"
+      - alert: WebhooksDesistidos
+        expr: increase(hospeda_webhooks_entregas_total{resultado="desistida"}[1h]) > 0
+        labels: { severidade: aviso }
+        annotations:
+          resumo: "Entregas de webhook abandonadas depois de 7 tentativas"
+      - alert: ErrosNoGateway
+        expr: sum(rate(apisix_http_status{code=~"5.."}[5m])) / clamp_min(sum(rate(apisix_http_status[5m])), 1) > 0.01
+        for: 5m
+        labels: { severidade: critico }
+        annotations:
+          resumo: "Mais de 1% das respostas do gateway com erro 5xx"
