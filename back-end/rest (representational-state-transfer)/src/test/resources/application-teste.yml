@@ -1,0 +1,17 @@
+spring:
+  flyway:
+    clean-disabled: false
+
+hospeda:
+  # A key for the tests only; the Compose file reads the real one from .env.
+  chave-cifra-dados: fAGbfT3kZGJ6rwAI2HTuhgMtlaJJl6meGskOsJxIHc8=
+  # The tests run the dispatcher and the jobs by hand, with the clock frozen.
+  agendador:
+    ativo: false
+  webhooks:
+    hosts-liberados: [localhost]
+
+logging:
+  level:
+    br.pucminas.hospeda.webhooks: warn
+  org.flywaydb: warn
