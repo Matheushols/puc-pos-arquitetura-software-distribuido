@@ -9,7 +9,8 @@ import br.pucminas.bloco.entidades.CondominioId;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = "prestacao-contas", description = "Mostra a prestação de contas da competência.")
+@Command(name = "prestacao-contas", exitCodeOnInvalidInput = ApresentadorTexto.ERRO,
+        description = "Mostra a prestação de contas da competência.")
 public class PrestacaoContasComando extends ComandoDoSindico {
 
     @Option(names = "--condominio", required = true, converter = Conversores.DeCondominio.class)

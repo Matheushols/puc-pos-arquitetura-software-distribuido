@@ -8,7 +8,8 @@ import br.pucminas.bloco.entidades.CondominioId;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = "inadimplentes", description = "Lista as unidades com cota vencida.")
+@Command(name = "inadimplentes", exitCodeOnInvalidInput = ApresentadorTexto.ERRO,
+        description = "Lista as unidades com cota vencida.")
 public class InadimplentesComando extends ComandoDoSindico {
 
     @Option(names = "--condominio", required = true, converter = Conversores.DeCondominio.class)

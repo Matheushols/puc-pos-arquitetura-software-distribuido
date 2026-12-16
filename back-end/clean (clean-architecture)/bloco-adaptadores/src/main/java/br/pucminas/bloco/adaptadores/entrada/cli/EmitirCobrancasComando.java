@@ -9,7 +9,8 @@ import br.pucminas.bloco.entidades.CondominioId;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = "emitir-cobrancas", description = "Emite os boletos da competência fechada.")
+@Command(name = "emitir-cobrancas", exitCodeOnInvalidInput = ApresentadorTexto.ERRO,
+        description = "Emite os boletos da competência fechada.")
 public class EmitirCobrancasComando extends ComandoDoSindico {
 
     @Option(names = "--condominio", required = true, converter = Conversores.DeCondominio.class)

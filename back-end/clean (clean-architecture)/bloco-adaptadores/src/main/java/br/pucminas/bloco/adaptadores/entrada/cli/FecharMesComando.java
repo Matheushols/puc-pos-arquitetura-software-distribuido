@@ -10,7 +10,8 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
 /** Section 9.2: {@code bloco fechar-mes --condominio ipe --competencia 2026-12}. */
-@Command(name = "fechar-mes", description = "Fecha a competência e faz o rateio.")
+@Command(name = "fechar-mes", exitCodeOnInvalidInput = ApresentadorTexto.ERRO,
+        description = "Fecha a competência e faz o rateio.")
 public class FecharMesComando extends ComandoDoSindico {
 
     @Option(names = "--condominio", required = true, converter = Conversores.DeCondominio.class)

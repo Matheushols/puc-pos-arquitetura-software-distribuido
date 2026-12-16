@@ -6,7 +6,7 @@ import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Spec;
 
 /** Section 14.2: the síndico's terminal. Each command calls the same use case the API calls. */
-@Command(name = "bloco", mixinStandardHelpOptions = true,
+@Command(name = "bloco", mixinStandardHelpOptions = true, exitCodeOnInvalidInput = ApresentadorTexto.ERRO,
         description = "Gestão financeira do condomínio pela linha de comando.",
         subcommands = {FecharMesComando.class, EmitirCobrancasComando.class, InadimplentesComando.class,
                 PrestacaoContasComando.class})
