@@ -17,7 +17,7 @@ final class Contratos {
 
     static OpenAPI ler(Path arquivo) {
         ParseOptions opcoes = new ParseOptions();
-        opcoes.setResolve(true);
+        opcoes.setResolve(false);
         OpenAPI api = new OpenAPIV3Parser().read(arquivo.toAbsolutePath().toString(), null, opcoes);
         if (api == null) {
             throw new IllegalStateException("Contrato inválido: " + arquivo);
