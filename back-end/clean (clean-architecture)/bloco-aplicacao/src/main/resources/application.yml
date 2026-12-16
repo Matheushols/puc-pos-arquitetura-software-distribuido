@@ -17,6 +17,10 @@ spring:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
 
 management:
+  health:
+    # E-mail is a notice, not a dependency: the API stays healthy while the SMTP server is away.
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
