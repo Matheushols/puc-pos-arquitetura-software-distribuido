@@ -17,7 +17,10 @@ info:
     Mudanças compatíveis (campo novo na resposta, parâmetro opcional, recurso novo) saem na mesma versão `/v1`.
     Mudanças incompatíveis só numa nova versão; a anterior fica 12 meses no ar com `Deprecation` e `Sunset`.
 servers:
+  - url: /v1
+    description: Este ambiente, pelo gateway (use no "Try it out")
   - url: https://api.hospeda.exemplo/v1
+    description: Produção
 security:
   - chaveDeApi: []
 tags:
