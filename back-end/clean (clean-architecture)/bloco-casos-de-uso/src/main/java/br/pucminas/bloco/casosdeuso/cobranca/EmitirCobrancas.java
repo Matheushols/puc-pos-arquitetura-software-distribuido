@@ -24,6 +24,7 @@ import br.pucminas.bloco.entidades.UnidadeId;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -78,14 +79,18 @@ public final class EmitirCobrancas {
             return () -> saida.cobrancasJaEmitidas(pedido.competencia());
         }
         Condominio condominio = condominios.porId(pedido.condominio()).orElseThrow();
+        // LinkedHashMap keeps the order of the units (101, 102, ... 1202): the boletos come out in that order.
         Map<UnidadeId, Unidade> porId = unidades.doCondominio(pedido.condominio()).stream()
-                .collect(Collectors.toMap(Unidade::id, Function.identity()));
+                .collect(Collectors.toMap(Unidade::id, Function.identity(), (a, b) -> a, LinkedHashMap::new));
+        Map<UnidadeId, Cota> cotas = rateio.cotas().stream()
+                .collect(Collectors.toMap(Cota::unidade, Function.identity()));
         LocalDate vencimento = pedido.competencia().vencimento(condominio.diaDeVencimento(),
                 CalendarioBancario.nacional());                                                    // RN06
 
         List<Cobranca> emitidas = new ArrayList<>();
-        for (Cota cota : rateio.cotas()) {
-            emitidas.add(emitirUma(cota, rateio, vencimento));
+        for (UnidadeId unidade : porId.keySet()) {
+            Cota cota = cotas.get(unidade);
+            if (cota != null) emitidas.add(emitirUma(cota, rateio, vencimento));
         }
         rateios.marcarCobrado(pedido.condominio(), pedido.competencia(), relogio.agora());
 
