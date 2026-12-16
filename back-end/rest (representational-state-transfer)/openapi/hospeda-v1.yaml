@@ -1,0 +1,838 @@
+openapi: 3.1.0
+info:
+  title: API Hospeda para parceiros
+  version: 1.4.0
+  description: |
+    Gerenciador de canais da Hospeda: disponibilidade, tarifas e reservas de hotéis para agências e sites de
+    reserva. Contrato revisado com os parceiros piloto (contrato primeiro). Guia de estilo:
+
+    - URIs no plural, em minúsculas, com hífen; campos em camelCase.
+    - Datas em ISO 8601; datas de estadia sem hora (`2027-05-27`).
+    - Dinheiro como número com 2 casas e campo `moeda`.
+    - Coleções sempre paginadas por cursor (`limite`, `cursor`).
+    - Erros sempre em Problem Details (RFC 9457), com `type` documentado no portal.
+    - Campos desconhecidos nas respostas devem ser ignorados pelo cliente.
+    - Nenhum dado pessoal em URI ou query string.
+
+    Mudanças compatíveis (campo novo na resposta, parâmetro opcional, recurso novo) saem na mesma versão `/v1`.
+    Mudanças incompatíveis só numa nova versão; a anterior fica 12 meses no ar com `Deprecation` e `Sunset`.
+servers:
+  - url: https://api.hospeda.exemplo/v1
+security:
+  - chaveDeApi: []
+tags:
+  - name: Hotéis
+  - name: Disponibilidade
+  - name: Reservas
+  - name: Webhooks
+  - name: Pública
+  - name: Gestão do hotel
+
+paths:
+  /hoteis:
+    get:
+      tags: [Hotéis]
+      summary: Lista os hotéis, com paginação por cursor e filtro por cidade
+      parameters:
+        - { in: query, name: cidade, required: false, schema: { type: string } }
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Uma página de hotéis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaHoteis' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+
+  /hoteis/{hotelId}:
+    get:
+      tags: [Hotéis]
+      summary: Consulta um hotel
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: O hotel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Hotel' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+
+  /hoteis/{hotelId}/tipos-quarto:
+    get:
+      tags: [Hotéis]
+      summary: Lista os tipos de quarto de um hotel
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: Os tipos de quarto
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TipoQuarto' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+
+  /hoteis/{hotelId}/disponibilidade:
+    get:
+      tags: [Disponibilidade]
+      summary: Consulta disponibilidade e preço de um período
+      description: |
+        Pode ser guardada por 30 s (`Cache-Control: private, max-age=30`). Depois disso, envie `If-None-Match` com
+        o ETag: se nada mudou, a resposta é 304 sem corpo. A disponibilidade é uma vitrine; a criação da reserva
+        confere o estoque de novo e responde 409 se o quarto acabou. Período máximo de 30 noites.
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+        - { in: query, name: chegada, required: true, schema: { type: string, format: date } }
+        - { in: query, name: saida, required: true, schema: { type: string, format: date } }
+        - { in: query, name: adultos, required: false, schema: { type: integer, minimum: 1, maximum: 10, default: 2 } }
+        - { in: header, name: If-None-Match, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Opções por tipo de quarto
+          headers:
+            ETag: { schema: { type: string } }
+            Cache-Control: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Disponibilidade' }
+        '304':
+          description: Nada mudou desde o ETag informado
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+
+  /reservas:
+    post:
+      tags: [Reservas]
+      summary: Cria uma reserva
+      description: |
+        Idempotente pela `Idempotency-Key`: use o mesmo UUID em todas as tentativas da mesma reserva. Uma repetição
+        devolve a mesma resposta, com `Idempotent-Replayed: true`, sem criar outra reserva. A chave vale 24 horas.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaReserva' }
+      responses:
+        '201':
+          description: Reserva criada
+          headers:
+            Location: { schema: { type: string } }
+            ETag: { schema: { type: string } }
+            Idempotent-Replayed: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reserva' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '403': { $ref: '#/components/responses/ForaDoEscopo' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+        '409': { $ref: '#/components/responses/SemDisponibilidade' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+    get:
+      tags: [Reservas]
+      summary: Lista as reservas do parceiro (ou do hotel), com paginação por cursor
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Uma página de reservas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaReservas' }
+
+  /reservas/{codigo}:
+    get:
+      tags: [Reservas]
+      summary: Consulta uma reserva
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+      responses:
+        '200':
+          description: A reserva
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reserva' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+    patch:
+      tags: [Reservas]
+      summary: Altera os dados do hóspede (JSON Merge Patch), com If-Match
+      description: |
+        Só os dados do hóspede se alteram. Datas, tipo de quarto e adultos: cancele e reserve de novo (422).
+        Envie `If-Match` com o ETag da última leitura; se a reserva mudou no meio, 412.
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+        - { in: header, name: If-Match, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema: { $ref: '#/components/schemas/AlteracaoReserva' }
+          application/json:
+            schema: { $ref: '#/components/schemas/AlteracaoReserva' }
+      responses:
+        '200':
+          description: Reserva alterada
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reserva' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+        '412': { $ref: '#/components/responses/VersaoDesatualizada' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+        '428': { $ref: '#/components/responses/PrecondicaoObrigatoria' }
+
+  /reservas/{codigo}/cancelamento:
+    post:
+      tags: [Reservas]
+      summary: Cancela a reserva
+      description: |
+        Grátis até 23:59 do 7º dia antes da chegada, no fuso do hotel (campo `cancelamentoGratisAte` da reserva).
+        Depois, multa da primeira diária com a taxa de serviço. Idempotente pela `Idempotency-Key`.
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoCancelamento' }
+      responses:
+        '201':
+          description: Reserva cancelada
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cancelamento' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+    get:
+      tags: [Reservas]
+      summary: Consulta o cancelamento de uma reserva
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+      responses:
+        '200':
+          description: O cancelamento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cancelamento' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+
+  /webhooks:
+    post:
+      tags: [Webhooks]
+      summary: Cadastra uma URL de webhook; o segredo da assinatura só vem nesta resposta
+      description: |
+        Só URLs `https` públicas. Cada entrega traz `Hospeda-Evento`, `Hospeda-Entrega` e
+        `Hospeda-Assinatura: t=<epoch>,v1=<HMAC-SHA256 de "t.corpo" com o segredo, em hexadecimal>`. Recuse
+        carimbos com mais de 5 minutos. Sem resposta 2xx, novas tentativas em 1 min, 5 min, 30 min, 2 h, 12 h e
+        24 h; depois disso a entrega é abandonada e o contato técnico recebe um e-mail.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaAssinatura' }
+      responses:
+        '201':
+          description: URL cadastrada
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assinatura' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+    get:
+      tags: [Webhooks]
+      summary: Lista as URLs de webhook do parceiro
+      responses:
+        '200':
+          description: As URLs cadastradas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Assinatura' }
+
+  /webhooks/{id}:
+    get:
+      tags: [Webhooks]
+      summary: Consulta uma URL de webhook
+      parameters:
+        - $ref: '#/components/parameters/AssinaturaId'
+      responses:
+        '200':
+          description: A URL cadastrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assinatura' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+    delete:
+      tags: [Webhooks]
+      summary: Remove uma URL de webhook
+      parameters:
+        - $ref: '#/components/parameters/AssinaturaId'
+      responses:
+        '204':
+          description: Removida (ou já não existia)
+
+  /publico/hoteis/{hotelId}:
+    get:
+      tags: [Pública]
+      summary: Dados de vitrine de um hotel, sem preço e sem chave
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: A vitrine do hotel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vitrine' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+
+  /gestao/hoteis/{hotelId}:
+    get:
+      tags: [Gestão do hotel]
+      summary: Consulta o próprio hotel
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: O hotel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Hotel' }
+        '403': { $ref: '#/components/responses/ForaDoEscopo' }
+        '404': { $ref: '#/components/responses/RecursoInexistente' }
+    put:
+      tags: [Gestão do hotel]
+      summary: Atualiza os dados do hotel
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosHotel' }
+      responses:
+        '200':
+          description: O hotel atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Hotel' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+
+  /gestao/hoteis/{hotelId}/tipos-quarto:
+    get:
+      tags: [Gestão do hotel]
+      summary: Lista os tipos de quarto, com a quantidade de cada um
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: Os tipos de quarto
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TipoQuarto' }
+
+  /gestao/hoteis/{hotelId}/tipos-quarto/{codigo}:
+    put:
+      tags: [Gestão do hotel]
+      summary: Cria ou altera um tipo de quarto e a quantidade de unidades
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+        - { in: path, name: codigo, required: true, schema: { type: string, pattern: '[A-Z0-9]{2,10}' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosTipo' }
+      responses:
+        '200':
+          description: O tipo de quarto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TipoQuarto' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+
+  /gestao/hoteis/{hotelId}/tipos-quarto/{codigo}/tarifas:
+    put:
+      tags: [Gestão do hotel]
+      summary: Define a tarifa de um período, noite a noite
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+        - { in: path, name: codigo, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Tarifas' }
+      responses:
+        '204':
+          description: Tarifas definidas
+
+  /gestao/hoteis/{hotelId}/tipos-quarto/{codigo}/vendas:
+    put:
+      tags: [Gestão do hotel]
+      summary: Fecha ou reabre as vendas de um período
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+        - { in: path, name: codigo, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Vendas' }
+      responses:
+        '204':
+          description: Vendas atualizadas
+
+  /gestao/hoteis/{hotelId}/regras-minimo-noites:
+    get:
+      tags: [Gestão do hotel]
+      summary: Lista as regras de mínimo de noites
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      responses:
+        '200':
+          description: As regras
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RegraMinimoNoites' }
+    post:
+      tags: [Gestão do hotel]
+      summary: Cria uma regra de mínimo de noites
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaRegra' }
+      responses:
+        '201':
+          description: Regra criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegraMinimoNoites' }
+
+  /gestao/hoteis/{hotelId}/regras-minimo-noites/{id}:
+    delete:
+      tags: [Gestão do hotel]
+      summary: Remove uma regra de mínimo de noites
+      parameters:
+        - $ref: '#/components/parameters/HotelId'
+        - { in: path, name: id, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204':
+          description: Regra removida
+
+  /gestao/reservas/{codigo}/check-in:
+    post:
+      tags: [Gestão do hotel]
+      summary: Registra a chegada do hóspede
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+      responses:
+        '200':
+          description: Reserva hospedada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reserva' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+
+  /gestao/reservas/{codigo}/check-out:
+    post:
+      tags: [Gestão do hotel]
+      summary: Registra a saída do hóspede
+      parameters:
+        - $ref: '#/components/parameters/Codigo'
+      responses:
+        '200':
+          description: Reserva encerrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reserva' }
+        '422': { $ref: '#/components/responses/RegraViolada' }
+
+components:
+  securitySchemes:
+    chaveDeApi:
+      type: apiKey
+      in: header
+      name: apikey
+
+  parameters:
+    HotelId:
+      in: path
+      name: hotelId
+      required: true
+      schema: { type: string, example: pousada-serra-sao-jose }
+    Codigo:
+      in: path
+      name: codigo
+      required: true
+      schema: { type: string, example: HSP-7K3QX9 }
+    AssinaturaId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: { type: string, format: uuid }
+    Limite:
+      in: query
+      name: limite
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Cursor:
+      in: query
+      name: cursor
+      required: false
+      description: Valor opaco; use o link `proxima` da página anterior.
+      schema: { type: string }
+
+  responses:
+    RequisicaoInvalida:
+      description: JSON malformado, campo obrigatório ausente, Idempotency-Key ausente
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ForaDoEscopo:
+      description: Ação fora do escopo do consumidor
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    RecursoInexistente:
+      description: O recurso não existe para este consumidor
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    SemDisponibilidade:
+      description: Alguma noite sem unidade livre, ou a mesma Idempotency-Key ainda em processamento
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    VersaoDesatualizada:
+      description: If-Match diferente da versão atual
+      headers:
+        ETag: { schema: { type: string } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    RegraViolada:
+      description: Mínimo de noites, capacidade, chave reutilizada, alteração ou ação não permitida
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    PrecondicaoObrigatoria:
+      description: PATCH sem If-Match
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    LimiteExcedido:
+      description: Limite do plano (respondido pelo gateway)
+      headers:
+        Retry-After: { schema: { type: integer } }
+        X-RateLimit-Limit: { schema: { type: integer } }
+        X-RateLimit-Remaining: { schema: { type: integer } }
+
+  schemas:
+    Problema:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        minimoNoites: { type: integer }
+        alternativas:
+          type: array
+          items: { $ref: '#/components/schemas/Alternativa' }
+        campos:
+          type: array
+          items: { type: string }
+        erros:
+          type: array
+          items:
+            type: object
+            properties:
+              campo: { type: string }
+              mensagem: { type: string }
+
+    Alternativa:
+      type: object
+      properties:
+        tipo: { type: string }
+        nome: { type: string }
+        livres: { type: integer }
+
+    Link:
+      type: object
+      required: [href]
+      properties:
+        href: { type: string }
+        method: { type: string }
+
+    Links:
+      type: object
+      additionalProperties: { $ref: '#/components/schemas/Link' }
+
+    Hotel:
+      type: object
+      required: [id, nome, cidade, uf, fuso, taxaServicoPct, diasCancelamentoGratis]
+      properties:
+        id: { type: string }
+        nome: { type: string }
+        cidade: { type: string }
+        uf: { type: string }
+        fuso: { type: string }
+        taxaServicoPct: { type: number }
+        diasCancelamentoGratis: { type: integer }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    PaginaHoteis:
+      type: object
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          items: { $ref: '#/components/schemas/Hotel' }
+        proximoCursor: { type: string }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    TipoQuarto:
+      type: object
+      required: [codigo, nome, capacidadeAdultos]
+      properties:
+        codigo: { type: string }
+        nome: { type: string }
+        capacidadeAdultos: { type: integer }
+        quantidade: { type: integer }
+
+    Diaria:
+      type: object
+      required: [noite, tarifa]
+      properties:
+        noite: { type: string, format: date }
+        tarifa: { type: number }
+
+    Opcao:
+      type: object
+      required: [tipo, nome, livres, diarias, subtotal, taxaServico, total]
+      properties:
+        tipo: { type: string }
+        nome: { type: string }
+        livres: { type: integer }
+        diarias:
+          type: array
+          items: { $ref: '#/components/schemas/Diaria' }
+        subtotal: { type: number }
+        taxaServico: { type: number }
+        total: { type: number }
+
+    Disponibilidade:
+      type: object
+      required: [chegada, saida, noites, moeda, opcoes]
+      properties:
+        chegada: { type: string, format: date }
+        saida: { type: string, format: date }
+        noites: { type: integer }
+        moeda: { type: string, example: BRL }
+        opcoes:
+          type: array
+          items: { $ref: '#/components/schemas/Opcao' }
+
+    Hospede:
+      type: object
+      required: [nome, email]
+      properties:
+        nome: { type: string, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 120 }
+        telefone: { type: string, maxLength: 30 }
+        chegadaPrevista: { type: string, pattern: '^\d{2}:\d{2}$', example: '15:00' }
+        observacoes: { type: string, maxLength: 500 }
+
+    NovaReserva:
+      type: object
+      required: [hotelId, tipo, chegada, saida, adultos, hospede]
+      properties:
+        hotelId: { type: string }
+        tipo: { type: string }
+        chegada: { type: string, format: date }
+        saida: { type: string, format: date }
+        adultos: { type: integer, minimum: 1, maximum: 10 }
+        hospede: { $ref: '#/components/schemas/Hospede' }
+
+    Reserva:
+      type: object
+      required: [codigo, status, hotelId, tipo, chegada, saida, noites, adultos, hospede, diarias, subtotal,
+                 taxaServico, total, moeda, criadaEm]
+      properties:
+        codigo: { type: string }
+        status: { type: string, enum: [CONFIRMADA, CANCELADA, HOSPEDADA, NO_SHOW, ENCERRADA] }
+        hotelId: { type: string }
+        tipo: { type: string }
+        chegada: { type: string, format: date }
+        saida: { type: string, format: date }
+        noites: { type: integer }
+        adultos: { type: integer }
+        hospede: { $ref: '#/components/schemas/Hospede' }
+        diarias:
+          type: array
+          items: { $ref: '#/components/schemas/Diaria' }
+        subtotal: { type: number }
+        taxaServico: { type: number }
+        total: { type: number }
+        moeda: { type: string }
+        cancelamentoGratisAte: { type: string, format: date-time }
+        cancelamento: { $ref: '#/components/schemas/Cancelamento' }
+        multaNoShow: { type: number }
+        criadaEm: { type: string, format: date-time }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    PaginaReservas:
+      type: object
+      required: [itens]
+      properties:
+        itens:
+          type: array
+          items: { $ref: '#/components/schemas/Reserva' }
+        proximoCursor: { type: string }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    AlteracaoReserva:
+      type: object
+      properties:
+        hospede:
+          type: object
+          properties:
+            nome: { type: string }
+            email: { type: string }
+            telefone: { type: string }
+            chegadaPrevista: { type: string }
+            observacoes: { type: string }
+
+    PedidoCancelamento:
+      type: object
+      properties:
+        motivo: { type: string, maxLength: 200 }
+
+    Cancelamento:
+      type: object
+      required: [reserva, em, multa, moeda]
+      properties:
+        reserva: { type: string }
+        em: { type: string, format: date-time }
+        multa: { type: number }
+        moeda: { type: string }
+        motivo: { type: string }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    NovaAssinatura:
+      type: object
+      required: [url, eventos]
+      properties:
+        url: { type: string, maxLength: 500 }
+        eventos:
+          type: array
+          items: { type: string, enum: [reserva.criada, reserva.alterada, reserva.cancelada] }
+
+    Assinatura:
+      type: object
+      required: [id, url, eventos, criadaEm]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string }
+        eventos:
+          type: array
+          items: { type: string }
+        segredo: { type: string, description: Só na resposta da criação }
+        criadaEm: { type: string, format: date-time }
+        suspensaAte: { type: string, format: date-time }
+        _links: { $ref: '#/components/schemas/Links' }
+
+    Vitrine:
+      type: object
+      required: [id, nome, cidade, uf, tiposQuarto]
+      properties:
+        id: { type: string }
+        nome: { type: string }
+        cidade: { type: string }
+        uf: { type: string }
+        tiposQuarto:
+          type: array
+          items: { $ref: '#/components/schemas/TipoQuarto' }
+
+    DadosHotel:
+      type: object
+      required: [nome, cidade, uf, fuso, taxaServicoPct, diasCancelamentoGratis]
+      properties:
+        nome: { type: string }
+        cidade: { type: string }
+        uf: { type: string }
+        fuso: { type: string }
+        taxaServicoPct: { type: number }
+        diasCancelamentoGratis: { type: integer }
+
+    DadosTipo:
+      type: object
+      required: [nome, capacidadeAdultos, quantidade]
+      properties:
+        nome: { type: string }
+        capacidadeAdultos: { type: integer }
+        quantidade: { type: integer }
+
+    Tarifas:
+      type: object
+      required: [de, ate, valor]
+      properties:
+        de: { type: string, format: date }
+        ate: { type: string, format: date }
+        valor: { type: number }
+
+    Vendas:
+      type: object
+      required: [de, ate, fechadas]
+      properties:
+        de: { type: string, format: date }
+        ate: { type: string, format: date }
+        fechadas: { type: boolean }
+
+    NovaRegra:
+      type: object
+      required: [inicio, fim, minimo]
+      properties:
+        inicio: { type: string, format: date }
+        fim: { type: string, format: date }
+        minimo: { type: integer, minimum: 2 }
+
+    RegraMinimoNoites:
+      type: object
+      required: [id, inicio, fim, minimo]
+      properties:
+        id: { type: integer, format: int64 }
+        inicio: { type: string, format: date }
+        fim: { type: string, format: date }
+        minimo: { type: integer }
