@@ -18,7 +18,8 @@ import java.util.Optional;
 /**
  * Section 8.2: the gateway checks the API key and sends {@code X-Consumer-Username}. The API trusts this header
  * only because its port is not reachable from outside the Docker network; every request comes through the gateway.
- * The public routes ignore it.
+ * The public routes ignore it. APISIX consumer names only take letters, digits and underscores, so the gateway
+ * knows {@code viaje_minas} for the partner {@code viaje-minas}.
  */
 @Component
 @Order(2)
@@ -47,6 +48,7 @@ public class FiltroEscopoParceiro extends OncePerRequestFilter {
             throws ServletException, IOException {
         Optional<Parceiro> consumidor = Optional.ofNullable(req.getHeader(CABECALHO))
                 .filter(nome -> !nome.isBlank())
+                .map(nome -> nome.replace('_', '-'))
                 .flatMap(parceiros::buscar);
         if (consumidor.isEmpty()) {
             problemas.escrever(resp, problemas.criar(TipoDeProblema.NAO_AUTENTICADO,
