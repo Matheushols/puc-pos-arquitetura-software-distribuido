@@ -12,8 +12,12 @@ import br.pucminas.bloco.entidades.Condominio;
 import br.pucminas.bloco.entidades.FracoesInvalidas;
 import br.pucminas.bloco.entidades.Rateio;
 import br.pucminas.bloco.entidades.Unidade;
+import br.pucminas.bloco.entidades.UnidadeId;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * RF03: closes a month and apportions it. The same object serves the API, the command line and the scheduler:
@@ -70,7 +74,20 @@ public final class FecharMesERatear {
             return () -> saida.fracoesInvalidas(e.soma());                                         // RN01
         }
         rateios.salvar(pedido.condominio(), rateio, relogio.agora());
-        RespostaFechamento resposta = RespostaFechamento.de(condominio, rateio, doCondominio);
+        RespostaFechamento resposta = resposta(condominio, rateio, doCondominio);
         return () -> saida.apresentar(resposta);
+    }
+
+    /** Entities stay on this side of the boundary: the response carries only identifiers and values. */
+    private static RespostaFechamento resposta(Condominio condominio, Rateio rateio, List<Unidade> unidades) {
+        Map<UnidadeId, Unidade> porId = unidades.stream()
+                .collect(Collectors.toMap(Unidade::id, Function.identity()));
+        List<LinhaCota> cotas = rateio.cotas().stream().map(cota -> {
+            Unidade unidade = porId.get(cota.unidade());
+            return new LinhaCota(unidade.identificacao(), unidade.fracao(), cota.valor());
+        }).toList();
+        return new RespostaFechamento(condominio.id(), condominio.nome(), rateio.competencia(),
+                rateio.despesasOrdinarias(), condominio.politicaFundo().percentual(), rateio.fundoReserva(),
+                rateio.total(), rateio.sobraParaFundo(), cotas);
     }
 }
