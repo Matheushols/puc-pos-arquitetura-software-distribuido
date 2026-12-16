@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: bloco
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bloco}
+    username: ${DB_USER:bloco}
+    password: ${DB_PASSWORD:bloco}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  jackson:
+    default-property-inclusion: non_null
+    generator:
+      write-bigdecimal-as-plain: true
+  autoconfigure:
+    # Identity comes from bearer tokens (aplicacao.config.DiretorioDeTokens); no generated password.
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+bloco:
+  fuso: America/Sao_Paulo
+  webhook-secret: ${WEBHOOK_SECRET:}
+  boleto-url: ${BOLETO_URL:http://localhost:8089/boletos}
+  email-remetente: cobranca@bloco.exemplo
+  # The clock starts at this instant and runs from there; empty uses the real clock.
+  relogio-inicio: ${BLOCO_RELOGIO_INICIO:}
+  agendador:
+    fechamento: "0 0 6 1 * *"
+    emissao: "0 30 6 1 * *"
+  # Section 17: tokens shorter than 16 characters disable the user, so a missing variable never opens access.
+  usuarios:
+    - login: sindico
+      papel: SINDICO
+      condominio: ipe
+      token: ${BLOCO_TOKEN_SINDICO:}
+    - login: administradora
+      papel: ADMINISTRADORA
+      token: ${BLOCO_TOKEN_ADMINISTRADORA:}
+    - login: morador302
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "302"
+      token: ${BLOCO_TOKEN_CONDOMINOS:}-302
+    - login: morador504
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "504"
+      token: ${BLOCO_TOKEN_CONDOMINOS:}-504
+    - login: morador1101
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "1101"
+      token: ${BLOCO_TOKEN_CONDOMINOS:}-1101
