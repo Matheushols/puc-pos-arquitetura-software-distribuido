@@ -14,4 +14,4 @@ hospeda:
 logging:
   level:
     br.pucminas.hospeda.webhooks: warn
-  org.flywaydb: warn
+    org.flywaydb: warn
