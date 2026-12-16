@@ -1,0 +1,43 @@
+spring:
+  flyway:
+    clean-disabled: false
+
+bloco:
+  # Fixed secrets for the tests only; the real ones come from the environment.
+  webhook-secret: segredo-de-teste
+  # "-" disables the cron triggers: the tests call the jobs themselves.
+  agendador:
+    fechamento: "-"
+    emissao: "-"
+  usuarios:
+    - login: sindico
+      papel: SINDICO
+      condominio: ipe
+      token: token-do-sindico-de-teste
+    - login: administradora
+      papel: ADMINISTRADORA
+      token: token-da-administradora-de-teste
+    - login: morador302
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "302"
+      token: token-dos-condominos-de-teste-302
+    - login: morador504
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "504"
+      token: token-dos-condominos-de-teste-504
+    - login: morador1101
+      papel: CONDOMINO
+      condominio: ipe
+      unidade: "1101"
+      token: token-dos-condominos-de-teste-1101
+    - login: sem-token
+      papel: ADMINISTRADORA
+      token: ${BLOCO_TOKEN_QUE_NAO_EXISTE:}
+
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
+    org.flywaydb: warn
