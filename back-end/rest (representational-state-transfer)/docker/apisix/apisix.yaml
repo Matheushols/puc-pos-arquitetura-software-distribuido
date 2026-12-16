@@ -1,0 +1,96 @@
+# Section 21.4: plans as consumer groups, one key per consumer, the API reachable only through here.
+consumer_groups:
+  - id: basico
+    plugins:
+      limit-count: { count: 60, time_window: 60, rejected_code: 429, key_type: var, key: consumer_name, show_limit_quota_header: true }
+  - id: profissional
+    plugins:
+      limit-count: { count: 600, time_window: 60, rejected_code: 429, key_type: var, key: consumer_name, show_limit_quota_header: true }
+  - id: hotel
+    plugins:
+      limit-count: { count: 300, time_window: 60, rejected_code: 429, key_type: var, key: consumer_name, show_limit_quota_header: true }
+
+consumers:
+  - username: viaje_minas
+    group_id: basico
+    plugins:
+      key-auth: { key: "${{CHAVE_VIAJE_MINAS}}" }
+  - username: reserva_ja
+    group_id: basico
+    plugins:
+      key-auth: { key: "${{CHAVE_RESERVA_JA}}" }
+  - username: rota_turismo
+    group_id: profissional
+    plugins:
+      key-auth: { key: "${{CHAVE_ROTA_TURISMO}}" }
+  - username: pousada_serra
+    group_id: hotel
+    plugins:
+      key-auth: { key: "${{CHAVE_POUSADA_SERRA}}" }
+  # Hospeda's own operations team: the clock of the demo and the daily tasks on demand.
+  - username: operacao
+    plugins:
+      key-auth: { key: "${{CHAVE_OPERACAO}}" }
+
+upstreams:
+  - id: api-hospeda
+    nodes: { "api:8080": 1 }
+    timeout: { connect: 2, send: 5, read: 5 }
+
+routes:
+  - id: gestao-hoteis
+    uri: /v1/gestao/*
+    priority: 10                 # evaluated before the general /v1/* route
+    upstream_id: api-hospeda
+    plugins:
+      key-auth: { hide_credentials: true }
+      consumer-restriction: { whitelist: [pousada_serra], rejected_code: 403 }
+      request-id: { header_name: X-Request-Id }
+      prometheus: { prefer_name: true }
+
+  # Showcase without key or price: the limit is per IP, and a forged consumer header never reaches the API.
+  - id: vitrine-publica
+    uri: /v1/publico/*
+    priority: 10
+    methods: [GET, HEAD]
+    upstream_id: api-hospeda
+    plugins:
+      limit-count: { count: 120, time_window: 60, rejected_code: 429, key_type: var, key: remote_addr, show_limit_quota_header: true }
+      proxy-rewrite: { headers: { remove: [X-Consumer-Username] } }
+      request-id: { header_name: X-Request-Id }
+      prometheus: { prefer_name: true }
+      cors: { allow_origins: "**", allow_methods: "GET,HEAD" }
+
+  - id: parceiros-v1
+    uri: /v1/*
+    upstream_id: api-hospeda
+    plugins:
+      key-auth: { hide_credentials: true }
+      request-id: { header_name: X-Request-Id }
+      prometheus: { prefer_name: true }
+      cors:
+        allow_origins: "**"
+        allow_methods: "GET,POST,PATCH,DELETE"
+        allow_headers: "apikey,Content-Type,Idempotency-Key,If-Match,If-None-Match"
+        expose_headers: "ETag,Location,Idempotent-Replayed,Retry-After,Deprecation,Sunset,Link,X-Request-Id,X-RateLimit-Limit,X-RateLimit-Remaining"
+      gzip: { types: [application/json, application/problem+json] }
+      # limit-count sends X-RateLimit-Reset; partners expect the standard Retry-After on a 429 as well.
+      response-rewrite:
+        vars: [[status, "==", 429]]
+        headers: { set: { Retry-After: "$sent_http_x_ratelimit_reset" } }
+
+  - id: operacao
+    uri: /admin/*
+    upstream_id: api-hospeda
+    plugins:
+      key-auth: { hide_credentials: true }
+      consumer-restriction: { whitelist: [operacao], rejected_code: 403 }
+      request-id: { header_name: X-Request-Id }
+
+  - id: documentacao
+    uris: [/docs, /docs/*, /swagger-ui/*, /v3/api-docs, /v3/api-docs/*, /openapi/*]
+    methods: [GET, HEAD]
+    upstream_id: api-hospeda
+    plugins:
+      proxy-rewrite: { headers: { remove: [X-Consumer-Username] } }
+#END
