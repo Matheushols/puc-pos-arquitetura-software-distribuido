@@ -1,0 +1,91 @@
+name: hospeda
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hospeda
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Sao_Paulo
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d hospeda"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  api:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://postgres:5432/hospeda
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      CHAVE_CIFRA_DADOS: ${CHAVE_CIFRA_DADOS}
+      RELOGIO_INICIO: ${RELOGIO_INICIO:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      TZ: America/Sao_Paulo
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+    networks: [interna]
+
+  apisix:
+    image: apache/apisix:3.11.0-debian
+    environment:
+      # Standalone mode comes from config.yaml (config_provider: yaml); APISIX_STAND_ALONE would make the
+      # entrypoint rewrite the read-only config.yaml.
+      CHAVE_VIAJE_MINAS: ${CHAVE_VIAJE_MINAS}
+      CHAVE_RESERVA_JA: ${CHAVE_RESERVA_JA}
+      CHAVE_ROTA_TURISMO: ${CHAVE_ROTA_TURISMO}
+      CHAVE_POUSADA_SERRA: ${CHAVE_POUSADA_SERRA}
+      CHAVE_OPERACAO: ${CHAVE_OPERACAO}
+    volumes:
+      - ./docker/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./docker/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "9080:9080"
+    networks: [interna, publica]
+
+  parceiro-webhook:
+    image: wiremock/wiremock:3.9.1
+    command: ["--disable-banner"]
+    volumes:
+      - ./docker/wiremock:/home/wiremock:ro
+    ports:
+      - "8089:8080"
+    networks: [interna, publica]
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [interna]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    networks: [interna]
+
+volumes:
+  pg-dados:
+
+networks:
+  interna:
+  publica:
