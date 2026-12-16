@@ -1,0 +1,18 @@
+package br.pucminas.bloco.casosdeuso.fechamento;
+
+import br.pucminas.bloco.casosdeuso.portas.UnidadeDeTrabalho;
+import br.pucminas.bloco.entidades.Dinheiro;
+
+/** The same use case done right: the transaction is a port. */
+public class FecharMesComPorta {
+
+    private final UnidadeDeTrabalho transacao;
+
+    public FecharMesComPorta(UnidadeDeTrabalho transacao) {
+        this.transacao = transacao;
+    }
+
+    public void executar() {
+        transacao.executar(() -> Dinheiro.de("1.00"));
+    }
+}

@@ -1,0 +1,11 @@
+package br.pucminas.bloco.casosdeuso.fechamento;
+
+import org.springframework.transaction.annotation.Transactional;
+
+/** T20, on purpose: a use case that asks Spring for its transaction. */
+public class FecharMesTransacional {
+
+    @Transactional
+    public void executar() {
+    }
+}
