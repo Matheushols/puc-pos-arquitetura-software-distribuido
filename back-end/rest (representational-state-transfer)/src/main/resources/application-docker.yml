@@ -1,0 +1,7 @@
+hospeda:
+  # Section 21.6: POST /admin/relogio moves the application clock, only in this profile.
+  relogio:
+    ajustavel: true
+  # Section 21.2: the fake partner receiver lives on the internal network; only its name is allowed.
+  webhooks:
+    hosts-liberados: [parceiro-webhook]

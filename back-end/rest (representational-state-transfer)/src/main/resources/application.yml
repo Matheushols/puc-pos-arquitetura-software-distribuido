@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: hospeda
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/hospeda}
+    username: ${DB_USER:hospeda}
+    password: ${DB_PASSWORD:hospeda}
+    hikari:
+      maximum-pool-size: 10
+  # Section 12, timeout tactic: no query to the database runs longer than 2 s.
+  jdbc:
+    template:
+      query-timeout: 2s
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    resources:
+      add-mappings: true
+
+server:
+  # Section 12, compression: done by the gateway, not here.
+  compression:
+    enabled: false
+  forward-headers-strategy: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      application: hospeda
+
+# Section 8.3: the portal shows the reviewed contract; the generated one is there to compare.
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /docs
+    urls:
+      - name: Contrato revisado (v1)
+        url: /openapi/hospeda-v1.yaml
+      - name: Gerado do código
+        url: /v3/api-docs
+  paths-to-match: /v1/**
+  default-produces-media-type: application/json
+
+hospeda:
+  fuso: America/Sao_Paulo
+  chave-cifra-dados: ${CHAVE_CIFRA_DADOS:}
+  relogio:
+    inicio: ${RELOGIO_INICIO:}
+  api:
+    problemas: https://api.hospeda.exemplo/problemas/
+    limite-padrao: 20
+    limite-maximo: 100
+    versoes:
+      v1: {}
+  idempotencia:
+    validade: 24h
+    abandono: 1m
+  disponibilidade:
+    maximo-noites: 30
+    cache-segundos: 30
+  webhooks:
+    intervalo: 1s
+    esperas: [1m, 5m, 30m, 2h, 12h, 24h]
+    falhas-para-abrir-disjuntor: 10
+    pausa-do-disjuntor: 10m
+    email-remetente: avisos@hospeda.exemplo
+  lgpd:
+    retencao: 730d
