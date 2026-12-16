@@ -1,5 +1,6 @@
 package br.pucminas.hospeda.negocio;
 
+import br.pucminas.hospeda.persistencia.ChaveIdempotenciaRepository;
 import br.pucminas.hospeda.persistencia.ReservaRepository;
 import br.pucminas.hospeda.plataforma.PropriedadesHospeda;
 import org.springframework.stereotype.Service;
@@ -16,13 +17,15 @@ public class TarefasDiarias {
 
     private final ServicoReserva reservas;
     private final ReservaRepository repositorio;
+    private final ChaveIdempotenciaRepository chaves;
     private final Clock relogio;
     private final Duration retencao;
 
-    TarefasDiarias(ServicoReserva reservas, ReservaRepository repositorio, Clock relogio,
-                   PropriedadesHospeda propriedades) {
+    TarefasDiarias(ServicoReserva reservas, ReservaRepository repositorio, ChaveIdempotenciaRepository chaves,
+                   Clock relogio, PropriedadesHospeda propriedades) {
         this.reservas = reservas;
         this.repositorio = repositorio;
+        this.chaves = chaves;
         this.relogio = relogio;
         this.retencao = propriedades.lgpd().retencao();
     }
@@ -35,5 +38,10 @@ public class TarefasDiarias {
     public int apagarDadosPessoaisAntigos() {
         LocalDate limite = LocalDate.now(relogio).minusDays(retencao.toDays());
         return repositorio.apagarDadosPessoaisAte(limite, relogio.instant());
+    }
+
+    /** Section 9.4: an Idempotency-Key is valid for 24 hours. */
+    public int apagarChavesExpiradas() {
+        return chaves.apagarExpiradas(relogio.instant());
     }
 }

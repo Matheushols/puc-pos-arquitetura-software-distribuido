@@ -24,6 +24,11 @@ class Agendador {
         despachante.despacharPendentes();
     }
 
+    @Scheduled(cron = "0 0 * * * *")
+    void limparChavesDeIdempotencia() {
+        tarefas.apagarChavesExpiradas();
+    }
+
     @Scheduled(cron = "0 5 0 * * *", zone = "${hospeda.fuso:America/Sao_Paulo}")
     void tarefasDoDia() {
         tarefas.marcarNoShows();
