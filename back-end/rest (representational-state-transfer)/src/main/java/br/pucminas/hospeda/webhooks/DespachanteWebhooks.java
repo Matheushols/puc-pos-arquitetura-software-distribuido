@@ -2,6 +2,7 @@ package br.pucminas.hospeda.webhooks;
 
 import br.pucminas.hospeda.plataforma.PropriedadesHospeda;
 import br.pucminas.hospeda.plataforma.cifra.Cifrador;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -38,10 +39,12 @@ public class DespachanteWebhooks {
     private final Clock relogio;
     private final PropriedadesHospeda.Webhooks config;
     private final RestClient http;
+    private final MeterRegistry metricas;
 
     DespachanteWebhooks(BancoDosWebhooks.AcessoAoBancoDosWebhooks banco, Cifrador cifrador,
                         ValidadorDeUrl validador, AvisoAoParceiro aviso, Clock relogio,
-                        PropriedadesHospeda propriedades) {
+                        PropriedadesHospeda propriedades, MeterRegistry metricas) {
+        this.metricas = metricas;
         this.banco = banco;
         this.cifrador = cifrador;
         this.validador = validador;
@@ -117,6 +120,7 @@ public class DespachanteWebhooks {
                          WHERE id = ?""")
                 .params(statusHttp, Timestamp.from(agora), entrega.id())
                 .update();
+        contar(entrega, "entregue");
     }
 
     private void registrarFalha(Pendente entrega, Integer statusHttp, Instant agora) {
@@ -129,6 +133,7 @@ public class DespachanteWebhooks {
                     .params(tentativas, statusHttp, entrega.id())
                     .update();
             aviso.entregaDesistida(entrega.parceiroId(), entrega.url(), entrega.evento(), tentativas);
+            contar(entrega, "desistida");
             return;
         }
         banco.jdbc().sql("""
@@ -139,6 +144,11 @@ public class DespachanteWebhooks {
                 .params(tentativas, statusHttp, Timestamp.from(agora.plus(esperas.get(tentativas - 1))),
                         entrega.id())
                 .update();
+    }
+
+    private void contar(Pendente entrega, String resultado) {
+        metricas.counter("hospeda.webhooks.entregas", "parceiro", entrega.parceiroId(), "resultado", resultado)
+                .increment();
     }
 
     /** While the URL's circuit is open, the delivery waits without spending an attempt. */
