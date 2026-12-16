@@ -25,7 +25,6 @@ import br.pucminas.bloco.casosdeuso.reserva.ReservarAreaComum;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Section 8.5: the use cases are plain objects; Spring only builds them, handing each one the adapters that
@@ -36,8 +35,7 @@ class CasosDeUsoConfig {
 
     @Bean
     UnidadeDeTrabalho unidadeDeTrabalho(PlatformTransactionManager gerenciador) {
-        TransactionTemplate transacao = new TransactionTemplate(gerenciador);
-        return acao -> transacao.executeWithoutResult(status -> acao.run());
+        return new TransacaoSpring(gerenciador);
     }
 
     @Bean
