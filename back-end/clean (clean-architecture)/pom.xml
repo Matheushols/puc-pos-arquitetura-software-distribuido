@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Only versions come from Spring Boot: each module declares its own dependencies (section 7.2). -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.8</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>br.pucminas</groupId>
+    <artifactId>bloco</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>bloco</name>
+    <description>Gestão financeira de condomínios organizada com a Arquitetura Limpa</description>
+
+    <modules>
+        <module>bloco-entidades</module>
+        <module>bloco-casos-de-uso</module>
+        <module>bloco-adaptadores</module>
+        <module>bloco-aplicacao</module>
+        <module>bloco-testes-arquitetura</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <picocli.version>4.7.7</picocli.version>
+        <archunit.version>1.4.1</archunit.version>
+        <wiremock.version>3.13.2</wiremock.version>
+        <!-- 1.21.4 speaks the Docker API version that Docker Engine 29 still accepts. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>bloco-entidades</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>bloco-casos-de-uso</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>bloco-casos-de-uso</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>bloco-adaptadores</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>br.pucminas</groupId>
+                <artifactId>bloco-aplicacao</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>info.picocli</groupId>
+                <artifactId>picocli</artifactId>
+                <version>${picocli.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wiremock</groupId>
+                <artifactId>wiremock-standalone</artifactId>
+                <version>${wiremock.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Integration tests (*IT) run in the same build, against PostgreSQL in Testcontainers. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <configuration>
+                        <includes>
+                            <include>**/*Test.java</include>
+                            <include>**/*IT.java</include>
+                        </includes>
+                    </configuration>
+                </plugin>
+                <!--
+                    The two inner circles may only depend on the JDK and on inner modules. Anything else on their
+                    compile or runtime classpath, even transitively, breaks the build (section 7.2).
+                -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <id>circulo-sem-dependencias-externas</id>
+                            <goals>
+                                <goal>enforce</goal>
+                            </goals>
+                            <configuration>
+                                <rules>
+                                    <bannedDependencies>
+                                        <searchTransitive>true</searchTransitive>
+                                        <excludes>
+                                            <exclude>*:*:*:*:compile</exclude>
+                                            <exclude>*:*:*:*:runtime</exclude>
+                                            <exclude>*:*:*:*:provided</exclude>
+                                            <exclude>*:*:*:*:system</exclude>
+                                        </excludes>
+                                        <includes>
+                                            <include>br.pucminas:bloco-entidades</include>
+                                        </includes>
+                                        <message>Os círculos de dentro só dependem do JDK e de bloco-entidades (seção 7.2)</message>
+                                    </bannedDependencies>
+                                </rules>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
