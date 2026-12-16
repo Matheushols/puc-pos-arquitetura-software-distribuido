@@ -1,0 +1,86 @@
+name: bloco
+
+x-ambiente: &ambiente
+  SPRING_PROFILES_ACTIVE: docker
+  DB_URL: jdbc:postgresql://postgres:5432/bloco
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  BOLETO_URL: http://wiremock:8080/boletos
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  BLOCO_TOKEN_SINDICO: ${BLOCO_TOKEN_SINDICO}
+  BLOCO_TOKEN_ADMINISTRADORA: ${BLOCO_TOKEN_ADMINISTRADORA:-}
+  BLOCO_TOKEN_CONDOMINOS: ${BLOCO_TOKEN_CONDOMINOS:-}
+  BLOCO_RELOGIO_INICIO: ${BLOCO_RELOGIO_INICIO:-}
+  TZ: America/Sao_Paulo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bloco
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Sao_Paulo
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d bloco"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [bloco]
+
+  wiremock:
+    image: wiremock/wiremock:3.9.1
+    command: ["--global-response-templating", "--disable-banner"]
+    volumes:
+      - ./docker/wiremock:/home/wiremock:ro
+    networks: [bloco]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    networks: [bloco]
+
+  app:
+    build: .
+    image: bloco-app
+    environment:
+      <<: *ambiente
+      BLOCO_MODO: servidor
+    depends_on:
+      postgres: { condition: service_healthy }
+      wiremock: { condition: service_started }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 40s
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks: [bloco]
+
+  cli:
+    image: bloco-app
+    profiles: [cli]
+    environment:
+      <<: *ambiente
+      BLOCO_MODO: cli
+    depends_on:
+      postgres: { condition: service_healthy }
+      wiremock: { condition: service_started }
+      mailpit: { condition: service_started }
+    restart: "no"
+    networks: [bloco]
+
+volumes:
+  pg-dados:
+
+networks:
+  bloco:
