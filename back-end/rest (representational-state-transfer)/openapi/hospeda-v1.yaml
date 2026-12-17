@@ -41,6 +41,7 @@ paths:
         - $ref: '#/components/parameters/Limite'
         - $ref: '#/components/parameters/Cursor'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Uma página de hotéis
           content:
@@ -56,6 +57,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HotelId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: O hotel
           content:
@@ -70,6 +72,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HotelId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Os tipos de quarto
           content:
@@ -94,6 +97,7 @@ paths:
         - { in: query, name: adultos, required: false, schema: { type: integer, minimum: 1, maximum: 10, default: 2 } }
         - { in: header, name: If-None-Match, required: false, schema: { type: string } }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Opções por tipo de quarto
           headers:
@@ -122,6 +126,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/NovaReserva' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '201':
           description: Reserva criada
           headers:
@@ -144,6 +149,7 @@ paths:
         - $ref: '#/components/parameters/Limite'
         - $ref: '#/components/parameters/Cursor'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Uma página de reservas
           content:
@@ -157,6 +163,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Codigo'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: A reserva
           headers:
@@ -182,6 +189,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/AlteracaoReserva' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Reserva alterada
           headers:
@@ -211,6 +219,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PedidoCancelamento' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '201':
           description: Reserva cancelada
           headers:
@@ -226,6 +235,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Codigo'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: O cancelamento
           content:
@@ -248,6 +258,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/NovaAssinatura' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '201':
           description: URL cadastrada
           headers:
@@ -261,6 +272,7 @@ paths:
       tags: [Webhooks]
       summary: Lista as URLs de webhook do parceiro
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: As URLs cadastradas
           content:
@@ -276,6 +288,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AssinaturaId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: A URL cadastrada
           content:
@@ -288,6 +301,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AssinaturaId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '204':
           description: Removida (ou já não existia)
 
@@ -313,6 +327,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HotelId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: O hotel
           content:
@@ -331,6 +346,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/DadosHotel' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: O hotel atualizado
           content:
@@ -345,6 +361,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HotelId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Os tipos de quarto
           content:
@@ -366,6 +383,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/DadosTipo' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: O tipo de quarto
           content:
@@ -386,6 +404,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/Tarifas' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '204':
           description: Tarifas definidas
 
@@ -402,6 +421,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/Vendas' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '204':
           description: Vendas atualizadas
 
@@ -412,6 +432,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/HotelId'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: As regras
           content:
@@ -430,6 +451,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/NovaRegra' }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '201':
           description: Regra criada
           content:
@@ -444,6 +466,7 @@ paths:
         - $ref: '#/components/parameters/HotelId'
         - { in: path, name: id, required: true, schema: { type: integer, format: int64 } }
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '204':
           description: Regra removida
 
@@ -454,6 +477,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Codigo'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Reserva hospedada
           content:
@@ -468,6 +492,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Codigo'
       responses:
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
         '200':
           description: Reserva encerrada
           content:
@@ -516,6 +541,14 @@ components:
       schema: { type: string }
 
   responses:
+    NaoAutenticado:
+      description: Chave de API ausente ou inválida (respondido pelo gateway, no formato do APISIX)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string, example: Missing API key in request }
     RequisicaoInvalida:
       description: JSON malformado, campo obrigatório ausente, Idempotency-Key ausente
       content:

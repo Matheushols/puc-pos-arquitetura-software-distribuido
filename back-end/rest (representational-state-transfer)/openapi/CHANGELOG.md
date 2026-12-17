@@ -4,6 +4,7 @@ Versão do **documento** (`info.version`). A versão da **API** (`/v1`) só muda
 
 ## 1.4.0
 
+- A resposta 401 do gateway (chave ausente ou inválida) passa a constar em todas as operações protegidas.
 - Novo recurso `GET /publico/hoteis/{hotelId}`: vitrine pública, sem chave e sem preço.
 - Novo campo `cancelamentoGratisAte` na reserva: último minuto do cancelamento sem multa, no fuso do hotel.
 
