@@ -1,0 +1,147 @@
+# The edge (section 20.5): mutual TLS with trackers, the panel and the app; the certificate subject goes
+# to the services in x-forwarded-client-cert; internal methods are blocked; gRPC-Web for browsers.
+static_resources:
+  listeners:
+    - name: borda
+      address: { socket_address: { address: 0.0.0.0, port_value: 8443 } }
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true
+              common_tls_context:
+                tls_certificates:
+                  - certificate_chain: { filename: /certs/servico.crt }
+                    private_key: { filename: /certs/servico.key }
+                validation_context:
+                  trusted_ca: { filename: /certs/ca.crt }
+                alpn_protocols: ["h2", "http/1.1"]
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: borda
+                codec_type: AUTO
+                # SANITIZE_SET: whatever the client sent in the header is replaced by what Envoy validated
+                forward_client_cert_details: SANITIZE_SET
+                set_current_client_cert_details: { subject: true }
+                # long streams (AcompanharAlertas, Canal) may stay quiet for a long time; keepalive watches them
+                stream_idle_timeout: 0s
+                route_config:
+                  virtual_hosts:
+                    - name: rotaviva
+                      domains: ["*"]
+                      routes:
+                        # internal methods: only the services call them, inside the network (section 18)
+                        - match: { prefix: "/rotaviva.telemetria.v1.Telemetria/AcompanharFrota" }
+                          direct_response: { status: 403 }
+                        - match: { prefix: "/rotaviva.monitoramento.v1.Alertas/RegistrarAlerta" }
+                          direct_response: { status: 403 }
+                        - match: { prefix: "/rotaviva.telemetria.v1.Telemetria/" }
+                          route: { cluster: ingestao, timeout: 0s }
+                        - match: { prefix: "/rotaviva.monitoramento.v1." }
+                          route: { cluster: monitoramento, timeout: 0s }
+                        - match: { prefix: "/rotaviva.central.v1.Central/" }
+                          route: { cluster: central, timeout: 0s }
+                      typed_per_filter_config:
+                        envoy.filters.http.cors:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.CorsPolicy
+                          allow_origin_string_match: [{ prefix: "https://painel.rotaviva" }]
+                          allow_headers: "content-type,x-grpc-web,x-user-agent,grpc-timeout,authorization"
+                          expose_headers: "grpc-status,grpc-message"
+                http_filters:
+                  - name: envoy.filters.http.grpc_web
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.grpc_web.v3.GrpcWeb
+                  - name: envoy.filters.http.cors
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.Cors
+                  # calls per second at the edge; the limit of positions per tracker is in Ingestao,
+                  # because one EnviarPosicoes call carries many messages
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: borda_limite
+                      token_bucket: { max_tokens: 200, tokens_per_fill: 100, fill_interval: 1s }
+                      filter_enabled:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                        runtime_key: borda_limite_ligado
+                      filter_enforced:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                        runtime_key: borda_limite_aplicado
+                      rate_limited_as_resource_exhausted: true
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: ingestao
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      connect_timeout: 2s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config: { http2_protocol_options: {} }
+      load_assignment:
+        cluster_name: ingestao
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: ingestao, port_value: 9090 } } } }] }]
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: ingestao
+          common_tls_context:
+            # the gRPC servers only accept HTTP/2 negotiated by ALPN
+            alpn_protocols: ["h2"]
+            tls_certificates:
+              - certificate_chain: { filename: /certs/servico.crt }
+                private_key: { filename: /certs/servico.key }
+            validation_context: { trusted_ca: { filename: /certs/ca.crt } }
+    - name: monitoramento
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      connect_timeout: 2s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config: { http2_protocol_options: {} }
+      load_assignment:
+        cluster_name: monitoramento
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: monitoramento, port_value: 9090 } } } }] }]
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: monitoramento
+          common_tls_context:
+            # the gRPC servers only accept HTTP/2 negotiated by ALPN
+            alpn_protocols: ["h2"]
+            tls_certificates:
+              - certificate_chain: { filename: /certs/servico.crt }
+                private_key: { filename: /certs/servico.key }
+            validation_context: { trusted_ca: { filename: /certs/ca.crt } }
+    - name: central
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
+      connect_timeout: 2s
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config: { http2_protocol_options: {} }
+      load_assignment:
+        cluster_name: central
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: central, port_value: 9090 } } } }] }]
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: central
+          common_tls_context:
+            # the gRPC servers only accept HTTP/2 negotiated by ALPN
+            alpn_protocols: ["h2"]
+            tls_certificates:
+              - certificate_chain: { filename: /certs/servico.crt }
+                private_key: { filename: /certs/servico.key }
+            validation_context: { trusted_ca: { filename: /certs/ca.crt } }
