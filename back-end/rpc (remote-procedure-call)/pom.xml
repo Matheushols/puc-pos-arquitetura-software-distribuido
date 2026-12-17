@@ -20,6 +20,7 @@
 
     <modules>
         <module>rotaviva-contratos</module>
+        <module>rotaviva-plataforma</module>
     </modules>
 
     <properties>
