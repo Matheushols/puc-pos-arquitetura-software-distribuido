@@ -43,6 +43,13 @@ docker compose logs simulador | grep 'ResumoEnvio veiculo=1042' | tail -n 2 || t
 passo "6. metodo interno bloqueado na borda (espera PermissionDenied)"
 grpc rastreadores/1042 -d '{}' envoy:8443 rotaviva.telemetria.v1.Telemetria/AcompanharFrota || true
 
+passo "6b. T21: o mesmo metodo pedido por gRPC-Web, como o painel no navegador (espera 403)"
+docker run --rm --network rota-viva_interna --user 10001 -v rota-viva_certs:/certs:ro curlimages/curl:8.11.1 \
+  -s -o /dev/null -w 'HTTP %{http_code}\n' --cacert /certs/ca.crt \
+  --cert /certs/painel-central.crt --key /certs/painel-central.key \
+  -H 'content-type: application/grpc-web+proto' -H 'x-grpc-web: 1' -H 'origin: https://painel.rotaviva' \
+  --data-binary '' https://envoy:8443/rotaviva.telemetria.v1.Telemetria/AcompanharFrota
+
 passo "7. desvio de rota do 1042: alerta no painel da Paula na terceira posicao fora (50 s)"
 docker compose exec -T simulador /app/desviar.sh 1042 300
 grpc painel-central -max-time 50 -H "authorization: Bearer $TOKEN_OPERADOR" \
