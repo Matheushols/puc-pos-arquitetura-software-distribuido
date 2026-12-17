@@ -1,0 +1,126 @@
+name: rota-viva
+
+x-servico: &servico
+  restart: unless-stopped
+  networks: [interna]
+  volumes:
+    - certs:/certs:ro
+  depends_on:
+    certificados: { condition: service_completed_successfully }
+    postgres: { condition: service_healthy }
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+    interval: 10s
+    timeout: 3s
+    retries: 12
+    start_period: 40s
+
+x-ambiente: &ambiente
+  SPRING_PROFILES_ACTIVE: docker
+  DB_URL: jdbc:postgresql://postgres:5432/rotaviva
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  GRPC_PORTA: "9090"
+  TLS_CERT: /certs/servico.crt
+  TLS_CHAVE: /certs/servico.key
+  TLS_CA: /certs/ca.crt
+  TOKENS: ${TOKENS}
+
+services:
+  certificados:
+    image: alpine:3.20
+    command: ["/bin/sh", "/scripts/gerar.sh"]
+    volumes:
+      - ./docker/certs/gerar.sh:/scripts/gerar.sh:ro
+      - certs:/certs
+    restart: "no"
+    networks: [interna]
+
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: rotaviva
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d rotaviva"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [interna]
+
+  ingestao:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-ingestao } }
+    environment:
+      <<: *ambiente
+      CHAVE_CIFRA_DADOS: ${CHAVE_CIFRA_DADOS}
+
+  monitoramento:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-monitoramento } }
+    environment:
+      <<: *ambiente
+      INGESTAO_ALVO: dns:///ingestao:9090
+    depends_on:
+      certificados: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      ingestao: { condition: service_healthy }
+
+  central:
+    <<: *servico
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: servico-central } }
+    environment:
+      <<: *ambiente
+      MONITORAMENTO_ALVO: dns:///monitoramento:9090
+    depends_on:
+      certificados: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      monitoramento: { condition: service_healthy }
+
+  envoy:
+    image: envoyproxy/envoy:v1.32.1
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml"]
+    environment:
+      # the entrypoint runs Envoy as this user, the owner of the keys in the certs volume
+      ENVOY_UID: "10001"
+      ENVOY_GID: "10001"
+    volumes:
+      - ./docker/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - certs:/certs:ro
+    depends_on:
+      ingestao: { condition: service_healthy }
+      monitoramento: { condition: service_healthy }
+      central: { condition: service_healthy }
+    ports:
+      - "8443:8443"
+    restart: unless-stopped
+    networks: [interna]
+
+  simulador:
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: simulador } }
+    profiles: [simulador]
+    environment:
+      ALVO: envoy:8443
+      CAMINHOES: "20"
+      INTERVALO_S: "10"
+      CERT_DIR: /certs/rastreadores
+      CERT_APP: /certs/app-motorista
+      TOKEN_APP: ${TOKEN_APP}
+    volumes:
+      - certs:/certs:ro
+    depends_on:
+      envoy: { condition: service_started }
+    restart: unless-stopped
+    networks: [interna]
+
+volumes:
+  pg-dados:
+  certs:
+
+networks:
+  interna:
