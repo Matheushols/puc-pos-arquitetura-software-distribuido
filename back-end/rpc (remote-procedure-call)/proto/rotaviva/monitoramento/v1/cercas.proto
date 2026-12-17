@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package rotaviva.monitoramento.v1;
+
+option java_multiple_files = true;
+option java_package = "br.pucminas.rotaviva.monitoramento.v1";
+option java_outer_classname = "CercasProto";
+
+// Virtual fences: route corridors (RN05) and areas (RN07).
+service Cercas {
+  rpc CriarCerca(NovaCerca) returns (Cerca);
+  rpc ListarCercas(PedidoListagem) returns (ListaCercas);
+  rpc RemoverCerca(PedidoRemocao) returns (Vazio);
+}
+
+message Coordenada {
+  sint32 latitude_e6 = 1;
+  sint32 longitude_e6 = 2;
+}
+
+// Route fence: the planned line and the allowed band on each side of it.
+message Corredor {
+  uint32 veiculo_id = 1;
+  repeated Coordenada trajeto = 2;
+  // Zero means the default of 1,000 m (RN05).
+  uint32 metade_largura_m = 3;
+}
+
+enum TipoArea {
+  TIPO_AREA_NAO_INFORMADO = 0;
+  RISCO = 1; // alert when entering
+  BASE = 2; // records arrival and departure
+}
+
+// Area fence: a closed polygon.
+message Area {
+  TipoArea tipo = 1;
+  repeated Coordenada vertices = 2;
+}
+
+message NovaCerca {
+  string nome = 1;
+  oneof forma {
+    Corredor corredor = 2;
+    Area area = 3;
+  }
+}
+
+message Cerca {
+  string id = 1;
+  string nome = 2;
+  oneof forma {
+    Corredor corredor = 3;
+    Area area = 4;
+  }
+  bool ativa = 5;
+}
+
+message PedidoListagem {
+  // Zero lists every fence.
+  uint32 veiculo_id = 1;
+}
+
+message ListaCercas {
+  repeated Cerca cercas = 1;
+}
+
+message PedidoRemocao {
+  string id = 1;
+}
+
+message Vazio {}

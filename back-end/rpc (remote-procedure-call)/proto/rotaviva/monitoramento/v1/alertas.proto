@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package rotaviva.monitoramento.v1;
+
+option java_multiple_files = true;
+option java_package = "br.pucminas.rotaviva.monitoramento.v1";
+option java_outer_classname = "AlertasProto";
+
+// Alerts raised by the fence and driving-time rules.
+service Alertas {
+  // Server streaming: every new alert and every status change while the call is open.
+  rpc AcompanharAlertas(FiltroAlertas) returns (stream Alerta);
+
+  rpc ReconhecerAlerta(Reconhecimento) returns (Alerta);
+
+  // Internal only (blocked at the edge): Central raises ORDEM_SEM_CONFIRMACAO (RN11).
+  rpc RegistrarAlerta(NovoAlerta) returns (Alerta);
+}
+
+enum TipoAlerta {
+  TIPO_ALERTA_NAO_INFORMADO = 0;
+  DESVIO_DE_ROTA = 1;
+  ENTRADA_AREA_RISCO = 2;
+  AVISO_JORNADA = 3;
+  LIMITE_JORNADA = 4;
+  ORDEM_SEM_CONFIRMACAO = 5;
+}
+
+enum Severidade {
+  SEVERIDADE_NAO_INFORMADA = 0;
+  ATENCAO = 1;
+  CRITICA = 2;
+}
+
+enum StatusAlerta {
+  STATUS_ALERTA_NAO_INFORMADO = 0;
+  ABERTO = 1;
+  RECONHECIDO = 2;
+  RESOLVIDO = 3;
+}
+
+message Alerta {
+  string id = 1;
+  uint32 veiculo_id = 2;
+  TipoAlerta tipo = 3;
+  Severidade severidade = 4;
+  int64 instante_ms = 5;
+  string descricao = 6;
+  StatusAlerta status = 7;
+  string reconhecido_por = 8;
+  // Driving-time alerts only: seconds left before the continuous-driving limit.
+  uint32 restante_jornada_s = 9;
+}
+
+message FiltroAlertas {
+  // Zero follows the whole fleet.
+  uint32 veiculo_id = 1;
+  // Sends the alerts still open before the live ones.
+  bool incluir_abertos = 2;
+}
+
+message Reconhecimento {
+  string alerta_id = 1;
+}
+
+message NovoAlerta {
+  uint32 veiculo_id = 1;
+  TipoAlerta tipo = 2;
+  Severidade severidade = 3;
+  string descricao = 4;
+}

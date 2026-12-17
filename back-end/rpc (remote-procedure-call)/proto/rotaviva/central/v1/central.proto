@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package rotaviva.central.v1;
+
+option java_multiple_files = true;
+option java_package = "br.pucminas.rotaviva.central.v1";
+option java_outer_classname = "CentralProto";
+
+// Two-way channel between the operations center and the drivers.
+service Central {
+  // Bidirectional: the driver's app and the center send messages independently on the same call.
+  rpc Canal(stream MensagemMotorista) returns (stream MensagemCentral);
+
+  // Unary: an order that the driver must confirm (RN11).
+  rpc EnviarOrdem(NovaOrdem) returns (Ordem);
+
+  // Unary: free text to a driver whose channel is open.
+  rpc EnviarTexto(NovoTexto) returns (TextoLivre);
+
+  // Server streaming: what the drivers send, for the operators' panel.
+  rpc AcompanharConversas(FiltroConversas) returns (stream EventoConversa);
+}
+
+// What the driver's app sends. The first message of a channel must be "identificacao".
+message MensagemMotorista {
+  oneof conteudo {
+    Identificacao identificacao = 1;
+    Confirmacao confirmacao = 2;
+    InicioPausa inicio_pausa = 3;
+    FimPausa fim_pausa = 4;
+    TextoLivre texto = 5;
+  }
+}
+
+// What the center sends to the driver's app.
+message MensagemCentral {
+  oneof conteudo {
+    Ordem ordem = 1;
+    TextoLivre texto = 2;
+    AvisoJornada aviso_jornada = 3;
+  }
+}
+
+message Identificacao {
+  uint32 veiculo_id = 1;
+}
+
+message Confirmacao {
+  string ordem_id = 1;
+}
+
+message InicioPausa {
+  int64 instante_ms = 1;
+}
+
+message FimPausa {
+  int64 instante_ms = 1;
+}
+
+message TextoLivre {
+  string texto = 1;
+  int64 instante_ms = 2;
+}
+
+message AvisoJornada {
+  uint32 restante_s = 1;
+}
+
+enum TipoOrdem {
+  TIPO_ORDEM_NAO_INFORMADO = 0;
+  PARAR_PARA_PAUSA = 1;
+  RETORNAR_A_ROTA = 2;
+  RETORNAR_A_BASE = 3;
+  INSTRUCAO_GERAL = 4;
+}
+
+enum StatusOrdem {
+  STATUS_ORDEM_NAO_INFORMADO = 0;
+  PENDENTE = 1;
+  ENTREGUE = 2;
+  CONFIRMADA = 3;
+  ESCALADA = 4;
+}
+
+message Ordem {
+  string id = 1;
+  TipoOrdem tipo = 2;
+  string instrucao = 3;
+  int64 enviada_ms = 4;
+  uint32 tentativa = 5;
+  uint64 motorista_id = 6;
+  StatusOrdem status = 7;
+}
+
+message NovaOrdem {
+  uint64 motorista_id = 1;
+  TipoOrdem tipo = 2;
+  string instrucao = 3;
+}
+
+message NovoTexto {
+  uint64 motorista_id = 1;
+  string texto = 2;
+}
+
+message FiltroConversas {
+  // Zero follows every driver.
+  uint64 motorista_id = 1;
+}
+
+message EventoConversa {
+  uint64 motorista_id = 1;
+  uint32 veiculo_id = 2;
+  int64 instante_ms = 3;
+  MensagemMotorista mensagem = 4;
+}

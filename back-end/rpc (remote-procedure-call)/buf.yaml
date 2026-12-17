@@ -1,0 +1,24 @@
+# Buf (Apache 2.0): style lint and breaking-change detection of the contracts (section 9.3).
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+  # The contracts use the domain's vocabulary (section 6.1), so these naming rules of the
+  # Google style are turned off on purpose; every other STANDARD rule still applies.
+  except:
+    - SERVICE_SUFFIX              # Telemetria, Cercas, Alertas, Central (no "Service" suffix)
+    - RPC_REQUEST_STANDARD_NAME   # requests are domain messages (Posicao, NovaCerca...)
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE # Posicao is both what the tracker sends and what subscribers get
+    - ENUM_VALUE_PREFIX           # DESVIO_DE_ROTA, not TIPO_ALERTA_DESVIO_DE_ROTA
+  enum_zero_value_suffix: _NAO_INFORMADO
+  ignore_only:
+    ENUM_ZERO_VALUE_SUFFIX:
+      - proto/rotaviva/monitoramento/v1/alertas.proto # SEVERIDADE_NAO_INFORMADA (feminine)
+breaking:
+  # WIRE_JSON matches table 9.3: wire and JSON compatibility. Deleting a field is allowed only
+  # when its number and name are reserved; renaming a field breaks JSON, so it is flagged.
+  use:
+    - WIRE_JSON

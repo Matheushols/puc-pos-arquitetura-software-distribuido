@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package rotaviva.telemetria.v1;
+
+option java_multiple_files = true;
+option java_package = "br.pucminas.rotaviva.telemetria.v1";
+option java_outer_classname = "TelemetriaProto";
+
+// Positions sent by the trackers and the fleet stream consumed by internal services.
+service Telemetria {
+  // Client streaming: the tracker sends positions and, when it half-closes, gets the summary.
+  rpc EnviarPosicoes(stream Posicao) returns (ResumoEnvio);
+
+  // Server streaming: follows one vehicle while the call is open.
+  rpc AcompanharVeiculo(PedidoAcompanhamento) returns (stream Posicao);
+
+  // Server streaming: the whole fleet, for internal services only (blocked at the edge).
+  rpc AcompanharFrota(PedidoFrota) returns (stream Posicao);
+
+  // Unary.
+  rpc ConsultarVeiculo(PedidoVeiculo) returns (EstadoVeiculo);
+
+  // Unary.
+  rpc ConsultarTrajeto(PedidoTrajeto) returns (Trajeto);
+}
+
+message Posicao {
+  uint32 veiculo_id = 1;
+  int64 instante_ms = 2; // milliseconds since 1970 (UTC)
+  sint32 latitude_e6 = 3; // degrees x 1,000,000 (sint32: small negatives take few bytes)
+  sint32 longitude_e6 = 4;
+  uint32 velocidade_kmh = 5;
+  uint32 rumo_graus = 6;
+  bool ignicao = 7;
+  uint32 odometro_m = 8;
+  reserved 9; // was "bateria_pct" in version 1.0 (removed)
+  reserved "bateria_pct";
+  // Set by Ingestao when it accepts the position; trackers leave it empty.
+  // Internal subscribers use it to resume AcompanharFrota (PedidoFrota.desde_ms).
+  int64 recebida_ms = 10;
+}
+
+message ResumoEnvio {
+  uint32 recebidas = 1;
+  uint32 aceitas = 2;
+  uint32 duplicadas = 3;
+  int64 ultimo_instante_ms = 4;
+}
+
+message PedidoAcompanhamento {
+  uint32 veiculo_id = 1;
+}
+
+message PedidoFrota {
+  // Reception time (Posicao.recebida_ms) to resume from after a drop. Zero means live only.
+  int64 desde_ms = 1;
+}
+
+message PedidoVeiculo {
+  uint32 veiculo_id = 1;
+}
+
+message EstadoVeiculo {
+  uint32 veiculo_id = 1;
+  string placa = 2;
+  string descricao = 3;
+  // Zero when no driver is assigned.
+  uint64 motorista_id = 4;
+  // Absent while the vehicle has never sent a position.
+  Posicao ultima_posicao = 5;
+}
+
+message PedidoTrajeto {
+  uint32 veiculo_id = 1;
+  int64 inicio_ms = 2;
+  int64 fim_ms = 3;
+}
+
+message Trajeto {
+  uint32 veiculo_id = 1;
+  repeated Posicao posicoes = 2;
+}

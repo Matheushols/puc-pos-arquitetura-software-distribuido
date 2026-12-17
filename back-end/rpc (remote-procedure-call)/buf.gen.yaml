@@ -1,0 +1,17 @@
+# Code generation for clients outside the Maven build (section 12.2, interoperability).
+# The Java services generate their code with the protobuf Maven plugin (rotaviva-contratos).
+# Running it uses the free remote plugins of the Buf Schema Registry: buf generate
+version: v2
+inputs:
+  - directory: proto
+plugins:
+  # Browser panel: messages and gRPC-Web clients in TypeScript, called through Envoy.
+  - remote: buf.build/protocolbuffers/js
+    out: gerado/painel
+    opt: import_style=commonjs
+  - remote: buf.build/grpc/web
+    out: gerado/painel
+    opt: import_style=typescript,mode=grpcwebtext
+  # Tracker firmware: C messages (nanopb keeps them small for microcontrollers).
+  - remote: buf.build/community/nanopb
+    out: gerado/firmware
