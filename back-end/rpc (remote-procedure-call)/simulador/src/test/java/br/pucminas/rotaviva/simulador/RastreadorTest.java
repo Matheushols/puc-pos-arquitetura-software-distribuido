@@ -87,6 +87,21 @@ class RastreadorTest {
     }
 
     @Test
+    void depoisDoSemSinalOAcumuladoVaiSozinhoMesmoMenorQueOLote() throws IOException {
+        PropriedadesSimulador lotesGrandes = new PropriedadesSimulador("in-process", 0, Duration.ofSeconds(10),
+                controle, controle, "", "", controle, 30, 2000);
+        rastreador = new Rastreador(new Caminhao(1042, Rota.CONTAGEM_A_VITORIA, 0, true),
+                TelemetriaGrpc.newStub(canal), new Controles(lotesGrandes, relogio), lotesGrandes, relogio);
+        Files.writeString(controle.resolve("1042.sem-sinal"), String.valueOf(relogio.instant().plusSeconds(45)
+                .getEpochSecond()));
+
+        passos(5);
+
+        assertThat(telemetria.resumos).singleElement()
+                .satisfies(resumo -> assertThat(resumo.getRecebidas()).isEqualTo(5));
+    }
+
+    @Test
     void desviadoSaiDaRota() throws IOException {
         Files.writeString(controle.resolve("1042.desvio"), String.valueOf(relogio.instant().plusSeconds(600)
                 .getEpochSecond()));

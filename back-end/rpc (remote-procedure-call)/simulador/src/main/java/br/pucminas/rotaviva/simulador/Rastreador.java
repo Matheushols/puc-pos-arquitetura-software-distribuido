@@ -31,6 +31,7 @@ final class Rastreador implements Runnable {
     private final Clock relogio;
     private final Deque<Posicao> buffer = new ArrayDeque<>();
     private Envio envio;
+    private boolean voltandoDoSemSinal;
     private volatile boolean parar;
 
     Rastreador(Caminhao caminhao, TelemetriaGrpc.TelemetriaStub telemetria, Controles controles,
@@ -80,6 +81,7 @@ final class Rastreador implements Runnable {
     }
 
     private void perderSinal() {
+        voltandoDoSemSinal = true;
         if (envio != null) {
             log.info("veiculo {}: sem sinal, {} posicoes no buffer", caminhao.veiculoId(), buffer.size());
             envio.cair();
@@ -96,7 +98,10 @@ final class Rastreador implements Runnable {
         }
         while (!buffer.isEmpty()) {
             if (envio == null) {
-                envio = new Envio(telemetria, Math.max(propriedades.porLote(), buffer.size()));
+                // back from no signal: the backlog goes alone, so its summary shows what was kept
+                int limite = voltandoDoSemSinal ? buffer.size() : Math.max(propriedades.porLote(), buffer.size());
+                envio = new Envio(telemetria, limite);
+                voltandoDoSemSinal = false;
             }
             envio.enviar(buffer.pollFirst());
             if (envio.cheio()) {
