@@ -21,6 +21,12 @@ spring:
   # Only the reviewed contract is served as a static file; any other unknown path is a 404 problem.
   mvc:
     static-path-pattern: /openapi/**
+  # The contract changes with the build: partners always revalidate it (ETag), never use a stale copy.
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
 
 server:
   # Section 12, compression: done by the gateway, not here.
