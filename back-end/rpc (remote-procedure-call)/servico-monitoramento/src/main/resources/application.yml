@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: monitoramento
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rotaviva}
+    username: ${DB_USER:rotaviva}
+    password: ${DB_PASSWORD:rotaviva}
+    hikari:
+      connection-init-sql: SET search_path TO monitoramento, public
+  flyway:
+    schemas: monitoramento
+    default-schema: monitoramento
+
+server:
+  port: ${HTTP_PORTA:8081}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+rotaviva:
+  grpc:
+    porta: ${GRPC_PORTA:9090}
+    reflexao: ${GRPC_REFLEXAO:false}
+    # Fences carry polylines and polygons with hundreds of points.
+    tamanho-maximo-mensagem: 256KB
+    tls:
+      ativo: ${TLS_ATIVO:false}
+      certificado: ${TLS_CERT:}
+      chave: ${TLS_CHAVE:}
+      ca: ${TLS_CA:}
+  seguranca:
+    tokens: ${TOKENS:}
+  monitoramento:
+    ingestao-alvo: ${INGESTAO_ALVO:dns:///localhost:9090}
+    assinar-frota: true
+    # RN05, RN06
+    metade-largura-padrao-m: 1000
+    confirmacoes-desvio: 3
+    # RN04
+    atraso-maximo-alertas: 24h
+    # RN08, RN09 (configurable, see the legal notice in the README)
+    jornada:
+      limite-direcao-continua: PT5H30M
+      aviso-antes: 15m
+      pausa-minima: 30m
+      velocidade-em-movimento-kmh: 5
+      fuso: America/Sao_Paulo
+
+logging:
+  level:
+    io.grpc.netty.shaded: WARN
