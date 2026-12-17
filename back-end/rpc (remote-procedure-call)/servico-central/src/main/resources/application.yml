@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: central
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rotaviva}
+    username: ${DB_USER:rotaviva}
+    password: ${DB_PASSWORD:rotaviva}
+    hikari:
+      connection-init-sql: SET search_path TO central, public
+  flyway:
+    schemas: central
+    default-schema: central
+
+server:
+  port: ${HTTP_PORTA:8081}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+rotaviva:
+  grpc:
+    porta: ${GRPC_PORTA:9090}
+    reflexao: ${GRPC_REFLEXAO:false}
+    tamanho-maximo-mensagem: 16KB
+    tls:
+      ativo: ${TLS_ATIVO:false}
+      certificado: ${TLS_CERT:}
+      chave: ${TLS_CHAVE:}
+      ca: ${TLS_CA:}
+  seguranca:
+    tokens: ${TOKENS:}
+  central:
+    monitoramento-alvo: ${MONITORAMENTO_ALVO:dns:///localhost:9090}
+    ouvir-alertas: true
+    agendar-reenvio: true
+    # RN11
+    reenvio-apos: 5m
+    envios-maximos: 3
+    verificacao-a-cada: 10s
+
+logging:
+  level:
+    io.grpc.netty.shaded: WARN

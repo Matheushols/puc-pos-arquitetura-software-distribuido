@@ -23,6 +23,7 @@
         <module>rotaviva-plataforma</module>
         <module>servico-ingestao</module>
         <module>servico-monitoramento</module>
+        <module>servico-central</module>
     </modules>
 
     <properties>

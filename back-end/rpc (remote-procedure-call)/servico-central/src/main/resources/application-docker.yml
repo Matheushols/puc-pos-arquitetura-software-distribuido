@@ -1,0 +1,4 @@
+rotaviva:
+  grpc:
+    tls:
+      ativo: true
