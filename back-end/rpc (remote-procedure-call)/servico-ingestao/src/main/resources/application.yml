@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: ingestao
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rotaviva}
+    username: ${DB_USER:rotaviva}
+    password: ${DB_PASSWORD:rotaviva}
+    hikari:
+      # Each service owns its schema; PostGIS types and functions come from public.
+      connection-init-sql: SET search_path TO ingestao, public
+  flyway:
+    schemas: ingestao
+    default-schema: ingestao
+
+# Only the Actuator (Compose healthcheck); the API is the gRPC server.
+server:
+  port: ${HTTP_PORTA:8081}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+rotaviva:
+  grpc:
+    porta: ${GRPC_PORTA:9090}
+    reflexao: ${GRPC_REFLEXAO:false}
+    # Trackers send 32-byte positions: 4 KB is plenty (section 18).
+    tamanho-maximo-mensagem: 4KB
+    tls:
+      ativo: ${TLS_ATIVO:false}
+      certificado: ${TLS_CERT:}
+      chave: ${TLS_CHAVE:}
+      ca: ${TLS_CA:}
+  seguranca:
+    tokens: ${TOKENS:}
+  ingestao:
+    mensagens-por-segundo: 10
+    rajada-maxima: 2000
+    chave-cifra: ${CHAVE_CIFRA_DADOS:}
+
+logging:
+  level:
+    io.grpc.netty.shaded: WARN

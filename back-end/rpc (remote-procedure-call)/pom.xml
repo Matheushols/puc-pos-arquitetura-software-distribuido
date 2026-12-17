@@ -21,6 +21,7 @@
     <modules>
         <module>rotaviva-contratos</module>
         <module>rotaviva-plataforma</module>
+        <module>servico-ingestao</module>
     </modules>
 
     <properties>
