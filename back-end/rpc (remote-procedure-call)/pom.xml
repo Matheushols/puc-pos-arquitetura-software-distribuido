@@ -24,6 +24,7 @@
         <module>servico-ingestao</module>
         <module>servico-monitoramento</module>
         <module>servico-central</module>
+        <module>simulador</module>
     </modules>
 
     <properties>

@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: simulador
+  main:
+    web-application-type: none
+
+simulador:
+  alvo: ${ALVO:localhost:8443}
+  caminhoes: ${CAMINHOES:20}
+  intervalo: ${INTERVALO_S:10}s
+  certificados: ${CERT_DIR:/certs/rastreadores}
+  ca: ${CA:/certs/ca.crt}
+  # the driver's app of truck 1042 (section 16.6); empty token turns it off
+  token-app: ${TOKEN_APP:}
+  certificado-app: ${CERT_APP:/certs/app-motorista}
+  controle: ${CONTROLE:/tmp/rotaviva}
