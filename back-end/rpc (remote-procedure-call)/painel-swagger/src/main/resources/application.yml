@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: painel-swagger
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${HTTP_PORTA:8080}
+management:
+  server:
+    port: ${GESTAO_PORTA:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    persist-authorization: true
+    try-it-out-enabled: true
+
+painel:
+  alvo: ${PAINEL_ALVO:localhost:8443}
+  certificado: ${PAINEL_CERT:/certs/painel-central}
+  ca: ${PAINEL_CA:/certs/ca.crt}
