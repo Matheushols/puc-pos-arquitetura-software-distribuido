@@ -60,7 +60,8 @@ public class CercasServico extends CercasGrpc.CercasImplBase {
     @Override
     public void criarCerca(NovaCerca nova, StreamObserver<Cerca> resposta) {
         Chamador chamador = Chamador.atual();
-        chamador.exigirPapel(Papel.GESTOR, Papel.OPERADOR);
+        // fences are fleet configuration: only the fleet manager changes them; operators read them
+        chamador.exigirPapel(Papel.GESTOR);
         if (nova.getNome().isBlank()) {
             throw ErroRpc.argumentoInvalido("nome", "obrigatorio");
         }
@@ -137,7 +138,7 @@ public class CercasServico extends CercasGrpc.CercasImplBase {
 
     @Override
     public void removerCerca(PedidoRemocao pedido, StreamObserver<Vazio> resposta) {
-        Chamador.atual().exigirPapel(Papel.GESTOR, Papel.OPERADOR);
+        Chamador.atual().exigirPapel(Papel.GESTOR);
         UUID id = idValido(pedido.getId());
         Cerca cerca = cercas.porId(id).filter(Cerca::getAtiva)
                 .orElseThrow(() -> ErroRpc.naoEncontrado("cerca " + id + " nao encontrada"));

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.awaitility.Awaitility;
@@ -111,12 +112,12 @@ class CercasIT extends TesteDoMonitoramento {
         String rota = cercas(PAULA).listarCercas(PedidoListagem.newBuilder().setVeiculoId(CAMINHAO).build())
                 .getCercas(0).getId();
 
-        assertThatThrownBy(() -> cercas(PAULA).removerCerca(PedidoRemocao.newBuilder().setId(rota).build()))
+        assertThatThrownBy(() -> cercas(GESTOR).removerCerca(PedidoRemocao.newBuilder().setId(rota).build()))
                 .isInstanceOfSatisfying(StatusRuntimeException.class,
                         erro -> assertThat(erro.getStatus().getCode()).isEqualTo(Status.Code.FAILED_PRECONDITION));
 
         RELOGIO.avancar(Duration.ofHours(1));
-        cercas(PAULA).removerCerca(PedidoRemocao.newBuilder().setId(rota).build());
+        cercas(GESTOR).removerCerca(PedidoRemocao.newBuilder().setId(rota).build());
         assertThat(cercas(PAULA).listarCercas(PedidoListagem.newBuilder().setVeiculoId(CAMINHAO).build())
                 .getCercasList()).isEmpty();
     }
@@ -125,6 +126,19 @@ class CercasIT extends TesteDoMonitoramento {
     void motoristaNaoCriaCercas() {
         assertThatThrownBy(() -> cercas(Cabecalhos.daBorda("app").token("token-sergio"))
                 .criarCerca(area("Teste do motorista", TipoArea.BASE, TRIANGULO)))
+                .isInstanceOfSatisfying(StatusRuntimeException.class,
+                        erro -> assertThat(erro.getStatus().getCode()).isEqualTo(Status.Code.PERMISSION_DENIED));
+    }
+
+    @Test
+    void operadorConsultaMasNaoAlteraCercas() {
+        assertThat(cercas(PAULA).listarCercas(PedidoListagem.getDefaultInstance()).getCercasList()).isNotEmpty();
+        String qualquer = UUID.randomUUID().toString();
+
+        assertThatThrownBy(() -> cercas(PAULA).criarCerca(area("Teste da operadora", TipoArea.RISCO, TRIANGULO)))
+                .isInstanceOfSatisfying(StatusRuntimeException.class,
+                        erro -> assertThat(erro.getStatus().getCode()).isEqualTo(Status.Code.PERMISSION_DENIED));
+        assertThatThrownBy(() -> cercas(PAULA).removerCerca(PedidoRemocao.newBuilder().setId(qualquer).build()))
                 .isInstanceOfSatisfying(StatusRuntimeException.class,
                         erro -> assertThat(erro.getStatus().getCode()).isEqualTo(Status.Code.PERMISSION_DENIED));
     }
