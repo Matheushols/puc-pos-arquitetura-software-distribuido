@@ -118,6 +118,30 @@ services:
     restart: unless-stopped
     networks: [interna]
 
+  # test panel for the browser (not in the specification): REST + Swagger UI forwarding to gRPC through
+  # the edge with the painel-central certificate; published on the loopback only, under its own profile
+  painel-swagger:
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: painel-swagger } }
+    profiles: [swagger]
+    environment:
+      PAINEL_ALVO: envoy:8443
+      PAINEL_CERT: /certs/painel-central
+      PAINEL_CA: /certs/ca.crt
+    volumes:
+      - certs:/certs:ro
+    depends_on:
+      envoy: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    networks: [interna]
+
 volumes:
   pg-dados:
   certs:
