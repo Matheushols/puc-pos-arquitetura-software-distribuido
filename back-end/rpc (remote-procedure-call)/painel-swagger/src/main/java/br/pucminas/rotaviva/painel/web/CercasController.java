@@ -69,7 +69,7 @@ class CercasController {
     }
 
     @PostMapping
-    @Operation(summary = "CriarCerca", description = "Corredor de um veiculo ou area de risco/base (GESTOR).")
+    @Operation(summary = "CriarCerca", description = "Corredor de um veiculo ou area de risco/base (GESTOR ou OPERADOR).")
     JsonNode criarCerca(
             @RequestBody NovaCercaPedido corpo,
             @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
@@ -97,7 +97,7 @@ class CercasController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "RemoverCerca", description = "Desativa a cerca (GESTOR).")
+    @Operation(summary = "RemoverCerca", description = "Desativa a cerca (GESTOR ou OPERADOR).")
     JsonNode removerCerca(
             @PathVariable String id,
             @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
