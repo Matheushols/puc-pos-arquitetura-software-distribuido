@@ -67,8 +67,9 @@ public class CercaRepository {
     }
 
     public boolean nomeEmUso(String nome) {
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM cerca_rota WHERE nome = :nome UNION ALL"
-                + " SELECT 1 FROM cerca_area WHERE nome = :nome)")
+        // removed fences stay in the table, inactive; their names are free again
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM cerca_rota WHERE nome = :nome AND ativa UNION ALL"
+                + " SELECT 1 FROM cerca_area WHERE nome = :nome AND ativa)")
                 .param("nome", nome).query(Boolean.class).single();
     }
 

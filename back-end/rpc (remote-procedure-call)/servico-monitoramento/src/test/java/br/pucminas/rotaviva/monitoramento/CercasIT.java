@@ -65,6 +65,17 @@ class CercasIT extends TesteDoMonitoramento {
     }
 
     @Test
+    void nomeDeCercaRemovidaPodeSerReusado() {
+        Cerca antiga = cercas(GESTOR).criarCerca(area("Teste reuso", TipoArea.RISCO, TRIANGULO));
+        cercas(GESTOR).removerCerca(PedidoRemocao.newBuilder().setId(antiga.getId()).build());
+
+        Cerca nova = cercas(GESTOR).criarCerca(area("Teste reuso", TipoArea.RISCO, TRIANGULO));
+
+        assertThat(nova.getId()).isNotEqualTo(antiga.getId());
+        assertThat(nova.getAtiva()).isTrue();
+    }
+
+    @Test
     void corredorDeVeiculoInexistente() {
         assertThatThrownBy(() -> cercas(GESTOR).criarCerca(corredor("Teste fantasma", 7_777)))
                 .isInstanceOfSatisfying(StatusRuntimeException.class,
