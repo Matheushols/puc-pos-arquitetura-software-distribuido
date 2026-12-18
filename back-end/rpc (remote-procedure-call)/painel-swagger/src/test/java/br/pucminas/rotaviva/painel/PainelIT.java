@@ -30,6 +30,7 @@ import br.pucminas.rotaviva.central.v1.NovaOrdem;
 import br.pucminas.rotaviva.central.v1.Ordem;
 import br.pucminas.rotaviva.telemetria.v1.EstadoVeiculo;
 import br.pucminas.rotaviva.telemetria.v1.PedidoAcompanhamento;
+import br.pucminas.rotaviva.telemetria.v1.PedidoFrota;
 import br.pucminas.rotaviva.telemetria.v1.PedidoVeiculo;
 import br.pucminas.rotaviva.telemetria.v1.Posicao;
 import br.pucminas.rotaviva.telemetria.v1.TelemetriaGrpc;
@@ -129,6 +130,14 @@ class PainelIT {
     }
 
     @Test
+    void recusaSemDescricaoExplicaQueFoiABorda() {
+        ResponseEntity<JsonNode> resposta = get("/api/frota/acompanhamento?segundos=1", "token-paula");
+
+        assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(resposta.getBody().get("mensagem").asText()).contains("borda");
+    }
+
+    @Test
     void documentacaoTemAsRotasEOEsquemaBearer() {
         ResponseEntity<JsonNode> resposta = rest.getForEntity("/v3/api-docs", JsonNode.class);
 
@@ -170,6 +179,12 @@ class PainelIT {
             resposta.onNext(POSICAO);
             resposta.onNext(POSICAO.toBuilder().setLatitudeE6(-19_899_000).build());
             // stays open, like the real stream, until the panel cancels it
+        }
+
+        @Override
+        public void acompanharFrota(PedidoFrota pedido, StreamObserver<Posicao> resposta) {
+            // what the client sees when Envoy answers 403 itself: a status with no description
+            resposta.onError(Status.PERMISSION_DENIED.asRuntimeException());
         }
     }
 

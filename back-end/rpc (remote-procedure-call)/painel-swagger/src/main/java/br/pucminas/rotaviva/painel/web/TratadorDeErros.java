@@ -27,7 +27,9 @@ class TratadorDeErros {
     @ExceptionHandler(StatusRuntimeException.class)
     ResponseEntity<Erro> statusGrpc(StatusRuntimeException excecao) {
         Status status = excecao.getStatus();
-        Erro erro = new Erro(status.getCode().name(), status.getDescription(), violacoes(excecao));
+        String mensagem = status.getDescription() != null ? status.getDescription()
+                : "sem descricao do servico: a borda (Envoy) recusou a chamada antes de chegar a ele";
+        Erro erro = new Erro(status.getCode().name(), mensagem, violacoes(excecao));
         return ResponseEntity.status(http(status.getCode())).body(erro);
     }
 
