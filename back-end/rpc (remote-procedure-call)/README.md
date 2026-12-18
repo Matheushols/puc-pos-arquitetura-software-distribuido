@@ -4,7 +4,7 @@
 > Segundo backend da Unidade 3. O domínio segue as plataformas de rastreamento e telemetria de frotas que já existem no mercado, como Cobli e Sascar: cada caminhão tem um rastreador que envia a posição pela rede móvel, a central acompanha a frota em tempo real, recebe alertas e conversa com os motoristas. O nome "Rota Viva", a transportadora, os veículos e as pessoas deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, grpc-java e Protocol Buffers, Spring Boot, PostgreSQL com PostGIS, Envoy (gRPC-Web para o painel), OpenSSL (certificados de teste) e Docker Compose.
 
-**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 120 testes verdes e os casos T01 a T22 cobertos. Os contratos estão em `proto/`. O build roda o `buf lint` e o `buf breaking` contra a versão publicada em `proto-publicados/`. Os três serviços são testados com PostgreSQL e PostGIS de verdade (Testcontainers) e com TLS mútuo real. O roteiro da seção 20.8 e o exemplo da seção 16 foram repetidos pelo Envoy no Compose, com o simulador e `scripts/roteiro.sh`: desvio a 2.390 m na terceira posição fora, buffer da serra com as duplicadas descartadas, ordem confirmada pelo app e Monitoramento retomando pelo cursor depois de reiniciado. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 125 testes verdes e os casos T01 a T22 cobertos. Os contratos estão em `proto/`. O build roda o `buf lint` e o `buf breaking` contra a versão publicada em `proto-publicados/`. Os três serviços são testados com PostgreSQL e PostGIS de verdade (Testcontainers) e com TLS mútuo real. O roteiro da seção 20.8 e o exemplo da seção 16 foram repetidos pelo Envoy no Compose, com o simulador e `scripts/roteiro.sh`: desvio a 2.390 m na terceira posição fora, buffer da serra com as duplicadas descartadas, ordem confirmada pelo app e Monitoramento retomando pelo cursor depois de reiniciado. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 > **Aviso:** a regra de tempo de direção deste documento é **configurável** e inspirada no art. 67-C do Código de Trânsito Brasileiro (motorista profissional). Os valores usados no exemplo servem para fins didáticos e precisam de conferência jurídica numa implementação real.
 
@@ -1501,7 +1501,7 @@ O **GraphQL** (backend 15) resolve o problema oposto ao do gRPC: em vez de mensa
 Pré-requisitos: JDK 21 e Docker (os testes sobem PostgreSQL com PostGIS e o Buf com Testcontainers). O Maven vem pelo *wrapper*.
 
 ```bash
-./mvnw verify          # 120 testes: contratos e Buf, plataforma com TLS mútuo, os três serviços, simulador e arquitetura
+./mvnw verify          # 125 testes: contratos e Buf, plataforma com TLS mútuo, os três serviços, simulador, painel de teste e arquitetura
 cp .env.exemplo .env   # para uso real, troque a senha, a chave (openssl rand -base64 32) e os tokens
 docker compose --profile simulador up -d --build
 ./scripts/roteiro.sh   # o roteiro da seção 20.8, com grpcurl e curl em contêineres na rede do Compose
@@ -1545,6 +1545,16 @@ O simulador anda em tempo real, a 80 km/h, com uma posição a cada 10 s. O 1042
 
 O app do Sérgio confirma cada ordem 3 segundos depois de recebê-la e escreve no log os avisos de jornada. Para ver uma ordem escalada (T15), pare o simulador antes de enviá-la.
 
+### Painel de teste no navegador (Swagger)
+
+O gRPC não abre no navegador, e a borda exige certificado de cliente. Para testar pelo navegador, o módulo `painel-swagger` expõe uma API REST com Swagger UI. Cada rota repassa a chamada ao gRPC pelo Envoy, com o certificado `painel-central` e o token informado. A resposta volta em JSON, com os nomes de campo do `.proto`. O módulo não faz parte da especificação e só sobe com o perfil `swagger`, publicado apenas em `127.0.0.1`:
+
+```bash
+docker compose --profile simulador --profile swagger up -d --build
+```
+
+Abra <http://localhost:8080/swagger-ui.html>, clique em **Authorize** e informe um token (`token-paula`, `token-gestor` ou `token-sergio`, sem o prefixo `Bearer`). As rotas `.../acompanhamento` escutam o fluxo do servidor pelo tempo pedido (até 60 s) e devolvem o que chegou. Os erros do gRPC viram HTTP com o mesmo mapeamento do grpc-gateway: `UNAUTHENTICATED` é 401, `PERMISSION_DENIED` é 403, `NOT_FOUND` é 404 e `INVALID_ARGUMENT` é 400, com as violações de campo no corpo. `AcompanharFrota` e `RegistrarAlerta` estão lá de propósito: a borda responde 403 (T21).
+
 Para rodar um serviço fora do Docker, suba só o `postgres` com a porta publicada e use `./mvnw -pl servico-ingestao spring-boot:run` com `DB_URL`, `DB_USER`, `DB_PASSWORD`, `CHAVE_CIFRA_DADOS` e `TOKENS`. Sem `TLS_ATIVO=true`, o servidor gRPC sobe sem TLS e trata o chamador como serviço interno. Com `GRPC_REFLEXAO=true`, a reflexão fica ligada para o grpcurl.
 
 ## 26. Decisões de implementação
@@ -1578,4 +1588,5 @@ Pontos em que a especificação era omissa ou em que a implementação precisou 
 | Certificados no Docker | `gerar.sh` também emite `painel-central` e `app-motorista` e passa as chaves para o uid 10001, com `chmod 600`. O Envoy roda como esse uid (`ENVOY_UID`) | As imagens rodam sem root. Com as chaves `640` de root, como no trecho da seção 20.4, os serviços não conseguiriam lê-las |
 | Envoy | ALPN `h2` com os serviços, `stream_idle_timeout: 0s` para os fluxos longos e CORS por `typed_per_filter_config` | O servidor gRPC só aceita HTTP/2 negociado por ALPN. O padrão de 5 minutos derrubaria um `AcompanharAlertas` quieto. O campo `cors` do *virtual host* está obsoleto |
 | Reflexão | Desligada no perfil `docker` (`GRPC_REFLEXAO`), e o roteiro usa os `.proto` com o grpcurl | É o que a seção 18 pede. O `list` do roteiro funciona do mesmo jeito |
+| Painel de teste (Swagger) | Módulo `painel-swagger`: REST com springdoc-openapi que chama o gRPC pela borda, como um cliente de fora, no perfil `swagger` do Compose | Swagger descreve HTTP/JSON e não gRPC. Passando pelo Envoy, o teste pelo navegador exercita o TLS mútuo, os tokens e os bloqueios da borda como o painel real exercitaria. Sem o perfil, só o Envoy publica porta |
 | Clientes do painel | `buf.gen.yaml` gera os clientes gRPC-Web e nanopb em `gerado/`, que fica fora do Git | O painel e o firmware não fazem parte deste repositório. O build Java gera o próprio código pelo plugin do Maven |
