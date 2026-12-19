@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: martelo
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/martelo}
+    username: ${DB_USER:martelo}
+    password: ${DB_PASSWORD:martelo}
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 5000
+  flyway:
+    # the example auction can be switched off without the migration history complaining
+    ignore-migration-patterns: "*:missing"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+      connect-timeout: 2s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/martelo}
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/martelo/protocol/openid-connect/certs}
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    # without Redis the bids still work: every instance reads the events from PostgreSQL
+    redis:
+      enabled: false
+  metrics:
+    distribution:
+      percentiles-histogram:
+        martelo: true
+
+martelo:
+  instancia:
+    nome: ${HOSTNAME:local}
+  # example key: generate a real one with openssl rand -base64 32
+  chave-cifra-documento: ${CHAVE_CIFRA_DOCUMENTO:bWFydGVsby1leGVtcGxvLWRvY3VtZW50by0zMi1ieXQ=}
+  # loads the auction of section 16 (le_9a1)
+  exemplo: ${LEILAO_DE_EXEMPLO:false}
+  guarda: P5Y
+  pregao:
+    busca-de-vencidos: 200ms
+  tempo-real:
+    origens: ${ORIGENS_PERMITIDAS:http://localhost:8080}
