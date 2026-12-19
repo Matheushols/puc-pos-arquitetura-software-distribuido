@@ -1,0 +1,539 @@
+{
+  "realm": "martelo",
+  "enabled": true,
+  "displayName": "Martelo",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "comprador",
+        "description": "Pede habilitação e dá lances"
+      },
+      {
+        "name": "leiloeiro",
+        "description": "Abre, pausa, retoma e encerra lotes"
+      },
+      {
+        "name": "operador",
+        "description": "Cadastra leilões e aprova habilitações"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "martelo-app",
+      "name": "App, site e painel",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "username": "antonio",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Antônio",
+      "lastName": "Ferreira",
+      "email": "antonio@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "antonio",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "username": "beatriz",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Beatriz",
+      "lastName": "Prado",
+      "email": "beatriz@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "beatriz",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "username": "carlos",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carlos",
+      "lastName": "Duarte",
+      "email": "carlos@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carlos",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "username": "espectador",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Eduardo",
+      "lastName": "Lima",
+      "email": "espectador@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "espectador",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "username": "leiloeiro",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lauro",
+      "lastName": "Siqueira",
+      "email": "leiloeiro@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "leiloeiro",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "leiloeiro"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "username": "operador",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Nunes",
+      "email": "operador@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "operador",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "operador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000101",
+      "username": "carga-01",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual01",
+      "lastName": "da Carga",
+      "email": "carga-01@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-01",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000102",
+      "username": "carga-02",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual02",
+      "lastName": "da Carga",
+      "email": "carga-02@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-02",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000103",
+      "username": "carga-03",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual03",
+      "lastName": "da Carga",
+      "email": "carga-03@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-03",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000104",
+      "username": "carga-04",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual04",
+      "lastName": "da Carga",
+      "email": "carga-04@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-04",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000105",
+      "username": "carga-05",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual05",
+      "lastName": "da Carga",
+      "email": "carga-05@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-05",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000106",
+      "username": "carga-06",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual06",
+      "lastName": "da Carga",
+      "email": "carga-06@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-06",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000107",
+      "username": "carga-07",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual07",
+      "lastName": "da Carga",
+      "email": "carga-07@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-07",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000108",
+      "username": "carga-08",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual08",
+      "lastName": "da Carga",
+      "email": "carga-08@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-08",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000109",
+      "username": "carga-09",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual09",
+      "lastName": "da Carga",
+      "email": "carga-09@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-09",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000110",
+      "username": "carga-10",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual10",
+      "lastName": "da Carga",
+      "email": "carga-10@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-10",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000111",
+      "username": "carga-11",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual11",
+      "lastName": "da Carga",
+      "email": "carga-11@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-11",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000112",
+      "username": "carga-12",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual12",
+      "lastName": "da Carga",
+      "email": "carga-12@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-12",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000113",
+      "username": "carga-13",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual13",
+      "lastName": "da Carga",
+      "email": "carga-13@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-13",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000114",
+      "username": "carga-14",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual14",
+      "lastName": "da Carga",
+      "email": "carga-14@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-14",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000115",
+      "username": "carga-15",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual15",
+      "lastName": "da Carga",
+      "email": "carga-15@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-15",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000116",
+      "username": "carga-16",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual16",
+      "lastName": "da Carga",
+      "email": "carga-16@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-16",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000117",
+      "username": "carga-17",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual17",
+      "lastName": "da Carga",
+      "email": "carga-17@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-17",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000118",
+      "username": "carga-18",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual18",
+      "lastName": "da Carga",
+      "email": "carga-18@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-18",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000119",
+      "username": "carga-19",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual19",
+      "lastName": "da Carga",
+      "email": "carga-19@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-19",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000120",
+      "username": "carga-20",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Virtual20",
+      "lastName": "da Carga",
+      "email": "carga-20@martelo.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carga-20",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    }
+  ]
+}

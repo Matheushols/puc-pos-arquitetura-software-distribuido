@@ -1,0 +1,124 @@
+name: martelo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: martelo
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+    healthcheck:
+      # over TCP: during the first initialization the server only answers on the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER} -d martelo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8180:8180"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [interna]
+
+  martelo:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    deploy:
+      replicas: 3
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://postgres:5432/martelo
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_ISSUER: http://localhost:8180/realms/martelo
+      JWK_SET_URI: http://keycloak:8180/realms/martelo/protocol/openid-connect/certs
+      ORIGENS_PERMITIDAS: ${ORIGENS_PERMITIDAS}
+      CHAVE_CIFRA_DOCUMENTO: ${CHAVE_CIFRA_DOCUMENTO}
+      LEILAO_DE_EXEMPLO: ${LEILAO_DE_EXEMPLO}
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 40s
+    # time to leave HAProxy, send the 1001 and finish what is in progress
+    stop_grace_period: 30s
+    restart: unless-stopped
+    networks: [interna]
+
+  haproxy:
+    image: haproxy:3.0-alpine
+    volumes:
+      - ./docker/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:8404:8404"
+    depends_on:
+      martelo: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/api/leiloes"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    networks: [interna]
+
+  simulador:
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: simulador } }
+    profiles: [carga]
+    environment:
+      MODO: ${MODO:-carga}
+      ALVO: ws://haproxy:8081/ws
+      API: http://haproxy:8081
+      KEYCLOAK: http://keycloak:8180/realms/martelo
+      COMPRADORES: ${COMPRADORES:-500}
+      ESPECTADORES: ${ESPECTADORES:-2500}
+      DURACAO_S: ${DURACAO_S:-60}
+      ORIGEM: http://localhost:8080
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    depends_on:
+      haproxy: { condition: service_healthy }
+    networks: [interna]
+
+volumes:
+  pg-dados:
+
+networks:
+  interna:
