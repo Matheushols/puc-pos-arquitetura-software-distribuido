@@ -1,0 +1,14 @@
+# For the integration tests: the development gateway without the rate limit and a second one in production mode.
+#   docker compose -f docker-compose.yml -f docker-compose.testes.yml up -d --build --wait
+services:
+  gateway:
+    environment:
+      MODO: desenvolvimento
+      OPERACOES_POR_MINUTO: 100000
+
+  gateway-producao:
+    extends: { file: docker-compose.yml, service: gateway }
+    environment:
+      MODO: producao
+    ports: !override
+      - "4001:4000"
