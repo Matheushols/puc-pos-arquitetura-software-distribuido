@@ -1,0 +1,13 @@
+mutation Favoritar($anuncioId: ID!) {
+  favoritar(anuncioId: $anuncioId) {
+    anuncio {
+      id
+      favoritado
+      totalFavoritos
+    }
+    erros {
+      codigo
+      mensagem
+    }
+  }
+}

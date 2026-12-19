@@ -1,0 +1,15 @@
+mutation EnviarProposta($input: EnviarPropostaInput!) {
+  enviarProposta(input: $input) {
+    proposta {
+      id
+      valor
+      status
+      expiraEm
+    }
+    erros {
+      codigo
+      campo
+      mensagem
+    }
+  }
+}

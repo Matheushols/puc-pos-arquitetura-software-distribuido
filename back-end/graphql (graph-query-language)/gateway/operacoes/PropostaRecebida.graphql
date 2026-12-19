@@ -1,0 +1,12 @@
+subscription PropostaRecebida {
+  propostaRecebida {
+    id
+    valor
+    status
+    expiraEm
+    anuncio {
+      id
+      titulo
+    }
+  }
+}

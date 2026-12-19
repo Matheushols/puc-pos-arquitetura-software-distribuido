@@ -1,0 +1,15 @@
+mutation ResponderProposta($input: ResponderPropostaInput!) {
+  responderProposta(input: $input) {
+    proposta {
+      id
+      valor
+      valorContraproposta
+      status
+    }
+    erros {
+      codigo
+      campo
+      mensagem
+    }
+  }
+}

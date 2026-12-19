@@ -1,0 +1,11 @@
+subscription PrecoAlterado {
+  precoAlterado {
+    anuncio {
+      id
+      titulo
+    }
+    precoAnterior
+    precoNovo
+    alteradoEm
+  }
+}

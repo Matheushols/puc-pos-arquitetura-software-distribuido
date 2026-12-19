@@ -1,0 +1,44 @@
+query PaginaAnuncio($id: ID!) {
+  anuncio(id: $id) {
+    titulo
+    preco
+    ano
+    quilometragem
+    cambio
+    cidade
+    finalPlaca
+    opcionais
+    fotos(first: 12) {
+      url
+    }
+    vendedor {
+      nome
+      tipo
+      reputacao {
+        nota
+        totalAvaliacoes
+      }
+      telefone
+    }
+    precoReferencia {
+      valor
+      mesReferencia
+      diferencaPercentual
+      abaixoDaFipe
+    }
+    simularFinanciamento(entrada: "20000.00", parcelas: 48) {
+      valorParcela
+      taxaMensal
+      totalPago
+    }
+    perguntas(first: 5) {
+      edges {
+        node {
+          texto
+          resposta
+        }
+      }
+    }
+    favoritado
+  }
+}

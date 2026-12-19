@@ -1,0 +1,27 @@
+query BuscaCelular($filtro: FiltroAnuncios, $after: String) {
+  anuncios(filtro: $filtro, first: 20, after: $after) {
+    edges {
+      node {
+        id
+        titulo
+        preco
+        ano
+        quilometragem
+        cidade
+        fotoCapa {
+          url
+        }
+        vendedor {
+          nome
+        }
+        precoReferencia {
+          abaixoDaFipe
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
