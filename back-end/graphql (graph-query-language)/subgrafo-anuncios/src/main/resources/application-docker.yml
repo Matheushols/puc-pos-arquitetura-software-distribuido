@@ -1,0 +1,3 @@
+# In the Compose the key is mandatory: there is no default to fall back on by accident.
+garagem:
+  chave-cifra-placa: ${CHAVE_CIFRA_PLACA}

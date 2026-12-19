@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: anuncios
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/garagem}
+    username: ${DB_USER:anuncios}
+    password: ${DB_PASSWORD:anuncios}
+    hikari:
+      schema: anuncios
+  flyway:
+    schemas: anuncios
+    default-schema: anuncios
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  health:
+    redis:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+
+garagem:
+  chave-cifra-placa: ${CHAVE_CIFRA_PLACA:Z2FyYWdlbS1leGVtcGxvLXBsYWNhLTMyLWJ5dGVzLiE=}
+  outbox:
+    ativo: true
+    intervalo: 500ms
