@@ -1,11 +1,31 @@
 import { GraphQLError } from 'graphql';
 
-type Opcoes = { status?: number; cabecalhos?: Record<string, string>; nodes?: any; path?: any };
+type Opcoes = { status?: number; cabecalhos?: Record<string, string> };
 
 /** Errors created by the gateway itself, with the codes of section 19.3. The http part never reaches the body. */
-export function erro(codigo: string, mensagem: string, { status, cabecalhos, nodes, path }: Opcoes = {}) {
+export function erro(codigo: string, mensagem: string, { status, cabecalhos }: Opcoes = {}) {
   const http = status ? { http: { status, ...(cabecalhos ? { headers: cabecalhos } : {}) } } : {};
-  return new GraphQLError(mensagem, { nodes, path, extensions: { code: codigo, ...http } });
+  return new GraphQLError(mensagem, { extensions: { code: codigo, ...http } });
+}
+
+/**
+ * A field removed from the operation before it runs. The path goes apart, and not in the error, because the
+ * authorization plugin writes the nulls in the wrong place when there are lists or a null parent on the way.
+ */
+export function recusarCampo(codigo: string, mensagem: string, campo: any, caminho: string[]) {
+  return new GraphQLError(mensagem, {
+    nodes: [campo], extensions: { code: codigo, caminho: caminho.filter(parte => parte !== '@') },
+  });
+}
+
+/** Writes null where the refused field would be, in every item of the lists on the way. */
+function anular(dado: any, [chave, ...resto]: string[]): any {
+  if (dado === null) {
+    return null; // the parent does not exist, and neither does the field
+  }
+  return Array.isArray(dado)
+    ? dado.map(item => anular(item, [chave, ...resto]))
+    : { ...dado, [chave]: resto.length ? anular(dado?.[chave], resto) : null };
 }
 
 const SERVICOS: Record<string, string> = {
@@ -36,23 +56,31 @@ export function traduzir(original: any) {
   if (!extensoes.code && extensoes.http?.status === 401) {
     return erro('UNAUTHENTICATED', 'Token inválido ou expirado', { status: 401 });
   }
-  const { code = 'INTERNAL_SERVER_ERROR', http } = extensoes;
+  const { code = 'INTERNAL_SERVER_ERROR', http, caminho } = extensoes;
   return new GraphQLError(original.message, {
-    path: original.path, nodes: original.nodes, extensions: { code, ...(http ? { http } : {}) },
+    path: original.path ?? caminho, nodes: original.nodes, extensions: { code, ...(http ? { http } : {}) },
   });
 }
 
-/** 401 only when there is nothing else in the response. A partial one is 200 with the field null. */
+/** 401 only when every field of the operation was refused. A partial answer is 200 with the field null. */
 function recusadaPorInteiro({ data, errors }: any) {
   return !!data && Object.values(data).every(valor => valor == null)
-    && errors.every((e: any) => e.extensions.code === 'UNAUTHENTICATED');
+    && errors.every((e: any) => e.extensions.code === 'UNAUTHENTICATED' && e.path?.length === 1);
+}
+
+/** Without its only field, a refused subscription also fails to start: that second error says nothing. */
+function soARecusa(resultado: any) {
+  const recusas = resultado?.errors?.filter((e: any) => e.extensions?.caminho) ?? [];
+  return recusas.length ? { ...resultado, errors: recusas } : resultado;
 }
 
 export function comErrosTraduzidos(resultado: any) {
   if (!resultado?.errors?.length) {
     return resultado;
   }
-  const traduzido = { ...resultado, errors: resultado.errors.map(traduzir) };
+  const recusados = resultado.errors.map((e: any) => e.extensions?.caminho).filter(Boolean);
+  const data = resultado.data === undefined ? undefined : recusados.reduce(anular, resultado.data);
+  const traduzido = { ...resultado, ...(data === undefined ? {} : { data }), errors: resultado.errors.map(traduzir) };
   if (recusadaPorInteiro(traduzido)) {
     traduzido.errors[0].extensions.http = { status: 401 };
   }
@@ -82,9 +110,12 @@ export function traduzirErros() {
       setResult(comErrosTraduzidos(marcado ? { ...result, data: semMarcasDoCache(result.data) } : result));
     },
     onSubscribe: () => ({
-      onSubscribeResult: () => ({
-        onNext: ({ result, setResult }: any) => setResult(comErrosTraduzidos(result)),
-      }),
+      onSubscribeResult({ result, setResult }: any) {
+        if (!result?.[Symbol.asyncIterator]) {
+          return setResult(comErrosTraduzidos(soARecusa(result))); // refused before it started
+        }
+        return { onNext: (evento: any) => evento.setResult(comErrosTraduzidos(evento.result)) };
+      },
     }),
   };
 }
