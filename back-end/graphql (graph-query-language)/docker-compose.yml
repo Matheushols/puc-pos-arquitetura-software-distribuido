@@ -1,0 +1,183 @@
+name: garagem
+
+x-subgrafo: &subgrafo
+  restart: unless-stopped
+  networks: [interna]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 24
+    start_period: 40s
+
+x-ambiente: &ambiente
+  SPRING_PROFILES_ACTIVE: docker
+  DB_URL: jdbc:postgresql://postgres:5432/garagem
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: garagem
+      POSTGRES_USER: ${DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}
+      ANUNCIOS_DB_PASSWORD: ${ANUNCIOS_DB_PASSWORD}
+      VENDEDORES_DB_PASSWORD: ${VENDEDORES_DB_PASSWORD}
+      INTERACOES_DB_PASSWORD: ${INTERACOES_DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # over TCP: during the first initialization the server only answers on the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_ADMIN_USER} -d garagem"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-dados:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--health-enabled=true"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8180:8180"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [interna]
+
+  fipe:
+    image: wiremock/wiremock:3.9.1
+    volumes:
+      - ./docker/wiremock/fipe:/home/wiremock:ro
+    healthcheck: &saude-do-wiremock
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [interna]
+
+  banco:
+    image: wiremock/wiremock:3.9.1
+    volumes:
+      - ./docker/wiremock/banco:/home/wiremock:ro
+    healthcheck: *saude-do-wiremock
+    networks: [interna]
+
+  anuncios:
+    <<: *subgrafo
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: subgrafo-anuncios } }
+    environment:
+      <<: *ambiente
+      DB_USER: anuncios
+      DB_PASSWORD: ${ANUNCIOS_DB_PASSWORD}
+      CHAVE_CIFRA_PLACA: ${CHAVE_CIFRA_PLACA}
+
+  vendedores:
+    <<: *subgrafo
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: subgrafo-vendedores } }
+    environment:
+      <<: *ambiente
+      DB_USER: vendedores
+      DB_PASSWORD: ${VENDEDORES_DB_PASSWORD}
+      CHAVE_CIFRA_TELEFONE: ${CHAVE_CIFRA_TELEFONE}
+
+  precos:
+    <<: *subgrafo
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: subgrafo-precos } }
+    environment:
+      <<: *ambiente
+      FIPE_URL: http://fipe:8080
+      BANCO_URL: http://banco:8080
+    depends_on:
+      redis: { condition: service_healthy }
+      fipe: { condition: service_healthy }
+      banco: { condition: service_healthy }
+
+  interacoes:
+    <<: *subgrafo
+    build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: subgrafo-interacoes } }
+    environment:
+      <<: *ambiente
+      DB_USER: interacoes
+      DB_PASSWORD: ${INTERACOES_DB_PASSWORD}
+
+  # Runs once: asks the four subgraphs for their SDL and writes the supergraph. A conflict stops the gateway.
+  # The mv is atomic: a running gateway watches the file and would crash if it read half of it.
+  composicao:
+    image: node:22-alpine
+    working_dir: /gateway
+    command: ["sh", "-c", "npm install --no-save --no-audit --no-fund --loglevel=error @graphql-mesh/compose-cli@1.8.4 graphql@16.11.0 && npx mesh-compose -o /supergrafo/novo.graphql && mv /supergrafo/novo.graphql /supergrafo/supergraph.graphql"]
+    volumes:
+      - ./gateway/mesh.config.ts:/gateway/mesh.config.ts:ro
+      - supergrafo:/supergrafo
+      - npm-cache:/root/.npm
+    depends_on:
+      anuncios: { condition: service_healthy }
+      vendedores: { condition: service_healthy }
+      precos: { condition: service_healthy }
+      interacoes: { condition: service_healthy }
+    restart: "no"
+    networks: [interna]
+
+  gateway: &gateway
+    image: ghcr.io/graphql-hive/gateway:1.16.5
+    command: ["supergraph", "/supergrafo/supergraph.graphql"]
+    restart: unless-stopped
+    environment: &ambiente-do-gateway
+      JWKS_URI: http://keycloak:8180/realms/garagem/protocol/openid-connect/certs
+      JWT_ISSUER: http://localhost:8180/realms/garagem
+      MODO: ${GATEWAY_MODO}
+    volumes:
+      - ./gateway/gateway.config.ts:/gateway/gateway.config.ts:ro
+      - ./gateway/plugins:/gateway/plugins:ro
+      - ./gateway/documentos-permitidos.json:/gateway/documentos-permitidos.json:ro
+      - supergrafo:/supergrafo:ro
+    working_dir: /gateway
+    depends_on:
+      composicao: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "4000:4000"
+    networks: [interna]
+
+volumes:
+  pg-dados:
+  redis-dados:
+  supergrafo:
+  npm-cache:
+
+networks:
+  interna:

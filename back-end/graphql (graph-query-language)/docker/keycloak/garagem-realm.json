@@ -1,0 +1,237 @@
+{
+  "realm": "garagem",
+  "enabled": true,
+  "displayName": "Garagem",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "comprador",
+        "description": "Busca, favorita, pergunta e propõe"
+      },
+      {
+        "name": "particular",
+        "description": "Vende até 2 carros"
+      },
+      {
+        "name": "lojista",
+        "description": "Vende até 200 carros"
+      },
+      {
+        "name": "moderador",
+        "description": "Suspende e libera anúncios"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "garagem-app",
+      "name": "App e site",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4000/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "vendedor_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "vendedor_id",
+            "claim.name": "vendedor_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "garagem-painel",
+      "name": "Painel do lojista",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4000/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "vendedor_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "vendedor_id",
+            "claim.name": "vendedor_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false, \"required\": {\"roles\": [\"user\"]}}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false, \"required\": {\"roles\": [\"user\"]}}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false, \"required\": {\"roles\": [\"user\"]}}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false, \"required\": {\"roles\": [\"user\"]}}, {\"name\": \"vendedor_id\", \"displayName\": \"Vendedor\", \"permissions\": {\"view\": [\"admin\"], \"edit\": [\"admin\"]}, \"multivalued\": false}], \"groups\": []}"
+          ]
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "username": "larissa",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Larissa",
+      "lastName": "Moura",
+      "email": "larissa@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "larissa",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "username": "bruno",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bruno",
+      "lastName": "Teixeira",
+      "email": "bruno@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bruno",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "username": "helena",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Helena",
+      "lastName": "Prado",
+      "email": "helena@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "helena",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "moderador"
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000101",
+      "username": "pampulha",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Auto Center",
+      "lastName": "Pampulha",
+      "email": "pampulha@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "pampulha",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "lojista"
+      ],
+      "attributes": {
+        "vendedor_id": [
+          "00000000-0000-4000-8000-000000000101"
+        ]
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000102",
+      "username": "savassi",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Savassi",
+      "lastName": "Veículos",
+      "email": "savassi@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "savassi",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "lojista"
+      ],
+      "attributes": {
+        "vendedor_id": [
+          "00000000-0000-4000-8000-000000000102"
+        ]
+      }
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000107",
+      "username": "renato",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Renato",
+      "lastName": "Alves",
+      "email": "renato@garagem.exemplo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "renato",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "comprador",
+        "particular"
+      ],
+      "attributes": {
+        "vendedor_id": [
+          "00000000-0000-4000-8000-000000000107"
+        ]
+      }
+    }
+  ]
+}
