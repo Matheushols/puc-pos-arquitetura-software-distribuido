@@ -1,10 +1,10 @@
-import { createRemoteJwksSigningKeyProvider, defineConfig, extractFromConnectionParams, extractFromHeader } from '@graphql-hive/gateway';
+import { createRemoteJwksSigningKeyProvider, defineConfig, extractFromHeader } from '@graphql-hive/gateway';
 import documentos from './documentos-permitidos.json' with { type: 'json' };
 import { limitarAssinaturas } from './plugins/assinaturas.ts';
 import { cacheDeRespostas, cacheHttp } from './plugins/cache.ts';
 import { documentosRegistrados } from './plugins/documentos.ts';
 import { traduzirErros } from './plugins/erros.ts';
-import { autorizacaoPorCampo, CABECALHOS_INTERNOS, IDENTIDADE_NA_CONEXAO, identificar } from './plugins/identidade.ts';
+import { autorizacaoPorCampo, CABECALHOS_INTERNOS, IDENTIDADE_NA_CONEXAO, identificar, tokenDaConexao } from './plugins/identidade.ts';
 import { limitar } from './plugins/limites.ts';
 import { acompanharPedido } from './plugins/pedido.ts';
 import { registrarOperacoes } from './plugins/registro.ts';
@@ -20,10 +20,7 @@ export const gatewayConfig = defineConfig({
 
   // Keycloak's token, in the header or, over WebSocket, in connection_init
   jwt: {
-    tokenLookupLocations: [
-      extractFromHeader({ name: 'authorization', prefix: 'Bearer' }),
-      extractFromConnectionParams({ name: 'authorization', prefix: 'Bearer' }),
-    ],
+    tokenLookupLocations: [extractFromHeader({ name: 'authorization', prefix: 'Bearer' }), tokenDaConexao],
     signingKeyProviders: [createRemoteJwksSigningKeyProvider({ jwksUri: process.env.JWKS_URI! })],
     tokenVerification: { issuer: process.env.JWT_ISSUER, algorithms: ['RS256'] },
     reject: { missingToken: false, invalidToken: true },
@@ -43,7 +40,9 @@ export const gatewayConfig = defineConfig({
   cache: { type: 'localforage', driver: ['LOCALSTORAGE'] },
   responseCaching: cacheDeRespostas,
 
-  upstreamTimeout: 3_000,
+  // A subscription stays open. With a deadline, it would also bring the gateway down: in 1.16 the timer of an
+  // answer that is not a promise is never cleared, and it ends in an unhandled rejection.
+  upstreamTimeout: ({ executionRequest }) => (executionRequest?.operationType === 'subscription' ? undefined : 3_000),
   transportEntries: {
     '*.http': { headers: CABECALHOS_INTERNOS },
     interacoes: {
