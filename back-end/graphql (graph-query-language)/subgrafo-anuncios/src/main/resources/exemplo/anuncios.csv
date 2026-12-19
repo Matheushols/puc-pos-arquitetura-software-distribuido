@@ -1,0 +1,30 @@
+# id;vendedor;fipe;titulo;marca;modelo;preco;ano;km;cambio;cidade;placa;status
+an_7Hq2;101;015157-9;Hyundai HB20 1.0 Platinum Turbo Automático;Hyundai;HB20;68900;2022;38000;AUTOMATICO;Belo Horizonte;RTA1B47;ATIVO
+an_7Hq3;102;015157-9;Hyundai HB20 1.0 Comfort Turbo Automático;Hyundai;HB20;69500;2022;41200;AUTOMATICO;Belo Horizonte;RTB2C18;ATIVO
+an_7Hq4;103;004498-5;Chevrolet Onix 1.0 LT Turbo Automático;Chevrolet;Onix;67900;2021;45100;AUTOMATICO;Belo Horizonte;QXA3D29;ATIVO
+an_7Hq5;104;004498-5;Chevrolet Onix 1.0 Premier Turbo Automático;Chevrolet;Onix;69900;2021;39800;AUTOMATICO;Belo Horizonte;QXB4E30;ATIVO
+an_7Hq6;105;005527-8;Volkswagen Polo 1.0 TSI Comfortline Automático;Volkswagen;Polo;69800;2021;52300;AUTOMATICO;Belo Horizonte;QXC5F41;ATIVO
+an_7Hq7;106;001509-8;Fiat Argo 1.3 Drive CVT;Fiat;Argo;66500;2023;21000;AUTOMATICO;Belo Horizonte;RVA6G52;ATIVO
+an_7Hq8;101;001509-8;Fiat Argo 1.3 Trekking CVT;Fiat;Argo;68200;2023;18700;AUTOMATICO;Belo Horizonte;RVB7H63;ATIVO
+an_7Hq9;107;025285-5;Renault Sandero 1.6 Stepway CVT;Renault;Sandero;62900;2021;48900;AUTOMATICO;Belo Horizonte;QXD8I74;ATIVO
+an_7HqA;107;002196-9;Toyota Yaris 1.3 XL Automático;Toyota;Yaris;69900;2021;57600;AUTOMATICO;Belo Horizonte;QXE9J85;ATIVO
+an_7HqB;108;014097-6;Honda Fit 1.5 LX CVT;Honda;Fit;69000;2021;61000;AUTOMATICO;Belo Horizonte;QXF1K96;ATIVO
+an_7HqC;108;024185-3;Peugeot 208 1.6 Active Automático;Peugeot;208;65900;2022;33400;AUTOMATICO;Belo Horizonte;RTC2L07;ATIVO
+an_7HqD;109;011209-3;Citroën C3 1.6 Feel Automático;Citroën;C3;64500;2023;15800;AUTOMATICO;Belo Horizonte;RVC3M18;ATIVO
+an_7HqE;102;003481-5;Ford Ka 1.5 SE Automático;Ford;Ka;54900;2021;56200;AUTOMATICO;Belo Horizonte;QXG4N29;ATIVO
+an_7HqF;103;023172-6;Nissan March 1.6 SV CVT;Nissan;March;52900;2021;59900;AUTOMATICO;Belo Horizonte;QXH5O30;ATIVO
+an_7HqG;104;015158-7;Hyundai HB20 1.6 Vision Automático;Hyundai;HB20;65400;2021;47700;AUTOMATICO;Belo Horizonte;QXI6P41;ATIVO
+an_7HqH;105;001510-1;Fiat Cronos 1.3 Drive CVT;Fiat;Cronos;69700;2022;36500;AUTOMATICO;Belo Horizonte;RTD7Q52;ATIVO
+an_7HqI;101;015157-9;Hyundai HB20 1.0 Platinum Turbo Automático;Hyundai;HB20;67500;2022;49000;AUTOMATICO;Belo Horizonte;RTE8R63;ATIVO
+an_7HqJ;102;004499-3;Chevrolet Onix Plus 1.0 LT Turbo Automático;Chevrolet;Onix Plus;69990;2022;42800;AUTOMATICO;Belo Horizonte;RTF9S74;ATIVO
+an_7HqK;106;001509-8;Fiat Argo 1.3 Drive CVT;Fiat;Argo;65900;2023;26400;AUTOMATICO;Belo Horizonte;RVD1T85;ATIVO
+an_7HqL;103;004499-3;Chevrolet Onix Plus 1.0 LTZ Turbo Automático;Chevrolet;Onix Plus;68800;2022;51300;AUTOMATICO;Belo Horizonte;RTG2U96;ATIVO
+an_7HqM;104;015160-9;Hyundai Creta 2.0 Prestige Automático;Hyundai;Creta;118900;2022;34000;AUTOMATICO;Belo Horizonte;RTH3V07;ATIVO
+an_7HqN;105;005340-2;Volkswagen Gol 1.0 Manual;Volkswagen;Gol;47900;2021;60200;MANUAL;Belo Horizonte;QXJ4W18;ATIVO
+an_7HqO;106;001461-0;Fiat Mobi 1.0 Like Manual;Fiat;Mobi;46900;2022;31500;MANUAL;Belo Horizonte;RTI5X29;ATIVO
+an_7HqP;110;015157-9;Hyundai HB20 1.0 Platinum Turbo Automático;Hyundai;HB20;70200;2022;35100;AUTOMATICO;Contagem;RTJ6Y30;ATIVO
+an_7HqQ;110;002112-8;Toyota Corolla 2.0 XEi Automático;Toyota;Corolla;124900;2021;44600;AUTOMATICO;Contagem;QXK7Z41;ATIVO
+an_7HqR;111;014099-2;Honda HR-V 1.8 EXL CVT;Honda;HR-V;121500;2020;58800;AUTOMATICO;Vitória;QXL8A52;ATIVO
+an_7HqS;111;006010-7;Jeep Compass 2.0 Longitude Automático;Jeep;Compass;132900;2021;49900;AUTOMATICO;Vitória;QXM9B63;ATIVO
+an_7HqT;101;004498-5;Chevrolet Onix 1.0 LT Turbo Automático;Chevrolet;Onix;66900;2021;63000;AUTOMATICO;Belo Horizonte;QXN1C74;PAUSADO
+an_7HqU;102;005527-8;Volkswagen Polo 1.0 TSI Highline Automático;Volkswagen;Polo;69900;2021;46400;AUTOMATICO;Belo Horizonte;QXO2D85;VENDIDO
