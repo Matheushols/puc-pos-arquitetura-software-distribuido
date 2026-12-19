@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: interacoes
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/garagem}
+    username: ${DB_USER:interacoes}
+    password: ${DB_PASSWORD:interacoes}
+    hikari:
+      schema: interacoes
+  flyway:
+    schemas: interacoes
+    default-schema: interacoes
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  graphql:
+    websocket:
+      path: /graphql
+      keep-alive: 15s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  health:
+    redis:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+
+garagem:
+  eventos:
+    ativo: true
+    consumidor: ${CONSUMIDOR:interacoes-1}
+    espera: 1s
