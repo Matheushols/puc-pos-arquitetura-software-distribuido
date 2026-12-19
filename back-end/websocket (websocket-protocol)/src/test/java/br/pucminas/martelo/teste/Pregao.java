@@ -38,10 +38,14 @@ public final class Pregao {
 
     public UUID comprador(String nome, String cidade, String limite) {
         UUID usuario = UUID.randomUUID();
+        habilitar(usuario, nome, cidade, limite);
+        return usuario;
+    }
+
+    public void habilitar(UUID usuario, String nome, String cidade, String limite) {
         GestaoDeHabilitacoes gestao = instancia.bean(GestaoDeHabilitacoes.class);
         var pedido = gestao.solicitar(leilao, usuario, nome, "12345678901", cidade);
         gestao.aprovar(leilao, pedido.compradorId(), new BigDecimal(limite), "operador");
-        return usuario;
     }
 
     public UUID comprador(String nome) {

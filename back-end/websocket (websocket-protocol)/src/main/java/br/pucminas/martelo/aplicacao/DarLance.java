@@ -5,7 +5,6 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -51,11 +50,7 @@ public class DarLance {
 
     public RespostaLance executar(PedidoDeLance pedido) {
         Comprador comprador = compradores.porUsuario(pedido.usuarioId()).orElseThrow(DarLance::naoHabilitado);
-        try {
-            return transacao.execute(status -> disputar(pedido, comprador));
-        } catch (DuplicateKeyException reenvioSimultaneo) {
-            return transacao.execute(status -> disputar(pedido, comprador));
-        }
+        return transacao.execute(status -> disputar(pedido, comprador));
     }
 
     private RespostaLance disputar(PedidoDeLance pedido, Comprador comprador) {
@@ -63,7 +58,8 @@ public class DarLance {
                 .orElseThrow(() -> new ErroDePregao(CodigoErro.LOTE_NAO_ENCONTRADO));
         Habilitacao habilitacao = habilitacoes.buscar(comprador.id(), lote.leilao().id())
                 .filter(Habilitacao::aprovada).orElseThrow(DarLance::naoHabilitado);
-        Optional<LanceRegistrado> anterior = lances.jaRegistrado(comprador.id(), pedido.idCliente());
+        Optional<LanceRegistrado> anterior = lances.jaRegistrado(lote.id(), comprador.id(),
+                pedido.idCliente());
         return anterior.isPresent()
                 ? repetir(anterior.get(), lote)
                 : julgar(pedido, comprador, habilitacao, lote);
@@ -88,7 +84,7 @@ public class DarLance {
         if (!anterior.aceito()) {
             return new RespostaLance.Recusado(anterior.lote(), anterior.idCliente(), lote.recusar(anterior.motivo()));
         }
-        var evento = eventos.depoisDe(anterior.leilao(), anterior.lote(), anterior.sequencia() - 1, 1).getFirst();
+        var evento = eventos.depoisDe(lote.id(), anterior.sequencia() - 1, 1).getFirst();
         return new RespostaLance.JaAceito(new EventoPublicado(anterior.leilao(), anterior.lote(), evento));
     }
 

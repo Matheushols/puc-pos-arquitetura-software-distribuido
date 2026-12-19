@@ -13,7 +13,7 @@ public interface Lances {
     void incluir(UUID loteId, Lance lance, ResultadoLance resultado);
 
     /** The same bid sent again after a drop (section 10.4). */
-    Optional<LanceRegistrado> jaRegistrado(UUID compradorId, String idCliente);
+    Optional<LanceRegistrado> jaRegistrado(UUID loteId, UUID compradorId, String idCliente);
 
     List<LanceRegistrado> doLote(UUID loteId);
 }

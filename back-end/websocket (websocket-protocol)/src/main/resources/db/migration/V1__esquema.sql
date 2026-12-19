@@ -64,7 +64,8 @@ CREATE TABLE lance (
     seq_conhecida    bigint,
     recebido_em      timestamptz    NOT NULL,
     instancia        varchar(80)    NOT NULL,
-    UNIQUE (comprador_id, id_cliente),
+    -- a bid is only ever sent again to its own lot, so an app may restart its counter in the next one
+    UNIQUE (lote_id, comprador_id, id_cliente),
     CHECK ((resultado = 'ACEITO') = (sequencia IS NOT NULL)),
     CHECK ((resultado = 'RECUSADO') = (motivo_recusa IS NOT NULL))
 );

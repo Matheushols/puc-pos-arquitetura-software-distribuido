@@ -109,6 +109,22 @@ class DisputaIT {
     }
 
     @Test
+    void mesmoIdClienteEmOutroLeilaoEhOutroLance() {
+        Pregao sabado = new Pregao(um).abrir();
+        UUID usuario = sabado.comprador("Antônio Ferreira");
+        Pregao domingo = new Pregao(um).abrir();
+        domingo.habilitar(usuario, "Antônio Ferreira", "Uberaba/MG", "10000000.00");
+        for (Pregao pregao : List.of(sabado, domingo)) {
+            ClienteDeTeste antonio = guardar(pregao.conectar(um, usuario));
+            antonio.lancar(pregao.leilao, Pregao.LOTE, "2800.00", "a-1");
+
+            JsonNode aceito = antonio.proxima("LANCE_ACEITO");
+            assertThat(aceito.path("leilao").asText()).isEqualTo(pregao.leilao);
+            assertThat(aceito.at("/dados").has("recuperado")).isFalse();
+        }
+    }
+
+    @Test
     void t17_soUmaInstanciaEncerraCadaLote() {
         List<Pregao> pregoes = IntStream.range(0, 6)
                 .mapToObj(i -> new Pregao(um, Duration.ofMillis(700)).abrir()).toList();

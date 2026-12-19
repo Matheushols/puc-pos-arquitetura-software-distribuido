@@ -52,9 +52,10 @@ class LanceRepository implements Lances {
     }
 
     @Override
-    public Optional<LanceRegistrado> jaRegistrado(UUID compradorId, String idCliente) {
-        return jdbc.sql(SELECT + "WHERE la.comprador_id = :comprador AND la.id_cliente = :idCliente")
-                .param("comprador", compradorId).param("idCliente", idCliente)
+    public Optional<LanceRegistrado> jaRegistrado(UUID loteId, UUID compradorId, String idCliente) {
+        return jdbc.sql(SELECT + """
+                WHERE la.lote_id = :lote AND la.comprador_id = :comprador AND la.id_cliente = :idCliente
+                """).param("lote", loteId).param("comprador", compradorId).param("idCliente", idCliente)
                 .query(LanceRepository::ler).optional();
     }
 
