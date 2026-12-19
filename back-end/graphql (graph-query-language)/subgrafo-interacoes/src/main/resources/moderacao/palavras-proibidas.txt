@@ -1,0 +1,9 @@
+# RN11: one word per line, without accents. Whole words only.
+golpe
+golpista
+idiota
+imbecil
+ladrao
+otario
+trouxa
+vagabundo
