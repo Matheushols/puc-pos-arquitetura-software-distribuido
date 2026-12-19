@@ -22,8 +22,7 @@ public final class InstanciaDeTeste implements AutoCloseable {
     private static final PostgreSQLContainer<?> BANCO = new PostgreSQLContainer<>("postgres:16-alpine")
             .withDatabaseName("martelo").withUsername("martelo").withPassword("martelo")
             .withCommand("postgres", "-c", "max_connections=300", "-c", "fsync=off");
-    private static final GenericContainer<?> REDIS =
-            new GenericContainer<>("redis:7.4-alpine").withExposedPorts(PORTA_DO_REDIS);
+    private static final GenericContainer<?> REDIS = novoRedis();
     private static final Map<String, InstanciaDeTeste> PERMANENTES = new ConcurrentHashMap<>();
 
     private final ConfigurableApplicationContext contexto;
@@ -38,8 +37,17 @@ public final class InstanciaDeTeste implements AutoCloseable {
                 nome -> subir(nome, "martelo.tempo-real.mensagens-por-segundo=100000"));
     }
 
-    public static synchronized InstanciaDeTeste subir(String nome, String... propriedades) {
-        Startables.deepStart(BANCO, REDIS).join();
+    public static GenericContainer<?> novoRedis() {
+        return new GenericContainer<>("redis:7.4-alpine").withExposedPorts(PORTA_DO_REDIS);
+    }
+
+    public static InstanciaDeTeste subir(String nome, String... propriedades) {
+        return subirComRedis(REDIS, nome, propriedades);
+    }
+
+    public static synchronized InstanciaDeTeste subirComRedis(GenericContainer<?> redis, String nome,
+                                                              String... propriedades) {
+        Startables.deepStart(BANCO, redis).join();
         List<String> todas = new ArrayList<>(List.of(
                 "server.port=0",
                 "martelo.instancia.nome=" + nome,
@@ -48,8 +56,8 @@ public final class InstanciaDeTeste implements AutoCloseable {
                 "spring.datasource.url=" + BANCO.getJdbcUrl(),
                 "spring.datasource.username=martelo",
                 "spring.datasource.password=martelo",
-                "spring.data.redis.host=" + REDIS.getHost(),
-                "spring.data.redis.port=" + REDIS.getMappedPort(PORTA_DO_REDIS),
+                "spring.data.redis.host=" + redis.getHost(),
+                "spring.data.redis.port=" + redis.getMappedPort(PORTA_DO_REDIS),
                 "martelo.tempo-real.saida=0s"));
         todas.addAll(List.of(propriedades));
         // as arguments: they win over application.yml
