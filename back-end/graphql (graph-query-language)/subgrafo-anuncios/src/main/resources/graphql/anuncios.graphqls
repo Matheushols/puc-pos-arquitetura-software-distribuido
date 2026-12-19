@@ -1,0 +1,174 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.9",
+                    import: ["@key", "@shareable", "@inaccessible", "@authenticated", "@requiresScopes", "@cost", "@listSize"])
+
+scalar DateTime
+"Decimal com 2 casas, em reais, como texto: \"68900.00\""
+scalar Dinheiro
+
+type Query {
+  "Busca de anúncios ativos. Paginação por cursor."
+  anuncios(filtro: FiltroAnuncios, first: Int = 20, after: String): AnuncioConnection!
+    @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+  "Nulo quando o anúncio não existe ou não está público para quem pergunta."
+  anuncio(id: ID!): Anuncio
+  "Anúncios do vendedor logado, em qualquer estado."
+  meusAnuncios(first: Int = 20, after: String): AnuncioConnection
+    @authenticated @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+}
+
+type Mutation {
+  "Com menos de 3 fotos, o anúncio fica em RASCUNHO e o motivo aparece em erros."
+  publicarAnuncio(input: PublicarAnuncioInput!): PublicarAnuncioPayload @authenticated
+  "Um rascunho que chega a 3 fotos é publicado."
+  adicionarFotos(input: AdicionarFotosInput!): AdicionarFotosPayload @authenticated
+  alterarPreco(input: AlterarPrecoInput!): AlterarPrecoPayload @authenticated
+  pausarAnuncio(input: MudarStatusInput!): MudarStatusPayload @authenticated
+  reativarAnuncio(input: MudarStatusInput!): MudarStatusPayload @authenticated
+  marcarVendido(input: MudarStatusInput!): MudarStatusPayload @authenticated
+  suspenderAnuncio(input: MudarStatusInput!): MudarStatusPayload @requiresScopes(scopes: [["moderador"]])
+  liberarAnuncio(input: MudarStatusInput!): MudarStatusPayload @requiresScopes(scopes: [["moderador"]])
+}
+
+type Anuncio @key(fields: "id") {
+  id: ID!
+  titulo: String!
+  marca: String!
+  modelo: String!
+  "Só para o subgrafo Preços: não aparece para os clientes."
+  codigoFipe: String! @inaccessible
+  preco: Dinheiro!
+  ano: Int!
+  quilometragem: Int!
+  km: Int @deprecated(reason: "Use quilometragem. Remoção prevista para 2027-09-01.")
+  cambio: Cambio!
+  cidade: String!
+  "Último dígito da placa, que importa para o rodízio. A placa nunca é exposta."
+  finalPlaca: Int!
+  "Nula só em rascunho sem fotos."
+  fotoCapa: Foto
+  fotos(first: Int = 20): [Foto!]! @listSize(slicingArguments: ["first"])
+  opcionais: [String!]!
+  status: StatusAnuncio!
+  vendedor: Vendedor!
+  publicadoEm: DateTime!
+  "Visitas à página do anúncio. Só para o dono."
+  visualizacoes: Int @authenticated
+  "Do mais recente para o mais antigo."
+  historicoPrecos(first: Int = 10): [AlteracaoDePreco!]! @listSize(slicingArguments: ["first"])
+}
+
+type Foto {
+  ordem: Int!
+  url: String!
+}
+
+type AlteracaoDePreco {
+  precoAnterior: Dinheiro!
+  precoNovo: Dinheiro!
+  alteradoEm: DateTime!
+}
+
+type Vendedor @key(fields: "id") {
+  id: ID!
+  "Anúncios ativos do vendedor."
+  anuncios(first: Int = 20, after: String): AnuncioConnection
+    @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+}
+
+input FiltroAnuncios {
+  marca: String
+  modelo: String
+  precoMaximo: Dinheiro
+  anoMinimo: Int
+  quilometragemMaxima: Int
+  cidade: String
+  cambio: Cambio
+}
+
+type AnuncioConnection @shareable {
+  edges: [AnuncioEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type AnuncioEdge @shareable {
+  cursor: String!
+  node: Anuncio!
+}
+
+type PageInfo @shareable {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+input PublicarAnuncioInput {
+  titulo: String!
+  marca: String!
+  modelo: String!
+  codigoFipe: String!
+  preco: Dinheiro!
+  ano: Int!
+  quilometragem: Int!
+  cambio: Cambio!
+  cidade: String!
+  "Guardada cifrada e nunca exposta: o grafo mostra só o último dígito."
+  placa: String!
+  opcionais: [String!] = []
+  "Endereços das fotos já enviadas ao armazenamento de objetos. A primeira é a capa."
+  fotos: [String!]!
+}
+
+input AdicionarFotosInput {
+  anuncioId: ID!
+  fotos: [String!]!
+}
+
+input AlterarPrecoInput {
+  anuncioId: ID!
+  novoPreco: Dinheiro!
+}
+
+input MudarStatusInput {
+  anuncioId: ID!
+}
+
+type PublicarAnuncioPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type AdicionarFotosPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type AlterarPrecoPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type MudarStatusPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type ErroDeUsuario @shareable {
+  campo: [String!]
+  codigo: CodigoErro!
+  mensagem: String!
+}
+
+enum Cambio { MANUAL AUTOMATICO }
+
+enum StatusAnuncio { RASCUNHO ATIVO PAUSADO VENDIDO SUSPENSO }
+
+enum CodigoErro {
+  PRECO_FORA_DA_FAIXA
+  LIMITE_DE_ANUNCIOS
+  NAO_E_DONO
+  FOTOS_INSUFICIENTES
+  FOTOS_DEMAIS
+  DADOS_INVALIDOS
+  ANUNCIO_INDISPONIVEL
+  TRANSICAO_INVALIDA
+}

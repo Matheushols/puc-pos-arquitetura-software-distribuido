@@ -1,0 +1,172 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.9",
+                    import: ["@key", "@shareable", "@authenticated", "@listSize"])
+
+scalar DateTime
+"Decimal com 2 casas, em reais, como texto: \"68900.00\""
+scalar Dinheiro
+
+type Query {
+  "Do favorito mais recente para o mais antigo."
+  meusFavoritos(first: Int = 20, after: String): AnuncioConnection
+    @authenticated @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+  "Propostas enviadas pelo comprador logado."
+  minhasPropostas(first: Int = 20, after: String): PropostaConnection
+    @authenticated @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+}
+
+type Mutation {
+  favoritar(anuncioId: ID!): FavoritarPayload @authenticated
+  desfavoritar(anuncioId: ID!): FavoritarPayload @authenticated
+  perguntar(input: PerguntarInput!): PerguntarPayload @authenticated
+  responderPergunta(input: ResponderPerguntaInput!): PerguntarPayload @authenticated
+  enviarProposta(input: EnviarPropostaInput!): EnviarPropostaPayload @authenticated
+  "O vendedor responde uma proposta ABERTA. O comprador responde uma CONTRAPROPOSTA."
+  responderProposta(input: ResponderPropostaInput!): ResponderPropostaPayload @authenticated
+}
+
+type Subscription {
+  "Quedas de preço dos anúncios que o usuário favoritou. Ao conectar, entrega primeiro as que ele perdeu."
+  precoAlterado: PrecoAlterado! @authenticated
+  "Propostas recebidas nos anúncios do usuário."
+  propostaRecebida: Proposta! @authenticated
+}
+
+# Nullable fields: when this subgraph is down or the visitor has no login, the rest of the ad is still shown.
+type Anuncio @key(fields: "id") {
+  id: ID!
+  perguntas(first: Int = 5, after: String): PerguntaConnection
+    @listSize(slicingArguments: ["first"], sizedFields: ["edges"])
+  favoritado: Boolean @authenticated
+  totalFavoritos: Int
+  "Só para o dono do anúncio."
+  propostas(first: Int = 20): [Proposta!] @authenticated @listSize(slicingArguments: ["first"])
+  "Só para o dono do anúncio."
+  totalPropostas: Int @authenticated
+}
+
+type AnuncioConnection @shareable {
+  edges: [AnuncioEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type AnuncioEdge @shareable {
+  cursor: String!
+  node: Anuncio!
+}
+
+type PageInfo @shareable {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type PerguntaConnection {
+  edges: [PerguntaEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PerguntaEdge {
+  cursor: String!
+  node: Pergunta!
+}
+
+type Pergunta {
+  id: ID!
+  texto: String!
+  resposta: String
+  criadaEm: DateTime!
+}
+
+type PropostaConnection {
+  edges: [PropostaEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PropostaEdge {
+  cursor: String!
+  node: Proposta!
+}
+
+type Proposta {
+  id: ID!
+  anuncio: Anuncio!
+  valor: Dinheiro!
+  "Preenchido quando o vendedor faz uma contraproposta."
+  valorContraproposta: Dinheiro
+  status: StatusProposta!
+  criadaEm: DateTime!
+  expiraEm: DateTime!
+}
+
+type PrecoAlterado {
+  anuncio: Anuncio!
+  precoAnterior: Dinheiro!
+  precoNovo: Dinheiro!
+  alteradoEm: DateTime!
+}
+
+input PerguntarInput {
+  anuncioId: ID!
+  texto: String!
+}
+
+input ResponderPerguntaInput {
+  perguntaId: ID!
+  resposta: String!
+}
+
+input EnviarPropostaInput {
+  anuncioId: ID!
+  valor: Dinheiro!
+}
+
+input ResponderPropostaInput {
+  propostaId: ID!
+  acao: AcaoProposta!
+  "Obrigatório em CONTRAPROPOR."
+  valor: Dinheiro
+}
+
+type FavoritarPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type PerguntarPayload {
+  pergunta: Pergunta
+  erros: [ErroDeUsuario!]!
+}
+
+type EnviarPropostaPayload {
+  proposta: Proposta
+  erros: [ErroDeUsuario!]!
+}
+
+type ResponderPropostaPayload {
+  proposta: Proposta
+  erros: [ErroDeUsuario!]!
+}
+
+type ErroDeUsuario @shareable {
+  campo: [String!]
+  codigo: CodigoErro!
+  mensagem: String!
+}
+
+enum AcaoProposta { ACEITAR RECUSAR CONTRAPROPOR }
+
+enum StatusProposta { ABERTA CONTRAPROPOSTA ACEITA RECUSADA EXPIRADA CANCELADA }
+
+enum CodigoErro {
+  ANUNCIO_INDISPONIVEL
+  NAO_E_DONO
+  PROPOSTA_ABAIXO_DO_MINIMO
+  PROPOSTA_JA_ABERTA
+  PROPOSTA_ENCERRADA
+  VALOR_INVALIDO
+  TEXTO_NAO_PERMITIDO
+  PERGUNTA_JA_RESPONDIDA
+  NAO_ENCONTRADO
+}

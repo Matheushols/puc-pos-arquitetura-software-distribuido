@@ -1,0 +1,44 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.9",
+                    import: ["@key", "@external", "@requires", "@inaccessible", "@cost"])
+
+"Decimal com 2 casas, em reais, como texto: \"68900.00\""
+scalar Dinheiro
+
+# graphql-java needs a query root. The clients never see this field.
+type Query {
+  precosDisponivel: Boolean @inaccessible
+}
+
+type Anuncio @key(fields: "id") {
+  id: ID!
+  codigoFipe: String! @external
+  preco: Dinheiro! @external
+  ano: Int! @external
+  "Nulo quando a tabela não tem o modelo ou quando o serviço de preços está fora."
+  precoReferencia: PrecoReferencia @requires(fields: "codigoFipe preco ano")
+  "Simulação pela tabela Price, sem garantia de aprovação. Entrada mínima de 20% e prazo de 12 a 60 meses."
+  simularFinanciamento(entrada: Dinheiro!, parcelas: Int!): SimulacaoFinanciamento
+    @requires(fields: "preco") @cost(weight: 5)
+}
+
+type PrecoReferencia {
+  codigoFipe: String!
+  valor: Dinheiro!
+  mesReferencia: String!
+  "Quanto o anúncio está abaixo da referência, em %. Negativo quando está acima."
+  diferencaPercentual: Float!
+  "Verdadeiro a partir de 3% abaixo da referência."
+  abaixoDaFipe: Boolean!
+}
+
+type SimulacaoFinanciamento {
+  entrada: Dinheiro!
+  valorFinanciado: Dinheiro!
+  parcelas: Int!
+  "Taxa do banco parceiro, em % ao mês."
+  taxaMensal: Float!
+  valorParcela: Dinheiro!
+  totalPago: Dinheiro!
+  juros: Dinheiro!
+  aviso: String!
+}

@@ -1,0 +1,28 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.9",
+                    import: ["@key", "@authenticated"])
+
+type Query {
+  "Nulo quando o vendedor não existe."
+  vendedor(id: ID!): Vendedor
+}
+
+# Every field but the id is nullable: when this subgraph is down, the ad is still shown without its seller's data.
+type Vendedor @key(fields: "id") {
+  id: ID!
+  nome: String
+  tipo: TipoVendedor
+  cidade: String
+  reputacao: Reputacao
+  "Só para quem fez login. Cada comprador que vê conta como um contato revelado."
+  telefone: String @authenticated
+  "Compradores diferentes que viram o telefone. Só para o próprio vendedor."
+  contatosRevelados: Int @authenticated
+}
+
+type Reputacao {
+  "Média de 1 a 5, com uma casa. Nula sem avaliações."
+  nota: Float
+  totalAvaliacoes: Int!
+}
+
+enum TipoVendedor { PARTICULAR LOJISTA }
