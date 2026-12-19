@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: precos
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  # the cache is optional: without Redis the prices still come from FIPE
+  health:
+    redis:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+
+garagem:
+  fipe:
+    url: ${FIPE_URL:http://localhost:8081}
+    prazo: 2s
+    # RN06
+    validade-do-cache: 24h
+  banco:
+    url: ${BANCO_URL:http://localhost:8082}
+    prazo: 2s
