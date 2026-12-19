@@ -1,0 +1,411 @@
+enum AcaoProposta {
+  ACEITAR
+  CONTRAPROPOR
+  RECUSAR
+}
+
+input AdicionarFotosInput {
+  anuncioId: ID!
+  fotos: [String!]!
+}
+
+type AdicionarFotosPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type AlteracaoDePreco {
+  alteradoEm: DateTime!
+  precoAnterior: Dinheiro!
+  precoNovo: Dinheiro!
+}
+
+input AlterarPrecoInput {
+  anuncioId: ID!
+  novoPreco: Dinheiro!
+}
+
+type AlterarPrecoPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type Anuncio {
+  ano: Int!
+  cambio: Cambio!
+  cidade: String!
+  favoritado: Boolean
+
+  """
+  Último dígito da placa, que importa para o rodízio. A placa nunca é exposta.
+  """
+  finalPlaca: Int!
+
+  """Nula só em rascunho sem fotos."""
+  fotoCapa: Foto
+  fotos(first: Int = 20): [Foto!]!
+
+  """Do mais recente para o mais antigo."""
+  historicoPrecos(first: Int = 10): [AlteracaoDePreco!]!
+  id: ID!
+  km: Int @deprecated(reason: "Use quilometragem. Remoção prevista para 2027-09-01.")
+  marca: String!
+  modelo: String!
+  opcionais: [String!]!
+  perguntas(after: String, first: Int = 5): PerguntaConnection
+  preco: Dinheiro!
+
+  """
+  Nulo quando a tabela não tem o modelo ou quando o serviço de preços está fora.
+  """
+  precoReferencia: PrecoReferencia
+
+  """Só para o dono do anúncio."""
+  propostas(first: Int = 20): [Proposta!]
+  publicadoEm: DateTime!
+  quilometragem: Int!
+
+  """
+  Simulação pela tabela Price, sem garantia de aprovação. Entrada mínima de 20% e prazo de 12 a 60 meses.
+  """
+  simularFinanciamento(entrada: Dinheiro!, parcelas: Int!): SimulacaoFinanciamento
+  status: StatusAnuncio!
+  titulo: String!
+  totalFavoritos: Int
+
+  """Só para o dono do anúncio."""
+  totalPropostas: Int
+  vendedor: Vendedor!
+
+  """Visitas à página do anúncio. Só para o dono."""
+  visualizacoes: Int
+}
+
+type AnuncioConnection {
+  edges: [AnuncioEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type AnuncioEdge {
+  cursor: String!
+  node: Anuncio!
+}
+
+enum Cambio {
+  AUTOMATICO
+  MANUAL
+}
+
+enum CodigoErro {
+  ANUNCIO_INDISPONIVEL
+  DADOS_INVALIDOS
+  FOTOS_DEMAIS
+  FOTOS_INSUFICIENTES
+  LIMITE_DE_ANUNCIOS
+  NAO_ENCONTRADO
+  NAO_E_DONO
+  PERGUNTA_JA_RESPONDIDA
+  PRECO_FORA_DA_FAIXA
+  PROPOSTA_ABAIXO_DO_MINIMO
+  PROPOSTA_ENCERRADA
+  PROPOSTA_JA_ABERTA
+  TEXTO_NAO_PERMITIDO
+  TRANSICAO_INVALIDA
+  VALOR_INVALIDO
+}
+
+scalar DateTime
+
+"""
+Decimal com 2 casas, em reais, como texto: "68900.00"
+"""
+scalar Dinheiro
+
+input EnviarPropostaInput {
+  anuncioId: ID!
+  valor: Dinheiro!
+}
+
+type EnviarPropostaPayload {
+  erros: [ErroDeUsuario!]!
+  proposta: Proposta
+}
+
+type ErroDeUsuario {
+  campo: [String!]
+  codigo: CodigoErro!
+  mensagem: String!
+}
+
+type FavoritarPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+input FiltroAnuncios {
+  anoMinimo: Int
+  cambio: Cambio
+  cidade: String
+  marca: String
+  modelo: String
+  precoMaximo: Dinheiro
+  quilometragemMaxima: Int
+}
+
+type Foto {
+  ordem: Int!
+  url: String!
+}
+
+input MudarStatusInput {
+  anuncioId: ID!
+}
+
+type MudarStatusPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type Mutation {
+  """Um rascunho que chega a 3 fotos é publicado."""
+  adicionarFotos(input: AdicionarFotosInput!): AdicionarFotosPayload
+  alterarPreco(input: AlterarPrecoInput!): AlterarPrecoPayload
+  desfavoritar(anuncioId: ID!): FavoritarPayload
+  enviarProposta(input: EnviarPropostaInput!): EnviarPropostaPayload
+  favoritar(anuncioId: ID!): FavoritarPayload
+  liberarAnuncio(input: MudarStatusInput!): MudarStatusPayload
+  marcarVendido(input: MudarStatusInput!): MudarStatusPayload
+  pausarAnuncio(input: MudarStatusInput!): MudarStatusPayload
+  perguntar(input: PerguntarInput!): PerguntarPayload
+
+  """
+  Com menos de 3 fotos, o anúncio fica em RASCUNHO e o motivo aparece em erros.
+  """
+  publicarAnuncio(input: PublicarAnuncioInput!): PublicarAnuncioPayload
+  reativarAnuncio(input: MudarStatusInput!): MudarStatusPayload
+  responderPergunta(input: ResponderPerguntaInput!): PerguntarPayload
+
+  """
+  O vendedor responde uma proposta ABERTA. O comprador responde uma CONTRAPROPOSTA.
+  """
+  responderProposta(input: ResponderPropostaInput!): ResponderPropostaPayload
+  suspenderAnuncio(input: MudarStatusInput!): MudarStatusPayload
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+type Pergunta {
+  criadaEm: DateTime!
+  id: ID!
+  resposta: String
+  texto: String!
+}
+
+type PerguntaConnection {
+  edges: [PerguntaEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PerguntaEdge {
+  cursor: String!
+  node: Pergunta!
+}
+
+input PerguntarInput {
+  anuncioId: ID!
+  texto: String!
+}
+
+type PerguntarPayload {
+  erros: [ErroDeUsuario!]!
+  pergunta: Pergunta
+}
+
+type PrecoAlterado {
+  alteradoEm: DateTime!
+  anuncio: Anuncio!
+  precoAnterior: Dinheiro!
+  precoNovo: Dinheiro!
+}
+
+type PrecoReferencia {
+  """Verdadeiro a partir de 3% abaixo da referência."""
+  abaixoDaFipe: Boolean!
+  codigoFipe: String!
+
+  """
+  Quanto o anúncio está abaixo da referência, em %. Negativo quando está acima.
+  """
+  diferencaPercentual: Float!
+  mesReferencia: String!
+  valor: Dinheiro!
+}
+
+type Proposta {
+  anuncio: Anuncio!
+  criadaEm: DateTime!
+  expiraEm: DateTime!
+  id: ID!
+  status: StatusProposta!
+  valor: Dinheiro!
+
+  """Preenchido quando o vendedor faz uma contraproposta."""
+  valorContraproposta: Dinheiro
+}
+
+type PropostaConnection {
+  edges: [PropostaEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PropostaEdge {
+  cursor: String!
+  node: Proposta!
+}
+
+input PublicarAnuncioInput {
+  ano: Int!
+  cambio: Cambio!
+  cidade: String!
+  codigoFipe: String!
+
+  """
+  Endereços das fotos já enviadas ao armazenamento de objetos. A primeira é a capa.
+  """
+  fotos: [String!]!
+  marca: String!
+  modelo: String!
+  opcionais: [String!] = []
+
+  """Guardada cifrada e nunca exposta: o grafo mostra só o último dígito."""
+  placa: String!
+  preco: Dinheiro!
+  quilometragem: Int!
+  titulo: String!
+}
+
+type PublicarAnuncioPayload {
+  anuncio: Anuncio
+  erros: [ErroDeUsuario!]!
+}
+
+type Query {
+  """
+  Nulo quando o anúncio não existe ou não está público para quem pergunta.
+  """
+  anuncio(id: ID!): Anuncio
+
+  """Busca de anúncios ativos. Paginação por cursor."""
+  anuncios(after: String, filtro: FiltroAnuncios, first: Int = 20): AnuncioConnection!
+
+  """Anúncios do vendedor logado, em qualquer estado."""
+  meusAnuncios(after: String, first: Int = 20): AnuncioConnection
+
+  """Do favorito mais recente para o mais antigo."""
+  meusFavoritos(after: String, first: Int = 20): AnuncioConnection
+
+  """Propostas enviadas pelo comprador logado."""
+  minhasPropostas(after: String, first: Int = 20): PropostaConnection
+
+  """Nulo quando o vendedor não existe."""
+  vendedor(id: ID!): Vendedor
+}
+
+type Reputacao {
+  """Média de 1 a 5, com uma casa. Nula sem avaliações."""
+  nota: Float
+  totalAvaliacoes: Int!
+}
+
+input ResponderPerguntaInput {
+  perguntaId: ID!
+  resposta: String!
+}
+
+input ResponderPropostaInput {
+  acao: AcaoProposta!
+  propostaId: ID!
+
+  """Obrigatório em CONTRAPROPOR."""
+  valor: Dinheiro
+}
+
+type ResponderPropostaPayload {
+  erros: [ErroDeUsuario!]!
+  proposta: Proposta
+}
+
+type SimulacaoFinanciamento {
+  aviso: String!
+  entrada: Dinheiro!
+  juros: Dinheiro!
+  parcelas: Int!
+
+  """Taxa do banco parceiro, em % ao mês."""
+  taxaMensal: Float!
+  totalPago: Dinheiro!
+  valorFinanciado: Dinheiro!
+  valorParcela: Dinheiro!
+}
+
+enum StatusAnuncio {
+  ATIVO
+  PAUSADO
+  RASCUNHO
+  SUSPENSO
+  VENDIDO
+}
+
+enum StatusProposta {
+  ABERTA
+  ACEITA
+  CANCELADA
+  CONTRAPROPOSTA
+  EXPIRADA
+  RECUSADA
+}
+
+type Subscription {
+  """
+  Quedas de preço dos anúncios que o usuário favoritou. Ao conectar, entrega primeiro as que ele perdeu.
+  """
+  precoAlterado: PrecoAlterado!
+
+  """Propostas recebidas nos anúncios do usuário."""
+  propostaRecebida: Proposta!
+}
+
+enum TipoVendedor {
+  LOJISTA
+  PARTICULAR
+}
+
+scalar TransportOptions
+
+type Vendedor {
+  """Anúncios ativos do vendedor."""
+  anuncios(after: String, first: Int = 20): AnuncioConnection
+  cidade: String
+
+  """
+  Compradores diferentes que viram o telefone. Só para o próprio vendedor.
+  """
+  contatosRevelados: Int
+  id: ID!
+  nome: String
+  reputacao: Reputacao
+
+  """
+  Só para quem fez login. Cada comprador que vê conta como um contato revelado.
+  """
+  telefone: String
+  tipo: TipoVendedor
+}
+
+scalar requiresScopes__Scope

@@ -2,13 +2,16 @@
   "name": "garagem-gateway",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "compor": "node ferramentas/compor.mjs",
     "verificar": "node ferramentas/verificar-esquema.mjs",
+    "publicar": "node ferramentas/verificar-esquema.mjs --publicar",
     "registrar": "node ferramentas/registrar-documentos.mjs",
-    "test": "node --test testes/*.test.mjs",
-    "test:integracao": "node --test --test-concurrency=1 testes/integracao/*.test.mjs"
+    "test": "node --test \"testes/*.test.mjs\"",
+    "test:integracao": "node --test --test-concurrency=1 \"testes/integracao/*.test.mjs\""
   },
   "devDependencies": {
     "@graphql-inspector/core": "6.4.1",
