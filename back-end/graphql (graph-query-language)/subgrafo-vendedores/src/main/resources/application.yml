@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: vendedores
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/garagem}
+    username: ${DB_USER:vendedores}
+    password: ${DB_PASSWORD:vendedores}
+    hikari:
+      schema: vendedores
+  flyway:
+    schemas: vendedores
+    default-schema: vendedores
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+
+garagem:
+  chave-cifra-telefone: ${CHAVE_CIFRA_TELEFONE:Z2FyYWdlbS1leGVtcGxvLXRlbGVmb25lLTMyLWJ5dGU=}
