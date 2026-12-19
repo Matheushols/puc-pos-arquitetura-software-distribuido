@@ -1,0 +1,6 @@
+package br.pucminas.martelo.dominio;
+
+public enum MotivoRecusa {
+    LANCE_DESATUALIZADO, VALOR_INVALIDO, SALTO_EXCESSIVO, JA_E_O_LIDER, LIMITE_DE_CREDITO,
+    LOTE_NAO_ABERTO, LOTE_PAUSADO, LOTE_ENCERRADO
+}
