@@ -63,6 +63,13 @@ class PrecosIT {
         EXTERNOS.stubFor(get(urlPathEqualTo("/v1/taxas")).willReturn(okJson("{\"taxaMensal\": 1.79}")));
     }
 
+    /** The composition reads this: the definitions the library adds would be refused as duplicates. */
+    @Test
+    void servicoDevolveOEsquemaEscritoNoRepositorio() {
+        assertThat(gateway.document("{ _service { sdl } }").execute().path("_service.sdl").entity(String.class).get())
+                .contains("@requires(fields: \"codigoFipe preco ano\")").doesNotContain("federation__");
+    }
+
     @Test
     void seloDoExemplo() {
         GraphQlTester.Response resposta = precos(List.of(anuncio("an_7Hq2", "015157-9", "68900.00")),

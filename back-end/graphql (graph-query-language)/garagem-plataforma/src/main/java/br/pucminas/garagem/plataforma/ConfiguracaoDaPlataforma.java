@@ -15,6 +15,7 @@ import org.springframework.graphql.execution.RuntimeWiringConfigurer;
 
 import br.pucminas.garagem.plataforma.erros.ResolvedorDeErros;
 import br.pucminas.garagem.plataforma.escalares.Escalares;
+import br.pucminas.garagem.plataforma.federacao.EsquemaFederado;
 import br.pucminas.garagem.plataforma.identidade.InterceptorDeIdentidade;
 import br.pucminas.garagem.plataforma.sql.FonteDeDadosContada;
 import br.pucminas.garagem.plataforma.sql.InterceptorDeContagem;
@@ -30,7 +31,7 @@ public class ConfiguracaoDaPlataforma {
 
     @Bean
     GraphQlSourceBuilderCustomizer esquemaFederado(FederationSchemaFactory fabrica) {
-        return construtor -> construtor.schemaFactory(fabrica::createGraphQLSchema);
+        return construtor -> construtor.schemaFactory(new EsquemaFederado(fabrica)::criar);
     }
 
     @Bean
