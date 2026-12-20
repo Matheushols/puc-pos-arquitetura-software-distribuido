@@ -1,0 +1,113 @@
+# The strangler fig (section 8). Each step of the migration is a route added here, above the one of the monolith.
+plugin_configs:
+  # Section 13.2: the signature is checked here and again in each service. The monolith still issues the tokens.
+  - id: com-token
+    plugins:
+      openid-connect:
+        client_id: gateway
+        client_secret: nao-usado-com-bearer-only
+        discovery: http://monolito:8080/.well-known/openid-configuration
+        bearer_only: true
+        use_jwks: true
+        token_signing_alg_values_expected: RS256
+        set_userinfo_header: false
+        set_id_token_header: false
+        set_access_token_header: false
+      # Per customer, or per address for the staff, whose tokens carry no CPF.
+      limit-count: { count: 300, time_window: 60, rejected_code: 429, key_type: var, key: http_x_cliente_cpf_hash }
+
+routes:
+  # Step 2: search and products.
+  - id: catalogo
+    uris: ["/api/busca", "/api/produtos/*"]
+    priority: 10
+    upstream: { type: roundrobin, nodes: { "catalogo:8080": 1 } }
+
+  # Step 3: availability.
+  - id: disponibilidade
+    uri: /api/disponibilidade/*
+    priority: 10
+    upstream: { type: roundrobin, nodes: { "estoque:8080": 1 } }
+
+  # Step 4: new orders, split by customer. The group comes from the global rule below.
+  - id: app-pedidos
+    uri: /api/app/pedidos
+    priority: 10
+    plugin_config_id: com-token
+    plugins:
+      traffic-split:
+        rules:
+          - match:
+              - vars: [["http_x_grupo_migracao", "==", "novo"]]
+            weighted_upstreams:
+              - upstream: { type: roundrobin, nodes: { "bff:8080": 1 } }
+                weight: 1
+    upstream: { type: roundrobin, nodes: { "monolito:8080": 1 } }
+
+  # An order ends on the side where it started, even when the percentage changes in between.
+  - id: app-pedido-do-monolito
+    uri: /api/app/pedidos/W-*
+    priority: 20
+    plugin_config_id: com-token
+    upstream: { type: roundrobin, nodes: { "monolito:8080": 1 } }
+
+  - id: app-telas
+    uris: ["/api/app/pedidos/*", "/api/app/produtos/*"]
+    priority: 10
+    plugin_config_id: com-token
+    upstream: { type: roundrobin, nodes: { "bff:8080": 1 } }
+
+  # The directory of stores is public; the tablet of the store is not.
+  - id: lojas
+    uri: /api/lojas
+    priority: 10
+    upstream: { type: roundrobin, nodes: { "lojas:8080": 1 } }
+
+  - id: tablet
+    uri: /api/lojas/*
+    priority: 10
+    plugin_config_id: com-token
+    upstream: { type: roundrobin, nodes: { "lojas:8080": 1 } }
+
+  - id: login
+    uri: /api/login
+    priority: 10
+    plugins:
+      limit-count: { count: 30, time_window: 60, rejected_code: 429, key_type: var, key: remote_addr }
+    upstream: { type: roundrobin, nodes: { "monolito:8080": 1 } }
+
+  # All the rest is still in the monolith. Only /api: the test till, the integration and /health stay inside.
+  - id: monolito
+    uri: /api/*
+    priority: 0
+    upstream: { type: roundrobin, nodes: { "monolito:8080": 1 } }
+
+global_rules:
+  - id: 1
+    plugins:
+      opentelemetry: { sampler: { name: always_on } }
+      # The migration group is stable: the same CPF always falls on the same side (T20). scripts/migracao.sh changes
+      # the percentage. What the client sends in these headers is overwritten.
+      serverless-pre-function:
+        phase: rewrite
+        functions:
+          - |
+            local core = require("apisix.core")
+            local PERCENTUAL_NOVO = 100
+
+            -- The signature is checked by the openid-connect plugin of the route; here the claim only picks a side.
+            local function cpf_hash(ctx)
+              local token = (core.request.header(ctx, "authorization") or ""):match("^[Bb]earer%s+[^.]+%.([^.]+)%.")
+              if not token then return "" end
+              local texto = ngx.decode_base64((token:gsub("-", "+"):gsub("_", "/")) .. ("="):rep(-#token % 4))
+              local claims = texto and core.json.decode(texto)
+              return type(claims) == "table" and type(claims.cpf_hash) == "string" and claims.cpf_hash or ""
+            end
+
+            return function(conf, ctx)
+              local cpf = cpf_hash(ctx)
+              local grupo = (ngx.crc32_short(cpf) % 100) < PERCENTUAL_NOVO and "novo" or "legado"
+              core.request.set_header(ctx, "x-cliente-cpf-hash", cpf)
+              core.request.set_header(ctx, "x-grupo-migracao", grupo)
+            end
+#END

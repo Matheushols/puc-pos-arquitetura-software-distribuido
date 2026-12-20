@@ -1,0 +1,25 @@
+deployment:
+  role: data_plane
+  role_data_plane:
+    config_provider: yaml          # routes come from apisix.yaml, reloaded when the file changes
+
+apisix:
+  node_listen: 9080
+  enable_admin: false
+
+plugins:                           # only what the routes use
+  - opentelemetry
+  - serverless-pre-function
+  - openid-connect
+  - limit-count
+  - traffic-split
+
+plugin_attr:
+  opentelemetry:
+    resource:
+      service.name: apisix
+    collector:
+      address: jaeger:4318
+    batch_span_processor:
+      drop_on_queue_full: false
+      inactive_timeout: 1
