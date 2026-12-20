@@ -4,7 +4,7 @@
 > Quarto e último backend da Unidade 3. O domínio segue os leilões de gado online que já existem no mercado brasileiro, transmitidos por canais do agro: um leiloeiro conduz o pregão e compradores de todo o país dão lances pelo celular ou pelo computador. O nome "Martelo", a leiloeira, os compradores e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot, Spring WebSocket, PostgreSQL, Redis, HAProxy, Keycloak e Docker Compose.
 
-**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 81 testes verdes e os casos T01 a T24 cobertos, contra PostgreSQL e Redis de verdade (Testcontainers) e com até três instâncias da aplicação. O exemplo da seção 16 foi repetido em tempo real na pilha do Compose: 14 eventos, 14 lances, 2 recusas, arremate de R$ 100.500,00 e comissão de R$ 5.025,00. Na carga de 3.000 conexões com 2 lances aceitos por segundo, o p95 da entrega ficou em 166 ms (meta: 500 ms). Com uma instância desligada no meio da disputa, os 1.000 clientes dela voltaram pelas outras duas (p95 de 3,0 s) e todos os 3.000 terminaram com todos os eventos. Para rodar, veja [Como rodar](#25-como-rodar). As diferenças em relação ao texto da especificação e as escolhas feitas onde ela era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+**Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 86 testes verdes e os casos T01 a T24 cobertos, contra PostgreSQL e Redis de verdade (Testcontainers) e com até três instâncias da aplicação. O exemplo da seção 16 foi repetido em tempo real na pilha do Compose: 14 eventos, 14 lances, 2 recusas, arremate de R$ 100.500,00 e comissão de R$ 5.025,00. Na carga de 3.000 conexões com 2 lances aceitos por segundo, o p95 da entrega ficou em 166 ms (meta: 500 ms). Com uma instância desligada no meio da disputa, os 1.000 clientes dela voltaram pelas outras duas (p95 de 3,0 s) e todos os 3.000 terminaram com todos os eventos. Para rodar, veja [Como rodar](#25-como-rodar). As diferenças em relação ao texto da especificação e as escolhas feitas onde ela era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 ---
 
@@ -686,7 +686,7 @@ O app guarda a **última sequência** recebida de cada lote. Ao reconectar, mand
 3. envia o `ESTADO_LOTE` atual;
 4. passa a enviar os eventos ao vivo.
 
-Se o app pedir mais de **500 eventos** de diferença (ficou muito tempo fora), o servidor manda só o `ESTADO_LOTE` atual, e o app recarrega o histórico pela API REST.
+Se o app pedir mais de **500 eventos** de diferença, somando todos os lotes do `ENTRAR` (ficou muito tempo fora), o servidor atende primeiro o lote em pregão. Para cada lote que não couber, o servidor manda só o `ESTADO_LOTE` atual, e o app recarrega o histórico pela API REST.
 
 ### 10.4 Lance enviado durante a queda
 
@@ -903,6 +903,7 @@ stateDiagram-v2
     SOLICITADA --> RECUSADA: operador recusa
     APROVADA --> SUSPENSA: operador suspende
     SUSPENSA --> APROVADA: operador libera
+    APROVADA --> SOLICITADA: comprador troca o documento
     RECUSADA --> [*]
 ```
 
@@ -1559,7 +1560,7 @@ Cada execução cadastra o próprio leilão pela API e termina com `RESULTADO OK
 ### Testes
 
 ```bash
-./mvnw verify                               # 75 testes da aplicação, com até três instâncias no mesmo processo
+./mvnw verify                               # 80 testes da aplicação, com até três instâncias no mesmo processo
 ./mvnw -f simulador/pom.xml verify          # 6 testes do simulador: sequência (T13), espera e percentis
 ```
 
@@ -1592,9 +1593,12 @@ Pontos em que a especificação era omissa, ou em que a prática pediu outra for
 | Dados reservados | `EVENTO_LOTE` tem `destinatario` e `dados_reservados` à parte de `dados` | O `idCliente` e a conta do vencedor saem só para o dono, também na recuperação. O que é público nunca contém o que é privado |
 | `ARREMATE` | Mensagem privada nova para o vencedor, com comissão, total e limite que sobrou | A seção 16.7 pede a mensagem, mas a tabela 8.3 não tinha o tipo |
 | O que chega no `ENTRAR` | `ESTADO_LOTE` do lote em pregão e dos lotes listados em `ultimaSequencia` | O catálogo inteiro vai pela API REST |
+| Limite da recuperação | Os 500 eventos valem para o `ENTRAR` inteiro, e não por lote | Com 10 lotes de 250 eventos, a resposta passava dos 512 KB da fila e o servidor fechava com 4008 um cliente saudável, que pedia tudo de novo ao voltar |
+| Presença | A instância apaga a própria contagem quando fica sem clientes do leilão ou quando sai. Só a que cai de repente ainda conta, por até 15 s | Antes, quem trocava de instância aparecia duas vezes até a contagem antiga vencer |
 | Código do leilão | `le_9a1` é uma coluna (`codigo`), e o UUID não sai do servidor. Leilões novos recebem um código aleatório | A especificação usa os dois identificadores |
 | Um lote por vez | Índice único parcial no banco e `OUTRO_LOTE_EM_PREGAO` | A seção 9.2 conta com isso. Também garante que o limite de crédito já desconte os lotes anteriores |
 | Habilitação | Lida na transação do lance, com o lote travado, e não de um cache | É uma leitura por chave. Um cache poderia aceitar o lance de quem acabou de ser suspenso |
+| Documento trocado | Um novo pedido com outro CPF ou CNPJ devolve para `SOLICITADA` as habilitações aprovadas do comprador, em todos os leilões. Nome e cidade podem mudar sem nova análise | O operador aprovou o limite para o documento anterior. Suspensas e recusadas continuam como estão |
 | Salto máximo | Vale exatamente 10 incrementos, como na RN03 | O exemplo da regra ("3500" no lugar de "3050") passa quando o valor atual é 3.000, porque são 10 incrementos |
 | Relógio | O da instância, em milissegundos. A busca de vencidos recebe a hora como parâmetro | Permite os testes com relógio controlado. Com as instâncias em máquinas diferentes, elas precisam de NTP |
 | Origem recusada | Resposta 403 no *handshake*, e o tíquete não é gasto. O 1008 da seção 17.2 não chega a ser usado | Sem o `101` não existe conexão para fechar com um código. Conexão sem `Origin` ou sem `martelo.v1` também é recusada |
