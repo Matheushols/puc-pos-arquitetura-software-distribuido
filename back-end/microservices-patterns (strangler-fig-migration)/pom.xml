@@ -27,6 +27,7 @@
         <module>servico-catalogo</module>
         <module>servico-estoque</module>
         <module>servico-descontos</module>
+        <module>servico-pedidos</module>
     </modules>
 
     <properties>

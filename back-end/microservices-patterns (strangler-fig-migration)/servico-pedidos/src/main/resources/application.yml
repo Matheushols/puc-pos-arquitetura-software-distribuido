@@ -1,0 +1,31 @@
+spring:
+  application.name: pedidos
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pedidos}
+    username: ${DB_USER:pedidos}
+    password: ${DB_PASSWORD:pedidos}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: pedidos
+      auto-offset-reset: earliest
+    listener.concurrency: 2
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${TOKEN_EMISSOR:http://monolito:8080}
+    jwk-set-uri: ${TOKEN_EMISSOR:http://monolito:8080}/jwks.json
+  mvc.problemdetails.enabled: true
+  threads.virtual.enabled: true
+
+balcao:
+  estoque-url: ${ESTOQUE_URL:http://localhost:8083}
+  parado-depois-de: 2m        # section 11.5
+
+management:
+  endpoints.web:
+    base-path: /
+    exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    group:
+      live.include: livenessState
+      ready.include: readinessState,db
