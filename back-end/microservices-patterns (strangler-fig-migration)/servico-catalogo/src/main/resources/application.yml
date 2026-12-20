@@ -1,0 +1,21 @@
+spring:
+  application.name: catalogo
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: catalogo
+      auto-offset-reset: earliest
+  mvc.problemdetails.enabled: true
+  threads.virtual.enabled: true
+
+balcao.opensearch-url: ${OPENSEARCH_URL:http://localhost:9200}
+
+management:
+  endpoints.web:
+    base-path: /
+    exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    group:
+      live.include: livenessState
+      ready.include: readinessState,indice

@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "filter": {
+        "sinonimos": {
+          "type": "synonym_graph",
+          "synonyms": [
+            "aas, acido acetilsalicilico",
+            "vitamina c, acido ascorbico",
+            "protetor solar, filtro solar, bloqueador solar",
+            "pressao alta, hipertensao"
+          ]
+        },
+        "palavras_vazias": { "type": "stop", "stopwords": ["de", "da", "do", "das", "dos", "e", "com", "para"] },
+        "plural": { "type": "stemmer", "language": "light_portuguese" }
+      },
+      "analyzer": {
+        "nome": { "tokenizer": "standard", "filter": ["lowercase", "asciifolding", "palavras_vazias"] },
+        "nome_busca": { "tokenizer": "standard", "filter": ["lowercase", "asciifolding", "palavras_vazias", "sinonimos"] },
+        "indicacao": { "tokenizer": "standard", "filter": ["lowercase", "palavras_vazias", "plural", "asciifolding"] }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "sku": { "type": "keyword" },
+      "nome": { "type": "text", "analyzer": "nome", "search_analyzer": "nome_busca" },
+      "principioAtivo": { "type": "text", "analyzer": "nome", "search_analyzer": "nome_busca" },
+      "marca": { "type": "text", "analyzer": "nome" },
+      "indicacoes": { "type": "text", "analyzer": "indicacao" },
+      "classe": { "type": "keyword" },
+      "preco": { "type": "scaled_float", "scaling_factor": 100 },
+      "ativo": { "type": "boolean" },
+      "versaoProduto": { "type": "long" },
+      "versaoPreco": { "type": "long" }
+    }
+  }
+}
