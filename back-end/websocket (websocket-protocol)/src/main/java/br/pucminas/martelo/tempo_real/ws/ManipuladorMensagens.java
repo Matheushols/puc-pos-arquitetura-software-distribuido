@@ -182,8 +182,9 @@ class ManipuladorMensagens extends TextWebSocketHandler implements SubProtocolCa
     @Override
     public void afterConnectionClosed(WebSocketSession conexao, CloseStatus status) {
         registro.porId(conexao.getId()).ifPresent(sessao -> {
-            entrega.sair(sessao);
+            // out of the registry first: from here on EntregaDeEventos refuses its ENTRAR
             registro.fechar(sessao, sessao.motivo(status));
+            entrega.sair(sessao);
         });
     }
 }

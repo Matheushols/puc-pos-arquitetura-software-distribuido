@@ -54,9 +54,13 @@ public class EntregaDeEventos {
         private volatile boolean assinada;
     }
 
+    /** A connection may fall while its ENTRAR is still being processed: nobody would take it out again. */
     public void entrar(SessaoCliente sessao, String leilao) {
         entradaESaida.lock();
         try {
+            if (registro.porId(sessao.id()).isEmpty()) {
+                return;
+            }
             registro.entrar(sessao, leilao);
             if (!salas.containsKey(leilao)) {
                 abrirSala(leilao);

@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import br.pucminas.martelo.tempo_real.distribuicao.EntregaDeEventos;
 import br.pucminas.martelo.tempo_real.sessoes.RegistroSessoes;
+import br.pucminas.martelo.tempo_real.sessoes.SessaoCliente;
 import br.pucminas.martelo.teste.ClienteCru;
 import br.pucminas.martelo.teste.ClienteDeTeste;
 import br.pucminas.martelo.teste.InstanciaDeTeste;
@@ -204,6 +206,23 @@ class ConexaoIT {
             cliente.enviar(java.util.Map.of("tipo", "SAIR", "leilao", pregao.leilao));
             assertThat(cliente.fechamento()).isEqualTo(1000);
         }
+    }
+
+    @Test
+    void entradaProcessadaDepoisDaQuedaNaoDeixaConexaoFantasma() {
+        Pregao pregao = new Pregao(instancia).abrir();
+        RegistroSessoes registro = instancia.bean(RegistroSessoes.class);
+        UUID usuario = UUID.randomUUID();
+        SessaoCliente sessao;
+        try (ClienteDeTeste cliente = pregao.conectar(instancia, usuario)) {
+            sessao = registro.doLeilao(pregao.leilao).iterator().next();
+            assertThat(sessao.usuarioId()).isEqualTo(usuario);
+        }
+        await().until(() -> registro.porId(sessao.id()).isEmpty() && registro.doLeilao(pregao.leilao).isEmpty());
+
+        instancia.bean(EntregaDeEventos.class).entrar(sessao, pregao.leilao);
+
+        assertThat(registro.doLeilao(pregao.leilao)).isEmpty();
     }
 
     private static String codigo(ClienteDeTeste cliente) {
