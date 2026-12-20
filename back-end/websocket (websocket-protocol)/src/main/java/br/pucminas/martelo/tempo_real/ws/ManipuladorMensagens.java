@@ -121,7 +121,7 @@ class ManipuladorMensagens extends TextWebSocketHandler implements SubProtocolCa
             entrega.sair(sessao);
         }
         Map<Integer, Long> informado = new HashMap<>();
-        sessao.iniciarSincronizacao();
+        sessao.iniciarSincronizacao(entrar.leilao());
         try {
             entrega.entrar(sessao, entrar.leilao());
             for (Recuperacao recuperacao : recuperarEventos.executar(entrar.leilao(), entrar.ultimaSequencia())) {

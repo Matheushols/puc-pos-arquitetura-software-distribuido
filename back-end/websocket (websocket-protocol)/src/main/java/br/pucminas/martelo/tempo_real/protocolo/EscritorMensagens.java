@@ -30,7 +30,8 @@ public class EscritorMensagens {
     }
 
     /** One event written once for everybody, and once more for the buyer it belongs to. */
-    public record Aviso(int lote, long seq, String publico, UUID destinatario, List<String> doDestinatario) {
+    public record Aviso(String leilao, int lote, long seq, String publico, UUID destinatario,
+                        List<String> doDestinatario) {
 
         public List<String> para(UUID usuarioId) {
             return usuarioId.equals(destinatario) ? doDestinatario : List.of(publico);
@@ -45,7 +46,7 @@ public class EscritorMensagens {
         }
         String publico = escreverEvento(publicado, dados);
         EventoLote.Reservado reservado = evento.reservado();
-        return new Aviso(publicado.lote(), evento.sequencia(), publico,
+        return new Aviso(publicado.leilao(), publicado.lote(), evento.sequencia(), publico,
                 reservado == null ? null : reservado.usuarioId(),
                 reservado == null ? List.of() : doDestinatario(publicado, dados, publico));
     }

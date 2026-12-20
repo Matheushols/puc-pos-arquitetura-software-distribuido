@@ -38,6 +38,7 @@ public final class SessaoCliente {
     private final ReentrantLock trava = new ReentrantLock();
     private final Map<Integer, Long> entregues = new HashMap<>();
     private List<Aviso> emEspera;
+    private String leilao;
     private volatile long ultimoPong = System.nanoTime();
     private volatile long ultimoPing = System.nanoTime();
 
@@ -72,8 +73,9 @@ public final class SessaoCliente {
     }
 
     /** Live events wait from here until the recovered ones have been sent. */
-    public void iniciarSincronizacao() {
+    public void iniciarSincronizacao(String codigo) {
         comTrava(() -> {
+            leilao = codigo;
             entregues.clear();
             emEspera = new ArrayList<>();
         });
@@ -99,8 +101,9 @@ public final class SessaoCliente {
         });
     }
 
+    /** An event of the auction it has just left may still arrive: the sequences are of another lot. */
     private void entregarSeNovo(Aviso aviso) {
-        if (aviso.seq() > entregues.getOrDefault(aviso.lote(), 0L)) {
+        if (aviso.leilao().equals(leilao) && aviso.seq() > entregues.getOrDefault(aviso.lote(), 0L)) {
             entregues.put(aviso.lote(), aviso.seq());
             aviso.para(usuarioId()).forEach(this::enviar);
         }

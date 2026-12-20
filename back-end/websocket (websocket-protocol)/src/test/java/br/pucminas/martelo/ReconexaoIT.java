@@ -2,6 +2,7 @@ package br.pucminas.martelo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -11,6 +12,12 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import br.pucminas.martelo.aplicacao.EventoPublicado;
+import br.pucminas.martelo.dominio.EventoLote;
+import br.pucminas.martelo.dominio.TipoEvento;
+import br.pucminas.martelo.tempo_real.protocolo.EscritorMensagens;
+import br.pucminas.martelo.tempo_real.sessoes.RegistroSessoes;
+import br.pucminas.martelo.tempo_real.sessoes.SessaoCliente;
 import br.pucminas.martelo.teste.ClienteDeTeste;
 import br.pucminas.martelo.teste.InstanciaDeTeste;
 import br.pucminas.martelo.teste.Pregao;
@@ -85,6 +92,26 @@ class ReconexaoIT {
                 carlos.lancar(pregao.leilao, Pregao.LOTE, "2850.00", "c-1");
                 assertThat(cliente.comSeq(3).at("/dados").has("recuperado")).isFalse();
             }
+        }
+    }
+
+    @Test
+    void eventoAtrasadoDoLeilaoAnteriorNaoEntraNoNovo() {
+        Pregao anterior = new Pregao(um).abrir();
+        Pregao novo = new Pregao(um).abrir();
+        UUID beatriz = novo.comprador("Beatriz");
+        try (ClienteDeTeste cliente = anterior.conectar(um, beatriz)) {
+            SessaoCliente sessao = um.bean(RegistroSessoes.class).doLeilao(anterior.leilao).iterator().next();
+            cliente.entrar(novo.leilao);
+            cliente.proxima("ESTADO_LOTE");
+            EventoLote atrasado = new EventoLote(9, TipoEvento.LANCE_ACEITO, Instant.now(), Map.of(), null);
+
+            sessao.entregar(um.bean(EscritorMensagens.class)
+                    .aviso(new EventoPublicado(anterior.leilao, Pregao.LOTE, atrasado), false));
+            cliente.lancar(novo.leilao, Pregao.LOTE, "2800.00", "b-1");
+
+            assertThat(cliente.comSeq(2).path("leilao").asText()).isEqualTo(novo.leilao);
+            assertThat(cliente.sequencias()).containsExactly(2L);
         }
     }
 
