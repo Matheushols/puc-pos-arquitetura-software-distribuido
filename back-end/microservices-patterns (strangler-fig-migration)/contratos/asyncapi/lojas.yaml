@@ -1,0 +1,168 @@
+asyncapi: 3.0.0
+info:
+  title: Eventos de Lojas
+  version: 1.0.0
+  description: >-
+    Envelope CloudEvents (modo estruturado), gravado no outbox com a mudança e publicado pelo Debezium. A chave da
+    mensagem é o pedido, e os cabeçalhos são `tipo` e `traceparent`. A entrega pode se repetir: quem consome
+    ignora um `id` já processado.
+servers:
+  local: { host: 'kafka:9092', protocol: kafka }
+channels:
+  lojas:
+    address: balcao.lojas
+    messages:
+      PedidoEmSeparacao: { $ref: '#/components/messages/PedidoEmSeparacao' }
+      PedidoProntoParaRetirada: { $ref: '#/components/messages/PedidoProntoParaRetirada' }
+      ItemSemProduto: { $ref: '#/components/messages/ItemSemProduto' }
+      PedidoRetirado: { $ref: '#/components/messages/PedidoRetirado' }
+      PedidoExpirado: { $ref: '#/components/messages/PedidoExpirado' }
+      PedidoCancelado: { $ref: '#/components/messages/PedidoCancelado' }
+      PedidoDevolvido: { $ref: '#/components/messages/PedidoDevolvido' }
+operations:
+  publicar:
+    action: send
+    channel: { $ref: '#/channels/lojas' }
+components:
+  messages:
+    PedidoEmSeparacao:
+      summary: O pedido pago entrou na fila da loja
+      description: Consumido por Pedidos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoEmSeparacao }
+              data: { $ref: '#/components/schemas/PedidoEmSeparacao' }
+    PedidoProntoParaRetirada:
+      summary: O pedido está separado
+      description: Consumido por Pedidos e Estoque.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoProntoParaRetirada }
+              data: { $ref: '#/components/schemas/PedidoProntoParaRetirada' }
+    ItemSemProduto:
+      summary: O item não estava na prateleira
+      description: Consumido por Pedidos, Estoque e Pagamentos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: ItemSemProduto }
+              data: { $ref: '#/components/schemas/ItemSemProduto' }
+    PedidoRetirado:
+      summary: A cliente levou o pedido
+      description: Consumido por Pedidos, Pagamentos e Estoque.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoRetirado }
+              data: { $ref: '#/components/schemas/PedidoRetirado' }
+    PedidoExpirado:
+      summary: 3 dias sem retirada (RN06)
+      description: Consumido por Pedidos, Pagamentos e Estoque.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoExpirado }
+              data: { $ref: '#/components/schemas/PedidoExpirado' }
+    PedidoCancelado:
+      summary: O pedido foi cancelado antes da retirada
+      description: Consumido por Pedidos, Pagamentos e Estoque.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoCancelado }
+              data: { $ref: '#/components/schemas/PedidoCancelado' }
+    PedidoDevolvido:
+      summary: A cliente devolveu o pedido
+      description: Consumido por Pagamentos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoDevolvido }
+              data: { $ref: '#/components/schemas/PedidoDevolvido' }
+  schemas:
+    Envelope:
+      type: object
+      required: [specversion, id, source, type, subject, time, data]
+      properties:
+        specversion: { const: '1.0' }
+        id: { type: string, format: uuid }
+        source: { const: /balcao/lojas }
+        type: { type: string }
+        subject: { type: string, format: uuid, description: O pedido }
+        time: { type: string, format: date-time }
+        datacontenttype: { const: application/json }
+        data: { type: object }
+    PedidoEmSeparacao:
+      type: object
+      required: [pedidoId, lojaId, prazo]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        prazo: { type: string, format: date-time }
+    PedidoProntoParaRetirada:
+      type: object
+      required: [pedidoId, lojaId, prontoEm]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        prontoEm: { type: string, format: date-time }
+    ItemSemProduto:
+      type: object
+      required: [pedidoId, lojaId, sku]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        sku: { type: string, example: '7891000100103' }
+    PedidoRetirado:
+      type: object
+      required: [pedidoId, lojaId, itensRetirados, itensSemReceita, descontoPendente, comprovante, retiradoEm]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        itensRetirados:
+          type: array
+          items:
+            type: object
+            required: [sku, quantidade]
+            properties:
+              sku: { type: string, example: '7891000100103' }
+              quantidade: { type: integer }
+        itensSemReceita: { type: array, items: { type: string, example: '7891000100103' } }
+        descontoPendente: { type: boolean }
+        comprovante: { type: [string, 'null'] }
+        retiradoEm: { type: string, format: date-time }
+    PedidoExpirado:
+      type: object
+      required: [pedidoId, lojaId]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+    PedidoCancelado:
+      type: object
+      required: [pedidoId, lojaId, motivo]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        motivo: { type: string, example: a seu pedido }
+    PedidoDevolvido:
+      type: object
+      required: [pedidoId, lojaId]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }

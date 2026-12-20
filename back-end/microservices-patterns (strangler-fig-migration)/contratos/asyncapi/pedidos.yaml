@@ -1,0 +1,87 @@
+asyncapi: 3.0.0
+info:
+  title: Eventos de Pedidos
+  version: 1.0.0
+  description: >-
+    Envelope CloudEvents (modo estruturado), gravado no outbox com a mudança e publicado pelo Debezium. A chave da
+    mensagem é o pedido, e os cabeçalhos são `tipo` e `traceparent`. A entrega pode se repetir: quem consome
+    ignora um `id` já processado.
+servers:
+  local: { host: 'kafka:9092', protocol: kafka }
+channels:
+  pedidos:
+    address: balcao.pedidos
+    messages:
+      PedidoCriado: { $ref: '#/components/messages/PedidoCriado' }
+      CancelamentoSolicitado: { $ref: '#/components/messages/CancelamentoSolicitado' }
+operations:
+  publicar:
+    action: send
+    channel: { $ref: '#/channels/pedidos' }
+components:
+  messages:
+    PedidoCriado:
+      summary: Um pedido do app foi criado e espera a reserva
+      description: Consumido por Estoque, Pagamentos e Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PedidoCriado }
+              data: { $ref: '#/components/schemas/PedidoCriado' }
+    CancelamentoSolicitado:
+      summary: A cliente pediu o cancelamento. Lojas decide
+      description: Consumido por Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: CancelamentoSolicitado }
+              data: { $ref: '#/components/schemas/CancelamentoSolicitado' }
+  schemas:
+    Envelope:
+      type: object
+      required: [specversion, id, source, type, subject, time, data]
+      properties:
+        specversion: { const: '1.0' }
+        id: { type: string, format: uuid }
+        source: { const: /balcao/pedidos }
+        type: { type: string }
+        subject: { type: string, format: uuid, description: O pedido }
+        time: { type: string, format: date-time }
+        datacontenttype: { const: application/json }
+        data: { type: object }
+    PedidoCriado:
+      type: object
+      required: [pedidoId, codigoRetirada, lojaId, clienteNome, autorizado, clienteRef, cartao, total, descontoPendente, pagoNaRetirada, itens]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        codigoRetirada: { type: string, example: K7M-42 }
+        lojaId: { type: integer, example: 12 }
+        clienteNome: { type: string }
+        autorizado: { type: [string, 'null'], description: Outra pessoa que pode retirar (RN10) }
+        clienteRef: { type: string, description: CPF cifrado. Só Descontos consegue abrir }
+        cartao: { type: string, description: Token do gateway de pagamento }
+        total: { type: number, example: 139.8 }
+        descontoPendente: { type: boolean }
+        pagoNaRetirada: { type: boolean, description: Pedido com antimicrobiano (RN03) }
+        itens:
+          type: array
+          items:
+            type: object
+            required: [sku, nome, quantidade, precoUnitario, desconto, classe]
+            properties:
+              sku: { type: string, example: '7891000100103' }
+              nome: { type: string }
+              quantidade: { type: integer }
+              precoUnitario: { type: number, example: 89.9 }
+              desconto: { type: number, description: 'Por unidade, em reais' }
+              classe: { type: string, enum: [LIVRE, RECEITA_SIMPLES, ANTIMICROBIANO] }
+    CancelamentoSolicitado:
+      type: object
+      required: [pedidoId, lojaId]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }

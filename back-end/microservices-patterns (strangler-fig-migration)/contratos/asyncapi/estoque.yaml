@@ -1,0 +1,87 @@
+asyncapi: 3.0.0
+info:
+  title: Eventos de Estoque
+  version: 1.0.0
+  description: >-
+    Envelope CloudEvents (modo estruturado), gravado no outbox com a mudança e publicado pelo Debezium. A chave da
+    mensagem é o pedido, e os cabeçalhos são `tipo` e `traceparent`. A entrega pode se repetir: quem consome
+    ignora um `id` já processado.
+servers:
+  local: { host: 'kafka:9092', protocol: kafka }
+channels:
+  estoque:
+    address: balcao.estoque
+    messages:
+      EstoqueReservado: { $ref: '#/components/messages/EstoqueReservado' }
+      EstoqueIndisponivel: { $ref: '#/components/messages/EstoqueIndisponivel' }
+      ReservaEmRisco: { $ref: '#/components/messages/ReservaEmRisco' }
+operations:
+  publicar:
+    action: send
+    channel: { $ref: '#/channels/estoque' }
+components:
+  messages:
+    EstoqueReservado:
+      summary: Todos os itens foram reservados
+      description: Consumido por Pedidos e Pagamentos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: EstoqueReservado }
+              data: { $ref: '#/components/schemas/EstoqueReservado' }
+    EstoqueIndisponivel:
+      summary: Faltou algum item, e nada foi reservado
+      description: Consumido por Pedidos e Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: EstoqueIndisponivel }
+              data: { $ref: '#/components/schemas/EstoqueIndisponivel' }
+    ReservaEmRisco:
+      summary: O balcão vendeu o que estava reservado
+      description: Consumido por Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: ReservaEmRisco }
+              data: { $ref: '#/components/schemas/ReservaEmRisco' }
+  schemas:
+    Envelope:
+      type: object
+      required: [specversion, id, source, type, subject, time, data]
+      properties:
+        specversion: { const: '1.0' }
+        id: { type: string, format: uuid }
+        source: { const: /balcao/estoque }
+        type: { type: string }
+        subject: { type: string, format: uuid, description: O pedido }
+        time: { type: string, format: date-time }
+        datacontenttype: { const: application/json }
+        data: { type: object }
+    EstoqueReservado:
+      type: object
+      required: [pedidoId, lojaId]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+    EstoqueIndisponivel:
+      type: object
+      required: [pedidoId, lojaId, skus]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        skus: { type: array, items: { type: string, example: '7891000100103' } }
+    ReservaEmRisco:
+      type: object
+      required: [pedidoId, lojaId, sku, fisico]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        lojaId: { type: integer, example: 12 }
+        sku: { type: string, example: '7891000100103' }
+        fisico: { type: integer }

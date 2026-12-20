@@ -1,0 +1,137 @@
+asyncapi: 3.0.0
+info:
+  title: Eventos de Pagamentos
+  version: 1.0.0
+  description: >-
+    Envelope CloudEvents (modo estruturado), gravado no outbox com a mudança e publicado pelo Debezium. A chave da
+    mensagem é o pedido, e os cabeçalhos são `tipo` e `traceparent`. A entrega pode se repetir: quem consome
+    ignora um `id` já processado.
+servers:
+  local: { host: 'kafka:9092', protocol: kafka }
+channels:
+  pagamentos:
+    address: balcao.pagamentos
+    messages:
+      PagamentoPreAutorizado: { $ref: '#/components/messages/PagamentoPreAutorizado' }
+      PagamentoNaRetirada: { $ref: '#/components/messages/PagamentoNaRetirada' }
+      PagamentoRecusado: { $ref: '#/components/messages/PagamentoRecusado' }
+      PagamentoCapturado: { $ref: '#/components/messages/PagamentoCapturado' }
+      PagamentoCancelado: { $ref: '#/components/messages/PagamentoCancelado' }
+      PagamentoEstornado: { $ref: '#/components/messages/PagamentoEstornado' }
+operations:
+  publicar:
+    action: send
+    channel: { $ref: '#/channels/pagamentos' }
+components:
+  messages:
+    PagamentoPreAutorizado:
+      summary: O cartão tem o valor reservado
+      description: Consumido por Pedidos e Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoPreAutorizado }
+              data: { $ref: '#/components/schemas/PagamentoPreAutorizado' }
+    PagamentoNaRetirada:
+      summary: Nada foi cobrado. A loja recebe depois de conferir a receita (RN03)
+      description: Consumido por Pedidos e Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoNaRetirada }
+              data: { $ref: '#/components/schemas/PagamentoNaRetirada' }
+    PagamentoRecusado:
+      summary: O cartão foi recusado
+      description: Consumido por Pedidos, Estoque e Lojas.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoRecusado }
+              data: { $ref: '#/components/schemas/PagamentoRecusado' }
+    PagamentoCapturado:
+      summary: O valor final foi cobrado
+      description: Consumido por Pedidos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoCapturado }
+              data: { $ref: '#/components/schemas/PagamentoCapturado' }
+    PagamentoCancelado:
+      summary: A pré-autorização foi desfeita
+      description: Consumido por nenhum serviço, hoje.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoCancelado }
+              data: { $ref: '#/components/schemas/PagamentoCancelado' }
+    PagamentoEstornado:
+      summary: O valor capturado foi devolvido
+      description: Consumido por Pedidos.
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/Envelope'
+          - type: object
+            properties:
+              type: { const: PagamentoEstornado }
+              data: { $ref: '#/components/schemas/PagamentoEstornado' }
+  schemas:
+    Envelope:
+      type: object
+      required: [specversion, id, source, type, subject, time, data]
+      properties:
+        specversion: { const: '1.0' }
+        id: { type: string, format: uuid }
+        source: { const: /balcao/pagamentos }
+        type: { type: string }
+        subject: { type: string, format: uuid, description: O pedido }
+        time: { type: string, format: date-time }
+        datacontenttype: { const: application/json }
+        data: { type: object }
+    PagamentoPreAutorizado:
+      type: object
+      required: [pedidoId, valor]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        valor: { type: number, example: 139.8 }
+    PagamentoNaRetirada:
+      type: object
+      required: [pedidoId, valor]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        valor: { type: number, example: 38.76 }
+    PagamentoRecusado:
+      type: object
+      required: [pedidoId]
+      properties:
+        pedidoId: { type: string, format: uuid }
+    PagamentoCapturado:
+      type: object
+      required: [pedidoId, valor, liberado, descontoPendente, comprovante]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        valor: { type: number, example: 108.34 }
+        liberado: { type: number, description: O que sobrou da pré-autorização, example: 31.46 }
+        descontoPendente: { type: boolean }
+        comprovante: { type: [string, 'null'], description: Só no pedido pago no caixa }
+    PagamentoCancelado:
+      type: object
+      required: [pedidoId, valor]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        valor: { type: number, example: 139.8 }
+    PagamentoEstornado:
+      type: object
+      required: [pedidoId, valor]
+      properties:
+        pedidoId: { type: string, format: uuid }
+        valor: { type: number, example: 108.34 }
