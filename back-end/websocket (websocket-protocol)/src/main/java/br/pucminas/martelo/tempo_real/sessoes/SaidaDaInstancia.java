@@ -9,6 +9,8 @@ import org.springframework.boot.availability.ReadinessState;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import br.pucminas.martelo.tempo_real.PropriedadesTempoReal;
@@ -39,6 +41,8 @@ public class SaidaDaInstancia {
         return emAndamento;
     }
 
+    /** Before the other listeners: {@code Presenca} says goodbye when nobody is connected anymore. */
+    @Order(Ordered.HIGHEST_PRECEDENCE)
     @EventListener
     void sair(ContextClosedEvent evento) {
         if (evento.getApplicationContext() != contexto) {

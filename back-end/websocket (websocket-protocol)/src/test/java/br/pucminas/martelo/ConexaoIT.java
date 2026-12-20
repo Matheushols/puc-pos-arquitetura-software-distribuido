@@ -59,6 +59,27 @@ class ConexaoIT {
     }
 
     @Test
+    void presencaNaoContaQuemJaSaiuDeOutraInstancia() {
+        Pregao pregao = new Pregao(instancia).abrir();
+        try (InstanciaDeTeste vizinha = InstanciaDeTeste.subir("martelo-vizinha", "martelo.tempo-real.presenca=200ms");
+             ClienteDeTeste fica = pregao.conectar(instancia, UUID.randomUUID())) {
+            ClienteDeTeste sai = pregao.conectar(vizinha, UUID.randomUUID());
+            esperarConectados(fica, 2, Duration.ofSeconds(5));
+            sai.close();
+            esperarConectados(fica, 1, Duration.ofSeconds(5));
+
+            pregao.conectar(vizinha, UUID.randomUUID());
+            esperarConectados(fica, 2, Duration.ofSeconds(5));
+            vizinha.close();
+            esperarConectados(fica, 1, Duration.ofSeconds(5));
+        }
+    }
+
+    private static void esperarConectados(ClienteDeTeste cliente, int quantos, Duration prazo) {
+        await().atMost(prazo).until(() -> cliente.proxima("PRESENCA").at("/dados/conectados").asInt() == quantos);
+    }
+
+    @Test
     void t14_quemNaoRespondeAoPingEhFechado() throws Exception {
         double antes = instancia.fechadasCom(1001);
         try (ClienteDeTeste saudavel = conectar("comprador");
