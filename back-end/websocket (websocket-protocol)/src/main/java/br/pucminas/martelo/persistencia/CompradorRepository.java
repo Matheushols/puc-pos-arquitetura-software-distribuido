@@ -29,6 +29,14 @@ class CompradorRepository implements Compradores {
     }
 
     @Override
+    public Optional<String> travarDocumento(UUID usuarioId) {
+        return jdbc.sql("""
+                SELECT documento_cifrado FROM comprador
+                WHERE usuario_keycloak = :usuario AND documento_cifrado IS NOT NULL FOR NO KEY UPDATE
+                """).param("usuario", usuarioId).query(String.class).optional().map(cifrador::decifrar);
+    }
+
+    @Override
     public Comprador salvar(UUID usuarioId, String nome, String documento, String cidadeUf) {
         return jdbc.sql("""
                 INSERT INTO comprador (id, usuario_keycloak, nome, documento_cifrado, cidade_uf)

@@ -14,6 +14,9 @@ public interface Habilitacoes {
 
     void decidir(Habilitacao habilitacao, String decididaPor);
 
+    /** Every approval of this buyer goes back to the operator, in all auctions. The other statuses stay. */
+    void devolverParaAnalise(UUID compradorId);
+
     void comprometer(Habilitacao habilitacao);
 
     Optional<Habilitacao> buscar(UUID compradorId, UUID leilaoId);

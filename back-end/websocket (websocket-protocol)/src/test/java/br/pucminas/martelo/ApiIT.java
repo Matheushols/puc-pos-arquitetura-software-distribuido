@@ -86,6 +86,30 @@ class ApiIT {
     }
 
     @Test
+    void documentoTrocadoDepoisDaAprovacaoVoltaParaAnalise() throws Exception {
+        Pregao pregao = new Pregao(instancia).abrir();
+        Pregao outro = new Pregao(instancia);
+        pregao.habilitar(usuario, "Beatriz", "Uberaba/MG", "120000.00");
+        outro.habilitar(usuario, "Beatriz", "Uberaba/MG", "120000.00");
+        String habilitacoes = "/api/leiloes/" + pregao.leilao + "/habilitacoes";
+        String mesmo = "{\"documento\":\"12345678901\",\"cidadeUf\":\"Goiânia/GO\"}";
+        assertThat(chamar("POST", habilitacoes, comprador, mesmo, 201).path("status").asText())
+                .isEqualTo("APROVADA");
+
+        JsonNode trocada = chamar("POST", habilitacoes, comprador, mesmo.replace("12345678901", "22222222222"), 201);
+
+        assertThat(trocada.path("status").asText()).isEqualTo("SOLICITADA");
+        assertThat(chamar("GET", "/api/leiloes/" + outro.leilao + "/habilitacoes/minha", comprador, null, 200)
+                .path("status").asText()).isEqualTo("SOLICITADA");
+        try (ClienteDeTeste cliente = pregao.conectar(instancia, usuario)) {
+            cliente.lancar(pregao.leilao, Pregao.LOTE, "2800.00", "b-1");
+            assertThat(cliente.proxima("ERRO").at("/dados/codigo").asText()).isEqualTo("NAO_HABILITADO");
+        }
+        chamar("PUT", habilitacoes + "/" + trocada.path("compradorId").asText() + "/aprovacao", operador,
+                "{\"limiteCredito\":\"120000.00\"}", 200);
+    }
+
+    @Test
     void quemNaoPode() throws Exception {
         String leilao = new Pregao(instancia).leilao;
 

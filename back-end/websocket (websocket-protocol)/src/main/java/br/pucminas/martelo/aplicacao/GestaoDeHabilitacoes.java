@@ -31,11 +31,19 @@ public class GestaoDeHabilitacoes {
         this.habilitacoes = habilitacoes;
     }
 
-    /** Asking twice keeps the first request, with whatever was already decided about it. */
+    /**
+     * Asking twice keeps the first request, with whatever was already decided about it. The exception is another
+     * document: the operator approved the previous one, so the approval no longer holds.
+     */
     @Transactional
     public Habilitacao solicitar(String codigo, UUID usuarioId, String nome, String documento, String cidadeUf) {
         Leilao leilao = leilao(codigo);
+        boolean outroDocumento = compradores.travarDocumento(usuarioId)
+                .filter(anterior -> !anterior.equals(documento)).isPresent();
         Comprador comprador = compradores.salvar(usuarioId, nome, documento, cidadeUf);
+        if (outroDocumento) {
+            habilitacoes.devolverParaAnalise(comprador.id());
+        }
         habilitacoes.incluir(Habilitacao.solicitar(comprador.id(), leilao.id()));
         return habilitacoes.buscar(comprador.id(), leilao.id()).orElseThrow();
     }

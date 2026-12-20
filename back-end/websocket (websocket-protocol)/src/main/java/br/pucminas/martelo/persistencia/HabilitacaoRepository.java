@@ -52,6 +52,14 @@ class HabilitacaoRepository implements Habilitacoes {
     }
 
     @Override
+    public void devolverParaAnalise(UUID compradorId) {
+        jdbc.sql("""
+                UPDATE habilitacao SET status = 'SOLICITADA', aprovada_por = NULL
+                WHERE comprador_id = :comprador AND status = 'APROVADA'
+                """).param("comprador", compradorId).update();
+    }
+
+    @Override
     public void comprometer(Habilitacao habilitacao) {
         jdbc.sql("""
                 UPDATE habilitacao SET comprometido = :comprometido
