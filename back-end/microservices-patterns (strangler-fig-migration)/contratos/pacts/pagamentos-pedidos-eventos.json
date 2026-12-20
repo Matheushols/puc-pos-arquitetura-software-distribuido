@@ -1,0 +1,148 @@
+{
+  "consumer": {
+    "name": "pagamentos"
+  },
+  "messages": [
+    {
+      "contents": {
+        "data": {
+          "cartao": "tok_ok",
+          "clienteRef": "referencia-cifrada",
+          "descontoPendente": true,
+          "itens": [
+            {
+              "desconto": 31.46,
+              "precoUnitario": 89.9,
+              "quantidade": 1,
+              "sku": "7891000100103"
+            }
+          ],
+          "pagoNaRetirada": false
+        },
+        "id": "0192d6f0-7c1a-7b3e-8a44-1f2e3d4c5b6a",
+        "subject": "3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10",
+        "time": "2027-03-15T13:03:14Z",
+        "type": "PedidoCriado"
+      },
+      "description": "um pedido criado",
+      "matchingRules": {
+        "body": {
+          "$.data.cartao": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.clienteRef": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.descontoPendente": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.itens": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type",
+                "min": 1
+              }
+            ]
+          },
+          "$.data.itens[*].desconto": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "number"
+              }
+            ]
+          },
+          "$.data.itens[*].precoUnitario": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "number"
+              }
+            ]
+          },
+          "$.data.itens[*].quantidade": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.data.itens[*].sku": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.pagoNaRetirada": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.subject": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z"
+              }
+            ]
+          }
+        }
+      },
+      "metaData": {
+        "contentType": "application/json"
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "pedidos-eventos"
+  }
+}

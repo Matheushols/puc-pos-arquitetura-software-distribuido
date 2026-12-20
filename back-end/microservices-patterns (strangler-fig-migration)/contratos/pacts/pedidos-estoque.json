@@ -1,0 +1,90 @@
+{
+  "consumer": {
+    "name": "pedidos"
+  },
+  "interactions": [
+    {
+      "description": "o dispon\u00EDvel em volta de uma loja",
+      "providerStates": [
+        {
+          "name": "a loja 12 tem Arteris"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/disponibilidade/7891000100103",
+        "query": {
+          "lojaId": [
+            "12"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "consulteALoja": false,
+          "lojas": [
+            {
+              "disponivel": 6,
+              "lojaId": 12
+            }
+          ]
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.lojas": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.lojas[*].disponivel": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lojas[*].lojaId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "estoque"
+  }
+}

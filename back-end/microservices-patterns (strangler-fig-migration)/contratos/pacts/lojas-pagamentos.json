@@ -1,0 +1,84 @@
+{
+  "consumer": {
+    "name": "lojas"
+  },
+  "interactions": [
+    {
+      "description": "a pr\u00E9via do valor no balc\u00E3o",
+      "providerStates": [
+        {
+          "name": "um pedido autorizado com desconto pendente"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": "Bearer token-da-fernanda"
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/pagamentos/3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10/previa",
+        "query": {
+          "semReceita": [
+            "7891000100103"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "descontoPendente": true,
+          "valor": 49.9
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.valor": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "pagamentos"
+  }
+}

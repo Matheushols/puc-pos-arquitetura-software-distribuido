@@ -1,0 +1,93 @@
+{
+  "consumer": {
+    "name": "pagamentos"
+  },
+  "interactions": [
+    {
+      "description": "o desconto que ficou pendente",
+      "providerStates": [
+        {
+          "name": "a cliente tem desconto no Arteris"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/descontos",
+        "query": {
+          "cliente": [
+            "referencia-cifrada"
+          ],
+          "skus": [
+            "7891000100103"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "descontoPendente": false,
+          "descontos": [
+            {
+              "percentual": 35,
+              "sku": "7891000100103"
+            }
+          ]
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.descontos": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.descontos[*].percentual": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            },
+            "$.descontos[*].sku": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "descontos"
+  }
+}

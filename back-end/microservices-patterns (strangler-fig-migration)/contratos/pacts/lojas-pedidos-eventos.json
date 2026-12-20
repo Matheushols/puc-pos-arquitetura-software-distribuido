@@ -1,0 +1,214 @@
+{
+  "consumer": {
+    "name": "lojas"
+  },
+  "messages": [
+    {
+      "contents": {
+        "data": {
+
+        },
+        "id": "0192d6f0-7c1a-7b3e-8a44-1f2e3d4c5b6a",
+        "subject": "3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10",
+        "time": "2027-03-15T13:03:14Z",
+        "type": "CancelamentoSolicitado"
+      },
+      "description": "um cancelamento solicitado",
+      "matchingRules": {
+        "body": {
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.subject": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z"
+              }
+            ]
+          }
+        }
+      },
+      "metaData": {
+        "contentType": "application/json"
+      }
+    },
+    {
+      "contents": {
+        "data": {
+          "autorizado": "Jo\u00E3o Nogueira",
+          "clienteNome": "Juliana Nogueira",
+          "codigoRetirada": "K7M-42",
+          "descontoPendente": true,
+          "itens": [
+            {
+              "classe": "RECEITA_SIMPLES",
+              "nome": "Arteris 50 mg",
+              "quantidade": 1,
+              "sku": "7891000100103"
+            }
+          ],
+          "lojaId": 12,
+          "pagoNaRetirada": false
+        },
+        "id": "0192d6f0-7c1a-7b3e-8a44-1f2e3d4c5b6a",
+        "subject": "3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10",
+        "time": "2027-03-15T13:03:14Z",
+        "type": "PedidoCriado"
+      },
+      "description": "um pedido criado",
+      "matchingRules": {
+        "body": {
+          "$.data.autorizado": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.clienteNome": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.codigoRetirada": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[A-Z]\\d[A-Z]-\\d\\d"
+              }
+            ]
+          },
+          "$.data.descontoPendente": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.itens": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type",
+                "min": 1
+              }
+            ]
+          },
+          "$.data.itens[*].classe": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "LIVRE|RECEITA_SIMPLES|ANTIMICROBIANO"
+              }
+            ]
+          },
+          "$.data.itens[*].nome": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.itens[*].quantidade": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.data.itens[*].sku": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.data.lojaId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "integer"
+              }
+            ]
+          },
+          "$.data.pagoNaRetirada": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.id": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.subject": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.time": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z"
+              }
+            ]
+          }
+        }
+      },
+      "metaData": {
+        "contentType": "application/json"
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "pedidos-eventos"
+  }
+}
