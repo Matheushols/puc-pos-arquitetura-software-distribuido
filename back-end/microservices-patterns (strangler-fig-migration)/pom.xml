@@ -25,6 +25,7 @@
     <modules>
         <module>monolito-simulado</module>
         <module>servico-catalogo</module>
+        <module>servico-estoque</module>
     </modules>
 
     <properties>
