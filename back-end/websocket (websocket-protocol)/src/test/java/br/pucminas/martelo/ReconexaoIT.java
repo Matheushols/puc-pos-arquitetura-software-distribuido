@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +49,23 @@ class ReconexaoIT {
         try (ClienteDeTeste noLimite = reconectar(pregao, dois, 101)) {
             noLimite.proxima("ESTADO_LOTE");
             assertThat(noLimite.sequencias()).hasSize(500);
+        }
+    }
+
+    @Test
+    void limiteDaRecuperacaoSomaTodosOsLotesComPrioridadeParaOQueEstaEmPregao() {
+        Pregao pregao = new Pregao(um).comLote(13).comLote(15).abrir();
+        pregao.registrarSemPublicar(2, 401);
+
+        try (ClienteDeTeste cliente = ClienteDeTeste.conectar(dois, UUID.randomUUID(), "comprador")
+                .entrar(pregao.leilao, Map.of(13, 1L, Pregao.LOTE, 1L, 15, 301L))) {
+            for (int i = 0; i < 3; i++) {
+                assertThat(cliente.proxima("ESTADO_LOTE").path("seq").asLong()).isEqualTo(401);
+            }
+
+            assertThat(cliente.recebidas("LANCE_ACEITO").stream()
+                    .collect(Collectors.groupingBy(evento -> evento.path("lote").asInt(), Collectors.counting())))
+                    .isEqualTo(Map.of(Pregao.LOTE, 400L, 15, 100L));
         }
     }
 

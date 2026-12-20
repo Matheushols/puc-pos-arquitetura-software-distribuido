@@ -1,6 +1,7 @@
 package br.pucminas.martelo.aplicacao;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +23,10 @@ import br.pucminas.martelo.dominio.StatusLote;
 @Service
 public class RecuperarEventos {
 
-    /** Further behind than this, the app gets only the current state and reads the history by REST. */
+    /**
+     * For all the lots of one entry together, so the answer fits in the send queue. A lot that does not fit gets
+     * only its current state, and the app reads the history by REST.
+     */
     static final int MAXIMO = 500;
 
     private final Leiloes leiloes;
@@ -48,21 +52,28 @@ public class RecuperarEventos {
         Leilao leilao = leiloes.porCodigo(codigo)
                 .orElseThrow(() -> new ErroDePregao(CodigoErro.LEILAO_NAO_ENCONTRADO));
         List<Recuperacao> recuperacoes = new ArrayList<>();
-        for (Lote lote : lotes.doLeilao(leilao.id())) {
+        int restante = MAXIMO;
+        for (Lote lote : emPregaoPrimeiro(lotes.doLeilao(leilao.id()))) {
             Long ultima = ultimaSequencia.get(lote.cadastro().numero());
             if (ultima != null || emPregao(lote)) {
-                recuperacoes.add(new Recuperacao(lote, perdidos(lote, ultima)));
+                List<EventoLote> perdidos = perdidos(lote, ultima, restante);
+                restante -= perdidos.size();
+                recuperacoes.add(new Recuperacao(lote, perdidos));
             }
         }
         return recuperacoes;
     }
 
-    private List<EventoLote> perdidos(Lote lote, Long ultima) {
+    private static List<Lote> emPregaoPrimeiro(List<Lote> lotes) {
+        return lotes.stream().sorted(Comparator.comparing(lote -> !emPregao(lote))).toList();
+    }
+
+    private List<EventoLote> perdidos(Lote lote, Long ultima, int maximo) {
         long atual = lote.estado().sequencia();
-        if (ultima == null || ultima < 0 || ultima >= atual || atual - ultima > MAXIMO) {
+        if (ultima == null || ultima < 0 || ultima >= atual || atual - ultima > maximo) {
             return List.of();
         }
-        return eventos.depoisDe(lote.id(), ultima, MAXIMO);
+        return eventos.depoisDe(lote.id(), ultima, maximo);
     }
 
     private static boolean emPregao(Lote lote) {

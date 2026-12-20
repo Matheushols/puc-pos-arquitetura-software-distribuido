@@ -24,11 +24,19 @@ public final class Pregao {
 
     public Pregao(InstanciaDeTeste instancia, Duration duracao) {
         this.instancia = instancia;
-        GestaoDeLeiloes gestao = instancia.bean(GestaoDeLeiloes.class);
-        this.leilao = gestao.criar("Nelore de Primavera", Instant.parse("2027-03-13T23:00:00Z"),
+        this.leilao = instancia.bean(GestaoDeLeiloes.class).criar("Nelore de Primavera", Instant.parse("2027-03-13T23:00:00Z"),
                 new BigDecimal("5.00")).codigo();
-        gestao.incluirLote(leilao, new CadastroLote(LOTE, "30 novilhas nelore", 30, new BigDecimal("2800.00"),
-                new BigDecimal("50.00"), duracao));
+        incluirLote(LOTE, duracao);
+    }
+
+    public Pregao comLote(int numero) {
+        incluirLote(numero, Duration.ofMinutes(2));
+        return this;
+    }
+
+    private void incluirLote(int numero, Duration duracao) {
+        instancia.bean(GestaoDeLeiloes.class).incluirLote(leilao, new CadastroLote(numero, "30 novilhas nelore", 30,
+                new BigDecimal("2800.00"), new BigDecimal("50.00"), duracao));
     }
 
     public Pregao abrir() {
