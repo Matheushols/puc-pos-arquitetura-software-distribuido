@@ -1,0 +1,37 @@
+spring:
+  application.name: descontos
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/descontos}
+    username: ${DB_USER:descontos}
+    password: ${DB_PASSWORD:descontos}
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    password: ${REDIS_PASSWORD:}
+    timeout: 200ms
+    connect-timeout: 200ms
+  mvc.problemdetails.enabled: true
+  threads.virtual.enabled: true
+
+balcao:
+  cpf-hash-segredo: ${CPF_HASH_SEGREDO:segredo-de-desenvolvimento}
+  cpf-cifra-segredo: ${CPF_CIFRA_SEGREDO:cifra-de-desenvolvimento}
+  pbm:                                # section 12.2
+    url: ${PBM_URL:http://localhost:8089}
+    tempo-limite: 2s
+    chamadas-simultaneas: 20
+    espera-da-nova-tentativa: 200ms
+    janela: 20
+    percentual-de-falhas: 50
+    tempo-aberto: 30s
+    chamadas-de-teste: 5
+
+management:
+  endpoints.web:
+    base-path: /
+    exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    group:
+      live.include: livenessState
+      ready.include: readinessState,db
+  health.redis.enabled: false         # Redis out: PostgreSQL answers
