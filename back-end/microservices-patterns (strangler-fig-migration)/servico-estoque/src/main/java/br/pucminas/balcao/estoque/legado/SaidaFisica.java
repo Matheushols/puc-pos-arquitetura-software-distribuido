@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,8 @@ public class SaidaFisica {
     private final RestClient monolito;
 
     SaidaFisica(Reservas reservas, @Value("${balcao.monolito-url}") String url) {
-        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory();
+        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(1)).build());
         fabrica.setReadTimeout(Duration.ofSeconds(3));
         this.reservas = reservas;
         this.monolito = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();

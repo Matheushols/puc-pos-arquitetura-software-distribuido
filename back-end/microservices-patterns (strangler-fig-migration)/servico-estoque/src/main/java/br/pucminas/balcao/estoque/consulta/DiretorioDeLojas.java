@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -34,7 +35,8 @@ public class DiretorioDeLojas {
     private volatile Map<Integer, Loja> conhecidas = Map.of();
 
     DiretorioDeLojas(JdbcTemplate jdbc, @Value("${balcao.lojas-url}") String url) {
-        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory();
+        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(1)).build());
         fabrica.setReadTimeout(Duration.ofSeconds(2));
         this.jdbc = jdbc;
         this.lojas = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();

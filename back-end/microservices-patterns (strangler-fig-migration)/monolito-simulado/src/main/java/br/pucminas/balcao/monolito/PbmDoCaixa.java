@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,8 @@ class PbmDoCaixa {
     private final RestClient http;
 
     PbmDoCaixa(@Value("${balcao.pbm-url}") String url, @Value("${balcao.pbm-tempo-limite}") long tempoLimite) {
-        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory();
+        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(1)).build());
         fabrica.setReadTimeout(Duration.ofMillis(tempoLimite));
         this.http = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
     }

@@ -12,6 +12,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,8 @@ public class IndiceDeProdutos implements HealthIndicator {
     private final RestClient opensearch;
 
     public IndiceDeProdutos(@Value("${balcao.opensearch-url}") String url) {
-        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory();
+        JdkClientHttpRequestFactory fabrica = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(1)).build());
         fabrica.setReadTimeout(Duration.ofSeconds(5));
         this.opensearch = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
         criarSeNaoExistir();
