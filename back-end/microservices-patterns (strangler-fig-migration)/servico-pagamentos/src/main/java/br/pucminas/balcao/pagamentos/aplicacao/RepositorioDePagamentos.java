@@ -1,5 +1,7 @@
-package br.pucminas.balcao.pagamentos.dominio;
+package br.pucminas.balcao.pagamentos.aplicacao;
 
+import br.pucminas.balcao.pagamentos.dominio.Pagamento;
+import br.pucminas.balcao.pagamentos.dominio.StatusPagamento;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 

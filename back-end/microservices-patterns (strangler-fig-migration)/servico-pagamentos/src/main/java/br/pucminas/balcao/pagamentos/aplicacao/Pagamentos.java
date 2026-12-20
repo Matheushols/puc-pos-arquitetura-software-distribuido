@@ -1,7 +1,6 @@
 package br.pucminas.balcao.pagamentos.aplicacao;
 
 import br.pucminas.balcao.pagamentos.dominio.Pagamento;
-import br.pucminas.balcao.pagamentos.dominio.RepositorioDePagamentos;
 import br.pucminas.balcao.pagamentos.dominio.StatusPagamento;
 import br.pucminas.balcao.pagamentos.eventos.Outbox;
 import br.pucminas.balcao.pagamentos.eventos.Processados;
