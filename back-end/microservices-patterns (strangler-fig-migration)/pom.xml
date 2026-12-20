@@ -29,6 +29,7 @@
         <module>servico-descontos</module>
         <module>servico-pedidos</module>
         <module>servico-pagamentos</module>
+        <module>servico-lojas</module>
     </modules>
 
     <properties>
