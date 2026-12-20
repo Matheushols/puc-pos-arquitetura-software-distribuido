@@ -30,6 +30,7 @@
         <module>servico-pedidos</module>
         <module>servico-pagamentos</module>
         <module>servico-lojas</module>
+        <module>bff-app</module>
     </modules>
 
     <properties>
