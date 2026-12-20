@@ -1,0 +1,38 @@
+{
+  "mappings": [
+    {
+      "name": "Cartao recusado",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/pre-autorizacoes",
+        "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.cartao", "equalTo": "tok_recusado" } }]
+      },
+      "response": { "status": 402, "headers": { "Content-Type": "application/json" }, "jsonBody": { "motivo": "cartao recusado" } }
+    },
+    {
+      "name": "Pre-autorizacao: o mesmo pedido recebe sempre a mesma transacao",
+      "priority": 5,
+      "request": {
+        "method": "POST",
+        "urlPath": "/pre-autorizacoes",
+        "headers": { "Idempotency-Key": { "matches": ".+" } }
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"id\":\"tx_{{jsonPath request.body '$.pedidoId'}}\"}",
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "Ajuste, captura, cancelamento e estorno",
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "/pre-autorizacoes/[^/]+/(ajuste|captura|cancelamento|estorno)",
+        "headers": { "Idempotency-Key": { "matches": ".+" } }
+      },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "situacao": "ok" } }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "mappings": [
+    {
+      "name": "Juliana no programa do laboratorio do Arteris",
+      "priority": 1,
+      "scenarioName": "pbm",
+      "requiredScenarioState": "Started",
+      "request": {
+        "method": "POST",
+        "urlPath": "/elegibilidades",
+        "bodyPatterns": [
+          { "matchesJsonPath": { "expression": "$.cpf", "equalTo": "52998224725" } },
+          { "matchesJsonPath": "$.skus[?(@ == '7891000100103')]" }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "descontos": [{ "sku": "7891000100103", "percentual": 35 }] }
+      }
+    },
+    {
+      "name": "Sem desconto",
+      "priority": 5,
+      "scenarioName": "pbm",
+      "requiredScenarioState": "Started",
+      "request": { "method": "POST", "urlPath": "/elegibilidades" },
+      "response": { "status": 200, "headers": { "Content-Type": "application/json" }, "jsonBody": { "descontos": [] } }
+    },
+    {
+      "name": "PBM fora do ar: responde depois de qualquer tempo limite",
+      "priority": 1,
+      "scenarioName": "pbm",
+      "requiredScenarioState": "fora",
+      "request": { "method": "POST", "urlPath": "/elegibilidades" },
+      "response": { "status": 503, "fixedDelayMilliseconds": 5000 }
+    }
+  ]
+}
