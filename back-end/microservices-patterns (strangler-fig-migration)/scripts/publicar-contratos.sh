@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 
 docker compose --profile contratos up -d --wait pact-db pact-broker
 set -a; . ./.env; set +a
+# The container is up some seconds before the broker answers.
+for _ in $(seq 60); do curl -fs -o /dev/null http://localhost:9292/diagnostic/status/heartbeat && break; sleep 1; done
 versao=$(git rev-parse --short HEAD)
 for pacto in contratos/pacts/*.json; do
   consumidor=$(grep -A1 '"consumer"' "$pacto" | sed -n 's/.*"name": "\(.*\)".*/\1/p')
