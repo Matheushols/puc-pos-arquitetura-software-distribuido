@@ -1,0 +1,296 @@
+{
+  "consumer": {
+    "name": "bff-app"
+  },
+  "interactions": [
+    {
+      "description": "o cancelamento pela cliente",
+      "providerStates": [
+        {
+          "name": "a Juliana tem um pedido confirmado"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": "Bearer token-da-juliana"
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/pedidos/3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10/cancelamento"
+      },
+      "response": {
+        "status": 202
+      }
+    },
+    {
+      "description": "um pedido da cliente",
+      "providerStates": [
+        {
+          "name": "a Juliana tem um pedido confirmado"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": "Bearer token-da-juliana"
+        },
+        "matchingRules": {
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
+          }
+        },
+        "method": "GET",
+        "path": "/pedidos/3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10"
+      },
+      "response": {
+        "body": {
+          "id": "3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10",
+          "lojaId": 12,
+          "status": "CONFIRMADO"
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.lojaId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "um pedido novo",
+      "request": {
+        "body": {
+          "autorizado": "Jo\u00E3o Nogueira",
+          "cartao": "tok_ok",
+          "descontoPendente": false,
+          "itens": [
+            {
+              "classe": "RECEITA_SIMPLES",
+              "nome": "Arteris 50 mg",
+              "percentualDesconto": 35,
+              "precoUnitario": 89.9,
+              "quantidade": 1,
+              "sku": "7891000100103"
+            }
+          ],
+          "lojaId": 12
+        },
+        "headers": {
+          "Authorization": "Bearer token-da-juliana",
+          "Content-Type": "application/json",
+          "Idempotency-Key": "chave-1"
+        },
+        "matchingRules": {
+          "body": {
+            "$.autorizado": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.cartao": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.descontoPendente": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.itens[*].classe": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens[*].nome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.itens[*].percentualDesconto": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            },
+            "$.itens[*].precoUnitario": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            },
+            "$.itens[*].quantidade": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.itens[*].sku": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lojaId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Authorization": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "Bearer .+"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/pedidos"
+      },
+      "response": {
+        "body": {
+          "codigoRetirada": "K7M-42",
+          "id": "3f0c1d52-6a53-4c0e-9d0f-5a1b7c2e8f10",
+          "status": "CRIADO",
+          "total": 58.44
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.codigoRetirada": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[A-Z]\\d[A-Z]-\\d\\d"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$.total": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 202
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "pedidos"
+  }
+}

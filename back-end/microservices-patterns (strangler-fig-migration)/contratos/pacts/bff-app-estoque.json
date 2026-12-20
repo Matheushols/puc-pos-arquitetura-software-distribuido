@@ -1,0 +1,119 @@
+{
+  "consumer": {
+    "name": "bff-app"
+  },
+  "interactions": [
+    {
+      "description": "as lojas perto da cliente",
+      "providerStates": [
+        {
+          "name": "a loja 12 tem Arteris"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/disponibilidade/7891000100103",
+        "query": {
+          "lat": [
+            "-3.7372"
+          ],
+          "lon": [
+            "-38.502"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "consulteALoja": false,
+          "lojas": [
+            {
+              "disponivel": 6,
+              "distanciaKm": 1.2,
+              "lojaId": 12,
+              "nome": "Balc\u00E3o Aldeota"
+            }
+          ]
+        },
+        "headers": {
+          "Content-Type": "application/json; charset=UTF-8"
+        },
+        "matchingRules": {
+          "body": {
+            "$.consulteALoja": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.lojas": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.lojas[*].disponivel": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lojas[*].distanciaKm": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "number"
+                }
+              ]
+            },
+            "$.lojas[*].lojaId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lojas[*].nome": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          },
+          "header": {
+            "Content-Type": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "application/json(;\\s?charset=[\\w\\-]+)?"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "estoque"
+  }
+}

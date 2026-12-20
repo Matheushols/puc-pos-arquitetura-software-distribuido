@@ -71,11 +71,11 @@ public class Composicao {
         }
     }
 
-    private record PedidoComPrecos(int lojaId, String cartao, String autorizado, boolean descontoPendente,
+    record PedidoComPrecos(int lojaId, String cartao, String autorizado, boolean descontoPendente,
                                    List<ItemComPreco> itens) {
     }
 
-    private record ItemComPreco(String sku, String nome, int quantidade, BigDecimal precoUnitario,
+    record ItemComPreco(String sku, String nome, int quantidade, BigDecimal precoUnitario,
                                 BigDecimal percentualDesconto, String classe) {
     }
 
