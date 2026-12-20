@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: Pagamentos
+  version: 1.0.0
+  description: >-
+    O valor no balcão, para Lojas, só na rede interna. O resto deste serviço (pré-autorização, captura, cancelamento
+    e estorno) acontece por eventos.
+servers: [{ url: 'http://pagamentos:8080' }]
+security: [{ token: [] }]
+paths:
+  /pagamentos/{pedidoId}/previa:
+    get:
+      operationId: previaDoPagamento
+      summary: Quanto será cobrado, tentando de novo o desconto pendente (RN12)
+      description: Um desconto obtido aqui fica gravado, e é o valor capturado na retirada.
+      parameters:
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: semReceita
+          in: query
+          description: Produtos que ficam na loja por falta de receita
+          style: form
+          explode: false
+          schema: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: O valor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valor, descontoPendente]
+                properties:
+                  valor: { type: number, example: 108.34 }
+                  descontoPendente: { type: boolean }
+        '403': { description: Só a equipe das lojas }
+        '404': { description: O pagamento não está em aberto }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }

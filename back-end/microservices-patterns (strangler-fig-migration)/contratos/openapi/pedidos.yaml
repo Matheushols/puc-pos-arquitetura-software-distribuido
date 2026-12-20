@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Pedidos
+  version: 1.0.0
+  description: >-
+    Pedidos para retirada na loja (RF03, RF04 e RF09). Só na rede interna: o app usa `/api/app/pedidos`, do BFF,
+    que preenche preço, classe e desconto.
+servers: [{ url: 'http://pedidos:8080' }]
+security: [{ token: [] }]
+paths:
+  /pedidos:
+    post:
+      operationId: criarPedido
+      summary: Cria o pedido e começa a saga
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 80 }, description: A mesma chave devolve o mesmo pedido }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NovoPedido' } } }
+      responses:
+        '202':
+          description: Pedido criado. O resultado da saga aparece no status.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } }
+        '400': { $ref: '#/components/responses/Problema' }
+        '403': { $ref: '#/components/responses/Problema' }
+        '409':
+          description: A loja não tem a quantidade (`/problemas/sem-disponivel-na-loja`), com `sku` e `lojasProximas`
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } }
+        '422':
+          description: Produto de controle especial (`/problemas/venda-somente-no-balcao`), com `skus`
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } }
+    get:
+      operationId: meusPedidos
+      summary: Os 20 pedidos mais recentes do cliente do token
+      responses:
+        '200':
+          description: Os pedidos, sem os avisos
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Pedido' } } } }
+        '401': { description: Sem token }
+  /pedidos/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: pedido
+      summary: Um pedido, para o dono ou para a equipe da loja dele
+      responses:
+        '200':
+          description: O pedido com os avisos
+          content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } }
+        '404': { $ref: '#/components/responses/Problema' }
+  /pedidos/{id}/cancelamento:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: cancelarPedido
+      summary: Pede o cancelamento à loja, que decide
+      responses:
+        '202': { description: Pedido de cancelamento enviado }
+        '404': { $ref: '#/components/responses/Problema' }
+        '409': { $ref: '#/components/responses/Problema' }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problema:
+      description: Problem Details (RFC 9457)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } }
+  schemas:
+    Classe: { type: string, enum: [LIVRE, RECEITA_SIMPLES, ANTIMICROBIANO, CONTROLE_ESPECIAL] }
+    NovoPedido:
+      type: object
+      required: [lojaId, cartao, itens]
+      properties:
+        lojaId: { type: integer, example: 12 }
+        cartao: { type: string, description: 'Token do gateway de pagamento, nunca o número', example: tok_ok }
+        autorizado: { type: string, nullable: true, description: Outra pessoa que pode retirar (RN10) }
+        descontoPendente: { type: boolean, default: false }
+        itens:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: object
+            required: [sku, nome, quantidade, precoUnitario, percentualDesconto, classe]
+            properties:
+              sku: { type: string }
+              nome: { type: string }
+              quantidade: { type: integer, minimum: 1, maximum: 20 }
+              precoUnitario: { type: number }
+              percentualDesconto: { type: number, minimum: 0, maximum: 90 }
+              classe: { $ref: '#/components/schemas/Classe' }
+    Pedido:
+      type: object
+      required: [id, codigoRetirada, status, lojaId, total, descontoPendente, criadoEm, itens, avisos]
+      properties:
+        id: { type: string, format: uuid }
+        codigoRetirada: { type: string, pattern: '^[A-Z]\d[A-Z]-\d\d$', example: K7M-42 }
+        status:
+          type: string
+          enum: [CRIADO, RESERVADO, CONFIRMADO, AGUARDANDO_RECEITA, PRONTO, RETIRADO, CONCLUIDO, CANCELADO, EXPIRADO]
+        lojaId: { type: integer }
+        total: { type: number, example: 139.80 }
+        valorFinal: { type: number, nullable: true, example: 108.34 }
+        descontoPendente: { type: boolean }
+        criadoEm: { type: string, format: date-time }
+        prazoPronto: { type: string, format: date-time, nullable: true }
+        itens:
+          type: array
+          items:
+            type: object
+            properties:
+              sku: { type: string }
+              nome: { type: string }
+              quantidade: { type: integer }
+              precoUnitario: { type: number }
+              desconto: { type: number, description: 'Por unidade, em reais' }
+              classe: { $ref: '#/components/schemas/Classe' }
+        avisos:
+          type: array
+          items:
+            type: object
+            properties:
+              texto: { type: string }
+              instante: { type: string, format: date-time }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+      additionalProperties: true

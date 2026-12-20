@@ -1,0 +1,49 @@
+openapi: 3.0.3
+info:
+  title: Descontos
+  version: 1.0.0
+  description: Desconto dos programas dos laboratórios (RF05). Só na rede interna, para o BFF e Pagamentos.
+servers: [{ url: 'http://descontos:8080' }]
+security: []
+paths:
+  /descontos:
+    get:
+      operationId: consultarDescontos
+      summary: Os descontos de um cliente para uma lista de produtos
+      description: Com o PBM fora, responde 200 com `descontoPendente` verdadeiro (RN12). Nunca 5xx por causa dele.
+      parameters:
+        - name: cliente
+          in: query
+          required: true
+          description: O CPF cifrado pelo login (`cpf_ref` do token). Só este serviço consegue abrir.
+          schema: { type: string }
+        - name: skus
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema: { type: array, minItems: 1, maxItems: 50, items: { type: string } }
+      responses:
+        '200':
+          description: Os descontos conhecidos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [descontos, descontoPendente]
+                properties:
+                  descontoPendente: { type: boolean }
+                  descontos:
+                    type: array
+                    items:
+                      type: object
+                      required: [sku, percentual, origem]
+                      properties:
+                        sku: { type: string }
+                        percentual: { type: number, example: 35 }
+                        origem: { type: string, enum: [PBM, CACHE] }
+        '400':
+          description: Referência do cliente inválida (`/problemas/referencia-invalida`)
+          content:
+            application/problem+json:
+              schema: { type: object, properties: { type: { type: string }, detail: { type: string } } }

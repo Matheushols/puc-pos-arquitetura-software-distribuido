@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: BFF do app
+  version: 1.0.0
+  description: >-
+    As telas do app (RF10), pelo gateway. Durante a divisão de tráfego, `/api/app/pedidos` pode ser respondido pelo
+    monólito. O cabeçalho `X-Caminho` diz qual lado respondeu.
+servers: [{ url: 'http://localhost:9080' }]
+security: [{ token: [] }]
+paths:
+  /api/app/produtos/{sku}:
+    get:
+      operationId: telaDoProduto
+      summary: Produto, lojas próximas e desconto numa resposta só
+      parameters:
+        - { name: sku, in: path, required: true, schema: { type: string } }
+        - { name: lat, in: query, required: true, schema: { type: number } }
+        - { name: lon, in: query, required: true, schema: { type: number } }
+      responses:
+        '200':
+          description: A tela. Uma parte que não respondeu vem nula e tem o nome em `indisponivel`
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [indisponivel]
+                properties:
+                  produto: { type: object, nullable: true }
+                  disponibilidade: { type: object, nullable: true }
+                  percentualDesconto: { type: number, nullable: true }
+                  descontoPendente: { type: boolean, nullable: true }
+                  indisponivel: { type: array, items: { type: string, enum: [produto, disponibilidade, desconto] } }
+        '404': { description: O produto não existe }
+  /api/app/pedidos:
+    post:
+      operationId: comprar
+      summary: Faz um pedido para retirar na loja
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string, maxLength: 80 } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lojaId, itens, cartao]
+              properties:
+                lojaId: { type: integer, example: 12 }
+                cartao: { type: string, example: tok_ok }
+                autorizado: { type: string, nullable: true }
+                itens:
+                  type: array
+                  minItems: 1
+                  maxItems: 30
+                  items:
+                    type: object
+                    required: [sku, quantidade]
+                    properties:
+                      sku: { type: string }
+                      quantidade: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        '202':
+          description: O pedido (ver pedidos.yaml), com `mensagem` quando o desconto ficou pendente
+          content: { application/json: { schema: { type: object } } }
+        '409': { description: Ver pedidos.yaml }
+        '422': { description: Produto de controle especial ou fora do catálogo }
+        '503': { description: Catálogo ou Pedidos não respondeu. Tentar de novo depois de `Retry-After` }
+    get:
+      operationId: pedidosDoApp
+      summary: Meus pedidos, com o nome da loja
+      responses:
+        '200': { description: Os pedidos, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+        '401': { description: Sem token }
+  /api/app/pedidos/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: pedidoDoApp
+      summary: Um pedido, com os avisos e a loja
+      responses:
+        '200': { description: O pedido, content: { application/json: { schema: { type: object } } } }
+        '404': { description: O pedido não existe ou é de outra pessoa }
+  /api/app/pedidos/{id}/cancelamento:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      operationId: cancelarNoApp
+      summary: Pede o cancelamento
+      responses:
+        '202': { description: Enviado à loja }
+        '409': { description: O pedido não pode ser cancelado agora }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }

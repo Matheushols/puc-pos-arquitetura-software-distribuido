@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: Catálogo
+  version: 1.0.0
+  description: Busca e dados dos produtos (RF01). Pública, pelo gateway.
+servers: [{ url: 'http://localhost:9080' }]
+security: []
+paths:
+  /api/busca:
+    get:
+      operationId: buscar
+      summary: Busca por nome, marca, princípio ativo ou indicação, com tolerância a erro de digitação
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: pagina, in: query, schema: { type: integer, minimum: 0, maximum: 100, default: 0 } }
+        - { name: tamanho, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Uma página do resultado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, produtos]
+                properties:
+                  total: { type: integer }
+                  produtos: { type: array, items: { $ref: '#/components/schemas/Produto' } }
+        '400': { $ref: '#/components/responses/Problema' }
+  /api/produtos/{sku}:
+    get:
+      operationId: produto
+      summary: Um produto
+      parameters: [{ name: sku, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: O produto
+          content: { application/json: { schema: { $ref: '#/components/schemas/Produto' } } }
+        '404': { $ref: '#/components/responses/Problema' }
+  /api/produtos:
+    get:
+      operationId: produtos
+      summary: Os produtos de um pedido, para o BFF (só na rede interna)
+      parameters:
+        - name: skus
+          in: query
+          required: true
+          style: form
+          explode: false
+          schema: { type: array, minItems: 1, maxItems: 50, items: { type: string } }
+      responses:
+        '200':
+          description: Os produtos encontrados
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Produto' } }
+        '400': { $ref: '#/components/responses/Problema' }
+components:
+  responses:
+    Problema:
+      description: Problem Details (RFC 9457)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problema' } } }
+  schemas:
+    Produto:
+      type: object
+      required: [sku, nome, classe, preco, vendivelPeloApp, exigeReceita]
+      properties:
+        sku: { type: string, example: '7891000100103' }
+        nome: { type: string, example: 'Arteris 50 mg, 30 comprimidos' }
+        principioAtivo: { type: string, nullable: true }
+        marca: { type: string, nullable: true }
+        classe: { type: string, enum: [LIVRE, RECEITA_SIMPLES, ANTIMICROBIANO, CONTROLE_ESPECIAL] }
+        preco: { type: number, example: 89.90 }
+        vendivelPeloApp: { type: boolean, description: Falso para controle especial (RN02) }
+        exigeReceita: { type: boolean }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

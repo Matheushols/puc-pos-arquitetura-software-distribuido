@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: Lojas
+  version: 1.0.0
+  description: Cadastro das lojas, fila de separação e retirada no balcão (RF07 e RF08), pelo gateway.
+servers: [{ url: 'http://localhost:9080' }]
+security: [{ token: [] }]
+paths:
+  /api/lojas:
+    get:
+      operationId: lojas
+      summary: O cadastro das lojas
+      security: []
+      responses:
+        '200':
+          description: As lojas
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Loja' } } } }
+        '429': { description: Muitas requisições }
+  /api/lojas/{loja}/separacoes:
+    parameters: [{ $ref: '#/components/parameters/Loja' }]
+    get:
+      operationId: fila
+      summary: A fila da loja, com os pedidos em risco primeiro
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, default: A_SEPARAR, enum: [A_SEPARAR, PRONTA, RETIRADA, DEVOLVIDA, EXPIRADA, CANCELADA] }
+      responses:
+        '200':
+          description: Até 100 pedidos
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Separacao' } } } }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+  /api/lojas/{loja}/separacoes/{pedido}/pronta:
+    parameters: [{ $ref: '#/components/parameters/Loja' }, { $ref: '#/components/parameters/Pedido' }]
+    post:
+      operationId: marcarPronta
+      summary: O pedido está separado
+      responses:
+        '200':
+          description: A separação
+          content: { application/json: { schema: { $ref: '#/components/schemas/Separacao' } } }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+        '409': { $ref: '#/components/responses/Recusa' }
+  /api/lojas/{loja}/separacoes/{pedido}/itens/{sku}/falta:
+    parameters:
+      - $ref: '#/components/parameters/Loja'
+      - $ref: '#/components/parameters/Pedido'
+      - { name: sku, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: itemSemProduto
+      summary: O item não está na prateleira. Sem nenhum item, o pedido é cancelado
+      responses:
+        '200':
+          description: A separação sem o item
+          content: { application/json: { schema: { $ref: '#/components/schemas/Separacao' } } }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+        '409': { $ref: '#/components/responses/Recusa' }
+  /api/lojas/{loja}/separacoes/{pedido}/previa:
+    parameters: [{ $ref: '#/components/parameters/Loja' }, { $ref: '#/components/parameters/Pedido' }]
+    get:
+      operationId: previaNoBalcao
+      summary: O valor a dizer para a cliente antes da entrega
+      parameters:
+        - name: receitas
+          in: query
+          description: Produtos cuja receita foi conferida
+          style: form
+          explode: false
+          schema: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: O valor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [valor, descontoPendente, itensSemReceita]
+                properties:
+                  valor: { type: number, example: 108.34 }
+                  descontoPendente: { type: boolean }
+                  itensSemReceita: { type: array, items: { type: string } }
+                  aviso: { type: string, nullable: true }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+        '409': { $ref: '#/components/responses/Recusa' }
+  /api/lojas/{loja}/separacoes/{pedido}/retirada:
+    parameters: [{ $ref: '#/components/parameters/Loja' }, { $ref: '#/components/parameters/Pedido' }]
+    post:
+      operationId: retirar
+      summary: Entrega o pedido. O que não tem receita fica na loja (RN04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo, nomeNoDocumento]
+              properties:
+                codigo: { type: string, example: K7M-42 }
+                nomeNoDocumento: { type: string, example: Juliana Nogueira }
+                receitasConferidas: { type: array, items: { type: string } }
+                comprovantePdv: { type: string, nullable: true, description: Obrigatório no pedido pago no caixa (RN03) }
+                aceitaValorCheio: { type: boolean, default: false, description: A cliente ouviu que o desconto segue fora (RN12) }
+      responses:
+        '204': { description: Entregue }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+        '404': { description: O pedido não é desta loja }
+        '409': { $ref: '#/components/responses/Recusa' }
+  /api/lojas/{loja}/separacoes/{pedido}/devolucao:
+    parameters: [{ $ref: '#/components/parameters/Loja' }, { $ref: '#/components/parameters/Pedido' }]
+    post:
+      operationId: devolver
+      summary: A cliente devolveu o pedido, e o pagamento é estornado
+      responses:
+        '204': { description: Devolvido }
+        '403': { $ref: '#/components/responses/OutraLoja' }
+        '409': { $ref: '#/components/responses/Recusa' }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Loja: { name: loja, in: path, required: true, description: Precisa ser a loja do token, schema: { type: integer } }
+    Pedido: { name: pedido, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    OutraLoja: { description: O token é de outra loja ou de um cliente }
+    Recusa:
+      description: A operação não pode seguir como está. O `type` diz o que falta
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              type:
+                type: string
+                enum:
+                  - /problemas/situacao-do-pedido
+                  - /problemas/item-fora-do-pedido
+                  - /problemas/codigo-invalido
+                  - /problemas/pessoa-nao-autorizada
+                  - /problemas/receita-nao-apresentada
+                  - /problemas/farmaceutico-obrigatorio
+                  - /problemas/pagamento-no-caixa
+                  - /problemas/desconto-ainda-pendente
+                  - /problemas/valor-indisponivel
+              detail: { type: string }
+              valor: { type: number, description: Só em desconto-ainda-pendente }
+  schemas:
+    Loja:
+      type: object
+      required: [id, nome, cidadeUf, latitude, longitude, abertura, fechamento]
+      properties:
+        id: { type: integer, example: 12 }
+        nome: { type: string, example: Balcão Aldeota }
+        cidadeUf: { type: string, example: Fortaleza/CE }
+        latitude: { type: number }
+        longitude: { type: number }
+        abertura: { type: string, example: '07:00:00' }
+        fechamento: { type: string, example: '22:00:00' }
+    Separacao:
+      type: object
+      required: [pedidoId, status, clienteNome, prioritaria, descontoPendente, pagoNaRetirada, itens]
+      description: Sem o código de retirada, que precisa vir da cliente.
+      properties:
+        pedidoId: { type: string, format: uuid }
+        status: { type: string }
+        clienteNome: { type: string }
+        prioritaria: { type: boolean }
+        prazo: { type: string, format: date-time, nullable: true }
+        prontaEm: { type: string, format: date-time, nullable: true }
+        descontoPendente: { type: boolean }
+        pagoNaRetirada: { type: boolean }
+        itens:
+          type: array
+          items:
+            type: object
+            properties:
+              sku: { type: string }
+              nome: { type: string }
+              quantidade: { type: integer }
+              classe: { type: string }
