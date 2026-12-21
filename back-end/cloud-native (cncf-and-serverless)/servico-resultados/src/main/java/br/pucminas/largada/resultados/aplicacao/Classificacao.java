@@ -73,8 +73,14 @@ public class Classificacao {
 
     private static Linha linha(java.sql.ResultSet l) throws java.sql.SQLException {
         return new Linha(l.getObject("inscricao_id", UUID.class), l.getInt("numero_peito"), l.getString("categoria"),
-                l.getString("nome_cifrado"), l.getBoolean("nome_publico"), (Integer) l.getObject("tempo_bruto_ms"),
-                (Integer) l.getObject("tempo_liquido_ms"), StatusResultado.valueOf(l.getString("status")),
-                l.getString("motivo"), (Integer) l.getObject("geral"), (Integer) l.getObject("na_categoria"));
+                l.getString("nome_cifrado"), l.getBoolean("nome_publico"), inteiro(l, "tempo_bruto_ms"),
+                inteiro(l, "tempo_liquido_ms"), StatusResultado.valueOf(l.getString("status")),
+                l.getString("motivo"), inteiro(l, "geral"), inteiro(l, "na_categoria"));
+    }
+
+    /** rank() is a bigint, the stored positions are int: both fit an Integer. */
+    private static Integer inteiro(java.sql.ResultSet l, String coluna) throws java.sql.SQLException {
+        Object valor = l.getObject(coluna);
+        return valor == null ? null : ((Number) valor).intValue();
     }
 }
