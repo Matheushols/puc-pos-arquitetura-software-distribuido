@@ -22,7 +22,7 @@ spec:
           containers:
             - name: k6
               image: grafana/k6:0.55.0
-              args: [run, --summary-trend-stats=avg,p(95),p(99),max, /roteiro/abertura.js]
+              args: [run, "--summary-trend-stats=avg,p(95),p(99),max", /roteiro/abertura.js]
               envFrom: [{ configMapRef: { name: simuladores } }]
               resources:
                 requests: { cpu: 500m, memory: 256Mi }
