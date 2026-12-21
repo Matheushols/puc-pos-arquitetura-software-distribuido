@@ -1,0 +1,3 @@
+spring:
+  application.name: provas
+  config.import: classpath:plataforma.yml
