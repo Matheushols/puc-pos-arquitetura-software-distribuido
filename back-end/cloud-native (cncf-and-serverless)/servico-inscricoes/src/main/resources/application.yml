@@ -1,0 +1,8 @@
+spring:
+  application.name: inscricoes
+  config.import: classpath:plataforma.yml
+
+largada:
+  pagamentos-url: ${PAGAMENTOS_URL:http://localhost:8081}
+  # Section 18.3: version 1.8.0 fails for names with an apostrophe. Only the image 1.8.0-com-erro turns it on.
+  defeito-apostrofo: ${DEFEITO:false}
