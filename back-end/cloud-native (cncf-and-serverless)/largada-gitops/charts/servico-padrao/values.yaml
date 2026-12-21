@@ -1,0 +1,17 @@
+# What a product team can write. Only "nome" and "imagem" have no default.
+tipo: deployment            # deployment | rollout
+replicas: { minimo: 2, maximo: 2, cpuAlvo: 60 }   # with maximo greater than minimo, the service scales by CPU
+recursos: { cpu: 250m, memoria: 384Mi, limiteMemoria: 512Mi }
+rota: {}                    # { prefixo: /api/... } publishes the service at the entrance
+canary: { analise: "", pausas: [5m, 10m] }
+podeChamar: []              # services of this namespace with rules of layer 7
+chamadoPor: []              # identities outside the namespace, as namespace/service-account
+waypoint: false             # true for services with HTTP rules in the mesh
+banco: {}                   # { cluster: largada-pg, base: inscricoes }
+segredos: []                # secrets that become environment variables
+ambiente: {}                # plain configuration
+preEscala: {}               # { inicio: cron, fim: cron, replicas: n }, section 12.3
+escalaPorFila: {}           # { fluxo, consumidor, mensagensPorReplica, espera }, section 12.4
+
+# Filled by the platform, according to the mode of the cluster.
+plataforma: { istio: true, rollouts: true, opentelemetry: true }

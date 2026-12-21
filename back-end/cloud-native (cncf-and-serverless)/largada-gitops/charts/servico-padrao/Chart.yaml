@@ -1,0 +1,4 @@
+apiVersion: v2
+name: servico-padrao
+description: O caminho pavimentado do Largada. Um values.yaml vira todos os objetos de um serviço
+version: 1.0.0

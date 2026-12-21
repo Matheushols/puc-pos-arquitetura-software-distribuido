@@ -1,0 +1,92 @@
+{{- $rollout := include "usa-rollout" . }}
+apiVersion: {{ if $rollout }}argoproj.io/v1alpha1{{ else }}apps/v1{{ end }}
+kind: {{ if $rollout }}Rollout{{ else }}Deployment{{ end }}
+metadata:
+  name: {{ .Values.nome }}
+  labels: { app: {{ .Values.nome }} }
+spec:
+  # When something scales the service, the number of replicas is not a decision of Git.
+  {{- if not (include "escala-sozinho" .) }}
+  replicas: {{ .Values.replicas.minimo }}
+  {{- end }}
+  selector:
+    matchLabels: { app: {{ .Values.nome }} }
+  template:
+    metadata:
+      labels: { app: {{ .Values.nome }} }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      serviceAccountName: {{ .Values.nome }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: {{ .Values.nome }} } }
+      containers:
+        - name: app
+          image: {{ .Values.imagem }}
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: kubernetes }
+            - { name: SPRING_APPLICATION_NAME, value: {{ .Values.nome }} }
+            - { name: RASTREAMENTO, value: {{ .Values.plataforma.opentelemetry | quote }} }
+            {{- with .Values.banco }}
+            # The service talks to the pooler. Flyway goes straight to the primary, because it holds a lock.
+            - { name: DB_URL, value: "jdbc:postgresql://{{ .cluster }}-pooler.dados.svc.cluster.local:5432/{{ .base }}" }
+            - { name: DB_URL_MIGRACAO, value: "jdbc:postgresql://{{ .cluster }}-rw.dados.svc.cluster.local:5432/{{ .base }}" }
+            - { name: DB_USER, valueFrom: { secretKeyRef: { name: banco-{{ .base }}, key: username } } }
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: banco-{{ .base }}, key: password } } }
+            {{- end }}
+            {{- range $nome, $valor := .Values.ambiente }}
+            - { name: {{ $nome }}, value: {{ $valor | quote }} }
+            {{- end }}
+          {{- with .Values.segredos }}
+          envFrom:
+            {{- range . }}
+            - secretRef: { name: {{ . }} }
+            {{- end }}
+          {{- end }}
+          # No CPU limit: it would throttle the service exactly at the peak (section 9.2).
+          resources:
+            requests: { cpu: {{ .Values.recursos.cpu }}, memory: {{ .Values.recursos.memoria }} }
+            limits: { memory: {{ .Values.recursos.limiteMemoria }} }
+          startupProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, periodSeconds: 5, failureThreshold: 24 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, periodSeconds: 10, timeoutSeconds: 3 }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, periodSeconds: 5, timeoutSeconds: 3 }
+          volumeMounts: [{ name: temporario, mountPath: /tmp }]
+      volumes: [{ name: temporario, emptyDir: {} }]
+  {{- if $rollout }}
+  strategy:
+    canary:
+      canaryMetadata: { labels: { version: canary } }
+      stableMetadata: { labels: { version: estavel } }
+      trafficRouting:
+        istio:
+          virtualService: { name: {{ .Values.nome }}, routes: [primaria] }
+          destinationRule: { name: {{ .Values.nome }}, canarySubsetName: canary, stableSubsetName: estavel }
+      steps:
+        - setWeight: 10
+        - pause: { duration: {{ index .Values.canary.pausas 0 }} }
+        - setWeight: 50
+        - pause: { duration: {{ index .Values.canary.pausas 1 }} }
+      {{- with .Values.canary.analise }}
+      analysis:
+        templates: [{ templateName: {{ . }} }]
+        startingStep: 1
+        args: [{ name: servico, value: {{ $.Values.nome }} }]
+      {{- end }}
+  {{- end }}

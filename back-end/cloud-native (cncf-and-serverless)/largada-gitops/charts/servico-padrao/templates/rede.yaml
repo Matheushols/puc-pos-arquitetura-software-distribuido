@@ -1,0 +1,30 @@
+# Second layer, for the day the mesh is wrong or absent.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Values.nome }} }
+spec:
+  podSelector: { matchLabels: { app: {{ .Values.nome }} } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range concat (list "monitoramento/") (ternary (list "istio-system/") (list) .Values.plataforma.istio) .Values.chamadoPor }}
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: {{ splitList "/" . | first }} } }
+        {{- end }}
+        {{- if .Values.waypoint }}
+        - podSelector: { matchLabels: { gateway.networking.k8s.io/gateway-name: waypoint } }
+        {{- end }}
+        - podSelector: { matchLabels: { app: entrada } }
+        # The address the mesh gives to the probes of the kubelet.
+        - ipBlock: { cidr: 169.254.7.127/32 }
+{{- if not .Values.plataforma.istio }}
+{{- range .Values.podeChamar }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ . }}-aceita-{{ $.Values.nome }} }
+spec:
+  podSelector: { matchLabels: { app: {{ . }} } }
+  policyTypes: [Ingress]
+  ingress: [{ from: [{ podSelector: { matchLabels: { app: {{ $.Values.nome }} } } }] }]
+{{- end }}
+{{- end }}

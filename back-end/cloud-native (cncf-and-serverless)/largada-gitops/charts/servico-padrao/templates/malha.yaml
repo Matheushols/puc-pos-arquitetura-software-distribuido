@@ -1,0 +1,77 @@
+{{- if .Values.plataforma.istio }}
+{{- $nome := .Values.nome }}
+{{- if .Values.rota.prefixo }}
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: { name: {{ $nome }}{{ if not (include "usa-rollout" .) }}-entrada{{ end }} }
+spec:
+  # Any host: the routes of the services are told apart by the path.
+  hosts: ["*"]
+  gateways: [entrada]
+  http:
+    - name: primaria
+      match: [{ uri: { prefix: {{ .Values.rota.prefixo }} } }]
+      route:
+        {{- if include "usa-rollout" . }}
+        - { destination: { host: {{ $nome }}.{{ .Release.Namespace }}.svc.cluster.local, subset: estavel }, weight: 100 }
+        - { destination: { host: {{ $nome }}.{{ .Release.Namespace }}.svc.cluster.local, subset: canary }, weight: 0 }
+        {{- else }}
+        - destination: { host: {{ $nome }}.{{ .Release.Namespace }}.svc.cluster.local }
+        {{- end }}
+---
+{{- end }}
+{{- if include "usa-rollout" . }}
+# Argo Rollouts adds the hash of each version to these subsets.
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata: { name: {{ $nome }} }
+spec:
+  host: {{ $nome }}.{{ .Release.Namespace }}.svc.cluster.local
+  subsets:
+    - { name: estavel, labels: { app: {{ $nome }} } }
+    - { name: canary, labels: { app: {{ $nome }} } }
+---
+{{- end }}
+# Layer 4, at the ztunnel: who opens a connection to the pods. Any other identity is refused.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: {{ $nome }} }
+spec:
+  selector: { matchLabels: { app: {{ $nome }} } }
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/monitoramento/sa/prometheus-server
+              {{- if .Values.rota.prefixo }}
+              - cluster.local/ns/istio-system/sa/istio-ingressgateway
+              {{- end }}
+              {{- if .Values.waypoint }}
+              - cluster.local/ns/{{ .Release.Namespace }}/sa/waypoint
+              {{- end }}
+              {{- range .Values.chamadoPor }}
+              {{- $partes := splitList "/" . }}
+              - cluster.local/ns/{{ index $partes 0 }}/sa/{{ index $partes 1 }}
+              {{- end }}
+{{- if .Values.waypoint }}
+---
+# Layer 7, at the waypoint: nobody, until a service declares the call in "podeChamar".
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: {{ $nome }}-ninguem }
+spec:
+  targetRefs: [{ kind: Service, group: "", name: {{ $nome }} }]
+{{- end }}
+{{- range .Values.podeChamar }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: {{ . }}-aceita-{{ $nome }} }
+spec:
+  targetRefs: [{ kind: Service, group: "", name: {{ . }} }]
+  action: ALLOW
+  rules:
+    - from: [{ source: { principals: ["cluster.local/ns/{{ $.Release.Namespace }}/sa/{{ $nome }}"] } }]
+{{- end }}
+{{- end }}

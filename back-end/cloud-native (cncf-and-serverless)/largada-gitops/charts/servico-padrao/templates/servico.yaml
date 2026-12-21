@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: {{ .Values.nome }} }
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.nome }}
+  labels:
+    app: {{ .Values.nome }}
+    {{- if and .Values.waypoint .Values.plataforma.istio }}
+    istio.io/use-waypoint: waypoint
+    {{- end }}
+spec:
+  selector: { app: {{ .Values.nome }} }
+  ports: [{ name: http, port: 8080, targetPort: http }]
+{{- if gt (int .Values.replicas.minimo) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: {{ .Values.nome }} }
+spec:
+  # A service with a fixed number of replicas gives one up, or the node could never be drained.
+  minAvailable: {{ if include "escala-sozinho" . }}{{ .Values.replicas.minimo }}{{ else }}{{ sub (int .Values.replicas.minimo) 1 }}{{ end }}
+  selector: { matchLabels: { app: {{ .Values.nome }} } }
+{{- end }}

@@ -1,0 +1,56 @@
+{{- if .Values.escalaPorFila }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: { name: {{ .Values.nome }} }
+spec:
+  scaleTargetRef: {{ include "alvo" . }}
+  minReplicaCount: {{ .Values.replicas.minimo }}
+  maxReplicaCount: {{ .Values.replicas.maximo }}
+  pollingInterval: 5
+  cooldownPeriod: {{ .Values.escalaPorFila.espera }}
+  triggers:
+    - type: nats-jetstream
+      metadata:
+        natsServerMonitoringEndpoint: nats.dados.svc.cluster.local:8222
+        account: "$G"
+        stream: {{ .Values.escalaPorFila.fluxo }}
+        consumer: {{ .Values.escalaPorFila.consumidor }}
+        lagThreshold: {{ .Values.escalaPorFila.mensagensPorReplica | quote }}
+{{- else if .Values.preEscala }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: { name: {{ .Values.nome }} }
+spec:
+  scaleTargetRef: {{ include "alvo" . }}
+  minReplicaCount: {{ .Values.replicas.minimo }}
+  maxReplicaCount: {{ .Values.replicas.maximo }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      name: {{ .Values.nome }}
+      behavior:
+        {{- include "comportamento" . | nindent 8 }}
+  triggers:
+    # The opening has a known time: the replicas are ready before it.
+    - type: cron
+      metadata:
+        timezone: America/Sao_Paulo
+        start: {{ .Values.preEscala.inicio | quote }}
+        end: {{ .Values.preEscala.fim | quote }}
+        desiredReplicas: {{ .Values.preEscala.replicas | quote }}
+    - type: cpu
+      metricType: Utilization
+      metadata: { value: {{ .Values.replicas.cpuAlvo | quote }} }
+{{- else if include "escala-sozinho" . }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: {{ .Values.nome }} }
+spec:
+  scaleTargetRef: {{ include "alvo" . }}
+  minReplicas: {{ .Values.replicas.minimo }}
+  maxReplicas: {{ .Values.replicas.maximo }}
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: {{ .Values.replicas.cpuAlvo }} } }
+  behavior:
+    {{- include "comportamento" . | nindent 4 }}
+{{- end }}
