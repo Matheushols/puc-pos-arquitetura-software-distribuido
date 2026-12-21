@@ -1,0 +1,9 @@
+nome: cronometragem-receptor
+imagem: registro:5000/largada/cronometragem-receptor:1.7.2
+# Never zero: the first reading of the start cannot wait for a cold start (section 18.4).
+replicas: { minimo: 2, maximo: 6, cpuAlvo: 60 }
+recursos: { cpu: 100m, memoria: 256Mi, limiteMemoria: 384Mi }
+rota: { prefixo: /api/cronometragem }
+segredos: [chaves-de-canal]
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222

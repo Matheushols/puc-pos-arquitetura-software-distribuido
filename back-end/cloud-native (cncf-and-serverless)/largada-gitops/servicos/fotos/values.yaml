@@ -1,0 +1,12 @@
+nome: fotos
+imagem: registro:5000/largada/fotos:1.7.2
+replicas: { minimo: 1, maximo: 1 }
+rota: { prefixo: /api/fotos }
+# The broker delivers here the photos the function could not read.
+chamadoPor: [knative-eventing/mt-broker-filter, knative-eventing/jetstream-ch-dispatcher, knative-eventing/imc-dispatcher]
+banco: { cluster: largada-pg, base: fotos }
+segredos: [chaves-de-canal, s3]
+ambiente:
+  S3_URL: http://seaweedfs.dados.svc.cluster.local:8333
+  S3_URL_PUBLICA: http://s3.localhost:8080
+  BROKER_URL: http://broker-ingress.knative-eventing.svc.cluster.local/largada-funcoes/default

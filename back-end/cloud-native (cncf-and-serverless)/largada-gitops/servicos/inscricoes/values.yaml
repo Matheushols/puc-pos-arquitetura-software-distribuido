@@ -1,0 +1,16 @@
+nome: inscricoes
+imagem: registro:5000/largada/inscricoes:1.7.2
+tipo: rollout
+replicas: { minimo: 2, maximo: 30, cpuAlvo: 60 }
+recursos: { cpu: 250m, memoria: 384Mi, limiteMemoria: 512Mi }
+rota: { prefixo: /api/inscricoes }
+canary: { analise: taxa-de-erro, pausas: [5m, 10m] }
+waypoint: true
+podeChamar: [pagamentos]
+banco: { cluster: largada-pg, base: inscricoes }
+segredos: [cifra-de-dados, hash-do-cpf]
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222
+  PAGAMENTOS_URL: http://pagamentos:8080
+# Meia Maratona de Curitiba: opens on 02/03 at 10:00. Written by scripts/agendar-abertura.sh from the date in Provas.
+preEscala: { inicio: "50 9 2 3 *", fim: "0 11 2 3 *", replicas: 12 }

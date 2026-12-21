@@ -1,0 +1,11 @@
+nome: resultados
+imagem: registro:5000/largada/resultados:1.7.2
+replicas: { minimo: 1, maximo: 6, cpuAlvo: 60 }
+rota: { prefixo: /api/resultados }
+banco: { cluster: largada-pg, base: cronometragem }
+segredos: [chaves-de-canal, cifra-de-dados, s3]
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222
+  S3_URL: http://seaweedfs.dados.svc.cluster.local:8333
+  S3_URL_PUBLICA: http://s3.localhost:8080
+  BROKER_URL: http://broker-ingress.knative-eventing.svc.cluster.local/largada-funcoes/default

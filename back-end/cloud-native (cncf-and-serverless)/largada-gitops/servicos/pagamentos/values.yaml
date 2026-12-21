@@ -1,0 +1,11 @@
+nome: pagamentos
+imagem: registro:5000/largada/pagamentos:1.7.2
+replicas: { minimo: 2, maximo: 2 }
+# Only the notifications of the payment provider come from outside. The charges are internal.
+rota: { prefixo: /api/pagamentos/webhooks }
+waypoint: true
+banco: { cluster: largada-pg, base: pagamentos }
+segredos: [webhook-de-pagamento]
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222
+  GATEWAY_PAGAMENTO_URL: http://gateway-de-pagamento.externos.svc.cluster.local:8080

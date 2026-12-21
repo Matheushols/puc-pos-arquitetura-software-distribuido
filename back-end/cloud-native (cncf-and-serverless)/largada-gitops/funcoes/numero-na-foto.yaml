@@ -1,0 +1,61 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: numero-na-foto
+  namespace: largada-funcoes
+  labels:
+    # Only the broker calls the functions: there is no public address.
+    networking.knative.dev/visibility: cluster-local
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/min-scale: "0"
+        autoscaling.knative.dev/max-scale: "40"
+        autoscaling.knative.dev/target: "4"
+        autoscaling.knative.dev/target-utilization-percentage: "100"
+        autoscaling.knative.dev/scale-to-zero-pod-retention-period: "60s"
+    spec:
+      containerConcurrency: 4
+      timeoutSeconds: 30
+      automountServiceAccountToken: false
+      containers:
+        - image: registro:5000/largada/numero-na-foto:1.7.2   # GraalVM native image
+          env:
+            - { name: S3_URL, value: "http://seaweedfs.dados.svc.cluster.local:8333" }
+            - { name: S3_CHAVE, valueFrom: { secretKeyRef: { name: s3, key: S3_CHAVE } } }
+            - { name: S3_SEGREDO, valueFrom: { secretKeyRef: { name: s3, key: S3_SEGREDO } } }
+            - { name: DB_URL, value: "jdbc:postgresql://largada-pg-pooler.dados.svc.cluster.local:5432/fotos" }
+            - { name: DB_USER, valueFrom: { secretKeyRef: { name: banco-funcao-fotos, key: username } } }
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: banco-funcao-fotos, key: password } } }
+          resources:
+            # Section 18 plans one CPU per instance. A single local node would not fit the 40, so here they ask for less.
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 512Mi }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness }, periodSeconds: 1 }
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
+          volumeMounts: [{ name: temporario, mountPath: /tmp }]
+      volumes: [{ name: temporario, emptyDir: {} }]
+---
+apiVersion: eventing.knative.dev/v1
+kind: Trigger
+metadata:
+  name: foto-recebida
+  namespace: largada-funcoes
+spec:
+  broker: default
+  filter:
+    attributes: { type: br.largada.foto.recebida }
+  subscriber:
+    ref: { apiVersion: serving.knative.dev/v1, kind: Service, name: numero-na-foto }
+  delivery:
+    retry: 3
+    backoffPolicy: exponential
+    backoffDelay: PT2S
+    # After three attempts the photo waits for a person, as PENDENTE_REVISAO (section 19).
+    deadLetterSink: { uri: "http://fotos.largada.svc.cluster.local:8080/interno/fotos/falhas" }

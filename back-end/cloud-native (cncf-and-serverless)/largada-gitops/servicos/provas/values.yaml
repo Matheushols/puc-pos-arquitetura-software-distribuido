@@ -1,0 +1,8 @@
+nome: provas
+imagem: registro:5000/largada/provas:1.7.2
+replicas: { minimo: 1, maximo: 6, cpuAlvo: 60 }
+rota: { prefixo: /api/provas }
+banco: { cluster: largada-pg, base: provas }
+segredos: [chaves-de-canal]
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222

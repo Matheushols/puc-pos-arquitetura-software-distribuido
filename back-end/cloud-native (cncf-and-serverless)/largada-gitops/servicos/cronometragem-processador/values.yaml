@@ -1,0 +1,7 @@
+nome: cronometragem-processador
+imagem: registro:5000/largada/cronometragem-processador:1.7.2
+replicas: { minimo: 0, maximo: 10 }
+banco: { cluster: largada-pg, base: cronometragem }
+ambiente:
+  NATS_URL: nats://nats.dados.svc.cluster.local:4222
+escalaPorFila: { fluxo: LEITURAS, consumidor: processador, mensagensPorReplica: 500, espera: 300 }
