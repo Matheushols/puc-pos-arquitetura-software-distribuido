@@ -1,0 +1,4 @@
+apiVersion: v2
+name: aplicacoes
+description: App of apps do Largada, com uma Application por componente
+version: 1.0.0

@@ -1,0 +1,15 @@
+{{ include "aplicacao" (dict "raiz" . "nome" "prometheus" "onda" "4" "ns" "monitoramento"
+  "repo" "https://prometheus-community.github.io/helm-charts" "chart" "prometheus" "versao" "27.0.0"
+  "valores" (.Files.Get "valores/prometheus.yaml" | fromYaml)) }}
+{{- if eq .Values.modo "completo" }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "opentelemetry-collector" "onda" "4" "ns" "monitoramento"
+  "repo" "https://open-telemetry.github.io/opentelemetry-helm-charts" "chart" "opentelemetry-collector" "versao" "0.117.3"
+  "valores" (.Files.Get "valores/opentelemetry.yaml" | fromYaml)) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "paineis" "onda" "4" "ns" "monitoramento" "caminho" "plataforma/paineis") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "grafana" "onda" "5" "ns" "monitoramento"
+  "repo" "https://grafana.github.io/helm-charts" "chart" "grafana" "versao" "8.8.5"
+  "valores" (.Files.Get "valores/grafana.yaml" | fromYaml)) }}
+{{- end }}

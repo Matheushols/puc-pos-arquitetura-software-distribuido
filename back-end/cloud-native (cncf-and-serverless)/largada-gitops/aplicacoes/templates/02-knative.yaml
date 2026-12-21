@@ -1,0 +1,3 @@
+{{ include "aplicacao" (dict "raiz" . "nome" "knative-serving" "onda" "3" "ns" "knative-serving" "caminho" (printf "plataforma/knative/serving/%s" .Values.modo)) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "knative-eventing" "onda" "5" "ns" "knative-eventing" "caminho" (printf "plataforma/knative/eventing/%s" .Values.modo)) }}

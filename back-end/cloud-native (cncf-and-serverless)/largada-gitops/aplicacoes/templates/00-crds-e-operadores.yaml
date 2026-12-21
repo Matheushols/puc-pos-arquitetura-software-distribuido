@@ -1,0 +1,17 @@
+{{- $completo := eq .Values.modo "completo" }}
+{{ include "aplicacao" (dict "raiz" . "nome" "namespaces" "onda" "-1" "ns" "default" "caminho" (printf "plataforma/namespaces/%s" .Values.modo)) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "sealed-secrets" "onda" "0" "ns" "sealed-secrets"
+  "repo" "https://bitnami.github.io/sealed-secrets" "chart" "sealed-secrets" "versao" "2.17.0") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "keda" "onda" "0" "ns" "keda"
+  "repo" "https://kedacore.github.io/charts" "chart" "keda" "versao" "2.16.1") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "cloudnative-pg" "onda" "0" "ns" "cnpg-system"
+  "repo" "https://cloudnative-pg.github.io/charts" "chart" "cloudnative-pg" "versao" "0.23.0") }}
+{{- if $completo }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "argo-rollouts" "onda" "0" "ns" "argo-rollouts"
+  "repo" "https://argoproj.github.io/argo-helm" "chart" "argo-rollouts" "versao" "2.38.2"
+  "valores" (dict "controller" (dict "replicas" 1))) }}
+{{- end }}

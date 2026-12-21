@@ -1,0 +1,14 @@
+{{ include "aplicacao" (dict "raiz" . "nome" "segredos" "onda" "3" "ns" "largada" "caminho" "plataforma/segredos") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "nats" "onda" "4" "ns" "dados"
+  "repo" "https://nats-io.github.io/k8s/helm/charts/" "chart" "nats" "versao" "1.2.11"
+  "valores" (dict
+    "config" (dict
+      "jetstream" (dict "enabled" true "fileStore" (dict "pvc" (dict "size" "2Gi")))
+      "monitor" (dict "enabled" true "port" 8222))
+    "service" (dict "ports" (dict "monitor" (dict "enabled" true)))
+    "natsBox" (dict "enabled" false)
+    "reloader" (dict "enabled" false)
+    "promExporter" (dict "enabled" true))) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "dados" "onda" "4" "ns" "dados" "caminho" (printf "plataforma/dados/%s" .Values.modo)) }}

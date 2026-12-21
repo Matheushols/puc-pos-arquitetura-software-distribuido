@@ -1,0 +1,3 @@
+# completo or reduzido (section 22.6). The root Application chooses it.
+modo: completo
+repositorio: http://gitea:3000/largada/gitops.git

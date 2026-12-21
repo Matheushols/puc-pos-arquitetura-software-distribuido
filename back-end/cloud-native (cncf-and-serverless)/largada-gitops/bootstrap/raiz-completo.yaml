@@ -1,0 +1,21 @@
+# The only object applied by hand. Everything else comes from Git (section 10.3).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: largada-raiz
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea:3000/largada/gitops.git
+    targetRevision: main
+    path: aplicacoes
+    helm:
+      parameters:
+        - { name: modo, value: completo }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    retry: { limit: 20, backoff: { duration: 10s, factor: 2, maxDuration: 1m } }

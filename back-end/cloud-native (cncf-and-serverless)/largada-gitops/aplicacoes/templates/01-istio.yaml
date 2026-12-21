@@ -1,0 +1,21 @@
+{{- if eq .Values.modo "completo" }}
+{{- $repo := "https://blob.istio.io/istio-release/charts" }}
+{{- $versao := "1.24.3" }}
+{{- $malha := dict "profile" "ambient" "global" (dict "platform" "k3d" "hub" "docker.io/istio") }}
+{{ include "aplicacao" (dict "raiz" . "nome" "gateway-api" "onda" "0" "ns" "istio-system" "caminho" "plataforma/gateway-api") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "istio-base" "onda" "0" "ns" "istio-system" "repo" $repo "chart" "base" "versao" $versao) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "istiod" "onda" "1" "ns" "istio-system" "repo" $repo "chart" "istiod" "versao" $versao
+  "valores" (merge (dict "pilot" (dict "resources" (dict "requests" (dict "cpu" "100m" "memory" "256Mi")))) $malha)) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "istio-cni" "onda" "1" "ns" "istio-system" "repo" $repo "chart" "cni" "versao" $versao "valores" $malha) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "ztunnel" "onda" "1" "ns" "istio-system" "repo" $repo "chart" "ztunnel" "versao" $versao
+  "valores" (dict "hub" "docker.io/istio" "resources" (dict "requests" (dict "cpu" "100m" "memory" "128Mi")))) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "istio-ingressgateway" "onda" "2" "ns" "istio-system" "repo" $repo "chart" "gateway" "versao" $versao
+  "valores" (dict "labels" (dict "istio" "ingressgateway") "autoscaling" (dict "enabled" false))) }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "malha" "onda" "3" "ns" "largada" "caminho" "plataforma/istio") }}
+{{- end }}

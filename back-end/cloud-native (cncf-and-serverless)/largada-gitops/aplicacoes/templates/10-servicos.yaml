@@ -1,0 +1,59 @@
+{{- $completo := eq .Values.modo "completo" }}
+{{ include "aplicacao" (dict "raiz" . "nome" "externos" "onda" "9" "ns" "externos" "caminho" "plataforma/externos") }}
+---
+# One application per folder of servicos/: a new service is a new folder with its values.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: servicos
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: {{ .Values.repositorio }}
+        revision: main
+        directories: [{ path: servicos/* }]
+  template:
+    metadata:
+      name: '{{ "{{ .path.basename }}" }}'
+    spec:
+      project: default
+      source:
+        repoURL: {{ .Values.repositorio }}
+        targetRevision: main
+        path: charts/servico-padrao
+        helm:
+          valueFiles: ['/{{ "{{ .path.path }}" }}/values.yaml']
+          parameters:
+            - { name: plataforma.istio, value: {{ $completo | quote }} }
+            - { name: plataforma.rollouts, value: {{ $completo | quote }} }
+            - { name: plataforma.opentelemetry, value: {{ $completo | quote }} }
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: largada
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [RespectIgnoreDifferences=true]
+        retry: { limit: 20, backoff: { duration: 10s, factor: 2, maxDuration: 1m } }
+      # During a canary these weights belong to Argo Rollouts.
+      ignoreDifferences:
+        - group: networking.istio.io
+          kind: VirtualService
+          jqPathExpressions: ['.spec.http[].route[].weight']
+        - group: networking.istio.io
+          kind: DestinationRule
+          jqPathExpressions: ['.spec.subsets[].labels["rollouts-pod-template-hash"]']
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "funcoes" "onda" "11" "ns" "largada-funcoes" "caminho" "funcoes") }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "simuladores" "onda" "11" "ns" "largada" "caminho" "plataforma/simuladores") }}
+{{- if $completo }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "analises" "onda" "9" "ns" "largada" "caminho" "plataforma/analises") }}
+{{- else }}
+---
+{{ include "aplicacao" (dict "raiz" . "nome" "entrada" "onda" "11" "ns" "largada" "caminho" "plataforma/entrada-reduzida") }}
+{{- end }}

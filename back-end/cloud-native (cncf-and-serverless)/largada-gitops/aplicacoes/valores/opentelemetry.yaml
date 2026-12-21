@@ -1,0 +1,21 @@
+mode: deployment
+fullnameOverride: otel-collector
+image: { repository: otel/opentelemetry-collector }
+resources: { limits: { memory: 256Mi } }
+config:
+  # Replace "debug" with the backend of your choice (Jaeger, Tempo): the services do not change.
+  exporters: { debug: { verbosity: basic } }
+  receivers:
+    jaeger: null
+    zipkin: null
+    prometheus: null
+  service:
+    pipelines:
+      traces: { receivers: [otlp], exporters: [debug] }
+      metrics: null
+      logs: null
+ports:
+  jaeger-compact: { enabled: false }
+  jaeger-thrift: { enabled: false }
+  jaeger-grpc: { enabled: false }
+  zipkin: { enabled: false }

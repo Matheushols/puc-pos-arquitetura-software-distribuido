@@ -1,0 +1,14 @@
+testFramework: { enabled: false }
+rbac: { create: false }
+admin: { existingSecret: grafana-admin }
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - { name: Prometheus, uid: prometheus, type: prometheus, url: "http://prometheus:9090", isDefault: true }
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - { name: largada, folder: Largada, type: file, options: { path: /var/lib/grafana/dashboards/largada } }
+dashboardsConfigMaps: { largada: painel-largada }
