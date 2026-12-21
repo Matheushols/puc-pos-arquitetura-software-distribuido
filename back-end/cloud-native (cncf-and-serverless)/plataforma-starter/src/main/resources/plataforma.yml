@@ -46,3 +46,5 @@ management:
     sampling.probability: 1.0
   otlp.tracing.endpoint: http://otel-collector.monitoramento.svc.cluster.local:4318/v1/traces
   metrics.distribution.percentiles-histogram.http.server.requests: true
+  # The dashboard and the alerts find each service by this tag, with or without the mesh.
+  metrics.tags.application: ${spring.application.name}
