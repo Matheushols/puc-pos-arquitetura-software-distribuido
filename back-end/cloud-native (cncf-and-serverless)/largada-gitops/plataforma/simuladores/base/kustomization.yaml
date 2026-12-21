@@ -1,0 +1,16 @@
+namespace: largada
+resources: [simuladores.yaml]
+generatorOptions: { disableNameSuffixHash: true }
+configMapGenerator:
+  - name: roteiro-abertura
+    files: [abertura.js]
+  - name: simuladores
+    literals:
+      # Empty: the simulators take the most recent published race.
+      - PROVA_ID=
+      - TAXA=300
+      - PICO=3m
+      - CORREDORES=11400
+      - FOTOS=80000
+      - ACELERACAO=30
+      - S3_INTERNO=http://seaweedfs.dados.svc.cluster.local:8333

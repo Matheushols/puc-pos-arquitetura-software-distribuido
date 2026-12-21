@@ -1,0 +1,107 @@
+# Run on demand (section 22.7): kubectl -n largada create job <nome> --from=cronjob/simulador-<tipo>.
+# The schedules never fire; the CronJob is only the template of the Job.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: simulador-abertura
+  namespace: largada
+spec:
+  schedule: "0 0 31 2 *"
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: simulador-abertura }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, runAsUser: 12345, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: k6
+              image: grafana/k6:0.55.0
+              args: [run, --summary-trend-stats=avg,p(95),p(99),max, /roteiro/abertura.js]
+              envFrom: [{ configMapRef: { name: simuladores } }]
+              resources:
+                requests: { cpu: 500m, memory: 256Mi }
+                limits: { memory: 2Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              volumeMounts: [{ name: roteiro, mountPath: /roteiro }, { name: temporario, mountPath: /tmp }]
+          volumes: [{ name: roteiro, configMap: { name: roteiro-abertura } }, { name: temporario, emptyDir: {} }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: simulador-tapetes
+  namespace: largada
+spec:
+  schedule: "0 0 31 2 *"
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: simulador-tapetes }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: tapetes
+              image: registro:5000/largada/simuladores:1.7.2
+              args: [tapetes]
+              envFrom: [{ configMapRef: { name: simuladores } }]
+              env:
+                - { name: CHAVE_CRONOMETRISTA, valueFrom: { secretKeyRef: { name: chaves-de-canal, key: CHAVE_CRONOMETRISTA } } }
+              resources:
+                requests: { cpu: 250m, memory: 256Mi }
+                limits: { memory: 768Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              volumeMounts: [{ name: temporario, mountPath: /tmp }]
+          volumes: [{ name: temporario, emptyDir: {} }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: simulador-fotografo
+  namespace: largada
+spec:
+  schedule: "0 0 31 2 *"
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: simulador-fotografo }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: fotografo
+              image: registro:5000/largada/simuladores:1.7.2
+              args: [fotografo]
+              envFrom: [{ configMapRef: { name: simuladores } }]
+              env:
+                - { name: CHAVE_FOTOGRAFO, valueFrom: { secretKeyRef: { name: chaves-de-canal, key: CHAVE_FOTOGRAFO } } }
+              resources:
+                requests: { cpu: 500m, memory: 512Mi }
+                limits: { memory: 1536Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              volumeMounts: [{ name: temporario, mountPath: /tmp }]
+          volumes: [{ name: temporario, emptyDir: {} }]

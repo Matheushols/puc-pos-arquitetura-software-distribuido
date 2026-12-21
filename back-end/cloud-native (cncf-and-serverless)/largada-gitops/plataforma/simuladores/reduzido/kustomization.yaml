@@ -1,0 +1,8 @@
+# The simulators come in through the same entrance as any client.
+resources: [../base]
+configMapGenerator:
+  - name: simuladores
+    namespace: largada
+    behavior: merge
+    options: { disableNameSuffixHash: true }
+    literals: [ENTRADA=http://entrada.largada.svc.cluster.local]
