@@ -7,7 +7,6 @@ import exec from 'k6/execution';
 const ENTRADA = __ENV.ENTRADA;
 const TAXA = parseInt(__ENV.TAXA || '300');
 const PICO = __ENV.PICO || '3m';
-const SEMENTE = parseInt(__ENV.SEMENTE || `${Date.now() % 100000000}`);
 
 export const options = {
   scenarios: {
@@ -38,14 +37,16 @@ export function setup() {
   if (!prova) {
     throw new Error('Nenhuma prova publicada: rode scripts/agendar-abertura.sh antes');
   }
-  return { provaId: prova.id, categorias: prova.categorias.map((c) => c.nome) };
+  // Drawn once here: each VU runs the init code on its own, and a seed drawn there would differ per VU and repeat CPFs.
+  const semente = parseInt(__ENV.SEMENTE || `${Date.now() % 100000000}`);
+  return { provaId: prova.id, categorias: prova.categorias.map((c) => c.nome), semente };
 }
 
 const NOMES = ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Diego Alves', 'Elisa Rocha', 'Fabio Reis', 'Gabriela Melo',
   'Heitor Nunes', 'Isabela Costa', 'João Pereira', 'Larissa Gomes', 'Marcos Silva', 'Natália Araújo'];
 
 export default function (dados) {
-  const sequencia = SEMENTE + exec.scenario.iterationInTest;
+  const sequencia = dados.semente + exec.scenario.iterationInTest;
   const nome = sequencia % 100 < 7 ? `Conceição D'Ávila ${sequencia % 1000}` : NOMES[sequencia % NOMES.length];
   const resposta = http.post(`${ENTRADA}/api/inscricoes`, JSON.stringify({
     provaId: dados.provaId,
