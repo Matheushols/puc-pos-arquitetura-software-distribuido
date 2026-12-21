@@ -13,10 +13,12 @@ docker compose exec -T -u git gitea gitea admin user create --admin --must-chang
 
 if [ "${1:-}" != --sem-imagens ]; then
   echo "2/3 imagens"
-  # The two native images use about 4 GB each while compiling, so they are built one at a time.
+  # The two native images use about 6 GB each while compiling, so they are built one at a time, and apart from
+  # the JVM images, which share one Maven build.
   docker compose build img-numero-na-foto
   docker compose build img-certificado
-  docker compose --profile imagens build
+  docker compose --profile imagens build $(docker compose --profile imagens config --services \
+    | grep '^img-' | grep -v -e '^img-numero-na-foto$' -e '^img-certificado$')
   docker compose --profile imagens push -q
 fi
 
