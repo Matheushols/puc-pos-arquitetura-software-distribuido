@@ -6,8 +6,10 @@
 ---
 {{ include "aplicacao" (dict "raiz" . "nome" "istio-base" "onda" "0" "ns" "istio-system" "repo" $repo "chart" "base" "versao" $versao) }}
 ---
+{{- /* The waypoints run in largada, which is PSS restricted: their proxy needs the RuntimeDefault seccomp profile. */}}
 {{ include "aplicacao" (dict "raiz" . "nome" "istiod" "onda" "1" "ns" "istio-system" "repo" $repo "chart" "istiod" "versao" $versao
-  "valores" (merge (dict "pilot" (dict "resources" (dict "requests" (dict "cpu" "100m" "memory" "256Mi")))) $malha)) }}
+  "valores" (merge (dict "pilot" (dict "resources" (dict "requests" (dict "cpu" "100m" "memory" "256Mi")))
+    "gateways" (dict "seccompProfile" (dict "type" "RuntimeDefault"))) $malha)) }}
 ---
 {{ include "aplicacao" (dict "raiz" . "nome" "istio-cni" "onda" "1" "ns" "istio-system" "repo" $repo "chart" "cni" "versao" $versao "valores" $malha) }}
 ---
