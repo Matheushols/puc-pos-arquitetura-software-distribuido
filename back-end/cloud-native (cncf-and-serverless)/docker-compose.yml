@@ -1,0 +1,145 @@
+name: largada
+
+x-imagem: &imagem
+  profiles: [imagens]
+
+services:
+  registro:
+    image: registry:2.8.3
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - registro-dados:/var/lib/registry
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/v2/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [plataforma]
+
+  gitea:
+    image: gitea/gitea:1.22.6
+    environment:
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__server__ROOT_URL: http://gitea:3000/
+      GITEA__service__DISABLE_REGISTRATION: "true"
+    volumes:
+      - gitea-dados:/data
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:3000/api/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [plataforma]
+
+  k3s:
+    image: rancher/k3s:v1.31.4-k3s1
+    privileged: true
+    # The mesh enters the network namespace of each pod, so the mounts of the node have to be shared.
+    entrypoint: ["/bin/sh", "-c", "mount --make-rshared / && exec /bin/k3s \"$$@\"", "k3s"]
+    command:
+      - server
+      - --disable=traefik
+      - --tls-san=k3s
+      - --kubelet-arg=eviction-hard=memory.available<200Mi
+    environment:
+      K3S_KUBECONFIG_OUTPUT: /saida/kubeconfig.yaml
+      K3S_KUBECONFIG_MODE: "644"
+    tmpfs:
+      - /run
+      - /var/run
+    volumes:
+      - k3s-dados:/var/lib/rancher/k3s
+      - kubeconfig:/saida
+      - ./plataforma/k3s/registries.yaml:/etc/rancher/k3s/registries.yaml:ro
+    ports:
+      - "127.0.0.1:6443:6443"
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD", "kubectl", "get", "--raw", "/readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      registro: { condition: service_healthy }
+    networks: [plataforma]
+
+  preparacao:
+    image: alpine/k8s:1.31.4
+    entrypoint: ["/bin/sh", "/preparacao/preparar.sh"]
+    environment:
+      MODO: ${MODO}
+      GITEA_ADMIN: ${GITEA_ADMIN}
+      GITEA_SENHA: ${GITEA_SENHA}
+      REPUBLICAR: ${REPUBLICAR:-nao}
+    volumes:
+      - kubeconfig:/saida:ro
+      - ./plataforma/preparacao:/preparacao:ro
+      - ./largada-gitops:/gitops:ro
+    depends_on:
+      k3s: { condition: service_healthy }
+      gitea: { condition: service_healthy }
+    restart: "no"
+    networks: [plataforma]
+
+  # ---------- images (build and push only) ----------
+  img-inscricoes:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-inscricoes } }
+    image: localhost:5000/largada/inscricoes:${VERSAO}
+  img-provas:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-provas } }
+    image: localhost:5000/largada/provas:${VERSAO}
+  img-pagamentos:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-pagamentos } }
+    image: localhost:5000/largada/pagamentos:${VERSAO}
+  img-resultados:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-resultados } }
+    image: localhost:5000/largada/resultados:${VERSAO}
+  img-fotos:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-fotos } }
+    image: localhost:5000/largada/fotos:${VERSAO}
+  img-cronometragem-receptor:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: cronometragem-receptor } }
+    image: localhost:5000/largada/cronometragem-receptor:${VERSAO}
+  img-cronometragem-processador:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: cronometragem-processador } }
+    image: localhost:5000/largada/cronometragem-processador:${VERSAO}
+  img-simuladores:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: simuladores } }
+    image: localhost:5000/largada/simuladores:${VERSAO}
+  # The version of section 18.3, which fails for names with an apostrophe, and the one that fixes it.
+  img-inscricoes-com-erro:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-inscricoes, DEFEITO: "true" } }
+    image: localhost:5000/largada/inscricoes:1.8.0-com-erro
+  img-inscricoes-corrigida:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.jvm, args: { MODULO: servico-inscricoes } }
+    image: localhost:5000/largada/inscricoes:1.8.1
+  img-numero-na-foto:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.nativo, args: { MODULO: funcao-numero-na-foto } }
+    image: localhost:5000/largada/numero-na-foto:${VERSAO}
+  img-certificado:
+    <<: *imagem
+    build: { context: ., dockerfile: docker/Dockerfile.nativo, args: { MODULO: funcao-certificado } }
+    image: localhost:5000/largada/certificado:${VERSAO}
+
+volumes:
+  registro-dados:
+  gitea-dados:
+  k3s-dados:
+  kubeconfig:
+
+networks:
+  plataforma:
