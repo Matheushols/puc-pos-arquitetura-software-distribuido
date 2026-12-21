@@ -1,0 +1,66 @@
+name: Largada · Plataforma CNCF e serverless
+
+# Runs only when the CNCF back-end changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "back-end/cloud-native (cncf-and-serverless)/**"
+      - ".github/workflows/largada-cncf.yml"
+  pull_request:
+    paths:
+      - "back-end/cloud-native (cncf-and-serverless)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: largada-cncf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  servicos:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/cloud-native (cncf-and-serverless)"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Unit tests, the dependency rules and every service against PostgreSQL, NATS JetStream and SeaweedFS in
+      # Testcontainers (T01 to T06 among them).
+      - run: ./mvnw -B verify
+
+  gitops:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/cloud-native (cncf-and-serverless)"
+    steps:
+      - uses: actions/checkout@v5
+      # Everything Argo CD would apply, in both modes: Kubernetes schemas and no secret in plain text (T20).
+      - name: Manifestos válidos e sem segredo em texto
+        run: docker run --rm -v "$PWD:/p" -w /p alpine/k8s:1.31.4 sh scripts/verificar-gitops.sh
+      - name: Nenhuma credencial versionada
+        run: docker run --rm -v "$PWD:/p" zricethezav/gitleaks:v8.21.2 dir /p --no-banner --redact
+
+  imagens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "back-end/cloud-native (cncf-and-serverless)"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Docker Compose válido
+        run: cp .env.exemplo .env && docker compose --profile imagens config -q
+      # The JVM build stage is shared by every service; one image proves the Dockerfile. The native images take
+      # several GB and minutes each, and are built by subir.sh.
+      - name: Imagem JVM sem root
+        run: |
+          docker build -q -f docker/Dockerfile.jvm --build-arg MODULO=servico-provas -t provas:ci .
+          test "$(docker inspect -f '{{.Config.User}}' provas:ci)" = 10001
