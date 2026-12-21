@@ -1,0 +1,3 @@
+spring:
+  application.name: cronometragem-processador
+  config.import: classpath:plataforma.yml
