@@ -48,10 +48,24 @@ instalar_argocd() {
     -n argocd --create-namespace -f /preparacao/argocd.yaml --wait --timeout 10m
 }
 
+# After the k3s container restarts, the pods of the ambient mesh keep running but lose the redirection to the new
+# ztunnel: their connections time out. The ones that started before it are created again; on a new cluster, none.
+refazer_pods_da_malha() {
+  inicio=$(kubectl -n istio-system get pods -l app=ztunnel \
+    -o jsonpath='{.items[0].status.containerStatuses[0].state.running.startedAt}' 2>/dev/null || true)
+  [ -n "$inicio" ] || return 0
+  for ns in $(kubectl get ns -l istio.io/dataplane-mode=ambient -o jsonpath='{.items[*].metadata.name}'); do
+    kubectl -n "$ns" get pods -o json \
+      | jq -r --arg inicio "$inicio" '.items[] | select(.status.startTime != null and .status.startTime < $inicio) | .metadata.name' \
+      | xargs -r kubectl -n "$ns" delete pod --wait=false
+  done
+}
+
 publicar_repositorio
 until kubectl -n kube-system get deploy/coredns >/dev/null 2>&1; do sleep 2; done
 ensinar_gitea_ao_coredns
 instalar_argocd
 kubectl apply -n argocd -f "$TRABALHO/bootstrap/raiz-${MODO}.yaml"
 sh /preparacao/selar-segredos.sh "$TRABALHO"
+refazer_pods_da_malha
 echo "Argo CD instalado. O resto vem do Git. Acompanhe com: kubectl -n argocd get applications"
