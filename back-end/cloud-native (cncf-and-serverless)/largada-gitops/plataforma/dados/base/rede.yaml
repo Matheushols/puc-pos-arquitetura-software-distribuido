@@ -1,0 +1,16 @@
+# Second layer: only these namespaces reach the databases, the queue and the files.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: quem-le-os-dados, namespace: dados }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [dados, largada, largada-funcoes, cnpg-system, keda, knative-eventing, monitoramento, istio-system]
+        # The address the mesh gives to the probes of the kubelet.
+        - ipBlock: { cidr: 169.254.7.127/32 }

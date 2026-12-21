@@ -1,0 +1,9 @@
+resources: [../base]
+patches:
+  # Synchronous replica: a confirmed write is in two places. With only one instance left, writes continue.
+  - target: { kind: Cluster, name: largada-pg }
+    patch: |
+      - { op: replace, path: /spec/instances, value: 2 }
+      - op: add
+        path: /spec/postgresql/synchronous
+        value: { method: any, number: 1, dataDurability: preferred }

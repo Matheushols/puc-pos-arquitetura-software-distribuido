@@ -1,0 +1,68 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: largada-pg
+  namespace: dados
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  storage: { size: 5Gi }
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  # When the primary fails, the replica takes over without waiting for a clean shutdown.
+  switchoverDelay: 10
+  stopDelay: 30
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: 256MB
+  managed:
+    roles:
+      - { name: provas, ensure: present, login: true, passwordSecret: { name: banco-provas } }
+      - { name: inscricoes, ensure: present, login: true, passwordSecret: { name: banco-inscricoes } }
+      - { name: pagamentos, ensure: present, login: true, passwordSecret: { name: banco-pagamentos } }
+      - { name: cronometragem, ensure: present, login: true, passwordSecret: { name: banco-cronometragem } }
+      - { name: fotos, ensure: present, login: true, passwordSecret: { name: banco-fotos } }
+      - { name: funcao_fotos, ensure: present, login: true, passwordSecret: { name: banco-funcao-fotos } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: provas, namespace: dados }
+spec: { name: provas, owner: provas, cluster: { name: largada-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: inscricoes, namespace: dados }
+spec: { name: inscricoes, owner: inscricoes, cluster: { name: largada-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: pagamentos, namespace: dados }
+spec: { name: pagamentos, owner: pagamentos, cluster: { name: largada-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: cronometragem, namespace: dados }
+spec: { name: cronometragem, owner: cronometragem, cluster: { name: largada-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: fotos, namespace: dados }
+spec: { name: fotos, owner: fotos, cluster: { name: largada-pg } }
+---
+# PgBouncer in front of the primary: 18 replicas with 10 connections each become 40 real ones (section 18.2).
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata: { name: largada-pg-pooler, namespace: dados }
+spec:
+  cluster: { name: largada-pg }
+  instances: 1
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters:
+      max_client_conn: "1000"
+      default_pool_size: "40"
+      max_db_connections: "40"
+      max_prepared_statements: "200"

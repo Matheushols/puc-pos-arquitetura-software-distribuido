@@ -1,0 +1,1 @@
+resources: [postgresql.yaml, seaweedfs.yaml, rede.yaml]
