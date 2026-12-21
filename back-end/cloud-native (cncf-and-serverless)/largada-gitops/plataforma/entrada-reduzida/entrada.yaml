@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata: { name: entrada, namespace: largada }
+spec:
+  type: LoadBalancer
+  selector: { app: entrada }
+  ports: [{ name: http, port: 80, targetPort: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: entrada, namespace: largada }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: entrada } }
+  template:
+    metadata: { labels: { app: entrada } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 101, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports: [{ containerPort: 8080 }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 32Mi }, limits: { memory: 128Mi } }
+          readinessProbe: { httpGet: { path: /saude, port: 8080 }, periodSeconds: 5 }
+          volumeMounts:
+            - { name: rotas, mountPath: /etc/nginx/conf.d }
+            - { name: temporario, mountPath: /tmp }
+      volumes:
+        - { name: rotas, configMap: { name: entrada } }
+        - { name: temporario, emptyDir: {} }

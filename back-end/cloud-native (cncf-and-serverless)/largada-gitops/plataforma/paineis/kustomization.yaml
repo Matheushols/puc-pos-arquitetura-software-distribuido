@@ -1,0 +1,5 @@
+configMapGenerator:
+  - name: painel-largada
+    namespace: monitoramento
+    files: [abertura.json]
+    options: { disableNameSuffixHash: true }

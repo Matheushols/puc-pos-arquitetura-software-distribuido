@@ -1,0 +1,5 @@
+resources: [gateway-de-pagamento.yaml]
+configMapGenerator:
+  - name: gateway-de-pagamento
+    namespace: externos
+    files: [cobrancas.json]

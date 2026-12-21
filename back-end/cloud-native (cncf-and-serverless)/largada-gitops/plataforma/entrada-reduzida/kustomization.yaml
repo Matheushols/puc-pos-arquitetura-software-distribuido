@@ -1,0 +1,5 @@
+resources: [entrada.yaml]
+configMapGenerator:
+  - name: entrada
+    namespace: largada
+    files: [default.conf]

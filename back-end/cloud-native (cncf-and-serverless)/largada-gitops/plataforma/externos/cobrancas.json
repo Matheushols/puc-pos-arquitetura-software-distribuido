@@ -1,0 +1,38 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "POST", "urlPath": "/cobrancas",
+        "headers": { "Idempotency-Key": { "matches": ".+" } },
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.meio == 'PIX')]" }]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "content-type": "application/json" },
+        "transformers": ["response-template"],
+        "jsonBody": {
+          "id": "cob-{{request.headers.Idempotency-Key}}",
+          "status": "PENDENTE",
+          "qrCode": "00020126580014BR.GOV.BCB.PIX0136{{request.headers.Idempotency-Key}}5204000053039865802BR5907LARGADA6008CURITIBA6304ABCD"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST", "urlPath": "/cobrancas",
+        "headers": { "Idempotency-Key": { "matches": ".+" } },
+        "bodyPatterns": [{ "matchesJsonPath": "$[?(@.meio == 'CARTAO')]" }]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "content-type": "application/json" },
+        "transformers": ["response-template"],
+        "jsonBody": { "id": "cob-{{request.headers.Idempotency-Key}}", "status": "PAGA" }
+      }
+    },
+    {
+      "request": { "method": "POST", "urlPathPattern": "/cobrancas/[^/]+/estorno" },
+      "response": { "status": 200, "headers": { "content-type": "application/json" }, "jsonBody": { "status": "ESTORNADA" } }
+    }
+  ]
+}
