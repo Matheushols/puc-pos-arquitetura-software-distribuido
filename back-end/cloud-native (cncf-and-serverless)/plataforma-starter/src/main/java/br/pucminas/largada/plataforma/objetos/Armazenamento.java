@@ -42,7 +42,7 @@ public class Armazenamento implements AutoCloseable {
                 .httpClientBuilder(UrlConnectionHttpClient.builder().connectionTimeout(Duration.ofSeconds(2)))
                 .build();
         S3Presigner assinador = S3Presigner.builder()
-                .endpointOverride(URI.create(config.urlPublica() == null ? config.url() : config.urlPublica()))
+                .endpointOverride(URI.create(enderecoPublico(config)))
                 .region(Region.US_EAST_1)
                 .credentialsProvider(credenciais)
                 .serviceConfiguration(caminho)
@@ -102,5 +102,10 @@ public class Armazenamento implements AutoCloseable {
     public void close() {
         cliente.close();
         assinador.close();
+    }
+
+    /** Inside the cluster nobody opens a signed address, so without a public one the internal one serves. */
+    private static String enderecoPublico(PlataformaProperties.S3 config) {
+        return config.urlPublica() == null || config.urlPublica().isBlank() ? config.url() : config.urlPublica();
     }
 }
