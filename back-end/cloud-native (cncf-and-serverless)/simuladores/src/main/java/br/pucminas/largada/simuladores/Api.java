@@ -26,6 +26,23 @@ final class Api {
         this.entrada = entrada;
     }
 
+    /** The race of the run: the one named in the Job, or the published race whose registrations open last. */
+    java.util.UUID prova(java.util.UUID escolhida) throws IOException, InterruptedException {
+        if (escolhida != null) {
+            return escolhida;
+        }
+        JsonNode maisRecente = null;
+        for (JsonNode prova : get("/api/provas")) {
+            if (maisRecente == null || prova.path("aberturaInscricoes").asText().compareTo(maisRecente.path("aberturaInscricoes").asText()) > 0) {
+                maisRecente = prova;
+            }
+        }
+        if (maisRecente == null) {
+            throw new IOException("Nenhuma prova publicada: rode scripts/agendar-abertura.sh antes");
+        }
+        return java.util.UUID.fromString(maisRecente.path("id").asText());
+    }
+
     JsonNode get(String caminho) throws IOException, InterruptedException {
         return enviar(HttpRequest.newBuilder(URI.create(entrada + caminho)).GET(), null);
     }

@@ -42,7 +42,7 @@ final class Tapetes {
     }
 
     void correr() throws Exception {
-        UUID provaId = ambiente.provaId();
+        UUID provaId = api.prova(ambiente.provaId());
         JsonNode prova = api.get("/api/provas/" + provaId);
         List<Ponto> pontos = new ArrayList<>();
         prova.path("pontos").forEach(p -> pontos.add(new Ponto(p.path("codigo").asText(), p.path("ordem").asInt(),

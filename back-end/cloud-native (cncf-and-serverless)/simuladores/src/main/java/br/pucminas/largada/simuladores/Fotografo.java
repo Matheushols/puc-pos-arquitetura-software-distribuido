@@ -52,7 +52,7 @@ final class Fotografo {
     }
 
     void fotografar() throws Exception {
-        UUID provaId = ambiente.provaId();
+        UUID provaId = api.prova(ambiente.provaId());
         JsonNode prova = api.get("/api/provas/" + provaId);
         List<Integer> numeros = Tapetes.numeros(prova.path("categorias"), ambiente.corredores());
         Semaphore vagas = new Semaphore(ENVIOS_SIMULTANEOS);
