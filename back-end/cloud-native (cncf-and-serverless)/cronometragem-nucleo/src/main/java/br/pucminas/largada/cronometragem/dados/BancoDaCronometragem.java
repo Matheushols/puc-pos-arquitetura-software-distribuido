@@ -44,10 +44,13 @@ public class BancoDaCronometragem {
         }
     }
 
+    /** The checkpoints are read after the row, never inside its mapper: a nested query would take a second connection. */
     public Optional<ProvaCronometrada> prova(UUID id) {
         return jdbc.query("SELECT * FROM prova WHERE id = ?", (l, n) -> new ProvaCronometrada(id, l.getString("nome"),
-                l.getString("cidade"), instante(l, "largada"), instante(l, "tiro"), instante(l, "oficializada_em"),
-                pontos(id)), id).stream().findFirst();
+                        l.getString("cidade"), instante(l, "largada"), instante(l, "tiro"), instante(l, "oficializada_em"),
+                        List.of()), id)
+                .stream().findFirst()
+                .map(p -> new ProvaCronometrada(id, p.nome(), p.cidade(), p.largada(), p.tiro(), p.oficializadaEm(), pontos(id)));
     }
 
     /** The row of the race is the lock of the operations that touch all its results. */

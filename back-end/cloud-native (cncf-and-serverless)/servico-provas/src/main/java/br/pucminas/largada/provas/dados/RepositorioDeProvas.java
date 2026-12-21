@@ -50,25 +50,33 @@ public class RepositorioDeProvas {
     }
 
     public Optional<Prova> buscar(UUID id) {
-        return jdbc.query("SELECT * FROM prova WHERE id = ?", (linha, n) -> prova(linha), id).stream().findFirst();
+        return jdbc.query("SELECT * FROM prova WHERE id = ?", (linha, n) -> semListas(linha), id).stream().findFirst()
+                .map(this::comListas);
     }
 
     public List<Prova> publicadas() {
-        return jdbc.query("SELECT * FROM prova WHERE status = 'PUBLICADA' ORDER BY largada", (linha, n) -> prova(linha));
+        return jdbc.query("SELECT * FROM prova WHERE status = 'PUBLICADA' ORDER BY largada", (linha, n) -> semListas(linha))
+                .stream().map(this::comListas).toList();
     }
 
-    private Prova prova(ResultSet linha) throws SQLException {
-        UUID id = linha.getObject("id", UUID.class);
+    /** The lists are read after the rows, never inside their mapper: a nested query would take a second connection. */
+    private Prova semListas(ResultSet linha) throws SQLException {
+        return new Prova(linha.getObject("id", UUID.class), linha.getString("nome"), instante(linha, "largada"),
+                linha.getString("cidade"), linha.getInt("vagas"), instante(linha, "abertura_inscricoes"),
+                instante(linha, "cancelamento_ate"), List.of(), List.of(), List.of(),
+                StatusProva.valueOf(linha.getString("status")));
+    }
+
+    private Prova comListas(Prova p) {
         List<Lote> lotes = jdbc.query("SELECT * FROM lote WHERE prova_id = ? ORDER BY ordem", (l, n) -> new Lote(
                 l.getString("nome"), l.getBigDecimal("preco"), instante(l, "ate"),
-                (Integer) l.getObject("ate_quantidade")), id);
+                (Integer) l.getObject("ate_quantidade")), p.id());
         List<PontoControle> pontos = jdbc.query("SELECT * FROM ponto_controle WHERE prova_id = ? ORDER BY ordem",
-                (p, n) -> new PontoControle(p.getString("codigo"), p.getInt("ordem"), p.getInt("distancia_m")), id);
+                (l, n) -> new PontoControle(l.getString("codigo"), l.getInt("ordem"), l.getInt("distancia_m")), p.id());
         List<Categoria> categorias = jdbc.query("SELECT * FROM categoria WHERE prova_id = ? ORDER BY peito_de",
-                (c, n) -> new Categoria(c.getString("nome"), c.getInt("peito_de"), c.getInt("peito_ate")), id);
-        return new Prova(id, linha.getString("nome"), instante(linha, "largada"), linha.getString("cidade"),
-                linha.getInt("vagas"), instante(linha, "abertura_inscricoes"), instante(linha, "cancelamento_ate"),
-                lotes, pontos, categorias, StatusProva.valueOf(linha.getString("status")));
+                (l, n) -> new Categoria(l.getString("nome"), l.getInt("peito_de"), l.getInt("peito_ate")), p.id());
+        return new Prova(p.id(), p.nome(), p.largada(), p.cidade(), p.vagas(), p.aberturaInscricoes(),
+                p.cancelamentoAte(), lotes, pontos, categorias, p.status());
     }
 
     private static Timestamp ts(Instant instante) {

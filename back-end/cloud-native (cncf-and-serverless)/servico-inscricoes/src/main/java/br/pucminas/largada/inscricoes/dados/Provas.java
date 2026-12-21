@@ -48,11 +48,16 @@ public class Provas {
                 prova.id(), c.nome(), c.peitoDe(), c.peitoAte(), c.peitoDe()));
     }
 
+    /** The lists are read after the row, never inside its mapper: a nested query would take a second connection. */
     public Optional<ProvaAberta> buscar(UUID id) {
-        return jdbc.query("SELECT * FROM prova WHERE id = ?", (linha, n) -> new ProvaAberta(id, linha.getString("nome"),
-                linha.getTimestamp("largada").toInstant(), linha.getTimestamp("abertura").toInstant(),
-                linha.getTimestamp("cancelamento_ate").toInstant(), linha.getInt("vagas"), lotes(id), categorias(id)), id)
-                .stream().findFirst();
+        record Linha(String nome, Instant largada, Instant abertura, Instant cancelamentoAte, int vagas) {
+        }
+        return jdbc.query("SELECT * FROM prova WHERE id = ?", (linha, n) -> new Linha(linha.getString("nome"),
+                        linha.getTimestamp("largada").toInstant(), linha.getTimestamp("abertura").toInstant(),
+                        linha.getTimestamp("cancelamento_ate").toInstant(), linha.getInt("vagas")), id)
+                .stream().findFirst()
+                .map(l -> new ProvaAberta(id, l.nome(), l.largada(), l.abertura(), l.cancelamentoAte(), l.vagas(),
+                        lotes(id), categorias(id)));
     }
 
     private List<Lote> lotes(UUID provaId) {
