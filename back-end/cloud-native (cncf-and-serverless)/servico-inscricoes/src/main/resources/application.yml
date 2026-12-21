@@ -1,6 +1,5 @@
 spring:
   application.name: inscricoes
-  config.import: classpath:plataforma.yml
 
 largada:
   pagamentos-url: ${PAGAMENTOS_URL:http://localhost:8081}

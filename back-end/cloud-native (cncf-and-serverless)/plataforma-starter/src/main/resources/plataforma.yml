@@ -1,4 +1,4 @@
-# Defaults of every service of Largada. A service imports this file with spring.config.import.
+# Defaults of every service of Largada, below anything the service or its environment sets (PadroesDaPlataforma).
 spring:
   threads.virtual.enabled: true
   mvc.problemdetails.enabled: true
@@ -46,12 +46,3 @@ management:
     sampling.probability: 1.0
   otlp.tracing.endpoint: http://otel-collector.monitoramento.svc.cluster.local:4318/v1/traces
   metrics.distribution.percentiles-histogram.http.server.requests: true
-
----
-spring.config.activate.on-profile: kubernetes
-# JSON on the standard output, with the trace id (section 13.1).
-logging.structured:
-  format.console: logstash
-  json.rename:
-    traceId: trace_id
-    spanId: span_id

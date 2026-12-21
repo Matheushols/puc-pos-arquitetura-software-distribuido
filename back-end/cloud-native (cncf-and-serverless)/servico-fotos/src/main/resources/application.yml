@@ -1,3 +1,2 @@
 spring:
   application.name: fotos
-  config.import: classpath:plataforma.yml

@@ -1,0 +1,7 @@
+# Added to the defaults when the profile kubernetes is active (the chart sets it).
+# JSON on the standard output, with the trace id (section 13.1).
+logging.structured:
+  format.console: logstash
+  json.rename:
+    traceId: trace_id
+    spanId: span_id

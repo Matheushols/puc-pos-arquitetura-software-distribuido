@@ -1,5 +1,4 @@
 spring:
   application.name: certificado
-  config.import: classpath:plataforma.yml
   autoconfigure.exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
 management.endpoint.health.group.readiness.include: readinessState

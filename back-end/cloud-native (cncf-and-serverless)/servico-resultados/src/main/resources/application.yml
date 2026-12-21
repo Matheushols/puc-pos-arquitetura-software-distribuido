@@ -1,3 +1,2 @@
 spring:
   application.name: resultados
-  config.import: classpath:plataforma.yml

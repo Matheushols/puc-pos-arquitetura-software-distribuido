@@ -1,6 +1,5 @@
 spring:
   application.name: numero-na-foto
-  config.import: classpath:plataforma.yml
   # A function makes few connections, and a cold instance should not wait for a pool to fill.
   datasource.hikari: { maximum-pool-size: 4, minimum-idle: 1 }
 management.endpoint.health.group.readiness.include: readinessState
