@@ -1,0 +1,10 @@
+resources: [../base, istio.yaml]
+patches:
+  # In the ambient mode the label of the namespace is all it takes to join the mesh.
+  - target: { kind: Namespace, name: "largada|largada-funcoes|dados|externos|monitoramento|knative-serving|knative-eventing" }
+    patch: |
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: qualquer
+        labels: { istio.io/dataplane-mode: ambient }

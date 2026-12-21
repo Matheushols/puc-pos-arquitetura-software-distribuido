@@ -1,0 +1,18 @@
+resources:
+  - ../base
+  - https://github.com/knative-extensions/eventing-natss/releases/download/knative-v1.17.0/eventing-jsm.yaml
+  - nats.yaml
+patches:
+  # maxAckPending is the number of events in flight: the 40 instances with 4 each. The others wait in JetStream.
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { name: config-br-default-channel, namespace: knative-eventing }
+      data:
+        channel-template-spec: |
+          apiVersion: messaging.knative.dev/v1alpha1
+          kind: NatsJetStreamChannel
+          spec:
+            consumerConfigTemplate:
+              ackWait: 2m
+              maxAckPending: 160

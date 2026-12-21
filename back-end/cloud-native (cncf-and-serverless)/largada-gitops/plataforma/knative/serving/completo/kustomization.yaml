@@ -1,0 +1,9 @@
+resources:
+  - ../base
+  - https://github.com/knative-extensions/net-istio/releases/download/knative-v1.17.0/net-istio.yaml
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { name: config-network, namespace: knative-serving }
+      data: { ingress-class: istio.ingress.networking.knative.dev }

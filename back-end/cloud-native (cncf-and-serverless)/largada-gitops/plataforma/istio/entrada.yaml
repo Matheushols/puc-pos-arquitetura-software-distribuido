@@ -1,0 +1,23 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: entrada
+  namespace: largada
+spec:
+  selector: { istio: ingressgateway }
+  servers:
+    - port: { number: 80, name: http, protocol: HTTP }
+      hosts: ["*"]
+---
+# The signed URLs of photos and certificates point here: the files never pass through the services.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: objetos
+  namespace: largada
+spec:
+  hosts: ["s3.localhost"]
+  gateways: [entrada]
+  http:
+    - match: [{ uri: { prefix: /fotos/ } }, { uri: { prefix: /certificados/ } }]
+      route: [{ destination: { host: seaweedfs.dados.svc.cluster.local, port: { number: 8333 } } }]

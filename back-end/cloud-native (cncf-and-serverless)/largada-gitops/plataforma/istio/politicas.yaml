@@ -1,0 +1,44 @@
+# Nothing without a certificate of the mesh talks to the services.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: tls-mutuo
+  namespace: largada
+spec:
+  mtls: { mode: STRICT }
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: tls-mutuo
+  namespace: largada-funcoes
+spec:
+  mtls: { mode: STRICT }
+---
+# The proxy of layer 7, used only by the services that ask for it (Inscrições and Pagamentos).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: largada
+  labels: { istio.io/waypoint-for: service }
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - { name: mesh, port: 15008, protocol: HBONE }
+---
+# Two retries and a time limit without a line of code. The gateway key makes a repeated charge harmless.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: pagamentos
+  namespace: largada
+spec:
+  hosts: [pagamentos]
+  http:
+    - route: [{ destination: { host: pagamentos } }]
+      timeout: 4s
+      retries:
+        attempts: 2
+        perTryTimeout: 1500ms
+        retryOn: connect-failure,refused-stream,unavailable,503

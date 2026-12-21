@@ -1,0 +1,9 @@
+resources:
+  - https://github.com/knative/eventing/releases/download/knative-v1.17.0/eventing-core.yaml
+  - https://github.com/knative/eventing/releases/download/knative-v1.17.0/mt-channel-broker.yaml
+patches:
+  - patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata: { name: knative-eventing }

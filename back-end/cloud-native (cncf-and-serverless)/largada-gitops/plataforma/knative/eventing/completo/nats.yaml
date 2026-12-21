@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-nats
+  namespace: knative-eventing
+data:
+  eventing-nats: |
+    url: nats://nats.dados.svc.cluster.local:4222
+    connOpts:
+      retryOnFailedConnect: true
+      maxReconnects: -1
+      reconnectWaitMilliseconds: 2000

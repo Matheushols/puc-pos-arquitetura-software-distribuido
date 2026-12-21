@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: config-deployment, namespace: knative-serving }
+data:
+  # The controller runs in a pod, and the name of the local registry only exists for the node.
+  registries-skipping-tag-resolving: "registro:5000"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: config-features, namespace: knative-serving }
+data:
+  # The queue-proxy has to pass the "restricted" level of the namespace too.
+  secure-pod-defaults: "enabled"

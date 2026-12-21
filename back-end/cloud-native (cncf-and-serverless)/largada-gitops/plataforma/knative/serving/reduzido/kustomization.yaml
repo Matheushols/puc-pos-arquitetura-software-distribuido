@@ -1,0 +1,13 @@
+resources:
+  - ../base
+  - https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.17.0/kourier.yaml
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { name: config-network, namespace: knative-serving }
+      data: { ingress-class: kourier.ingress.networking.knative.dev }
+  # The functions are only called from inside, and the port 80 of the node belongs to the entrance of the services.
+  - target: { kind: Service, name: kourier, namespace: kourier-system }
+    patch: |
+      - { op: replace, path: /spec/type, value: ClusterIP }

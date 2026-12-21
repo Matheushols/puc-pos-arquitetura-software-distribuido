@@ -1,0 +1,10 @@
+resources:
+  - https://github.com/knative/serving/releases/download/knative-v1.17.0/serving-core.yaml
+patches:
+  - path: configuracao.yaml
+  # Declared together with the others, in namespaces/.
+  - patch: |
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata: { name: knative-serving }

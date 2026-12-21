@@ -1,0 +1,3 @@
+resources:
+  - ../base
+  - https://github.com/knative/eventing/releases/download/knative-v1.17.0/in-memory-channel.yaml
