@@ -1,0 +1,25 @@
+# Values of the Argo CD chart. Only what differs from the default.
+dex: { enabled: false }
+notifications: { enabled: false }
+configs:
+  params:
+    # The traffic inside the cluster is encrypted by the mesh, and the interface is opened with port-forward.
+    server.insecure: true
+    # The diff is computed by the API server, which knows the defaults it fills in.
+    controller.diff.server.side: "true"
+  cm:
+    timeout.reconciliation: 60s
+    resource.compareoptions: |
+      ignoreAggregatedRoles: true
+    # Without this the sync waves of the app of apps do not wait for the previous applications to be healthy.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
