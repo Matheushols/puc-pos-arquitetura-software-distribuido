@@ -1,0 +1,12 @@
+**/target
+.git
+.idea
+.vscode
+*.iml
+.env
+kubeconfig.yaml
+README.md
+largada-gitops
+plataforma
+scripts
+docker-compose.yml
