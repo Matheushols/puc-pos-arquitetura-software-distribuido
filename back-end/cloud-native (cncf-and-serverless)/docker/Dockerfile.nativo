@@ -3,9 +3,15 @@
 # starts. The build needs a few GB of memory; subir.sh builds the two images one after the other.
 FROM ghcr.io/graalvm/native-image-community:21.0.2 AS construcao
 WORKDIR /src
-COPY . .
+# Only the parent, the starter and the function: a change in another service does not rebuild the native image.
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+COPY plataforma-starter plataforma-starter
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -N install \
+    && ./mvnw -B -q -DskipTests -f plataforma-starter/pom.xml install
 ARG MODULO
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -Pnative -DskipTests -pl ${MODULO} -am package \
+COPY ${MODULO} ${MODULO}
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -Pnative -DskipTests -f ${MODULO}/pom.xml package \
     && cp ${MODULO}/target/app /tmp/funcao
 
 FROM gcr.io/distroless/base-debian12:nonroot
