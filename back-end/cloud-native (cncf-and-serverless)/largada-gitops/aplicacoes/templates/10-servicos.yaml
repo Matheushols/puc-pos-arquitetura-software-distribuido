@@ -19,6 +19,9 @@ spec:
   template:
     metadata:
       name: '{{ "{{ .path.basename }}" }}'
+      annotations:
+        # The server side diff drops the ignored weights before its dry run, and Istio refuses a route of weight 0.
+        argocd.argoproj.io/compare-options: ServerSideDiff=false
     spec:
       project: default
       source:
