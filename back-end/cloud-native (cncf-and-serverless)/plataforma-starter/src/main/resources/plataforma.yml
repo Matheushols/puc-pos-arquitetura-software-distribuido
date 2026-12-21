@@ -11,6 +11,10 @@ spring:
     # Through PgBouncer in transaction mode, a prepared statement can land on another server connection.
     hikari: { maximum-pool-size: 10, data-source-properties: { prepareThreshold: 0 } }
   flyway:
+    # CloudNativePG puts the function user_search of the pooler in public: the schema is never empty, and the
+    # baseline at 0 still runs V1.
+    baseline-on-migrate: true
+    baseline-version: "0"
     url: ${DB_URL_MIGRACAO:${DB_URL:}}
     user: ${DB_USER:}
     password: ${DB_PASSWORD:}

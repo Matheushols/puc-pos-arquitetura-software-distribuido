@@ -21,6 +21,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - image: registro:5000/largada/numero-na-foto:1.7.2   # GraalVM native image
+          imagePullPolicy: Always
           env:
             - { name: S3_URL, value: "http://seaweedfs.dados.svc.cluster.local:8333" }
             - { name: S3_CHAVE, valueFrom: { secretKeyRef: { name: s3, key: S3_CHAVE } } }

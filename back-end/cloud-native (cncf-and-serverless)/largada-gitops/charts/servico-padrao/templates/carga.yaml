@@ -35,6 +35,8 @@ spec:
       containers:
         - name: app
           image: {{ .Values.imagem }}
+          # subir.sh publishes the same tag again after a change; the local registry answers in milliseconds.
+          imagePullPolicy: Always
           ports: [{ name: http, containerPort: 8080 }]
           securityContext:
             allowPrivilegeEscalation: false

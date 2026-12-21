@@ -56,6 +56,7 @@ spec:
           containers:
             - name: tapetes
               image: registro:5000/largada/simuladores:1.7.2
+              imagePullPolicy: Always
               args: [tapetes]
               envFrom: [{ configMapRef: { name: simuladores } }]
               env:
@@ -92,6 +93,7 @@ spec:
           containers:
             - name: fotografo
               image: registro:5000/largada/simuladores:1.7.2
+              imagePullPolicy: Always
               args: [fotografo]
               envFrom: [{ configMapRef: { name: simuladores } }]
               env:
