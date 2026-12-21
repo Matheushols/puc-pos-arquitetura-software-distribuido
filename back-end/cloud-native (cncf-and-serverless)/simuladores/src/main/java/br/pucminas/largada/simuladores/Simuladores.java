@@ -7,6 +7,8 @@ public final class Simuladores {
     }
 
     public static void main(String[] args) throws Exception {
+        // The photographer sends to the storage with the public host in the header, which the JDK client guards.
+        System.setProperty("jdk.httpclient.allowRestrictedHeaders", "host");
         Ambiente ambiente = Ambiente.doSistema();
         String qual = args.length > 0 ? args[0] : "";
         switch (qual) {
