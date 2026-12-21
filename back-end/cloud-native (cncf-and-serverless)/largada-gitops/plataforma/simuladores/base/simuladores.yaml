@@ -24,6 +24,8 @@ spec:
               image: grafana/k6:0.55.0
               args: [run, "--summary-trend-stats=avg,p(95),p(99),max", /roteiro/abertura.js]
               envFrom: [{ configMapRef: { name: simuladores } }]
+              env:
+                - { name: WEBHOOK_SEGREDO, valueFrom: { secretKeyRef: { name: webhook-de-pagamento, key: WEBHOOK_SEGREDO } } }
               resources:
                 requests: { cpu: 500m, memory: 256Mi }
                 limits: { memory: 2Gi }

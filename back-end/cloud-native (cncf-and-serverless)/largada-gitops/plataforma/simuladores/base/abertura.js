@@ -2,11 +2,13 @@
 // which runners click, whatever the latency. 7% of the names have an apostrophe, the share that breaks 1.8.0.
 import http from 'k6/http';
 import { check } from 'k6';
+import crypto from 'k6/crypto';
 import exec from 'k6/execution';
 
 const ENTRADA = __ENV.ENTRADA;
 const TAXA = parseInt(__ENV.TAXA || '300');
 const PICO = __ENV.PICO || '3m';
+const SEGREDO_DO_WEBHOOK = __ENV.WEBHOOK_SEGREDO;
 
 export const options = {
   scenarios: {
@@ -25,7 +27,7 @@ export const options = {
   },
   thresholds: {
     // The SLO of the opening (section 13.3): 99% of the requests below 1 s, under 1% of errors.
-    http_req_duration: ['p(99)<1000'],
+    'http_req_duration{name:inscricao}': ['p(99)<1000'],
     http_req_failed: ['rate<0.01'],
   },
 };
@@ -56,6 +58,20 @@ export default function (dados) {
     meio: sequencia % 10 < 7 ? 'PIX' : 'CARTAO',
   }), { headers: { 'Content-Type': 'application/json' }, tags: { name: 'inscricao' } });
   check(resposta, { 'reservada ou na espera': (r) => r.status === 201 || r.status === 200 });
+  // Nine in ten pay the Pix at once; the others let the 15 minutes run out (RN01) and free the place for the list.
+  if (resposta.status === 201 && resposta.json('meio') === 'PIX' && Math.floor(sequencia / 10) % 10 < 9) {
+    pagarPix(resposta.json('id'));
+  }
+}
+
+// The bank confirms the Pix to the gateway, and the gateway calls Pagamentos back, signed (section 8.4).
+function pagarPix(inscricaoId) {
+  const corpo = JSON.stringify({ idExterno: `cob-${inscricaoId}`, status: 'PAGA' });
+  const aviso = http.post(`${ENTRADA}/api/pagamentos/webhooks`, corpo, {
+    headers: { 'Content-Type': 'application/json', 'X-Assinatura': crypto.hmac('sha256', SEGREDO_DO_WEBHOOK, corpo, 'hex') },
+    tags: { name: 'webhook' },
+  });
+  check(aviso, { 'pix confirmado': (r) => r.status === 204 });
 }
 
 // A valid CPF for each number, the same rule as the tests of Inscrições.
