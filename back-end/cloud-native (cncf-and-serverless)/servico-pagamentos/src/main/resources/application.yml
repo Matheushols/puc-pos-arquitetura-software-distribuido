@@ -1,0 +1,7 @@
+spring:
+  application.name: pagamentos
+  config.import: classpath:plataforma.yml
+
+largada:
+  gateway-pagamento-url: ${GATEWAY_PAGAMENTO_URL:http://localhost:8090}
+  webhook-segredo: ${WEBHOOK_SEGREDO:}
