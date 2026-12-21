@@ -1,0 +1,8 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\Qplataforma.yml\\E" },
+      { "pattern": "\\Qplataforma-kubernetes.yml\\E" }
+    ]
+  }
+}
