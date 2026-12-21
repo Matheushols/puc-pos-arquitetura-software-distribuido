@@ -1,0 +1,57 @@
+# Defaults of every service of Largada. A service imports this file with spring.config.import.
+spring:
+  threads.virtual.enabled: true
+  mvc.problemdetails.enabled: true
+  jackson.default-property-inclusion: non_null
+  lifecycle.timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    # Through PgBouncer in transaction mode, a prepared statement can land on another server connection.
+    hikari: { maximum-pool-size: 10, data-source-properties: { prepareThreshold: 0 } }
+  flyway:
+    url: ${DB_URL_MIGRACAO:${DB_URL:}}
+    user: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+
+server:
+  shutdown: graceful
+
+largada:
+  nome-do-servico: ${spring.application.name}
+  nats-url: ${NATS_URL:}
+  broker-url: ${BROKER_URL:}
+  cifra-segredo: ${CIFRA_SEGREDO:}
+  cpf-hash-segredo: ${CPF_HASH_SEGREDO:}
+  chaves:
+    organizador: ${CHAVE_ORGANIZADOR:}
+    cronometrista: ${CHAVE_CRONOMETRISTA:}
+    fotografo: ${CHAVE_FOTOGRAFO:}
+  s3:
+    url: ${S3_URL:}
+    url-publica: ${S3_URL_PUBLICA:}
+    chave: ${S3_CHAVE:}
+    segredo: ${S3_SEGREDO:}
+
+management:
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    group:
+      liveness.include: livenessState
+      readiness.include: readinessState,db
+  tracing:
+    enabled: ${RASTREAMENTO:false}
+    sampling.probability: 1.0
+  otlp.tracing.endpoint: http://otel-collector.monitoramento.svc.cluster.local:4318/v1/traces
+  metrics.distribution.percentiles-histogram.http.server.requests: true
+
+---
+spring.config.activate.on-profile: kubernetes
+# JSON on the standard output, with the trace id (section 13.1).
+logging.structured:
+  format.console: logstash
+  json.rename:
+    traceId: trace_id
+    spanId: span_id
