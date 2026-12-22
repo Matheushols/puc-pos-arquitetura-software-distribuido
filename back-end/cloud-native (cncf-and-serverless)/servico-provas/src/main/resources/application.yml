@@ -1,2 +1,5 @@
 spring:
   application.name: provas
+
+largada:
+  rota: /api/provas

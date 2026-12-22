@@ -1,2 +1,5 @@
 spring:
   application.name: fotos
+
+largada:
+  rota: /api/fotos

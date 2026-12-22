@@ -1,5 +1,6 @@
 package br.pucminas.largada.inscricoes.api;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.inscricoes.aplicacao.Inscricoes;
 import br.pucminas.largada.inscricoes.dados.ListaDeEspera;
 import br.pucminas.largada.inscricoes.dominio.Cpf;
@@ -32,6 +33,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 /** The runner knows the id of the entry; it is random, so it works as the key to it. */
+@Tag(name = "Inscrições", description = "Inscrição do corredor na abertura, lista de espera, cancelamento e consulta.")
 @RestController
 @RequestMapping("/api/inscricoes")
 class InscricoesController {

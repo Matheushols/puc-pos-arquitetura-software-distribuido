@@ -2,5 +2,6 @@ spring:
   application.name: pagamentos
 
 largada:
+  rota: /api/pagamentos/webhooks
   gateway-pagamento-url: ${GATEWAY_PAGAMENTO_URL:http://localhost:8090}
   webhook-segredo: ${WEBHOOK_SEGREDO:}

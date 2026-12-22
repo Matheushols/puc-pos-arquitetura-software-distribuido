@@ -1,5 +1,6 @@
 package br.pucminas.largada.resultados.api;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.cronometragem.dados.Participante;
 import br.pucminas.largada.cronometragem.dados.ProvaCronometrada;
 import br.pucminas.largada.cronometragem.regras.StatusResultado;
@@ -31,6 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /** RF08. The live result is read every 10 s by the apps (section 7.3), so it is cached for a few seconds. */
+@Tag(name = "Resultados", description = "Classificação pública, tiro de largada, revisões, oficialização e certificados.")
 @RestController
 @RequestMapping("/api/resultados/provas/{provaId}")
 class ResultadosController {

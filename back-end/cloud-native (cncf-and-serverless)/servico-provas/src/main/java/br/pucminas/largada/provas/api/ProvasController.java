@@ -1,5 +1,6 @@
 package br.pucminas.largada.provas.api;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.eventos.EventoNaoPublicadoException;
 import br.pucminas.largada.plataforma.eventos.Eventos;
@@ -35,6 +36,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Tag(name = "Provas", description = "Cadastro e publicação das provas pelo organizador; consulta pública das provas publicadas.")
 @RestController
 @RequestMapping("/api/provas")
 class ProvasController {

@@ -1,5 +1,6 @@
 package br.pucminas.largada.pagamentos.api;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.pagamentos.Cobrancas;
 import br.pucminas.largada.pagamentos.dados.Pagamento;
 import br.pucminas.largada.pagamentos.gateway.AssinaturaDoWebhook;
@@ -24,6 +25,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Tag(name = "Pagamentos", description = "Aviso do gateway de pagamento (webhook assinado em X-Assinatura).")
 @RestController
 class PagamentosController {
 

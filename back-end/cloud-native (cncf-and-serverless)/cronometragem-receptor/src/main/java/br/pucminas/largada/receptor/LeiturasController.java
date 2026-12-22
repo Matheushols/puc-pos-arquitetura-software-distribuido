@@ -1,5 +1,6 @@
 package br.pucminas.largada.receptor;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.eventos.EventoNaoPublicadoException;
 import br.pucminas.largada.plataforma.eventos.Eventos;
@@ -28,6 +29,7 @@ import java.util.UUID;
  * RF06. The answer comes only after JetStream stored every reading of the batch, so a 202 means nothing is lost
  * even if the processor is at zero replicas (section 18.4). A mat that gets an error sends the batch again.
  */
+@Tag(name = "Cronometragem", description = "Leituras dos tapetes enviadas pelo cronometrista.")
 @RestController
 class LeiturasController {
 

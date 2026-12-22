@@ -1,5 +1,6 @@
 package br.pucminas.largada.fotos;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.seguranca.Canal;
 import br.pucminas.largada.plataforma.seguranca.ExigeCanal;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Tag(name = "Fotos", description = "Lotes de fotos do fotógrafo e busca das fotos pelo número de peito.")
 @RestController
 class FotosController {
 

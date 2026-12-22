@@ -1,2 +1,5 @@
 spring:
   application.name: resultados
+
+largada:
+  rota: /api/resultados
