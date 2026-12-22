@@ -38,6 +38,22 @@ largada:
     chave: ${S3_CHAVE:}
     segredo: ${S3_SEGREDO:}
 
+# The documentation of each service lives under its public route (largada.rota), the only prefix the entrance
+# forwards to it. Only /api/** is documented: /interno/** is reachable inside the mesh alone.
+springdoc:
+  api-docs.path: ${largada.rota:}/v3/api-docs
+  paths-to-match: /api/**
+  swagger-ui:
+    path: ${largada.rota:}/swagger-ui.html
+    urls-primary-name: ${spring.application.name}
+    urls:
+      - { name: provas, url: /api/provas/v3/api-docs }
+      - { name: inscricoes, url: /api/inscricoes/v3/api-docs }
+      - { name: pagamentos, url: /api/pagamentos/webhooks/v3/api-docs }
+      - { name: resultados, url: /api/resultados/v3/api-docs }
+      - { name: fotos, url: /api/fotos/v3/api-docs }
+      - { name: cronometragem-receptor, url: /api/cronometragem/v3/api-docs }
+
 management:
   endpoints.web.exposure.include: health,prometheus
   endpoint.health:
