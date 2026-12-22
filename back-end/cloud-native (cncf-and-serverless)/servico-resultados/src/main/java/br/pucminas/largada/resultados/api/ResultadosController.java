@@ -1,6 +1,5 @@
 package br.pucminas.largada.resultados.api;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.cronometragem.dados.Participante;
 import br.pucminas.largada.cronometragem.dados.ProvaCronometrada;
 import br.pucminas.largada.cronometragem.regras.StatusResultado;
@@ -11,9 +10,12 @@ import br.pucminas.largada.plataforma.seguranca.ExigeCanal;
 import br.pucminas.largada.resultados.aplicacao.Classificacao;
 import br.pucminas.largada.resultados.aplicacao.Resultados;
 import br.pucminas.largada.resultados.eventos.Certificados;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -84,6 +87,7 @@ class ResultadosController {
 
     /** RF10: the PDF itself comes from the storage, by a signed address. */
     @GetMapping("/peito/{numero}/certificado")
+    @ApiResponse(responseCode = "302", description = "Redireciona para o PDF, por um endereço assinado")
     ResponseEntity<Void> certificado(@PathVariable UUID provaId, @PathVariable int numero) {
         Participante participante = resultados.participante(provaId, numero);
         return certificados.endereco(provaId, participante.inscricaoId())
@@ -96,9 +100,9 @@ class ResultadosController {
 
     @PostMapping("/largada")
     @ExigeCanal(Canal.CRONOMETRISTA)
-    ResponseEntity<Void> tiro(@PathVariable UUID provaId, @Valid @RequestBody Tiro tiro) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void tiro(@PathVariable UUID provaId, @Valid @RequestBody Tiro tiro) {
         resultados.registrarTiro(provaId, tiro.instante());
-        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/verificar")
@@ -112,9 +116,9 @@ class ResultadosController {
 
     @PostMapping("/revisoes/{numero}")
     @ExigeCanal(Canal.ORGANIZADOR)
-    ResponseEntity<Void> revisar(@PathVariable UUID provaId, @PathVariable int numero, @Valid @RequestBody Revisao revisao) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void revisar(@PathVariable UUID provaId, @PathVariable int numero, @Valid @RequestBody Revisao revisao) {
         resultados.revisar(provaId, numero, revisao.decisao());
-        return ResponseEntity.noContent().build();
     }
 
     record Oficializacao(int certificadosPedidos) {

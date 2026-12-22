@@ -1,6 +1,5 @@
 package br.pucminas.largada.pagamentos.api;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.pagamentos.Cobrancas;
 import br.pucminas.largada.pagamentos.dados.Pagamento;
 import br.pucminas.largada.pagamentos.gateway.AssinaturaDoWebhook;
@@ -8,6 +7,7 @@ import br.pucminas.largada.pagamentos.gateway.GatewayIndisponivelException;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.eventos.EventoNaoPublicadoException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
@@ -58,19 +59,16 @@ class PagamentosController {
 
     /** The body is read raw, because the signature covers the exact bytes the gateway sent. */
     @PostMapping("/api/pagamentos/webhooks")
-    ResponseEntity<Void> notificar(@RequestBody byte[] corpo,
-                                   @RequestHeader(value = "X-Assinatura", required = false) String assinado) throws IOException {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void notificar(@RequestBody byte[] corpo,
+                   @RequestHeader(value = "X-Assinatura", required = false) String assinado) throws IOException {
         if (!assinatura.confere(corpo, assinado)) {
             throw new Problema(HttpStatus.UNAUTHORIZED, "assinatura-invalida", "Notificação sem assinatura válida.");
         }
         Notificacao notificacao = json.readValue(corpo, Notificacao.class);
-        if (!"PAGA".equals(notificacao.status())) {
-            return ResponseEntity.noContent().build();
-        }
-        if (!cobrancas.confirmar(notificacao.idExterno())) {
+        if ("PAGA".equals(notificacao.status()) && !cobrancas.confirmar(notificacao.idExterno())) {
             throw Problema.naoEncontrado("Cobrança desconhecida.");
         }
-        return ResponseEntity.noContent().build();
     }
 
     @ExceptionHandler
