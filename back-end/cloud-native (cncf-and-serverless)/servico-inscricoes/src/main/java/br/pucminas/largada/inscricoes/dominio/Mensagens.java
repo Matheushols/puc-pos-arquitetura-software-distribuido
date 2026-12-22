@@ -13,6 +13,16 @@ public final class Mensagens {
         return "Vaga reservada, %s! Pague em até 15 minutos para confirmar.".formatted(primeiroNome(nome));
     }
 
+    /** The card is charged at once, and its confirmation arrives by event, sometimes after this answer. */
+    public String cartaoEmConfirmacao(String nome) {
+        return "Vaga reservada, %s! O pagamento com cartão está sendo confirmado.".formatted(primeiroNome(nome));
+    }
+
+    /** A card paid at once: there is nothing left to pay, and the bib number already exists. */
+    public String inscricaoConfirmada(String nome, int numeroPeito) {
+        return "Inscrição confirmada, %s! Seu número de peito é %d.".formatted(primeiroNome(nome), numeroPeito);
+    }
+
     public String listaDeEspera(String nome, long posicao) {
         return "%s, as vagas esgotaram: você está na lista de espera, na posição %d.".formatted(primeiroNome(nome), posicao);
     }

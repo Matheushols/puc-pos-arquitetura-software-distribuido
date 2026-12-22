@@ -19,4 +19,17 @@ class MensagensTest {
         assertThat(comErro.vagaReservada("Bruno Lima")).contains("Bruno");
         assertThatThrownBy(() -> comErro.listaDeEspera("Carla D'Ávila", 1)).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void cartao_confirmado_nao_pede_pagamento_e_mostra_o_peito() {
+        String mensagem = new Mensagens(false).inscricaoConfirmada("Conceição D'Ávila", 7);
+
+        assertThat(mensagem).isEqualTo("Inscrição confirmada, Conceição! Seu número de peito é 7.").doesNotContain("Pague");
+    }
+
+    @Test
+    void cartao_ainda_em_confirmacao_nao_fala_em_prazo_de_pagamento() {
+        assertThat(new Mensagens(false).cartaoEmConfirmacao("Bruno Lima"))
+                .startsWith("Vaga reservada, Bruno!").contains("cartão").doesNotContain("15 minutos");
+    }
 }
