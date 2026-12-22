@@ -21,7 +21,8 @@ apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata: { name: {{ .Values.nome }} }
 spec:
-  # A service with a fixed number of replicas gives one up, or the node could never be drained.
-  minAvailable: {{ if include "escala-sozinho" . }}{{ .Values.replicas.minimo }}{{ else }}{{ sub (int .Values.replicas.minimo) 1 }}{{ end }}
+  # One pod at a time, at any scale. A minAvailable equal to the minimum of replicas let nothing go at that
+  # minimum: neither a node drain nor the restart of Argo Rollouts, which evicts the pods.
+  maxUnavailable: 1
   selector: { matchLabels: { app: {{ .Values.nome }} } }
 {{- end }}
