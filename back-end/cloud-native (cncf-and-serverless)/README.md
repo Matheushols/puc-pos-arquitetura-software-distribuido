@@ -1817,6 +1817,7 @@ kubectl -n argocd get applications            # todas Synced e Healthy
 | Interface | Endereço |
 |---|---|
 | APIs (entrada do cluster) | `http://localhost:8080/api/...` |
+| Swagger UI (todos os serviços, no seletor do topo) | `http://localhost:8080/api/provas/swagger-ui.html`; o botão *Authorize* recebe a chave do canal (`kubectl -n largada get secret chaves-de-canal -o yaml`) |
 | Arquivos (fotos e certificados, URLs assinadas) | `http://s3.localhost:8080/...` |
 | Gitea (repositório GitOps) | `http://localhost:3000` (usuário e senha do `.env`) |
 | Argo CD | `kubectl -n argocd port-forward svc/argocd-server 8443:80` e `http://localhost:8443` (senha em `argocd-initial-admin-secret`) |
@@ -1895,6 +1896,7 @@ Onde a implementação difere da especificação, ou onde ela era omissa.
 | Autenticação | Fora do MVP | Chave por canal no cabeçalho `X-Chave` (organizador, cronometrista, fotógrafo), comparada em tempo constante | Sem ela, qualquer um oficializaria um resultado. Corredor não tem chave: as rotas dele são públicas |
 | RN07: leituras repetidas | Vale a primeira leitura, `ON CONFLICT DO NOTHING` | Vale o **instante mais cedo** (`ON CONFLICT ... DO UPDATE ... WHERE EXCLUDED.instante < passagem.instante`) | Com várias réplicas e reentregas, a primeira leitura a **chegar** nem sempre é a primeira a **acontecer**. O resultado fica igual em qualquer ordem de chegada |
 | Leituras antes do tiro | — | Ignoradas, e um tiro registrado depois da largada prevista apaga as passagens anteriores e recalcula todos | Aquecimento sobre o tapete não é prova |
+| Documentação da API | — | springdoc (OpenAPI 3.1) nos seis serviços, sob a rota pública de cada um (`/api/provas/v3/api-docs`, `/api/provas/swagger-ui.html`…); a UI de qualquer serviço lista os seis. Só `/api/**` entra no documento, e a chave do canal aparece como esquema `X-Chave` | A entrada só encaminha os prefixos dos serviços, então a documentação mora dentro deles. As rotas `/interno/**` só existem dentro da malha e ficam fora. O springdoc é opcional no starter: as funções nativas não o carregam |
 | Migrações | Flyway | `baseline-on-migrate` com `baseline-version: 0` nos padrões da plataforma | O Pooler do CloudNativePG cria a função `user_search` em `public`, e o Flyway recusa um esquema que não está vazio. Com a linha de base em 0, a V1 roda normalmente |
 | Banco da cronometragem | — | Um banco `cronometragem` para o processador e Resultados, com o esquema no módulo `cronometragem-nucleo` | O processador fica em zero quase sempre; corredores e provas chegam por Resultados, que está sempre de pé |
 | Certificados e fotos para o Broker | — | *Outbox* nas duas tabelas (`certificado_pendente`, `foto.evento_em`), enviado em paralelo com *virtual threads* | Um Broker fora do ar só atrasa os eventos |
