@@ -1,10 +1,10 @@
 package br.pucminas.largada.fotos;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.seguranca.Canal;
 import br.pucminas.largada.plataforma.seguranca.ExigeCanal;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotEmpty;

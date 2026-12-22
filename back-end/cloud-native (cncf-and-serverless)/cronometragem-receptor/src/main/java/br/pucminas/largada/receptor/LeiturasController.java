@@ -1,6 +1,5 @@
 package br.pucminas.largada.receptor;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.eventos.EventoNaoPublicadoException;
 import br.pucminas.largada.plataforma.eventos.Eventos;
@@ -8,6 +7,7 @@ import br.pucminas.largada.plataforma.seguranca.Canal;
 import br.pucminas.largada.plataforma.seguranca.ExigeCanal;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

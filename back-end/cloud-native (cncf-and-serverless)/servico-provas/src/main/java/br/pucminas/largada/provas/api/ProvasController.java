@@ -1,6 +1,5 @@
 package br.pucminas.largada.provas.api;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.plataforma.erros.Problema;
 import br.pucminas.largada.plataforma.eventos.EventoNaoPublicadoException;
 import br.pucminas.largada.plataforma.eventos.Eventos;
@@ -12,6 +11,7 @@ import br.pucminas.largada.provas.dominio.Lote;
 import br.pucminas.largada.provas.dominio.PontoControle;
 import br.pucminas.largada.provas.dominio.Prova;
 import br.pucminas.largada.provas.dominio.ProvaInvalidaException;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
