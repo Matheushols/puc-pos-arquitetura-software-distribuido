@@ -1,6 +1,5 @@
 package br.pucminas.largada.inscricoes.api;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import br.pucminas.largada.inscricoes.aplicacao.Inscricoes;
 import br.pucminas.largada.inscricoes.dados.ListaDeEspera;
 import br.pucminas.largada.inscricoes.dominio.Cpf;
@@ -11,6 +10,11 @@ import br.pucminas.largada.inscricoes.dominio.Mensagens;
 import br.pucminas.largada.inscricoes.dominio.StatusEspera;
 import br.pucminas.largada.inscricoes.dominio.StatusInscricao;
 import br.pucminas.largada.plataforma.erros.Problema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -65,6 +69,11 @@ class InscricoesController {
 
     /** 201 with the charge, or 200 with the place in the waiting list: a sold-out race is not an error (section 19). */
     @PostMapping
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Vaga reservada (Pix) ou inscrição já confirmada (cartão)",
+                    content = @Content(schema = @Schema(implementation = InscricaoDoCorredor.class))),
+            @ApiResponse(responseCode = "200", description = "Vagas esgotadas: lugar na lista de espera",
+                    content = @Content(schema = @Schema(implementation = LugarNaEspera.class)))})
     ResponseEntity<Object> inscrever(@Valid @RequestBody NovaInscricao nova) {
         if (!Cpf.valido(nova.cpf())) {
             throw new Problema(HttpStatus.BAD_REQUEST, "cpf-invalido", "CPF inválido.");
@@ -74,7 +83,7 @@ class InscricoesController {
                 nova.categoria(), nova.meio(), publico));
         return switch (inicio) {
             case Inscricoes.Reservada r -> ResponseEntity.status(HttpStatus.CREATED)
-                    .body(InscricaoDoCorredor.de(r.inscricao(), mensagens.vagaReservada(nova.nome())));
+                    .body(InscricaoDoCorredor.de(r.inscricao(), mensagemDe(r.inscricao(), nova.nome())));
             case Inscricoes.NaEspera e -> ResponseEntity.ok(new LugarNaEspera(e.esperaId(), StatusEspera.EM_ESPERA,
                     e.posicao(), null, mensagens.listaDeEspera(nova.nome(), e.posicao())));
         };
@@ -108,7 +117,15 @@ class InscricoesController {
     @ResponseStatus(HttpStatus.CREATED)
     InscricaoDoCorredor aceitar(@PathVariable UUID id) {
         Inscricao inscricao = inscricoes.aceitarOferta(id);
-        return InscricaoDoCorredor.de(inscricao, mensagens.vagaReservada(inscricoes.nome(inscricao.nomeCifrado())));
+        return InscricaoDoCorredor.de(inscricao, mensagemDe(inscricao, inscricoes.nome(inscricao.nomeCifrado())));
+    }
+
+    /** The text follows the status in the answer: the confirmation of a card may arrive before or after it. */
+    private String mensagemDe(Inscricao inscricao, String nome) {
+        if (inscricao.status() == StatusInscricao.CONFIRMADA) {
+            return mensagens.inscricaoConfirmada(nome, inscricao.numeroPeito());
+        }
+        return inscricao.meio() == Meio.CARTAO ? mensagens.cartaoEmConfirmacao(nome) : mensagens.vagaReservada(nome);
     }
 
     @ExceptionHandler
