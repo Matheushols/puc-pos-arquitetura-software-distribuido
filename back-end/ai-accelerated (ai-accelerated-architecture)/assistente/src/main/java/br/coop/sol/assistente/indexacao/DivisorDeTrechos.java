@@ -5,11 +5,12 @@ import br.coop.sol.assistente.documentos.Documento;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One passage per section. A long section is divided between lines, and a table repeats its header in each part. */
+/** One passage per section. A long text is divided between lines, and a long table has one passage for each row. */
 public final class DivisorDeTrechos {
 
-    static final int TAMANHO_MAXIMO = 1500;
+    static final int TAMANHO_MAXIMO = 800;
 
+    private static final String SEPARADOR_DE_TABELA = "\\|[-|: ]+\\|";
     private static final String ALTERNATIVAS = "Alternativas";
     private static final String DECISAO = "Decisão";
 
@@ -51,22 +52,33 @@ public final class DivisorDeTrechos {
     }
 
     private static List<String> partes(List<String> linhas) {
+        String inteiro = String.join("\n", linhas).strip();
+        if (inteiro.isEmpty()) {
+            return List.of();
+        }
+        return inteiro.length() <= TAMANHO_MAXIMO ? List.of(inteiro) : dividirLongo(inteiro.lines().toList());
+    }
+
+    /** Rows of a glossary or of questions and answers are separate facts: together, the model reads the wrong one. */
+    private static List<String> dividirLongo(List<String> linhas) {
         List<String> partes = new ArrayList<>();
-        StringBuilder atual = new StringBuilder();
-        String cabecalhoDaTabela = "";
+        StringBuilder texto = new StringBuilder();
+        String cabecalho = "";
         for (int i = 0; i < linhas.size(); i++) {
             String linha = linhas.get(i);
-            if (i + 1 < linhas.size() && linhas.get(i + 1).matches("\\|[-|: ]+\\|")) {
-                cabecalhoDaTabela = linha + "\n" + linhas.get(i + 1) + "\n";
+            if (i + 1 < linhas.size() && linhas.get(i + 1).matches(SEPARADOR_DE_TABELA)) {
+                cabecalho = linha + "\n" + linhas.get(++i) + "\n";
+            } else if (linha.startsWith("|")) {
+                partes.add(cabecalho + linha);
+            } else {
+                if (texto.length() + linha.length() > TAMANHO_MAXIMO) {
+                    partes.add(texto.toString().strip());
+                    texto.setLength(0);
+                }
+                texto.append(linha).append('\n');
             }
-            if (atual.length() + linha.length() > TAMANHO_MAXIMO) {
-                partes.add(atual.toString().strip());
-                atual.setLength(0);
-                atual.append(linha.startsWith("|") ? cabecalhoDaTabela : "");
-            }
-            atual.append(linha).append('\n');
         }
-        partes.add(atual.toString().strip());
+        partes.add(texto.toString().strip());
         return partes.stream().filter(parte -> !parte.isBlank()).toList();
     }
 }

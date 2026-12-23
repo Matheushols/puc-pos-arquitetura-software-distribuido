@@ -18,22 +18,31 @@ class DivisorDeTrechosTest {
     }
 
     @Test
-    void tabelaLongaRepeteOCabecalhoEmCadaParteENaoPerdeLinhas() {
-        StringBuilder tabela = new StringBuilder("# Glossário\n\n| Termo | Significado |\n|---|---|\n");
+    void tabelaLongaViraUmTrechoPorLinhaComOCabecalho() {
+        StringBuilder tabela = new StringBuilder("# Glossário\n\nTermos.\n\n| Termo | Significado |\n|---|---|\n");
         for (int i = 0; i < 100; i++) {
-            tabela.append("| termo").append(i).append(" | ").append("x".repeat(40)).append(" |\n");
+            tabela.append("| termo").append(i).append(" | significado |\n");
         }
 
         List<Trecho> trechos = dividir(tabela.toString());
 
-        assertThat(trechos).hasSizeGreaterThan(2).allSatisfy(trecho -> {
-            assertThat(trecho.texto()).startsWith("| Termo | Significado |\n|---|---|\n| termo");
-            assertThat(trecho.texto().length()).isLessThanOrEqualTo(DivisorDeTrechos.TAMANHO_MAXIMO + 100);
-        });
-        String tudo = String.join("\n", trechos.stream().map(Trecho::texto).toList());
-        for (int i = 0; i < 100; i++) {
-            assertThat(tudo).contains("| termo" + i + " |");
-        }
+        assertThat(trechos).hasSize(101).extracting(Trecho::texto)
+                .contains("Termos.", "| Termo | Significado |\n|---|---|\n| termo42 | significado |");
+    }
+
+    @Test
+    void tabelaCurtaFicaInteira() {
+        assertThat(dividir("# X\n\n| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n")).hasSize(1);
+    }
+
+    @Test
+    void textoLongoEhDivididoSemPerderLinhas() {
+        String linha = "palavra ".repeat(20).strip();
+        List<Trecho> trechos = dividir("# X\n\n" + (linha + "\n").repeat(12));
+
+        assertThat(trechos).hasSizeGreaterThan(1)
+                .allSatisfy(t -> assertThat(t.texto().length()).isLessThanOrEqualTo(DivisorDeTrechos.TAMANHO_MAXIMO));
+        assertThat(trechos.stream().flatMap(t -> t.texto().lines()).filter(linha::equals)).hasSize(12);
     }
 
     @Test
