@@ -1,0 +1,14 @@
+# Fixed secrets for the tests only.
+sol:
+  chave-cifra: chave-de-teste
+  senha-inicial: senha-de-teste
+  webhook-secret: segredo-de-teste
+  tarefas:
+    ativas: false
+  relogio:
+    inicio: "2027-05-03T09:00:00-03:00"
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
+    org.flywaydb: warn
