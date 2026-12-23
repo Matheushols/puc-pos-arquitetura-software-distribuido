@@ -1,0 +1,4 @@
+sol:
+  # Section 19: the cooperative Sol do Sertao, loaded once into an empty database.
+  exemplo:
+    carregar: true
