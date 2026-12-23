@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+# Written by Structurizr next to the DSL.
+c4/.structurizr/
+c4/workspace.json
+c4/structurizr.properties
