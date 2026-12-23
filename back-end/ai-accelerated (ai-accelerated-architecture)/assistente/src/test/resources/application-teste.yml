@@ -1,0 +1,12 @@
+spring:
+  ai:
+    # The tests bring their own models.
+    model:
+      chat: none
+      embedding: none
+assistente:
+  pasta-documentos: ../docs
+logging:
+  level:
+    org.testcontainers: warn
+    tc: warn
