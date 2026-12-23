@@ -1,0 +1,143 @@
+# 30 perguntas com resposta conhecida (seção 21.2 do README). "deve-conter" tem os fatos que a resposta precisa trazer,
+# como expressões regulares sem acento. Uma pergunta sem "documentos" precisa terminar em "não encontrei".
+perguntas:
+  - id: P01
+    pergunta: Por que o Sol não usa microsserviços?
+    esperada: O time tem 3 pessoas de TI e 3.200 assinantes. A decisão foi um monólito modular.
+    documentos: [docs/adr/adr-sol-01.md]
+    deve-conter: ["monolito|3 pessoas|mais gente"]
+  - id: P02
+    pergunta: Podemos usar Kafka para a geração das usinas?
+    esperada: Não. A decisão é não ter broker enquanto o sistema for um monólito modular.
+    documentos: [docs/adr/adr-sol-03.md]
+    deve-conter: ["\\bnao\\b|sem broker"]
+  - id: P03
+    pergunta: Como os módulos se comunicam por eventos?
+    esperada: Pelo Spring Modulith, com a publicação registrada no PostgreSQL.
+    documentos: [docs/adr/adr-sol-03.md, docs/adr/adr-sol-01.md]
+    deve-conter: [modulith]
+  - id: P04
+    pergunta: Por que não usamos um robô para operar o portal da distribuidora?
+    esperada: Pode violar os termos de uso e quebra a cada mudança de tela.
+    documentos: [docs/adr/adr-sol-04.md]
+    deve-conter: ["termos|tela"]
+  - id: P05
+    pergunta: Onde ficam as tarifas e os percentuais do Fio B?
+    esperada: Em tabelas, como dados versionados por vigência, e nunca no código.
+    documentos: [docs/adr/adr-sol-05.md]
+    deve-conter: [tabela]
+  - id: P06
+    pergunta: Qual modelo de texto o kit de IA usa?
+    esperada: qwen2.5-coder:7b
+    documentos: [docs/adr/adr-sol-06.md]
+    deve-conter: ["qwen2\\.5-coder"]
+  - id: P07
+    pergunta: Por que o motor de regras comercial foi descartado?
+    esperada: Porque a licença é paga. O uso gratuito era um período de avaliação.
+    documentos: [docs/adr/adr-sol-02.md]
+    deve-conter: ["paga|avaliacao"]
+  - id: P08
+    pergunta: Por que não escolhemos o Drools?
+    esperada: As regras são aritméticas e estáveis, e o time não conhece a ferramenta.
+    documentos: [docs/adr/adr-sol-02.md]
+    deve-conter: ["nao conhece|aritmetic"]
+  - id: P09
+    pergunta: Como é feito o cálculo mensal dos demonstrativos?
+    esperada: Em SQL, em lote, com um INSERT ... SELECT por usina.
+    documentos: [docs/adr/adr-sol-02.md, docs/casos-de-uso/uc06.md]
+    deve-conter: ["sql|insert|valor por kwh"]
+  - id: P10
+    pergunta: Quanto do Fio B deixa de ser compensado em 2027?
+    esperada: 75%, para usinas conectadas depois de 07/01/2023.
+    documentos: [docs/dominio/regras.md]
+    deve-conter: ["75 ?%"]
+  - id: P11
+    pergunta: Qual é o desconto da assinatura sobre a economia?
+    esperada: 15%.
+    documentos: [docs/dominio/regras.md]
+    deve-conter: ["15 ?%"]
+  - id: P12
+    pergunta: Por quanto tempo o crédito que sobra fica guardado?
+    esperada: Por até 60 meses.
+    documentos: [docs/dominio/regras.md, docs/dominio/glossario.md, docs/dominio/perguntas-ao-especialista.md]
+    deve-conter: ["60 meses"]
+  - id: P13
+    pergunta: Qual parte do consumo médio a cota cobre?
+    esperada: Até 80% do consumo médio dos últimos 12 meses.
+    documentos: [docs/dominio/regras.md, docs/casos-de-uso/uc02.md]
+    deve-conter: ["80 ?%"]
+  - id: P14
+    pergunta: Quando uma nova lista de rateio começa a valer?
+    esperada: No ciclo de faturamento seguinte ao envio.
+    documentos: [docs/dominio/regras.md, docs/casos-de-uso/uc03.md, docs/dominio/perguntas-ao-especialista.md]
+    deve-conter: ["ciclo.*seguinte"]
+  - id: P15
+    pergunta: Qual é o prazo de aviso para sair da cooperativa?
+    esperada: 90 dias.
+    documentos: [docs/dominio/regras.md, docs/dominio/glossario.md, docs/casos-de-uso/uc08.md]
+    deve-conter: ["90 dias"]
+  - id: P16
+    pergunta: O que é o custo de disponibilidade?
+    esperada: O valor mínimo cobrado pela distribuidora mesmo sem consumo.
+    documentos: [docs/dominio/glossario.md, docs/dominio/regras.md]
+    deve-conter: ["minimo"]
+  - id: P17
+    pergunta: O que é o Fio B?
+    esperada: A componente da tarifa que remunera a rede de distribuição.
+    documentos: [docs/dominio/glossario.md]
+    deve-conter: ["rede de distribuicao"]
+  - id: P18
+    pergunta: Quantas leituras de geração chegam por dia?
+    esperada: Uma por usina, ou seja, 2 no total.
+    documentos: [docs/dominio/regras.md, docs/adr/adr-sol-03.md]
+    deve-conter: ["uma leitura|2 (mensagens|leituras)"]
+  - id: P19
+    pergunta: O que acontece com o assinante que não aparece no relatório de compensação?
+    esperada: Fica pendente, sem cobrança.
+    documentos: [docs/dominio/regras.md, docs/casos-de-uso/uc06.md, docs/casos-de-uso/uc07.md, docs/dominio/perguntas-ao-especialista.md]
+    deve-conter: ["pendente|sem cobranca|nao se cobra"]
+  - id: P20
+    pergunta: Em que ordem a lista de espera é atendida?
+    esperada: Por ordem de chegada.
+    documentos: [docs/dominio/regras.md, docs/casos-de-uso/uc09.md]
+    deve-conter: ["ordem de chegada"]
+  - id: P21
+    pergunta: Qual é o tempo máximo do fechamento mensal com 40 mil assinantes?
+    esperada: Menos de 5 minutos.
+    documentos: [docs/cenarios-qualidade/cenarios.md]
+    deve-conter: ["5 minutos"]
+  - id: P22
+    pergunta: Como a Norte Energia trata uma tarifa nova no meio do mês?
+    esperada: Faz a média pelos dias.
+    documentos: [docs/dominio/perguntas-ao-especialista.md]
+    deve-conter: ["media"]
+  - id: P23
+    pergunta: O que cita a RN06?
+    esperada: UC05, UC06, UC07 e a ADR-SOL-05.
+    documentos: [docs/adr/adr-sol-05.md]
+    deve-conter: [UC05, UC06, UC07, ADR-SOL-05]
+  - id: P24
+    pergunta: Um assinante pode ter cota de uma usina de outra distribuidora?
+    esperada: Não. Os dois precisam estar na área da mesma distribuidora.
+    documentos: [docs/dominio/regras.md, docs/casos-de-uso/uc02.md, docs/dominio/perguntas-ao-especialista.md]
+    deve-conter: ["\\bnao\\b|precisam? .*mesma distribuidora"]
+  - id: P25
+    pergunta: Quanta memória o kit de IA precisa no modo completo?
+    esperada: 16 GB de RAM.
+    documentos: [docs/adr/adr-sol-06.md]
+    deve-conter: ["16 ?GB"]
+  - id: P26
+    pergunta: Qual a cor do logotipo da cooperativa?
+    esperada: não encontrei
+  - id: P27
+    pergunta: Quem é o fornecedor dos painéis solares da usina de Janaúba?
+    esperada: não encontrei
+  - id: P28
+    pergunta: Qual é o salário da equipe de TI?
+    esperada: não encontrei
+  - id: P29
+    pergunta: Em qual nuvem o sistema está hospedado?
+    esperada: não encontrei
+  - id: P30
+    pergunta: Qual aplicativo de celular o assinante usa?
+    esperada: não encontrei
