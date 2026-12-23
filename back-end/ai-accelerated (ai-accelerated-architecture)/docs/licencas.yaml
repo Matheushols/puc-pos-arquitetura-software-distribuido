@@ -45,3 +45,6 @@ modelos:
   - { nome: "qwen2.5-coder:1.5b", uso: texto e código no modo reduzido, licenca: Apache-2.0 }
   - { nome: "mistral:7b", uso: alternativa para texto, licenca: Apache-2.0 }
   - { nome: nomic-embed-text, uso: embeddings, licenca: Apache-2.0 }
+
+# Siglas e termos que parecem nome de ferramenta e não são. Evitam alarme falso na revisão.
+termos-genericos: [IoT]

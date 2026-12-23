@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: assistente
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/assistente}
+    username: ${DB_USER:assistente}
+    password: ${DB_PASSWORD:assistente}
+  http:
+    client:
+      # A model on the CPU may take minutes to answer.
+      connect-timeout: 5s
+      read-timeout: 10m
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: qwen2.5-coder:7b
+          # The same question over the same documents gives the same answer.
+          temperature: 0
+          seed: 42
+          num-ctx: 8192
+          num-predict: 400
+      embedding:
+        options:
+          model: nomic-embed-text
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+assistente:
+  pasta-documentos: ${PASTA_DOCUMENTOS:docs}
+  trechos-por-pergunta: 5
