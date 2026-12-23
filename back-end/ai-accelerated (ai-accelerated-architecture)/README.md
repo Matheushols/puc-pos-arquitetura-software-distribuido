@@ -3,9 +3,9 @@
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquitetura de software acelerada por IA**
 > Último backend da série. O tópico do curso é **usar IA no trabalho do arquiteto**: modelagem, ADRs, POCs e casos de uso. Por isso este documento tem duas camadas: a **arquitetura de um sistema** (o Sol) e o **processo** de chegar a ela com apoio de IA, etapa por etapa, mostrando o que a IA acelera, onde ela erra e o que continua sendo decisão humana.
 > O domínio segue as plataformas de **energia solar por assinatura** (geração distribuída compartilhada) que já existem no mercado brasileiro. O nome "Sol", a cooperativa, as usinas, as pessoas, as tarifas e os valores são fictícios.
-> **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot, Spring AI, Ollama com modelos abertos de licença Apache 2.0, PostgreSQL com pgvector, Structurizr Lite, ArchUnit e Docker Compose.
+> **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot, Spring AI, Ollama com modelos abertos de licença Apache 2.0, PostgreSQL com pgvector, Structurizr, ArchUnit e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado e verificado com Docker Compose (modo completo, só CPU, Docker Desktop no Windows). Os 118 testes passam (64 do sistema e 54 do assistente), entre eles os módulos (T11), o cálculo contra a referência (T10) e 40 mil demonstrativos (T09). O build quebra com uma dependência de licença não permitida (T12). O exemplo da Dona Cida sai com os valores da seção 19, o assistente não tem rota para a internet (A10) e acertou **27 das 30** perguntas com o modelo real (A09), no limite da meta. As medições estão na seção 27, e as diferenças em relação à especificação, na 28.
 
 > **Aviso regulatório:** as regras de compensação de energia deste documento são **simplificações didáticas** inspiradas na Lei 14.300/2022 e nas normas da Aneel. Tarifas e percentuais são fictícios. Uma implementação real precisa de validação com especialista do setor elétrico.
 
@@ -39,6 +39,8 @@
 24. [Fechamento da série](#24-fechamento-da-série)
 25. [Glossário](#25-glossário)
 26. [Referências](#26-referências)
+27. [Como rodar](#27-como-rodar)
+28. [Decisões de implementação](#28-decisões-de-implementação)
 
 ---
 
@@ -107,7 +109,7 @@ O **Sol** é a plataforma da cooperativa: cadastra usinas e assinantes, calcula 
 
 - Modelo de linguagem local (Ollama) com modelos de licença Apache 2.0
 - Assistente de arquitetura com busca nos documentos do projeto (RAG)
-- Diagramas C4 como código (Structurizr Lite)
+- Diagramas C4 como código (Structurizr)
 - Funções de aptidão com ArchUnit
 - A POC do rateio
 
@@ -566,7 +568,7 @@ flowchart LR
         ass["Assistente de arquitetura<br/>Spring AI"]
         oll["Ollama<br/>qwen2.5-coder:7b (texto)<br/>nomic-embed-text (embeddings)"]
         pgv[("PostgreSQL + pgvector<br/>trechos e vetores")]
-        str["Structurizr Lite<br/>diagramas C4"]
+        str["Structurizr<br/>diagramas C4"]
         poc["POC do rateio<br/>(perfil poc)"]
         pgp[("PostgreSQL da POC")]
     end
@@ -1116,8 +1118,9 @@ Na primeira vez, o contêiner `modelos` baixa os modelos do Ollama (cerca de 5 G
 | `ollama` | `ollama/ollama:0.5.4` | **11434** (só `127.0.0.1`) | Modelos de linguagem locais |
 | `modelos` | `ollama/ollama:0.5.4` | — | Baixa os modelos e termina |
 | `vetores` | `pgvector/pgvector:pg16` | não | Trechos e vetores do assistente |
-| `assistente` | build local | **8090** (só `127.0.0.1`) | Assistente de arquitetura |
-| `structurizr` | `structurizr/lite` (versão fixada no `.env`) | **8081** (só `127.0.0.1`) | Diagramas C4 |
+| `assistente` | build local | não | Assistente de arquitetura |
+| `structurizr` | `structurizr/structurizr` (versão fixada no `.env`) | não | Diagramas C4 |
+| `entrada-kit` | `nginx:1.27-alpine` | **8090** e **8081** (só `127.0.0.1`) | Entrada do assistente e dos diagramas |
 | `sol-db` | `postgres:16-alpine` | não | Banco do sistema Sol |
 | `sol` | build local | **8080** | Sistema Sol |
 | `poc-db`, `poc-rateio` (perfil `poc`) | `postgres:16-alpine`, build local | não | POC descartável |
@@ -1128,9 +1131,12 @@ Na primeira vez, o contêiner `modelos` baixa os modelos do Ollama (cerca de 5 G
 name: sol
 
 services:
-  # ---------- kit de IA ----------
+  # ---------- AI kit ----------
   ollama:
     image: ollama/ollama:0.5.4
+    environment:
+      # One model of text and one of embeddings stay loaded between questions.
+      OLLAMA_KEEP_ALIVE: 30m
     volumes:
       - ollama-modelos:/root/.ollama
     ports:
@@ -1174,18 +1180,16 @@ services:
   assistente:
     build: { context: ., dockerfile: docker/Dockerfile, args: { MODULO: assistente } }
     environment:
+      SPRING_PROFILES_ACTIVE: docker
       SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
-      SPRING_AI_OLLAMA_CHAT_MODEL: ${MODELO_TEXTO}
-      SPRING_AI_OLLAMA_EMBEDDING_MODEL: ${MODELO_EMBEDDINGS}
+      SPRING_AI_OLLAMA_CHAT_OPTIONS_MODEL: ${MODELO_TEXTO}
+      SPRING_AI_OLLAMA_EMBEDDING_OPTIONS_MODEL: ${MODELO_EMBEDDINGS}
       DB_URL: jdbc:postgresql://vetores:5432/assistente
       DB_USER: ${VETORES_USER}
       DB_PASSWORD: ${VETORES_PASSWORD}
       PASTA_DOCUMENTOS: /repositorio/docs
     volumes:
       - ./docs:/repositorio/docs:ro
-      - ./c4:/repositorio/c4:ro
-    ports:
-      - "127.0.0.1:8090:8080"
     depends_on:
       modelos: { condition: service_completed_successfully }
       vetores: { condition: service_healthy }
@@ -1198,14 +1202,23 @@ services:
     networks: [kit]
 
   structurizr:
-    image: structurizr/lite:${STRUCTURIZR_VERSAO}
+    image: structurizr/structurizr:${STRUCTURIZR_VERSAO}
+    command: ["local"]
     volumes:
       - ./c4:/usr/local/structurizr
-    ports:
-      - "127.0.0.1:8081:8080"
     networks: [kit]
 
-  # ---------- sistema Sol ----------
+  # The only way in: the kit network is internal, so its containers cannot publish ports themselves.
+  entrada-kit:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./docker/entrada/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8081:8081"
+    networks: [kit, entrada]
+
+  # ---------- Sol ----------
   sol-db:
     image: postgres:16-alpine
     environment:
@@ -1229,6 +1242,9 @@ services:
       DB_USER: ${SOL_DB_USER}
       DB_PASSWORD: ${SOL_DB_PASSWORD}
       CHAVE_CIFRA: ${CHAVE_CIFRA}
+      SENHA_INICIAL: ${SENHA_INICIAL}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      RELOGIO_INICIO: ${RELOGIO_INICIO:-}
     ports:
       - "8080:8080"
     depends_on:
@@ -1241,7 +1257,7 @@ services:
       start_period: 40s
     networks: [sistema]
 
-  # ---------- POC (descartável) ----------
+  # ---------- POC (disposable) ----------
   poc-db:
     image: postgres:16-alpine
     profiles: [poc]
@@ -1254,6 +1270,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    # The server of the hypothesis (section 11.2).
     deploy:
       resources:
         limits: { cpus: "2", memory: 4g }
@@ -1267,7 +1284,7 @@ services:
       DB_USER: poc
       DB_PASSWORD: ${POC_DB_PASSWORD}
       ASSINANTES: "40000"
-      VERSAO_CALCULO: ${POC_VERSAO}       # java-por-assinante | sql-em-lote
+      VERSAO_CALCULO: ${POC_VERSAO}
     depends_on:
       poc-db: { condition: service_healthy }
     restart: "no"
@@ -1280,8 +1297,9 @@ volumes:
 
 networks:
   kit:
-    internal: true          # sem saída para a internet
-  saida-modelos:            # só o Ollama, para baixar os modelos
+    internal: true          # no route to the internet
+  entrada:                  # only the proxy, to receive requests from this computer
+  saida-modelos:            # only Ollama, to download the models
   sistema:
   poc:
 ```
@@ -1292,9 +1310,10 @@ networks:
 
 ```sh
 #!/bin/sh
+# Runs once per start, against the Ollama server: a model already in the volume is only checked, not downloaded.
 set -eu
 for modelo in "$MODELO_TEXTO" "$MODELO_EMBEDDINGS"; do
-  echo "baixando $modelo (conferir a licença no cartão do modelo: docs/licencas.yaml)"
+  echo "baixando $modelo (licença conferida em docs/licencas.yaml)"
   ollama pull "$modelo"
 done
 ollama list
@@ -1303,11 +1322,13 @@ ollama list
 ### 22.4 `docker/Dockerfile`
 
 ```dockerfile
+# syntax=docker/dockerfile:1.7
+# One Dockerfile for the three applications. MODULO is the Maven module: app, assistente or poc/rateio.
 FROM maven:3.9-eclipse-temurin-21 AS build
 ARG MODULO
 WORKDIR /src
 COPY . .
-RUN mvn -q -B -pl ${MODULO} -am package -DskipTests
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -q -B -pl ${MODULO} -am package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 ARG MODULO
@@ -1326,17 +1347,29 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
 # modo reduzido (8 GB de RAM):  qwen2.5-coder:1.5b
 MODELO_TEXTO=qwen2.5-coder:7b
 MODELO_EMBEDDINGS=nomic-embed-text
-STRUCTURIZR_VERSAO=latest
+STRUCTURIZR_VERSAO=2026.10.26
+
 VETORES_USER=assistente
 VETORES_PASSWORD=troque-esta-senha
+
 SOL_DB_USER=sol
 SOL_DB_PASSWORD=troque-esta-senha
+# Cifra os nomes e o consumo e gera o hash do CPF. Gere com: openssl rand -base64 32
+# Trocar a chave depois de cadastrar assinantes torna os dados antigos ilegíveis.
 CHAVE_CIFRA=gere-com-openssl-rand-base64-32
+# Senha dos usuários de exemplo: operador, inversores e UC-0001-EXEMPLO (Dona Cida)
+SENHA_INICIAL=troque-esta-senha-inicial
+# Segredo dos avisos de pagamento do gateway (HMAC-SHA256)
+WEBHOOK_SECRET=troque-este-segredo
+# O exemplo da seção 19 se passa em 2027. Vazio usa o relógio real.
+RELOGIO_INICIO=2027-05-03T09:00:00-03:00
+
 POC_DB_PASSWORD=troque-esta-senha
+# java-por-assinante | sql-em-lote
 POC_VERSAO=sql-em-lote
 ```
 
-Troque `STRUCTURIZR_VERSAO=latest` por uma versão fixa depois de conferir a licença da imagem, como pede a seção 15.4.
+A versão do Structurizr é fixa, com a licença conferida (seção 15.4). Confira de novo ao trocá-la.
 
 ### 22.6 Roteiro de teste depois de subir
 
@@ -1369,12 +1402,13 @@ curl -s -X POST localhost:8090/avaliar | jq '.acertos, .total'
 #    abrir http://localhost:8081
 
 # 8. a POC: primeiro a versão gerada pela IA, depois a revisada
-POC_VERSAO=java-por-assinante docker compose --profile poc run --rm poc-rateio   # ~14 min
-POC_VERSAO=sql-em-lote        docker compose --profile poc run --rm poc-rateio   # ~38 s
+POC_VERSAO=java-por-assinante docker compose --profile poc run --build --rm poc-rateio
+POC_VERSAO=sql-em-lote        docker compose --profile poc run --rm poc-rateio
 
 # 9. sistema Sol: importar o relatório de compensação de exemplo e ver o demonstrativo da Dona Cida
-curl -s -X POST localhost:8080/api/compensacao/importar -F arquivo=@exemplos/compensacao-2027-04.csv
-curl -s localhost:8080/api/demonstrativos/UC-0001-EXEMPLO/2027-04
+SENHA=$(grep ^SENHA_INICIAL .env | cut -d= -f2)
+curl -s -u "operador:$SENHA" -X POST localhost:8080/api/compensacao/importar -F arquivo=@exemplos/compensacao-2027-04.csv
+curl -s -u "UC-0001-EXEMPLO:$SENHA" localhost:8080/api/demonstrativos/UC-0001-EXEMPLO/2027-04
 ```
 
 ---
@@ -1462,3 +1496,101 @@ O Sol fecha com dois lembretes que valem para a série inteira:
 - ArchUnit: https://www.archunit.org/
 - OWASP Top 10 para aplicações com LLM: https://genai.owasp.org/
 - LGPD, Lei 13.709/2018: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+---
+
+## 27. Como rodar
+
+**Requisitos:** Docker com **16 GB de RAM** no modo completo (o Ollama ocupou cerca de 7 GB nas medições) ou **8 GB** no reduzido, e cerca de 10 GB de disco. Não é preciso GPU.
+
+```bash
+cp .env.exemplo .env          # troque as senhas; CHAVE_CIFRA com: openssl rand -base64 32
+docker compose up -d --build
+docker compose logs -f modelos        # só na primeira vez: baixa cerca de 5 GB
+curl -s -X POST localhost:8090/indexar
+```
+
+O sistema e o kit não dependem um do outro. `docker compose up -d --build sol` sobe só o Sol, e `docker compose up -d --build entrada-kit assistente structurizr` sobe só o kit.
+
+| Interface | Endereço |
+|---|---|
+| Sol: Swagger UI | `http://localhost:8080/swagger-ui.html` |
+| Assistente: Swagger UI | `http://localhost:8090/swagger-ui.html` |
+| Diagramas C4 | `http://localhost:8081` |
+
+As rotas do Sol pedem usuário e senha (HTTP Basic). A senha é a `SENHA_INICIAL` do `.env`, e os usuários são `operador`, `inversores` e `UC-0001-EXEMPLO` (Dona Cida, que só vê os próprios demonstrativos). O exemplo da seção 19 é carregado na primeira subida, em cerca de 40 segundos depois que a API responde.
+
+O roteiro da seção 22.6 percorre tudo. No Windows, o Git Bash troca a codificação dos acentos na linha de comando, e `/perguntar` responde 400. Use o Swagger UI, ou grave o JSON num arquivo UTF-8 e envie com `--data-binary @arquivo`.
+
+### Testes
+
+```bash
+./mvnw verify                             # tudo; Docker necessário (Testcontainers), modelo de linguagem não
+./mvnw -pl app verify                     # só o sistema (64 testes)
+./mvnw -pl assistente verify              # só o assistente (54 testes)
+scripts/verificar-isolamento.sh           # A10, com o kit no ar
+curl -s -X POST localhost:8090/avaliar    # A09, com o modelo real: cerca de 20 minutos só com CPU
+```
+
+`/avaliar?ids=P01,P26` roda só as perguntas informadas.
+
+### O que foi medido
+
+Os números da história nas seções 11, 16 e 19 (14 minutos, 38 segundos, 27 de 30) são **do exemplo fictício**. Estes são os desta implementação, num computador de 16 GB com Docker Desktop no Windows, com os modelos na CPU:
+
+| Medida | Resultado | Meta |
+|---|---|---|
+| POC, Java por assinante, 40 mil | 55 a 61 s (2 medições), 0 divergências em 1.000 | menos de 5 min |
+| POC, SQL em lote, 40 mil | 0,2 s (3 medições), 0 divergências em 1.000 | menos de 5 min |
+| Cálculo do sistema, 40 mil (T09) | 0,6 s | menos de 5 min |
+| Exemplo da Dona Cida | economia de R$ 87,33, assinatura de R$ 74,23 | iguais à seção 19 |
+| Perguntas do assistente (A09, `qwen2.5-coder:7b`) | **27 de 30**, de 20 a 60 s cada | 27 de 30 |
+| Revisão da ADR-SOL-07 com o modelo real | aponta a ADR-SOL-03, em 75 s | A06 |
+
+**Como ler a nota do A09.** A primeira medição completa deu 26. As instruções e a divisão em trechos foram ajustadas olhando os erros, em duas rodadas (26 e 27), então a nota pode ser otimista para perguntas novas. Na primeira tentativa, a régua da P01 também foi ampliada para aceitar "mais gente para operar", que é o que a ADR diz; na nota final, a P01 erra de qualquer forma. As três erradas:
+
+- **P10:** respondeu 90% para o Fio B de 2027. O certo é 75%, e 90% é de 2028. A citação existe e está certa, mas o número não. **Confira no trecho todo número que o assistente der.**
+- **P01:** confundiu o rascunho da IA, citado no contexto da ADR-SOL-01, com o motivo da decisão.
+- **P09:** disse que não encontrou. O trecho certo ficou em 6º na busca, e o modelo recebe 5.
+
+Seis perguntas novas, fora do conjunto, tiveram 5 acertos. O erro foi dizer que uma usina conectada em 2022 perde parte do Fio B, quando a RN06 isenta as conectadas até 07/01/2023.
+
+---
+
+## 28. Decisões de implementação
+
+Onde a implementação difere da especificação, ou onde ela era omissa.
+
+### 28.1 Kit de IA
+
+| Tema | Especificação | Implementação | Motivo |
+|---|---|---|---|
+| Diagramas | Structurizr Lite | `structurizr/structurizr:2026.10.26 local` | O repositório do Lite foi arquivado. O sucessor lê a mesma DSL e tem licença Apache 2.0 |
+| Portas do kit | Publicadas por cada contêiner na rede interna | Um nginx (`entrada-kit`) publica 8090 e 8081 | Um contêiner que só está numa rede `internal` não publica portas no host. Tirar o `internal` abriria a saída para a internet, que o A10 proíbe |
+| Fontes do assistente | Pasta `docs/` | `docs/`, menos `pedidos/`, `adr/propostas/`, `avaliacao/` e o que for `ia-rascunho` | Os pedidos guardam os erros dos rascunhos, uma proposta não é decisão, e a avaliação traz as respostas |
+| Busca | Vetores | Vetores **e** busca textual do PostgreSQL, fundidas pela posição (*reciprocal rank fusion*). Um código na pergunta, como RN06, puxa o trecho que o define | O vetor acha sinônimos, e a busca textual acha nomes, números e códigos |
+| Trechos | Não definido | Um por seção, com até 800 caracteres. Uma tabela longa vira um trecho por linha, e o de "Alternativas" de uma ADR leva a decisão junto | Com a alternativa Kafka sem a decisão ao lado, o modelo respondeu "sim, podemos usar Kafka". No glossário inteiro, ele lia a linha vizinha |
+| Memória do Ollama | Padrão | `OLLAMA_NUM_PARALLEL=1` | O padrão reservava contexto para 4 pedidos simultâneos. A memória caiu de 9,7 para cerca de 7 GB |
+| "Não encontrei" | Sem trecho relevante | O modelo diz que os trechos não respondem, ou a resposta cai na verificação de citações | Não há limiar de distância: a busca sempre devolve os 5 melhores, e quem julga se respondem é o modelo |
+| Limite da verificação | "Toda afirmação tem fonte" | O serviço confere que a citação **existe**, não que o trecho **sustenta** a frase | Isso continua com quem lê, e por isso cada resposta traz os trechos |
+| Impacto (A07) | Busca | Pergunta de impacto com um só código é respondida por busca de texto, sem IA. Também em `GET /impacto/{codigo}` | É exata, completa e instantânea |
+| Ferramenta desconhecida | Alerta | Nome próprio que não está no catálogo nem em nenhum documento do projeto | Não dá para procurar pelo nome o que ninguém listou. Pode haver alarme falso; siglas genéricas vão em `termos-genericos` |
+| Conflito de ADR | Modelo responde com o trecho | Saída em JSON com esquema. Sem apontar uma decisão que foi enviada, o resultado é `INCONCLUSIVO` | A revisão nunca acusa uma ADR sem fonte |
+| Licenças no build (T12) | Lista permitida | `license-maven-plugin` em todos os módulos: Apache 2.0, MIT, BSD, EPL e CC0. Com licença dupla, basta uma | Conferido com uma dependência GPL (MySQL Connector/J): o build falha |
+
+### 28.2 Sistema Sol
+
+| Tema | Especificação | Implementação | Motivo |
+|---|---|---|---|
+| Autenticação | Não definida | HTTP Basic com três papéis e `SENHA_INICIAL` no `.env` | O assinante só vê os próprios demonstrativos. Produção pede um provedor de identidade |
+| Aviso de pagamento | Gateway de pagamento | Gateway **simulado**, com aviso assinado (HMAC) em `X-Assinatura` | Não há gateway real no exemplo, mas a assinatura do aviso é a mesma ideia |
+| Relógio | — | `RELOGIO_INICIO` faz o sistema começar em 2027 | O exemplo da seção 19 se passa em abril de 2027 |
+| Situação do demonstrativo | — | `CALCULADO` ou `PENDENTE`, sem valores nem cobrança | Quem não veio no relatório da distribuidora não é cobrado |
+| Tabelas a mais | Seção 14 | Cópias de participantes, usinas e geração na Compensação, relatório importado e tabelas de vigência do desconto e do marco da transição | Cada módulo só lê as próprias tabelas, e o cálculo é um `INSERT ... SELECT` |
+| Arredondamento da cota | — | Para baixo, em 2 casas | A soma nunca passa de 100%. É de onde vem a cota de 0,05% da Dona Cida |
+| Saída e lista de espera | Retirado da lista, por ordem de chegada | A saída vira cota 0 na lista seguinte, e a fila é atendida em ordem estrita | O histórico fica na lista. Pular alguém porque a cota dele não coube seria injusto |
+| Dados cifrados | Dados pessoais | Nome e consumo com AES-GCM, CPF só como hash com chave. O kWh compensado fica numérico | O cálculo em SQL precisa do número |
+| Tarifa ou transição faltando | — | O fechamento para com erro, sem estimar. A transição tem dados até 2028 | Um valor inventado viraria cobrança errada |
+| Tempo do cálculo (T09) | CI noturno | Em todo build | Leva segundos |
+| POC | Serviço Spring Boot | Java puro com JDBC, sem Spring | É descartável, e a hipótese é sobre o banco |
+| Resultado da POC | 14 min contra 38 s | 1 min contra 0,2 s: as duas versões cumprem o critério | Medido, com banco e aplicação na mesma máquina. A decisão pelo lote se mantém pelos motivos da ADR-SOL-02 |
