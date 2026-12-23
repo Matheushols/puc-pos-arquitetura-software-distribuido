@@ -21,6 +21,8 @@
     <!-- Section 17: the system, the architecture assistant and the disposable proof of concept share nothing. -->
     <modules>
         <module>app</module>
+        <module>assistente</module>
+        <module>poc/rateio</module>
     </modules>
 
     <properties>
@@ -92,5 +94,42 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+            <!-- T12: a dependency whose licence is not in this list breaks the build. Same licences as docs/licencas.yaml. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <version>${license-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>licencas-permitidas</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>add-third-party</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <failOnBlacklist>true</failOnBlacklist>
+                    <failOnMissing>true</failOnMissing>
+                    <excludedGroups>^br\.coop\.sol$</excludedGroups>
+                    <licenseMerges>
+                        <licenseMerge>Apache-2.0|Apache License, Version 2.0|The Apache Software License, Version 2.0|Apache 2.0|The Apache License, Version 2.0|Apache License 2.0|Apache License Version 2.0</licenseMerge>
+                        <licenseMerge>MIT|MIT License|The MIT License|MIT-0</licenseMerge>
+                        <licenseMerge>EPL|Eclipse Public License v2.0|Eclipse Public License - v 2.0|Eclipse Public License - v 1.0|Eclipse Public License 1.0|EPL 2.0</licenseMerge>
+                        <licenseMerge>BSD|BSD-3-Clause|BSD-2-Clause|The BSD License|BSD licence|EDL 1.0|Eclipse Distribution License - v 1.0</licenseMerge>
+                        <licenseMerge>CC0|Public Domain, per Creative Commons CC0</licenseMerge>
+                    </licenseMerges>
+                    <!-- With two licences, one of them here is enough: the user of the library chooses. -->
+                    <includedLicenses>
+                        <includedLicense>Apache-2.0</includedLicense>
+                        <includedLicense>MIT</includedLicense>
+                        <includedLicense>EPL</includedLicense>
+                        <includedLicense>BSD</includedLicense>
+                        <includedLicense>CC0</includedLicense>
+                    </includedLicenses>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 </project>
