@@ -1,0 +1,47 @@
+# Ferramentas e modelos permitidos. A licença é conferida na fonte antes de entrar aqui (seção 15.4 do README) e
+# de novo a cada troca de versão. Uma ferramenta fora da lista vira alerta na revisão de ADR.
+conferido-em: 2026-12-22
+
+ferramentas:
+  - { nome: Java, apelidos: [JDK, OpenJDK, Temurin], licenca: GPL-2.0 com exceção de classpath }
+  - { nome: Spring Boot, apelidos: [Spring, Spring MVC, Spring Security], licenca: Apache-2.0 }
+  - { nome: Spring Modulith, apelidos: [Modulith], licenca: Apache-2.0 }
+  - { nome: Spring AI, licenca: Apache-2.0 }
+  - { nome: PostgreSQL, apelidos: [Postgres], licenca: PostgreSQL }
+  - { nome: pgvector, licenca: PostgreSQL }
+  - { nome: Flyway, licenca: Apache-2.0 (edição Community) }
+  - { nome: Maven, licenca: Apache-2.0 }
+  - { nome: JUnit, licenca: EPL-2.0 }
+  - { nome: jqwik, licenca: EPL-2.0 }
+  - { nome: ArchUnit, licenca: Apache-2.0 }
+  - { nome: Testcontainers, licenca: MIT }
+  - { nome: Structurizr, licenca: Apache-2.0 }
+  - { nome: Ollama, licenca: MIT }
+  - { nome: Docker Compose, apelidos: [Docker, Docker Engine], licenca: Apache-2.0 }
+  - { nome: nginx, licenca: BSD-2-Clause }
+  - { nome: Kafka, apelidos: [Apache Kafka], licenca: Apache-2.0 }
+  - { nome: RabbitMQ, licenca: MPL-2.0 }
+  - { nome: NATS, licenca: Apache-2.0 }
+  - { nome: Drools, licenca: Apache-2.0 }
+  - { nome: Keycloak, licenca: Apache-2.0 }
+  - { nome: Prometheus, licenca: Apache-2.0 }
+  - { nome: Grafana, licenca: AGPL-3.0 }
+
+# Redis fica fora de propósito: desde a 7.4 a licença é RSALv2 ou SSPLv1 (a 8 acrescentou a AGPL-3.0). Conferir a versão.
+
+# Já avaliadas e recusadas na série.
+vedadas:
+  - { nome: Elasticsearch, motivo: licença que não é de código aberto em parte dos componentes. Usar OpenSearch }
+  - { nome: Vaadin, motivo: parte dos componentes é comercial }
+  - { nome: MinIO, motivo: distribuição gratuita restrita }
+  - { nome: Nomad, motivo: licença BSL }
+  - { nome: OpenFaaS, motivo: a edição gratuita limita o uso em produção }
+  - { nome: Apollo Router, motivo: Elastic License v2 }
+  - { nome: Linkerd, motivo: versões estáveis só no plano pago }
+
+# Cartão de cada modelo em https://ollama.com/library
+modelos:
+  - { nome: "qwen2.5-coder:7b", uso: texto e código, licenca: Apache-2.0 }
+  - { nome: "qwen2.5-coder:1.5b", uso: texto e código no modo reduzido, licenca: Apache-2.0 }
+  - { nome: "mistral:7b", uso: alternativa para texto, licenca: Apache-2.0 }
+  - { nome: nomic-embed-text, uso: embeddings, licenca: Apache-2.0 }
