@@ -44,7 +44,7 @@ Os livros estão no O'Reilly com a conta acadêmica da PUC.
 
 | Nº | Tópico | Unidade | Aplicação | Status |
 |---|---|---|---|---|
-| 01 | Princípios de arquitetura de dados | 1 | Ordenha: cooperativa de leite (Go + dbt + Soda + OpenMetadata) | Em implementação: [principles (data-architecture-principles)](<principles (data-architecture-principles)/README.md>) |
+| 01 | Princípios de arquitetura de dados | 1 | Ordenha: cooperativa de leite (Go + dbt + Soda + OpenMetadata) | Implementado: [principles (data-architecture-principles)](<principles (data-architecture-principles)/README.md>) |
 | 02 | Data Mesh | 1 | — | Pendente |
 | 03 | Arquitetura de dados moderna (camadas) | 1 | — | Pendente |
 | 04 | SGBD relacionais e NoSQL | 2 | — | Pendente |

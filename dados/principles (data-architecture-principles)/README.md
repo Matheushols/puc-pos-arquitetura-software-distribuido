@@ -3,9 +3,9 @@
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Conceitos e princípios de arquitetura de dados**
 > Primeiro documento da série do Módulo 03. O domínio segue as grandes cooperativas de laticínios do mercado mineiro: caminhões coletam leite nas fazendas, um laboratório da rede oficial analisa amostras de cada produtor e a cooperativa **paga pela qualidade**. O nome "Ordenha", a cooperativa, os produtores, a tabela de preços e os valores deste documento são fictícios.
 > **Linguagem:** **Go**, a pedido, no lugar do Java usado na série do Módulo 02.
-> **Tecnologias (todas gratuitas e de código aberto):** Go 1.23, PostgreSQL, dbt Core, Soda Core, OpenMetadata, OpenSearch e Docker Compose.
+> **Tecnologias (todas gratuitas e de código aberto):** Go 1.23, PostgreSQL, dbt Core, Soda Core 3, OpenMetadata, OpenSearch e Docker Compose.
 
-**Status:** especificação do processo. Ainda não há código.
+**Status:** implementado e verificado com Docker Compose (Docker Desktop no Windows), inclusive o catálogo. Os casos T01 a T16 passam: testes em Go com PostgreSQL real, 37 modelos e testes no dbt, 12 regras no Soda e um roteiro de ponta a ponta que reproduz a seção 19 (R$ 32.419,80 na versão 1, R$ 32.810,40 na versão 2, diferença de R$ 390,60). Como rodar está na seção 27, e as diferenças em relação à especificação, na 28.
 
 > **Aviso regulatório:** as regras de qualidade do leite deste documento são **simplificações didáticas** inspiradas nas Instruções Normativas 76 e 77/2018 do MAPA. A tabela de pagamento é fictícia. Uma implementação real precisa de validação com o setor de qualidade e com a legislação vigente.
 
@@ -39,6 +39,8 @@
 24. [Ponte para o Data Mesh](#24-ponte-para-o-data-mesh)
 25. [Glossário](#25-glossário)
 26. [Referências](#26-referências)
+27. [Como rodar](#27-como-rodar)
+28. [Decisões de implementação](#28-decisões-de-implementação)
 
 ---
 
@@ -702,9 +704,9 @@ Depois de cada fechamento, o serviço `pagamento` chama a API do OpenMetadata pa
 ```go
 func (r *RegistroLinhagem) RegistrarFechamento(ctx context.Context) error {
     arestas := []Aresta{
-        {De: "ordenha.analitico.fct_qualidade_mensal", Para: "ordenha.operacional.pagamento"},
-        {De: "ordenha.analitico.fct_volume_mensal",    Para: "ordenha.operacional.pagamento"},
-        {De: "ordenha.operacional.tabela_preco",       Para: "ordenha.operacional.pagamento"},
+        {De: "analitico.fct_qualidade_mensal", Para: "operacional.pagamento"},
+        {De: "analitico.fct_volume_mensal",    Para: "operacional.pagamento"},
+        {De: "operacional.tabela_preco",       Para: "operacional.pagamento"},
     }
     for _, a := range arestas {
         if err := r.om.AdicionarLinhagem(ctx, a, "Cálculo do pagamento mensal (serviço pagamento, Go)"); err != nil {
@@ -828,52 +830,56 @@ No formato de *Software Architecture in Practice* (Bass, Clements e Kazman), apl
 | Campo | Conteúdo |
 |---|---|
 | **Decisão** | PostgreSQL, dbt Core, Soda Core, OpenMetadata, OpenSearch (busca do OpenMetadata). |
-| **Descartadas pela regra de licença** | **dbt Cloud** e **Soda Cloud** (versões pagas: as versões Core bastam). **Elasticsearch** como busca do catálogo (o OpenMetadata aceita OpenSearch, Apache 2.0). Catálogos comerciais. |
+| **Descartadas pela regra de licença** | **dbt Cloud** e **Soda Cloud** (versões pagas: as versões Core bastam). **Soda Core 4**: a licença deixou de ser aberta, então o projeto fica na 3.5.5 (Apache 2.0). **Elasticsearch** como busca do catálogo (o OpenMetadata aceita OpenSearch, Apache 2.0). Catálogos comerciais. |
 
 ---
 
 ## 17. Estrutura do repositório (Go)
 
 ```
-ordenha/
+dados/principles (data-architecture-principles)/
 ├── docker-compose.yml
-├── go.work                              (workspace com os três módulos Go)
+├── go.work                              (workspace com os quatro módulos Go)
 ├── servicos/
+│   ├── comum/                           relógio, Problem Details (RFC 9457), servidor, banco e apoio aos testes
 │   ├── coleta-api/
 │   │   ├── cmd/coleta-api/main.go
 │   │   ├── internal/
-│   │   │   ├── coleta/                  domínio: NovaColeta, Validar, regras de entrada
-│   │   │   ├── http/                    rotas (chi), Problem Details (RFC 9457)
+│   │   │   ├── coleta/                  domínio: NovaColeta, Validar, dígito verificador, avisos
+│   │   │   ├── http/                    rotas (chi)
 │   │   │   └── armazenamento/           consultas geradas pelo sqlc (pgx)
-│   │   └── go.mod
+│   │   └── sqlc.yaml
 │   ├── laboratorio-importador/
 │   │   ├── cmd/laboratorio-importador/main.go
-│   │   ├── internal/
-│   │   │   ├── contrato/                colunas e tipos esperados do arquivo do laboratório
-│   │   │   ├── leitor/                  leitura em fluxo (encoding/csv), sem carregar tudo na memória
-│   │   │   └── armazenamento/           COPY em lote (pgx.CopyFrom)
-│   │   └── go.mod
+│   │   └── internal/
+│   │       ├── contrato/                colunas e tipos esperados do arquivo do laboratório
+│   │       ├── leitor/                  leitura em fluxo (encoding/csv)
+│   │       └── armazenamento/           COPY para tabela temporária, conferências e gravação
 │   └── pagamento/
-│       ├── cmd/pagamento/main.go        API (extrato, contestação) e subcomando "fechar"
-│       ├── internal/
-│       │   ├── preco/                   tabela de preço por vigência, componentes, memória de cálculo
-│       │   ├── fechamento/              lê os modelos oficiais, calcula, grava versão
-│       │   ├── contestacao/
-│       │   ├── linhagem/                cliente da API do OpenMetadata
-│       │   └── armazenamento/
-│       └── go.mod
+│       ├── cmd/pagamento/main.go        API e subcomandos: fechar, importar-planilha, criar-acesso, saude
+│       └── internal/
+│           ├── mes/                     mês de referência e prazos
+│           ├── preco/                   tabela de preço por vigência, componentes, médias
+│           ├── fechamento/              cálculo, versões, aprovação, envio e planilha antiga
+│           ├── contestacao/             abertura, análise e resposta
+│           ├── dadospessoais/           cifra da conta e hash do CPF
+│           ├── acesso/                  usuários e papéis
+│           ├── linhagem/                cliente da API do OpenMetadata
+│           ├── http/
+│           └── armazenamento/
 ├── banco/
-│   └── migracoes/                       golang-migrate: esquemas operacional e analítico
-├── dbt/
-│   ├── dbt_project.yml
-│   ├── models/                          origem, preparacao, intermediario, oficial (seção 11.4)
-│   └── models/**/schema.yml             descrições, donos, testes
-├── qualidade/
-│   └── soda/                            configuração e regras (seção 12.3)
+│   ├── migracoes/                       golang-migrate: esquemas operacional, qualidade e analítico
+│   └── sqlc/                            colunas dos modelos do dbt, para o sqlc e os testes
+├── dbt/                                 modelos, testes e macros (seção 11.4)
+├── qualidade/soda/                      regras, responsáveis e verificar.py (seção 12.3)
 ├── catalogo/
-│   ├── glossario.yaml                   termos, donos e definições (carregados no OpenMetadata)
-│   └── ingestao/                        conectores: PostgreSQL, dbt, Soda
+│   ├── glossario.yaml                   termos, donos, definições e classificações
+│   ├── ingestao/                        conectores: PostgreSQL e dbt
+│   └── carregar.py                      carga do catálogo, inclusive as regras do Soda
+├── exemplos/                            coletas, arquivos do laboratório e planilha antiga
+├── scripts/ponta-a-ponta.sh
 └── docker/
+    ├── db/init/                         usuários do banco
     ├── Dockerfile.go
     └── Dockerfile.dbt
 ```
@@ -1087,7 +1093,7 @@ docker compose --profile catalogo up --build
 | `opensearch` (perfil `catalogo`) | `opensearchproject/opensearch:2.18.0` | não | Busca do catálogo |
 | `om-migracao` (perfil `catalogo`) | `docker.getcollate.io/openmetadata/server:${OM_VERSAO}` | — | Prepara o banco do OpenMetadata |
 | `openmetadata` (perfil `catalogo`) | `docker.getcollate.io/openmetadata/server:${OM_VERSAO}` | **8585** (só `127.0.0.1`) | Catálogo |
-| `om-ingestao` (perfil `catalogo`) | `docker.getcollate.io/openmetadata/ingestion:${OM_VERSAO}` | não | Conectores (PostgreSQL, dbt, Soda) |
+| `om-ingestao` (perfil `catalogo`) | `docker.getcollate.io/openmetadata/ingestion:${OM_VERSAO}` | — | Carrega o catálogo (estrutura, dbt, glossário, donos, regras do Soda) e termina |
 
 ### 22.2 `docker-compose.yml`
 
@@ -1105,6 +1111,7 @@ x-go: &go
     timeout: 3s
     retries: 10
     start_period: 5s
+    start_interval: 1s
 
 services:
   postgres:
@@ -1113,13 +1120,24 @@ services:
       POSTGRES_DB: ordenha
       POSTGRES_USER: ${DB_ADMIN}
       POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}
+      COLETA_DB_PASSWORD: ${COLETA_DB_PASSWORD}
+      LABORATORIO_DB_PASSWORD: ${LABORATORIO_DB_PASSWORD}
+      TRANSFORMACAO_DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD}
+      QUALIDADE_DB_PASSWORD: ${QUALIDADE_DB_PASSWORD}
+      PAGAMENTO_DB_PASSWORD: ${PAGAMENTO_DB_PASSWORD}
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
     volumes:
       - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_ADMIN} -d ordenha"]
+      # Over TCP: the temporary server that runs the init scripts only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_ADMIN} -d ordenha"]
       interval: 5s
       timeout: 3s
       retries: 20
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
     networks: [dados]
 
   migracoes:
@@ -1138,8 +1156,10 @@ services:
     environment:
       DATABASE_URL: postgres://coleta:${COLETA_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
       PORTA: "8080"
+      COLETOR_SENHA: ${COLETOR_SENHA}
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
     ports:
-      - "8080:8080"
+      - "${COLETA_PORTA:-8080}:8080"
 
   pagamento:
     <<: *go
@@ -1147,19 +1167,30 @@ services:
     environment:
       DATABASE_URL: postgres://pagamento:${PAGAMENTO_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
       PORTA: "8080"
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
       CHAVE_CIFRA_CONTA: ${CHAVE_CIFRA_CONTA}
+      SENHA_INICIAL: ${SENHA_INICIAL}
       OPENMETADATA_URL: ${OPENMETADATA_URL}
       OPENMETADATA_TOKEN: ${OPENMETADATA_TOKEN}
+      CATALOGO_URL: http://localhost:8585
+      # Written by the catalog load (profile "catalogo").
+      OPENMETADATA_TOKEN_ARQUIVO: /catalogo/token
+    volumes:
+      - ./exemplos/planilhas:/entrada:ro
+      - om-token:/catalogo:ro
+    working_dir: /entrada
     ports:
-      - "8081:8080"
+      - "${PAGAMENTO_PORTA:-8081}:8080"
 
   laboratorio-importador:
     build: { context: ., dockerfile: docker/Dockerfile.go, args: { SERVICO: laboratorio-importador } }
     profiles: [tarefas]
     environment:
       DATABASE_URL: postgres://laboratorio:${LABORATORIO_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
     volumes:
       - ./exemplos/laboratorio:/entrada:ro
+    working_dir: /entrada
     depends_on:
       migracoes: { condition: service_completed_successfully }
     networks: [dados]
@@ -1184,6 +1215,7 @@ services:
       SODA_HOST: postgres
       SODA_USER: qualidade
       SODA_PASSWORD: ${QUALIDADE_DB_PASSWORD}
+      MES_REFERENCIA: ${MES_REFERENCIA}
     depends_on:
       migracoes: { condition: service_completed_successfully }
     networks: [dados]
@@ -1214,7 +1246,7 @@ services:
     volumes:
       - om-dados:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U openmetadata -d openmetadata_db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openmetadata -d openmetadata_db"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -1264,7 +1296,8 @@ services:
     profiles: [catalogo]
     environment:
       <<: *om-ambiente
-      PIPELINE_SERVICE_CLIENT_ENDPOINT: http://om-ingestao:8080
+      # The ingestion runs as a task (om-ingestao), without Airflow.
+      PIPELINE_SERVICE_CLIENT_ENABLED: "false"
     ports:
       - "127.0.0.1:8585:8585"
     depends_on:
@@ -1279,23 +1312,31 @@ services:
   om-ingestao:
     image: docker.getcollate.io/openmetadata/ingestion:${OM_VERSAO}
     profiles: [catalogo]
+    entrypoint: ["python", "/catalogo/carregar.py"]
+    # The volume of the token belongs to root when it is created.
+    user: "0:0"
     environment:
-      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
-      DB_HOST: om-db
-      DB_PORT: "5432"
-      AIRFLOW_DB: openmetadata_db
-      DB_USER: openmetadata
-      DB_PASSWORD: ${OM_DB_PASSWORD}
-      DB_SCHEME: postgresql+psycopg2
+      HOME: /home/airflow
+      PYTHONWARNINGS: ignore
+      PYTHONPATH: /home/airflow/.local/lib/python3.10/site-packages
+      OPENMETADATA_URL: ${OPENMETADATA_URL}
+      OM_ADMIN_EMAIL: admin@open-metadata.org
+      OM_ADMIN_SENHA: ${OM_ADMIN_SENHA}
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
+      TOKEN_ARQUIVO: /token/token
     volumes:
-      - ./catalogo/ingestao:/opt/ordenha/ingestao:ro
-      - ./dbt/target:/opt/ordenha/dbt-target:ro
+      - ./catalogo:/catalogo:ro
+      - ./dbt:/dbt:ro
+      - om-token:/token
     depends_on:
       openmetadata: { condition: service_healthy }
+      migracoes: { condition: service_completed_successfully }
+    restart: "no"
     networks: [dados]
 
 volumes:
   pg-dados:
+  om-token:
   om-dados:
   opensearch-dados:
 
@@ -1311,10 +1352,10 @@ A versão do OpenMetadata (`OM_VERSAO`) e as variáveis de ambiente dele devem s
 FROM golang:1.23-alpine AS build
 ARG SERVICO
 WORKDIR /src
-COPY go.work go.work.sum ./
+COPY go.work go.work.sum* ./
 COPY servicos/ servicos/
-RUN cd servicos/${SERVICO} \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/${SERVICO}
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app ./servicos/${SERVICO}/cmd/${SERVICO}
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/app /app
@@ -1323,13 +1364,13 @@ EXPOSE 8080
 ENTRYPOINT ["/app"]
 ```
 
-A imagem final tem **só o binário** (cerca de 15 MB), sem *shell* e sem usuário *root*. Como a imagem não tem `wget` nem `curl`, a verificação de saúde do Compose usa o próprio binário: `/app saude` faz uma requisição a `localhost` e sai com código 0 ou 1.
+A imagem final tem **só o binário** (cerca de 20 MB), sem *shell* e sem usuário *root*. Como a imagem não tem `wget` nem `curl`, a verificação de saúde do Compose usa o próprio binário: `/app saude` faz uma requisição a `localhost` e sai com código 0 ou 1.
 
 ### 22.4 `docker/Dockerfile.dbt`
 
 ```dockerfile
 FROM python:3.12-slim
-RUN pip install --no-cache-dir dbt-postgres==1.8.2 \
+RUN pip install --no-cache-dir dbt-core==1.8.9 dbt-postgres==1.8.2 \
  && useradd -m dbt
 USER dbt
 WORKDIR /dbt
@@ -1340,6 +1381,7 @@ CMD ["build", "--profiles-dir", "/dbt"]
 ### 22.5 `.env.exemplo`
 
 ```dotenv
+# Use só letras e números nas senhas de banco: elas entram em URLs de conexão.
 DB_ADMIN=ordenha
 DB_ADMIN_PASSWORD=troque-esta-senha
 COLETA_DB_PASSWORD=troque-esta-senha
@@ -1347,44 +1389,75 @@ LABORATORIO_DB_PASSWORD=troque-esta-senha
 TRANSFORMACAO_DB_PASSWORD=troque-esta-senha
 QUALIDADE_DB_PASSWORD=troque-esta-senha
 PAGAMENTO_DB_PASSWORD=troque-esta-senha
+CATALOGO_DB_PASSWORD=troque-esta-senha
+
+# Cifra a conta bancária e gera o hash do CPF. Gere com: openssl rand -base64 32
+# Trocar a chave depois de cadastrar dados pessoais torna os antigos ilegíveis.
 CHAVE_CIFRA_CONTA=gere-com-openssl-rand-base64-32
+# Senha do usuário "coletor", usado pelo coletor eletrônico do caminhão
+COLETOR_SENHA=troque-esta-senha
+# Senha dos acessos de exemplo do pagamento: financeiro, curador e produtor-1042 (Seu Geraldo)
+SENHA_INICIAL=troque-esta-senha
+
+COLETA_PORTA=8080
+PAGAMENTO_PORTA=8081
+# O exemplo da seção 19 se passa em 2027. Vazio usa o relógio real.
+RELOGIO_INICIO=2027-04-12T08:15:00-03:00
+# Mês verificado pelo Soda
+MES_REFERENCIA=2027-03
+
+# Catálogo (perfil "catalogo")
 OM_VERSAO=1.5.11
 OM_DB_PASSWORD=troque-esta-senha
+# Senha inicial do administrador do OpenMetadata, definida por ele. A porta 8585 só abre em 127.0.0.1.
+OM_ADMIN_SENHA=admin
 OPENMETADATA_URL=http://openmetadata:8585/api
-OPENMETADATA_TOKEN=gere-no-openmetadata-para-o-bot-de-ingestao
+# Vazio: a carga do catálogo entrega ao pagamento o token do bot de ingestão.
+OPENMETADATA_TOKEN=
 ```
 
-Os usuários do banco por serviço (`coleta`, `laboratorio`, `transformacao`, `qualidade`, `pagamento`) são criados pelas migrações, cada um só com as permissões de que precisa. O usuário `pagamento` é o único com acesso à coluna da conta bancária.
+Os usuários do banco por serviço (`coleta`, `laboratorio`, `transformacao`, `qualidade`, `pagamento`) são criados por `docker/db/init` com as senhas do `.env`, e as migrações dão a cada um só as permissões de que precisa. Só `pagamento` lê a conta bancária, e só por uma função que registra a leitura.
 
 ### 22.6 Roteiro de teste depois de subir
 
+As senhas `COLETOR_SENHA` e `SENHA_INICIAL` são as do `.env`.
+
 ```bash
 # 1. subir os serviços (sem o catálogo)
-docker compose up -d --build
+docker compose up -d --build --wait
 
-# 2. coletas de março do Seu Geraldo, incluindo a do dia 19 com o tanque a 9 °C
-curl -s localhost:8080/coletas -H 'content-type: application/json' -d '{
+# 2. coleta do dia 19 com o tanque a 9 °C, e depois as demais coletas e amostras de março (dados fictícios)
+curl -s -u "coletor:$COLETOR_SENHA" localhost:8080/coletas -d '{
   "fazendaId": 1042, "tanqueId": 1, "instante": "2027-03-19T06:40:00-03:00",
   "volumeLitros": "420", "temperaturaC": "9.0", "codigoAmostra": "A-0319"
 }'
-docker compose --profile tarefas run --rm carga-exemplos   # demais coletas e amostras de março (dados fictícios)
+docker compose --profile tarefas run --rm carga-exemplos
 
-# 3. importar o arquivo do laboratório
-docker compose --profile tarefas run --rm laboratorio-importador /entrada/rbql-2027-03.csv
+# 3. importar o arquivo do laboratório (de exemplos/laboratorio)
+docker compose --profile tarefas run --rm laboratorio-importador rbql-2027-03.csv
 
 # 4. transformar e verificar a qualidade
 docker compose --profile tarefas run --rm dbt
-docker compose --profile tarefas run --rm soda
+docker compose --profile tarefas run --rm soda            # outro mês: ... soda 2027-02
 
 # 5. fechar março e ver o extrato com a memória de cálculo
-curl -s -X POST localhost:8081/fechamentos/2027-03
-curl -s localhost:8081/produtores/1042/pagamentos/2027-03 | jq '.precoLitro, .valorBruto, .componentes, .analisesUsadas'
-#   → 2.52, 32810.40, CBT ≈ 52,0 (+0,03), análises A-0305 e A-0322
+curl -s -u "financeiro:$SENHA_INICIAL" -X POST localhost:8081/fechamentos/2027-03
+curl -s -u "produtor-1042:$SENHA_INICIAL" localhost:8081/produtores/1042/pagamentos/2027-03
+#   → precoLitro 2.52, valorBruto 32810.40, CBT 51.96 (+0.03), análises A-0305 e A-0322
 
-# 6. catálogo, glossário e linhagem (opcional)
+# 6. catálogo, glossário e linhagem (opcional, depois do dbt)
 docker compose --profile catalogo up -d
-#   abrir http://localhost:8585 e procurar "pagamento" → aba Linhagem
+docker compose logs -f om-ingestao                        # termina com "Catálogo carregado"
+#   abrir http://localhost:8585 (admin@open-metadata.org / admin) e procurar "pagamento" → aba Linhagem
 ```
+
+Para reproduzir a seção 19, com a planilha antiga como versão 1, importe-a **no lugar do passo 5**, em um banco sem pagamento de março:
+
+```bash
+docker compose exec pagamento /app importar-planilha 2027-03 planilha-2027-03.csv
+```
+
+e siga com a contestação pela API (seção 27).
 
 ---
 
@@ -1466,3 +1539,129 @@ O **Data Mesh** (dados/02) leva os princípios deste documento um passo adiante:
 - testcontainers-go: https://golang.testcontainers.org/
 - MAPA, Instruções Normativas 76 e 77/2018 (qualidade do leite): https://www.gov.br/agricultura/pt-br
 - LGPD, Lei 13.709/2018: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+---
+
+## 27. Como rodar
+
+**Requisitos:** Docker com 2 GB de RAM livres, ou cerca de **6 GB** com o catálogo. As imagens do catálogo somam alguns gigabytes de download. Não é preciso ter Go nem Python.
+
+```bash
+cp .env.exemplo .env     # troque as senhas; CHAVE_CIFRA_CONTA com: openssl rand -base64 32
+docker compose up -d --build --wait
+```
+
+Depois, siga o roteiro da seção 22.6. As senhas de banco são gravadas quando o volume é criado: para trocá-las depois, use `alter role` ou recrie o volume.
+
+| Usuário | Papel | Pode |
+|---|---|---|
+| `coletor` (porta 8080) | Coletor do caminhão | Registrar coletas |
+| `financeiro` | Financeiro | Fechar, aprovar, enviar, responder contestações, dados pessoais |
+| `curador` | Curador | Painel de qualidade |
+| `produtor-1042` | Produtor (Seu Geraldo) | O próprio extrato e as próprias contestações |
+
+Outros acessos: `echo "$SENHA" | docker compose exec -T pagamento /app criar-acesso produtor-1043 PRODUTOR 1043`.
+
+### API
+
+| Método e rota | Quem | Faz |
+|---|---|---|
+| `POST /coletas` (8080) | coletor | Registra coleta e amostra. Acima de 7 °C, a resposta avisa para colher a contraprova |
+| `POST /fechamentos/{mes}` | financeiro | Calcula o mês. Só cria versão nova se algo mudou |
+| `POST /fechamentos/{mes}/aprovacao` | financeiro | Aprova os calculados. Os bloqueados ficam |
+| `POST /fechamentos/{mes}/envio` | financeiro | Fecha o lote do ERP: aprovados do mês e diferenças de meses anteriores |
+| `GET /envios/{id}/arquivo` | financeiro | CSV para o ERP, com a conta bancária. Cada leitura é registrada |
+| `GET /produtores/{id}/pagamentos/{mes}` | financeiro, o próprio produtor | Extrato com a memória de cálculo e as versões anteriores |
+| `POST /produtores/{id}/pagamentos/{mes}/contestacoes` | financeiro, o próprio produtor | Contesta: `{"motivo": "..."}` |
+| `GET /contestacoes`, `GET /contestacoes/{id}` | financeiro | O caso: memória de cálculo, todas as amostras do mês com o motivo e a linhagem |
+| `POST /contestacoes/{id}/analise` | financeiro | Assume |
+| `POST /contestacoes/{id}/resposta` | financeiro | `{"resultado": "PROCEDENTE", "resposta": "..."}`. Procedente recalcula e cria a versão seguinte |
+| `PUT /produtores/{id}/dados-pessoais` | financeiro | `{"cpf": "...", "conta": {"banco": "001", "agencia": "1234", "numero": "98765-0"}}` |
+| `GET /produtores/{id}/conta-bancaria` | financeiro | A conta. As tentativas negadas também são registradas |
+| `GET /qualidade/{mes}` | financeiro, curador | Porcentagem de regras aprovadas por dimensão |
+
+### Testes
+
+```bash
+scripts/ponta-a-ponta.sh          # seção 19 com serviços, dbt e Soda reais; cerca de 1 minuto com as imagens baixadas
+
+# com Go 1.23 e Docker (Testcontainers)
+go test ./servicos/comum/... ./servicos/coleta-api/... ./servicos/laboratorio-importador/... ./servicos/pagamento/...
+```
+
+O roteiro usa um projeto Compose próprio (`ordenha-e2e`, portas 18080 e 18081) e apaga tudo no fim, sem tocar nos seus dados.
+
+| Caso | Onde é verificado |
+|---|---|
+| T01, T02, T05 | `coleta-api` e ponta a ponta |
+| T03, T04, T07 | Testes unitários do dbt (`dbt build`). T07 também em Go |
+| T06 | `laboratorio-importador` e ponta a ponta |
+| T08 a T12 | `pagamento/internal/preco`. T11 e T12 também pela API e ponta a ponta |
+| T13, T14, T16 | `pagamento/internal/http` e ponta a ponta |
+| T15 | `pagamento/internal/linhagem` com um catálogo simulado. Com o OpenMetadata real, a conferência foi manual: o CI não sobe o catálogo |
+
+### O que foi medido
+
+Num computador com Docker Desktop no Windows:
+
+| Medida | Resultado |
+|---|---|
+| Fechar 2.400 pagamentos (o tamanho da cooperativa), sem o tempo do dbt | cerca de 1 s |
+| Carga do catálogo | cerca de 1 min 30 s, depois de o OpenMetadata subir |
+| Memória | menos de 60 MB para PostgreSQL e serviços, mais cerca de 3,1 GB para o catálogo |
+| Imagens dos serviços em Go | de 19 a 22 MB |
+
+---
+
+## 28. Decisões de implementação
+
+Onde a implementação difere da especificação, ou onde ela era omissa.
+
+### 28.1 Regras
+
+| Tema | Especificação | Implementação | Motivo |
+|---|---|---|---|
+| Dígito verificador da amostra | Existe, sem regra | Módulo 11 com pesos 4, 9, 3, 8, 2, 7, 1, 6, 5 da direita para a esquerda | Aceita os códigos do exemplo (A-0305, A-0319 e A-0322) e pega dígito errado ou trocado de lugar |
+| Dia sem amostra | Toda coleta com código | `codigoAmostra` é opcional | O exemplo tem 31 coletas e 3 amostras |
+| Contraprova | Ligada à amostra anterior | O coletor informa `contraprovaDe`: uma amostra anterior do mesmo tanque, uma contraprova por amostra | A ligação é um fato registrado na origem. O que se calcula é se ela vale |
+| Contraprova de amostra válida | — | Não entra na média | RN05: ela só substitui uma inválida |
+| Contraprova no mês seguinte | — | Conta para o mês da amostra original | A do dia 31 tem a contraprova no dia 1º |
+| Casas decimais | — | Temperatura com mais de 1 casa é recusada | O banco arredondaria 7,04 para 7,0, e a amostra inválida viraria válida |
+| Média entre faixas | Faixas inteiras (até 200, de 201 a 400) | A média de CCS e CBT é arredondada para inteiro antes da faixa | Sem isso, 200,4 não cairia em nenhuma |
+| Uma só análise válida | RN05 pede duas | Paga com uma e gera alerta. Sem nenhuma, bloqueia | T14 só bloqueia quem não tem nenhuma |
+| O que uma regra crítica bloqueia | O pagamento | Cada regra tem escopo: `PRODUTOR` bloqueia só os produtores listados, `MES` bloqueia todos | Um produtor sem análise não pode parar o pagamento de 2.400 fazendas |
+| Regra crítica que não rodou | — | Bloqueia o mês | Erro não é aprovação |
+| Quando pode fechar | Depois do dbt e do Soda | Só com o último `dbt build` sem falhas e o Soda do mês rodado depois dele. Senão, `409` | Impede fechar com modelo pela metade ou verificação velha |
+| Fechar de novo | Nova versão | Só se algo mudou e o pagamento não foi aprovado. Depois disso, só a contestação procedente cria versão | Rodar duas vezes não pode mudar o que já foi pago |
+| Contestação procedente | Recalcula | Se o recálculo dá o mesmo valor, `409` | Procedente sem correção seria uma decisão errada |
+| Prazo de resposta | 3 dias úteis | Pula fins de semana, sem feriados | Um calendário de feriados fica como evolução |
+
+### 28.2 Dados e segurança
+
+| Tema | Especificação | Implementação | Motivo |
+|---|---|---|---|
+| Leitura da conta bancária | Cada leitura registrada | Função no banco que registra e devolve. Ninguém tem `select` na coluna, nem `pagamento` | O registro não depende de o código lembrar dele |
+| Origem imutável | Nunca alterar | Nenhum usuário tem `update` ou `delete` em coleta, amostra e análise | O banco garante a ADR-D01-03 |
+| CPF | *Hash* | HMAC com chave fora do banco | São poucos CPFs possíveis: um hash simples se descobre por tentativa |
+| Conta cifrada | Cifrada | AES-GCM amarrado ao produtor | Copiada para outro produtor, a conta não abre |
+| Autenticação | Produtor autenticado | HTTP Basic com papéis, senhas com bcrypt | Produção pede HTTPS e um provedor de identidade |
+| Tabelas a mais | Seção 11.3 | `descarga_plataforma`, `fechamento`, `envio_erp`, `acesso`, `acesso_dado_pessoal` e o esquema `qualidade` | Consistência com a plataforma, envio ao ERP, acessos e resultados das regras |
+| Modelo a mais | Seção 11.4 | `fct_rota_mensal`: perda no transporte e coletas acima de 7 °C | Indicadores das seções 10 e 19.6 |
+| Correção de análise | — | Não há: um código de barras tem uma análise | Se o laboratório errar, falta definir como registrar a correção sem apagar a primeira |
+
+### 28.3 Ferramentas
+
+| Tema | Especificação | Implementação | Motivo |
+|---|---|---|---|
+| Soda Core | Sem versão | 3.5.5, fixada | A versão 4 deixou de ter licença aberta |
+| Soda no fechamento | `soda scan` | `verificar.py` usa a biblioteca do Soda, lê dono e dimensão de `responsaveis.yml` e grava o resultado no banco. Regra sem dono falha | O pagamento precisa consultar o resultado |
+| Soda no OpenMetadata | Integração pronta | `carregar.py` publica cada regra como caso de teste pela API | O OpenMetadata não tem conector para o Soda Core |
+| Ingestão do OpenMetadata | Contêiner com Airflow | Tarefa que roda e termina | Economiza memória. Para atualizar: `docker compose --profile catalogo run --rm om-ingestao` |
+| Acesso do catálogo ao banco | — | Usuário `catalogo`, sem leitura de nenhuma tabela de negócio | O catálogo guarda metadados: assim ele não consegue ler os dados |
+| Token do catálogo | Copiado à mão | A carga entrega o token do robô ao `pagamento` por um volume. `OPENMETADATA_TOKEN` ainda vale, se preenchido | Um passo manual a menos |
+| Linhagem do pagamento | Depois de cada fechamento | Em segundo plano, com novas tentativas | O pagamento não espera pelo catálogo, que é opcional |
+| Nomes no catálogo | `ordenha.analitico...` | `ordenha.ordenha.analitico...` | O OpenMetadata inclui o serviço e o banco |
+| Módulos Go | Três | Quatro, com `comum` | Evita repetir relógio, erros e servidor |
+| Relógio | — | `RELOGIO_INICIO` no `.env` | O exemplo se passa em abril de 2027 |
+
+No Linux, o contêiner do dbt grava em `dbt/target` com o usuário 1000. Se o seu for outro, dê permissão de escrita à pasta `dbt`.
