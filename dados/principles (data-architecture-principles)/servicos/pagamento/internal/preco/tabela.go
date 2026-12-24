@@ -76,7 +76,11 @@ func (p PorPasso) avaliar(medida decimal.Decimal) (string, decimal.Decimal) {
 	if passos < 0 {
 		lado, passos = "abaixo", -passos
 	}
-	return fmt.Sprintf("%d décimos inteiros %s de %s", passos, lado, virgula(p.Referencia.StringFixed(2))), valor
+	unidade := "décimos inteiros"
+	if passos == 1 {
+		unidade = "décimo inteiro"
+	}
+	return fmt.Sprintf("%d %s %s de %s", passos, unidade, lado, virgula(p.Referencia.StringFixed(2))), valor
 }
 
 // avaliar rounds the mean to a whole number first, because the bands are whole: 200.4 is 200, and not a gap.
