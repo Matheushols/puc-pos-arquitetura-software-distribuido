@@ -1564,6 +1564,15 @@ Outros acessos: `echo "$SENHA" | docker compose exec -T pagamento /app criar-ace
 
 ### API
 
+Para testar pelo navegador, abra o **Swagger UI**, clique em **Authorize** e entre com um dos usuários acima:
+
+| API | Swagger UI | Contrato |
+|---|---|---|
+| Coletas | <http://localhost:8080/swagger-ui> | `servicos/coleta-api/internal/http/openapi.yaml` |
+| Pagamento | <http://localhost:8081/swagger-ui> | `servicos/pagamento/internal/http/openapi.yaml` |
+
+A senha do `coletor` é a `COLETOR_SENHA` do `.env`. A dos outros é a `SENHA_INICIAL`. Um teste em cada serviço falha se o contrato e as rotas ficarem diferentes.
+
 | Método e rota | Quem | Faz |
 |---|---|---|
 | `POST /coletas` (8080) | coletor | Registra coleta e amostra. Acima de 7 °C, a resposta avisa para colher a contraprova |
