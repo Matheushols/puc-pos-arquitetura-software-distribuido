@@ -45,7 +45,7 @@ Os livros estão no O'Reilly com a conta acadêmica da PUC.
 | Nº | Tópico | Unidade | Aplicação | Status |
 |---|---|---|---|---|
 | 01 | Princípios de arquitetura de dados | 1 | Ordenha: cooperativa de leite (Go + dbt + Soda + OpenMetadata) | Implementado: [principles (data-architecture-principles)](<principles (data-architecture-principles)/README.md>) |
-| 02 | Data Mesh | 1 | — | Pendente |
+| 02 | Data Mesh | 1 | Cuidar: operadora de saúde (Go + DuckDB + Parquet + SeaweedFS + OPA embutido + ODCS; ambiente leve) | Implementado: [mesh (data-mesh)](<mesh (data-mesh)/README.md>) |
 | 03 | Arquitetura de dados moderna (camadas) | 1 | — | Pendente |
 | 04 | SGBD relacionais e NoSQL | 2 | — | Pendente |
 | 05 | DW, data lake, ETL e ELT | 2 | — | Pendente |
@@ -57,3 +57,5 @@ Os livros estão no O'Reilly com a conta acadêmica da PUC.
 | 11 | Gestão de arquitetura de dados | 4 | — | Pendente |
 
 Mesmas regras da série do Módulo 02: ideia aprovada antes de escrever, aplicação real de mercado, tema nunca repetido, visão arquitetural com diagramas de entidades, Docker, só ferramentas gratuitas e de código aberto.
+
+Recursos: a partir do 02 (24/12/2026), o ambiente deve **minimizar a sobrecarga no computador** (roda local, pouco tráfego): preferir componentes embutidos e sob demanda, limites de memória no Compose, e deixar ferramentas pesadas (Trino, catálogos com servidor) como evolução.
