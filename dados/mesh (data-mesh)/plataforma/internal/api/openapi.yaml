@@ -1,0 +1,555 @@
+openapi: 3.0.3
+info:
+  title: Cuidar - Malha de dados
+  version: "1.0"
+  description: |
+    Metadados da malha: produtos, contratos, consumidores e políticas. O catálogo para leitura está em [/](/).
+
+    **Os dados dos produtos não saem por aqui.** Cada domínio lê, com a própria credencial, só o que registrou como consumidor
+    (`malha consumir` e `malha consultar`). Publicar e registrar consumo também são comandos da `malha`.
+
+    Sem nada publicado, as listas vêm vazias: siga a seção 22.5 do README.
+paths:
+  /produtos:
+    get:
+      tags: [Produtos]
+      summary: Lista as versões em uso
+      description: Uma linha por versão maior. A v1 e a v2 aparecem juntas durante a convivência de 60 dias (RN09).
+      parameters:
+        - { name: dominio, in: query, description: Nome do domínio. Vazio traz todos, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Resumo" } } }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+  /produtos/{id}:
+    get:
+      tags: [Produtos]
+      summary: Detalha um produto
+      description: Campos, qualidade medida, linhagem e consumidores de cada versão maior em uso.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, example: contas.despesa-assistencial-mensal }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Detalhe" } } }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+  /produtos/{id}/versoes/{versao}/contrato:
+    get:
+      tags: [Produtos]
+      summary: Contrato publicado, em ODCS
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, example: contas.despesa-assistencial-mensal }
+        - { name: versao, in: path, required: true, schema: { type: string }, example: v1 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/yaml: { schema: { type: string } }
+        "400": { $ref: "#/components/responses/Malformado" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+  /dominios:
+    get:
+      tags: [Domínios]
+      summary: Lista os domínios e os donos
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Dominio" } } }
+  /dominios/{nome}/avisos:
+    get:
+      tags: [Domínios]
+      summary: Versões novas dos produtos que o domínio consome (RN10)
+      parameters:
+        - { name: nome, in: path, required: true, schema: { type: string }, example: atuaria }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Aviso" } } }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+  /politicas:
+    get:
+      tags: [Governança]
+      summary: Lista as políticas em vigor
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { type: array, items: { type: string } } }
+  /contratos/validacao:
+    post:
+      tags: [Governança]
+      summary: Avalia as políticas sobre um contrato
+      description: O mesmo que malha validar. Nada é gravado.
+      requestBody:
+        required: true
+        content:
+          application/yaml:
+            schema: { type: string }
+            examples:
+              semPseudonimo:
+                summary: Recusado por RN05 e RN06 (seção 19.5)
+                value: |
+                  # Seção 19.5: a primeira versão da Prevenção, que as políticas recusam (RN05 e RN06).
+                  apiVersion: v3.0.0
+                  kind: DataContract
+                  id: prevencao.cronicos-pseudonimizados
+                  name: Crônicos para acompanhamento
+                  version: 0.1.0
+                  status: active
+                  domain: prevencao
+                  dataProduct: cronicos-pseudonimizados
+                  description:
+                    purpose: >
+                      Beneficiários com diabetes ou hipertensão, para os programas de acompanhamento.
+                    limitations: >
+                      Primeira versão, ainda sem pseudônimo.
+                  team:
+                    - username: gerente.prevencao
+                      role: dono
+                    - username: eng.dados.prevencao
+                      role: engenheiro
+                  servers:
+                    - server: malha
+                      type: s3
+                      location: s3://prevencao/cronicos-pseudonimizados/v0/
+                      format: parquet
+                  schema:
+                    - name: cronicos
+                      physicalType: table
+                      properties:
+                        - name: beneficiario_id
+                          logicalType: string
+                          required: true
+                          description: Número do beneficiário
+                        - name: cid
+                          logicalType: string
+                          required: true
+                          description: Código CID-10 da condição
+                        - name: ultima_consulta
+                          logicalType: date
+                          required: true
+                          description: Dia da última consulta pela condição
+                  slaProperties:
+                    - property: frequency
+                      value: 7
+                      unit: d
+                  customProperties:
+                    - property: tipo
+                      value: consumidor
+                    - property: classificacao
+                      value: restrito
+                    - property: contemDadoSaude
+                      value: false
+              corrigido:
+                summary: Aprovado
+                value: |
+                  apiVersion: v3.0.0
+                  kind: DataContract
+                  id: prevencao.cronicos-pseudonimizados
+                  name: Crônicos para acompanhamento
+                  version: 1.0.0
+                  status: active
+                  domain: prevencao
+                  dataProduct: cronicos-pseudonimizados
+                  description:
+                    purpose: >
+                      Beneficiários com diabetes ou hipertensão, para os programas de acompanhamento.
+                    limitations: >
+                      O pseudônimo é só deste produto. Só a Prevenção consegue chegar à pessoa, pelo sistema operacional.
+                  team:
+                    - username: gerente.prevencao
+                      role: dono
+                    - username: eng.dados.prevencao
+                      role: engenheiro
+                  servers:
+                    - server: malha
+                      type: s3
+                      location: s3://prevencao/cronicos-pseudonimizados/v1/
+                      format: parquet
+                  schema:
+                    - name: cronicos
+                      physicalType: table
+                      properties:
+                        - name: beneficiario_pseudonimo
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          tags: [pseudonimizado]
+                          description: Código que substitui o beneficiário neste produto
+                        - name: condicao
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          description: diabetes ou hipertensao
+                        - name: cid
+                          logicalType: string
+                          required: true
+                          description: Código CID-10 mais recente da condição
+                        - name: ultima_consulta
+                          logicalType: date
+                          required: true
+                          description: Dia da última consulta pela condição
+                      quality:
+                        - type: sql
+                          description: Só as condições do programa
+                          query: >-
+                            SELECT COUNT(*) FROM cronicos WHERE condicao NOT IN ('diabetes', 'hipertensao')
+                          mustBe: 0
+                  slaProperties:
+                    - property: frequency
+                      value: 7
+                      unit: d
+                    - property: latency
+                      value: 1
+                      unit: d
+                  customProperties:
+                    - property: tipo
+                      value: consumidor
+                    - property: classificacao
+                      value: restrito
+                    - property: contemDadoSaude
+                      value: true
+      responses:
+        "200":
+          description: Resultado, aprovado ou não
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Validacao" } }
+        "400": { $ref: "#/components/responses/Malformado" }
+        "413": { $ref: "#/components/responses/GrandeDemais" }
+        "422": { $ref: "#/components/responses/ContratoInvalido" }
+  /contratos/compatibilidade:
+    post:
+      tags: [Governança]
+      summary: Compara um contrato com o publicado
+      description: O mesmo que malha compatibilidade. Mostra os consumidores afetados. Nada é gravado.
+      requestBody:
+        required: true
+        content:
+          application/yaml:
+            schema: { type: string }
+            examples:
+              renomeado:
+                summary: Incompatível em versão menor (seção 19.4)
+                value: |
+                  # Seção 19.4: renomeia valor_pago numa versão menor. A malha recusa (RN09).
+                  apiVersion: v3.0.0
+                  kind: DataContract
+                  id: contas.despesa-assistencial-mensal
+                  name: Despesa assistencial mensal por plano
+                  version: 1.4.0
+                  status: active
+                  domain: contas-medicas
+                  dataProduct: despesa-assistencial-mensal
+                  description:
+                    purpose: >
+                      Despesa assistencial por plano, mês de atendimento (competência) e tipo de despesa, para cálculo de sinistralidade e acompanhamento de custos.
+                    limitations: >
+                      Competências com menos de 90 dias estão abertas: prestadores ainda podem enviar contas. Use o campo completude_estimada.
+                  team:
+                    - username: gerente.contas
+                      role: dono
+                    - username: eng.dados.contas
+                      role: engenheiro
+                  servers:
+                    - server: malha
+                      type: s3
+                      location: s3://contas/despesa-assistencial-mensal/v1/
+                      format: parquet
+                  schema:
+                    - name: despesa_assistencial_mensal
+                      physicalType: table
+                      properties:
+                        - name: plano_id
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          description: Código do plano, igual em todos os produtos da malha
+                        - name: competencia
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          partitioned: true
+                          description: Mês do atendimento, no formato AAAA-MM
+                        - name: tipo_despesa
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          description: internacao, consulta, exame ou terapia
+                        - name: valor_liquido_pago
+                          logicalType: number
+                          required: true
+                          description: Soma dos valores pagos aos prestadores, em reais, depois das glosas
+                        - name: competencia_aberta
+                          logicalType: boolean
+                          required: true
+                          description: Se a competência tem menos de 90 dias e ainda pode receber contas
+                        - name: completude_estimada
+                          logicalType: number
+                          description: Fração estimada das contas da competência já recebidas (0 a 1)
+                      quality:
+                        - type: sql
+                          description: Nenhum valor negativo
+                          query: >-
+                            SELECT COUNT(*) FROM despesa_assistencial_mensal WHERE valor_liquido_pago < 0
+                          mustBe: 0
+                        - type: sql
+                          description: Toda competência dos últimos 12 meses presente para cada plano ativo
+                          query: >-
+                            SELECT COUNT(*) FROM planos_ativos_12m p LEFT JOIN despesa_assistencial_mensal d USING (plano_id, competencia) WHERE d.plano_id IS NULL
+                          mustBe: 0
+                  slaProperties:
+                    - property: frequency
+                      value: 1
+                      unit: d
+                    - property: latency
+                      value: 6
+                      unit: h
+                  customProperties:
+                    - property: tipo
+                      value: agregado
+                    - property: classificacao
+                      value: interno
+                    - property: contemDadoSaude
+                      value: false
+                  tags: [financeiro-assistencial, sem-dado-pessoal]
+              versaoMaior:
+                summary: A mesma mudança em versão maior
+                value: |
+                  # Seção 19.4: a mesma mudança, em versão maior, ao lado da v1.
+                  apiVersion: v3.0.0
+                  kind: DataContract
+                  id: contas.despesa-assistencial-mensal
+                  name: Despesa assistencial mensal por plano
+                  version: 2.0.0
+                  status: active
+                  domain: contas-medicas
+                  dataProduct: despesa-assistencial-mensal
+                  description:
+                    purpose: >
+                      Despesa assistencial por plano, mês de atendimento (competência) e tipo de despesa, para cálculo de sinistralidade e acompanhamento de custos.
+                    limitations: >
+                      Competências com menos de 90 dias estão abertas: prestadores ainda podem enviar contas. Use o campo completude_estimada.
+                  team:
+                    - username: gerente.contas
+                      role: dono
+                    - username: eng.dados.contas
+                      role: engenheiro
+                  servers:
+                    - server: malha
+                      type: s3
+                      location: s3://contas/despesa-assistencial-mensal/v2/
+                      format: parquet
+                  schema:
+                    - name: despesa_assistencial_mensal
+                      physicalType: table
+                      properties:
+                        - name: plano_id
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          description: Código do plano, igual em todos os produtos da malha
+                        - name: competencia
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          partitioned: true
+                          description: Mês do atendimento, no formato AAAA-MM
+                        - name: tipo_despesa
+                          logicalType: string
+                          required: true
+                          primaryKey: true
+                          description: internacao, consulta, exame ou terapia
+                        - name: valor_liquido_pago
+                          logicalType: number
+                          required: true
+                          description: Soma dos valores pagos aos prestadores, em reais, depois das glosas
+                        - name: competencia_aberta
+                          logicalType: boolean
+                          required: true
+                          description: Se a competência tem menos de 90 dias e ainda pode receber contas
+                        - name: completude_estimada
+                          logicalType: number
+                          description: Fração estimada das contas da competência já recebidas (0 a 1)
+                      quality:
+                        - type: sql
+                          description: Nenhum valor negativo
+                          query: >-
+                            SELECT COUNT(*) FROM despesa_assistencial_mensal WHERE valor_liquido_pago < 0
+                          mustBe: 0
+                        - type: sql
+                          description: Toda competência dos últimos 12 meses presente para cada plano ativo
+                          query: >-
+                            SELECT COUNT(*) FROM planos_ativos_12m p LEFT JOIN despesa_assistencial_mensal d USING (plano_id, competencia) WHERE d.plano_id IS NULL
+                          mustBe: 0
+                  slaProperties:
+                    - property: frequency
+                      value: 1
+                      unit: d
+                    - property: latency
+                      value: 6
+                      unit: h
+                  customProperties:
+                    - property: tipo
+                      value: agregado
+                    - property: classificacao
+                      value: interno
+                    - property: contemDadoSaude
+                      value: false
+                  tags: [financeiro-assistencial, sem-dado-pessoal]
+      responses:
+        "200":
+          description: Resultado, aprovado ou não
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Comparacao" } }
+        "400": { $ref: "#/components/responses/Malformado" }
+        "413": { $ref: "#/components/responses/GrandeDemais" }
+        "422": { $ref: "#/components/responses/ContratoInvalido" }
+  /permissoes:
+    post:
+      tags: [Operação]
+      summary: Refaz as permissões do armazenamento a partir dos consumos registrados
+      description: A malha consumir chama esta rota. Repetir não muda nada.
+      responses:
+        "204": { description: Permissões em dia }
+  /saude:
+    get:
+      tags: [Operação]
+      summary: Saúde do serviço
+      responses:
+        "204": { description: No ar }
+  /:
+    get:
+      tags: [Operação]
+      summary: Catálogo em HTML
+      responses:
+        "200": { description: Página, content: { text/html: { schema: { type: string } } } }
+components:
+  responses:
+    Malformado:
+      description: Pedido malformado
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problema" } } }
+    NaoEncontrado:
+      description: Não encontrado
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problema" } } }
+    GrandeDemais:
+      description: Contrato com mais de 256 KB
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problema" } } }
+    ContratoInvalido:
+      description: O contrato não segue o formato ODCS ou o endereço da malha
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problema" } } }
+  schemas:
+    Resumo:
+      type: object
+      properties:
+        id: { type: string }
+        versao: { type: string }
+        dominio: { type: string }
+        dono: { type: string }
+        tipo: { type: string, enum: [fonte, agregado, consumidor] }
+        classificacao: { type: string }
+        contemDadoSaude: { type: boolean }
+        sloEmDia: { type: boolean }
+        publicadoEm: { type: string, format: date-time }
+    Detalhe:
+      type: object
+      properties:
+        id: { type: string }
+        versao: { type: string }
+        dominio: { type: string }
+        dono: { type: string }
+        tipo: { type: string, enum: [fonte, agregado, consumidor] }
+        classificacao: { type: string }
+        contemDadoSaude: { type: boolean }
+        sloEmDia: { type: boolean }
+        publicadoEm: { type: string, format: date-time }
+        proposito: { type: string }
+        limitacoes: { type: string }
+        caminho: { type: string }
+        linhas: { type: integer }
+        proximaPublicacaoAte: { type: string, format: date-time }
+        podeSerRetiradaEm: { type: string, format: date-time, nullable: true }
+        campos: { type: array, items: { $ref: "#/components/schemas/Campo" } }
+        verificacoes: { type: array, items: { $ref: "#/components/schemas/Verificacao" } }
+        entradas: { type: array, items: { $ref: "#/components/schemas/Entrada" } }
+        consumidores: { type: array, items: { $ref: "#/components/schemas/Consumidor" } }
+    Campo:
+      type: object
+      properties:
+        nome: { type: string }
+        tipo: { type: string }
+        obrigatorio: { type: boolean }
+        descricao: { type: string }
+    Verificacao:
+      type: object
+      properties:
+        verificacao: { type: string }
+        esperado: { type: string }
+        valor: { type: number }
+        aprovada: { type: boolean }
+    Entrada:
+      type: object
+      properties:
+        produto: { type: string }
+        maior: { type: integer }
+    Consumidor:
+      type: object
+      properties:
+        produto: { type: string }
+        dominio: { type: string }
+        uso: { type: string }
+        proposito: { type: string }
+        campos: { type: array, items: { type: string } }
+        maior: { type: integer }
+        registradoEm: { type: string, format: date-time }
+        ordem: { type: integer, format: int64 }
+    Dominio:
+      type: object
+      properties:
+        nome: { type: string }
+        bucket: { type: string }
+        dono: { type: string }
+    Aviso:
+      type: object
+      properties:
+        produto: { type: string }
+        versao: { type: string }
+        publicadaEm: { type: string, format: date-time }
+        mudancas: { type: array, items: { type: string } }
+        uso: { type: string }
+        versaoMaiorEmUso: { type: integer }
+        versaoEmUsoPodeSerRetiradaEm: { type: string, format: date-time, nullable: true }
+    Validacao:
+      type: object
+      properties:
+        produto: { type: string }
+        versao: { type: string }
+        valido: { type: boolean }
+        violacoes: { type: array, items: { type: string } }
+    Afetado:
+      type: object
+      properties:
+        uso: { type: string }
+        versaoMaior: { type: integer }
+    Comparacao:
+      type: object
+      properties:
+        produto: { type: string }
+        primeiraPublicacao: { type: boolean }
+        de: { type: string }
+        para: { type: string }
+        compativel: { type: boolean }
+        mudancas: { type: array, items: { type: string } }
+        consumidoresAfetados: { type: array, items: { $ref: "#/components/schemas/Afetado" } }
+        versaoSuficiente: { type: boolean }
+        versaoMinima: { type: string }
+    Problema:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

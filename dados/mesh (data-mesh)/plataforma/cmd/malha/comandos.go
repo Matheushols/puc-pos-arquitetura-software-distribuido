@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -184,16 +183,8 @@ func publicar(ctx context.Context, a argumentos) error {
 	return nil
 }
 
-func lerMaior(texto string) (int, error) {
-	numero, err := strconv.Atoi(strings.TrimPrefix(texto, "v"))
-	if err != nil || numero < 0 {
-		return 0, fmt.Errorf("versão maior inválida '%s': use v1", texto)
-	}
-	return numero, nil
-}
-
 func retirar(ctx context.Context, a argumentos) error {
-	maior, err := lerMaior(a.posicionais[1])
+	maior, err := contrato.LerMaior(a.posicionais[1])
 	if err != nil {
 		return err
 	}
@@ -221,7 +212,7 @@ func consumir(ctx context.Context, a argumentos) error {
 		}
 	}
 	if versao := a.opcoes["versao"]; versao != "" {
-		if pedido.Maior, err = lerMaior(versao); err != nil {
+		if pedido.Maior, err = contrato.LerMaior(versao); err != nil {
 			return err
 		}
 	}

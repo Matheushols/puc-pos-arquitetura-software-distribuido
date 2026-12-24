@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -24,6 +25,15 @@ func LerVersao(texto string) (Versao, error) {
 		numeros[i], _ = strconv.Atoi(partes[i+1])
 	}
 	return Versao{numeros[0], numeros[1], numeros[2]}, nil
+}
+
+// LerMaior reads the major version of an address, such as "v1".
+func LerMaior(texto string) (int, error) {
+	numero, err := strconv.Atoi(strings.TrimPrefix(texto, "v"))
+	if err != nil || numero < 0 {
+		return 0, fmt.Errorf("versão maior inválida '%s': use v1", texto)
+	}
+	return numero, nil
 }
 
 func (v Versao) String() string { return fmt.Sprintf("%d.%d.%d", v.Maior, v.Menor, v.Correcao) }

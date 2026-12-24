@@ -14,10 +14,12 @@ import (
 	"sync"
 	"time"
 
+	"cuidar/plataforma/internal/api"
 	"cuidar/plataforma/internal/armazenamento"
 	"cuidar/plataforma/internal/catalogo"
 	"cuidar/plataforma/internal/dominio"
 	"cuidar/plataforma/internal/permissoes"
+	"cuidar/plataforma/internal/politicas"
 	"cuidar/plataforma/internal/registro"
 	"cuidar/plataforma/internal/relogio"
 )
@@ -138,32 +140,8 @@ func (p *plataforma) servir(ctx context.Context, endereco string) error {
 }
 
 func (p *plataforma) rotas() http.Handler {
-	rotas := http.NewServeMux()
-	rotas.HandleFunc("GET /saude", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
-	rotas.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		pagina, err := p.pagina(r.Context())
-		if err != nil {
-			falhar(w, "gerar o catálogo", err)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-		_, _ = w.Write(pagina)
-	})
-	// Needs no credential: it only recalculates the permissions from what the domains have already recorded.
-	rotas.HandleFunc("POST /permissoes", func(w http.ResponseWriter, r *http.Request) {
-		if err := p.atualizarPermissoes(r.Context()); err != nil {
-			falhar(w, "atualizar as permissões", err)
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
-	})
-	return rotas
-}
-
-func falhar(w http.ResponseWriter, tarefa string, err error) {
-	slog.Error(tarefa, "erro", err)
-	http.Error(w, "não foi possível "+tarefa, http.StatusInternalServerError)
+	return api.API{Dominios: p.dominios, Politicas: politicas.Em(pastaGovernanca()), Agora: p.agora,
+		Carregar: p.registro.Carregar, Permissoes: p.atualizarPermissoes}.Rotas()
 }
 
 // pedirPermissoes asks the platform to apply the new consumer. Without MALHA_PLATAFORMA there is nobody to ask.

@@ -23,7 +23,7 @@ summary { cursor: pointer; color: var(--marca); margin-top: .75rem; } .alerta { 
 </head>
 <body><main>
 <h1>Catálogo da malha de dados</h1>
-<p class="suave">{{.Produtos}} produtos · {{.EmDia}} de {{len .Itens}} versões com o SLO em dia · {{.Consumidores}} consumos registrados · gerado em {{data .GeradoEm}}</p>
+<p class="suave">{{.Produtos}} produtos · {{.EmDia}} de {{len .Itens}} versões com o SLO em dia · {{.Consumidores}} consumos registrados · gerado em {{data .GeradoEm}} · <a href="/swagger-ui/">API</a></p>
 {{if .Itens}}
 <div class="rolavel"><table>
 <thead><tr><th>Produto</th><th>Versão</th><th>Domínio</th><th>Dono</th><th>Tipo</th><th>SLO</th></tr></thead>

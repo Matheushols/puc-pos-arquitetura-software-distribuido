@@ -6,6 +6,7 @@ require (
 	github.com/duckdb/duckdb-go/v2 v2.5.0
 	github.com/minio/minio-go/v7 v7.0.95
 	github.com/open-policy-agent/opa v1.8.0
+	github.com/swaggest/swgui v1.8.2
 	github.com/testcontainers/testcontainers-go v0.35.0
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -91,6 +92,7 @@ require (
 	github.com/tklauser/go-sysconf v0.3.12 // indirect
 	github.com/tklauser/numcpus v0.6.1 // indirect
 	github.com/valyala/fastjson v1.6.4 // indirect
+	github.com/vearutop/statigz v1.4.0 // indirect
 	github.com/vektah/gqlparser/v2 v2.5.30 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
