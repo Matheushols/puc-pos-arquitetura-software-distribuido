@@ -1,0 +1,8 @@
+go 1.23.0
+
+use (
+	./servicos/coleta-api
+	./servicos/comum
+	./servicos/laboratorio-importador
+	./servicos/pagamento
+)
