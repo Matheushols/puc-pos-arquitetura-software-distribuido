@@ -1,0 +1,28 @@
+# Structure of the tables. Sample data and profiling stay off: the catalog keeps metadata, not data.
+source:
+  type: postgres
+  serviceName: ordenha
+  serviceConnection:
+    config:
+      type: Postgres
+      hostPort: postgres:5432
+      username: catalogo
+      authType:
+        password: ${CATALOGO_DB_PASSWORD}
+      database: ordenha
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+      includeViews: true
+      schemaFilterPattern:
+        includes: [^operacional$, ^analitico$, ^qualidade$]
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: WARN
+  openMetadataServerConfig:
+    hostPort: ${OPENMETADATA_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_TOKEN}

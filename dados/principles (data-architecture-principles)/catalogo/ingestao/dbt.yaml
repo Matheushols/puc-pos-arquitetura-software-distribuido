@@ -1,0 +1,22 @@
+# Lineage, descriptions and tests of the dbt models, from the manifest of the last build.
+source:
+  type: dbt
+  serviceName: ordenha
+  sourceConfig:
+    config:
+      type: DBT
+      dbtConfigSource:
+        dbtConfigType: local
+        dbtManifestFilePath: /dbt/target/manifest.json
+        dbtRunResultsFilePath: /dbt/target/run_results.json
+      dbtUpdateDescriptions: true
+sink:
+  type: metadata-rest
+  config: {}
+workflowConfig:
+  loggerLevel: WARN
+  openMetadataServerConfig:
+    hostPort: ${OPENMETADATA_URL}
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: ${OM_TOKEN}

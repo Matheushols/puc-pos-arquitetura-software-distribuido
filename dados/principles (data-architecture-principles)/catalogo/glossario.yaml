@@ -1,0 +1,88 @@
+# The official definitions (section 10). A change here is a decision of the owner, and goes through review in Git.
+donos:
+  - Gerente de Captação
+  - Gerente de Qualidade
+  - Gerente Financeiro
+  - Gerente de Relacionamento
+
+termos:
+  - nome: Litro coletado
+    dono: Gerente de Captação
+    definicao: >
+      Volume medido pela régua eletrônica do caminhão na coleta, já corrigido pela temperatura de referência. Não é o
+      volume estimado pelo produtor nem o medido na plataforma da indústria.
+    colunas: [operacional.coleta.volume_litros, analitico.fct_volume_mensal.litros]
+  - nome: Amostra válida
+    dono: Gerente de Qualidade
+    definicao: >
+      Amostra com código de barras ligado a uma coleta com temperatura de até 7 °C, analisada em até 7 dias.
+    colunas: [analitico.int_amostras_validadas.valida]
+  - nome: Qualidade do mês
+    dono: Gerente de Qualidade
+    definicao: >
+      Médias calculadas só com amostras válidas do mês de referência: aritmética para gordura e proteína, geométrica
+      para CCS e CBT.
+    colunas:
+      - analitico.fct_qualidade_mensal.gordura_media
+      - analitico.fct_qualidade_mensal.proteina_media
+      - analitico.fct_qualidade_mensal.ccs_geometrica
+      - analitico.fct_qualidade_mensal.cbt_geometrica
+  - nome: Preço do litro
+    dono: Gerente Financeiro
+    definicao: Preço base mais os componentes de qualidade, pela tabela vigente no mês.
+    colunas: [operacional.pagamento.preco_litro]
+  - nome: Pagamento bruto
+    dono: Gerente Financeiro
+    definicao: Litros coletados no mês vezes o preço do litro.
+    colunas: [operacional.pagamento.valor_bruto]
+  - nome: Contraprova
+    dono: Gerente de Qualidade
+    definicao: Nova amostra colhida porque a anterior foi inválida.
+    colunas: [operacional.amostra.contraprova_de]
+  - nome: Perda no transporte
+    dono: Gerente de Captação
+    definicao: >
+      Quanto o volume medido na plataforma da indústria ficou abaixo do coletado, em %. É um indicador, e não uma
+      segunda definição de litro coletado.
+    colunas: [analitico.fct_rota_mensal.perda_transporte_pct]
+
+classificacoes:
+  Publica: Todos veem, inclusive os produtores.
+  Interna: Funcionários das áreas.
+  Confidencial: Financeiro e o próprio produtor.
+  PessoalSensivel: Só o serviço de pagamento e o Financeiro, com registro de acesso.
+
+tabelas:
+  operacional.produtor:
+    dono: Gerente de Relacionamento
+    classificacao: Confidencial
+    descricao: Cadastro dos produtores. CPF só como hash, conta bancária cifrada.
+    colunas: { cpf_hash: PessoalSensivel, conta_bancaria_cifrada: PessoalSensivel }
+  operacional.fazenda:
+    { dono: Gerente de Relacionamento, classificacao: Interna, descricao: "Fazendas de cada produtor, com a rota." }
+  operacional.tanque:
+    { dono: Gerente de Relacionamento, classificacao: Interna, descricao: Tanques de resfriamento de cada fazenda. }
+  operacional.coleta:
+    { dono: Gerente de Captação, classificacao: Interna, descricao: "Cada parada do caminhão, com volume e temperatura." }
+  operacional.amostra:
+    { dono: Gerente de Qualidade, classificacao: Interna, descricao: "Amostras colhidas, ligadas à coleta pelo código de barras." }
+  operacional.analise:
+    { dono: Gerente de Qualidade, classificacao: Interna, descricao: Resultados do laboratório da RBQL. }
+  operacional.descarga_plataforma:
+    { dono: Gerente de Captação, classificacao: Interna, descricao: Volume medido na chegada à indústria. }
+  operacional.tabela_preco:
+    { dono: Gerente Financeiro, classificacao: Publica, descricao: "Tabelas de preço por vigência." }
+  operacional.pagamento:
+    { dono: Gerente Financeiro, classificacao: Confidencial, descricao: "Cada versão do cálculo do pagamento de um produtor no mês." }
+  operacional.pagamento_componente:
+    { dono: Gerente Financeiro, classificacao: Confidencial, descricao: "Memória de cálculo: quanto cada componente somou ao preço do litro." }
+  operacional.pagamento_analise:
+    { dono: Gerente Financeiro, classificacao: Confidencial, descricao: Quais análises entraram em cada versão do pagamento. }
+  operacional.contestacao:
+    { dono: Gerente Financeiro, classificacao: Confidencial, descricao: Contestações dos produtores e a resposta. }
+  analitico.prep_coletas: { dono: Gerente de Captação, classificacao: Interna }
+  analitico.prep_analises: { dono: Gerente de Qualidade, classificacao: Interna }
+  analitico.int_amostras_validadas: { dono: Gerente de Qualidade, classificacao: Interna }
+  analitico.fct_qualidade_mensal: { dono: Gerente de Qualidade, classificacao: Interna }
+  analitico.fct_volume_mensal: { dono: Gerente de Captação, classificacao: Interna }
+  analitico.fct_rota_mensal: { dono: Gerente de Captação, classificacao: Interna }

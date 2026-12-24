@@ -87,7 +87,7 @@ func (b *Banco) migrar(ctx context.Context, extras []string) error {
 			return fmt.Errorf("%s: %w", filepath.Base(arquivo), err)
 		}
 	}
-	for _, papel := range []string{"coleta", "laboratorio", "transformacao", "qualidade", "pagamento"} {
+	for _, papel := range []string{"coleta", "laboratorio", "transformacao", "qualidade", "pagamento", "catalogo"} {
 		if _, err := b.admin.Exec(ctx, fmt.Sprintf("alter role %s login password '%s'", papel, senha)); err != nil {
 			return err
 		}

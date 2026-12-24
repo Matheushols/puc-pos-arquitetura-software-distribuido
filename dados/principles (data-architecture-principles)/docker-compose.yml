@@ -25,6 +25,7 @@ services:
       TRANSFORMACAO_DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD}
       QUALIDADE_DB_PASSWORD: ${QUALIDADE_DB_PASSWORD}
       PAGAMENTO_DB_PASSWORD: ${PAGAMENTO_DB_PASSWORD}
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
     volumes:
       - pg-dados:/var/lib/postgresql/data
       - ./docker/db/init:/docker-entrypoint-initdb.d:ro
@@ -206,6 +207,31 @@ services:
       interval: 15s
       timeout: 5s
       retries: 30
+    networks: [dados]
+
+  om-ingestao:
+    image: docker.getcollate.io/openmetadata/ingestion:${OM_VERSAO}
+    profiles: [catalogo]
+    entrypoint: ["python", "/catalogo/carregar.py"]
+    # The volume of the token belongs to root when it is created.
+    user: "0:0"
+    environment:
+      HOME: /home/airflow
+      PYTHONWARNINGS: ignore
+      PYTHONPATH: /home/airflow/.local/lib/python3.10/site-packages
+      OPENMETADATA_URL: ${OPENMETADATA_URL}
+      OM_ADMIN_EMAIL: admin@open-metadata.org
+      OM_ADMIN_SENHA: ${OM_ADMIN_SENHA}
+      CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD}
+      TOKEN_ARQUIVO: /token/token
+    volumes:
+      - ./catalogo:/catalogo:ro
+      - ./dbt:/dbt:ro
+      - om-token:/token
+    depends_on:
+      openmetadata: { condition: service_healthy }
+      migracoes: { condition: service_completed_successfully }
+    restart: "no"
     networks: [dados]
 
 volumes:

@@ -330,7 +330,7 @@ func TestLeituraDaContaRegistrada(t *testing.T) {
 
 // T16, in the database itself: not even pagamento reads the column without leaving a record.
 func TestT16ContaBancariaNoBanco(t *testing.T) {
-	for _, papel := range []string{"coleta", "laboratorio", "transformacao", "qualidade", "pagamento"} {
+	for _, papel := range []string{"coleta", "laboratorio", "transformacao", "qualidade", "pagamento", "catalogo"} {
 		pool := banco.Pool(t, papel)
 		comandos := []string{"select conta_bancaria_cifrada from operacional.produtor"}
 		if papel == "pagamento" {
