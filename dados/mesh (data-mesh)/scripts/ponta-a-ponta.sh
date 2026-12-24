@@ -129,4 +129,7 @@ for texto in beneficiarios.vidas-mensais rede.prestadores autorizacoes.pedidos c
   atuaria.sinistralidade-por-plano prevencao.cronicos-pseudonimizados gerente.contas regulacao.relatorio-ans-trimestral 19/06/2027; do
   conferir "T14 catálogo com $texto" "$texto" "$catalogo"
 done
+conferir "Swagger UI" "/openapi.yaml" "$(curl -fsS localhost:18090/swagger-ui/)"
+conferir "API: produto com a linhagem" '"produto":"financeiro.receita-mensal"' "$(curl -fsS localhost:18090/produtos/atuaria.sinistralidade-por-plano)"
+conferir "API: compatibilidade" '"versaoMinima":"2.0.0"' "$(curl -fsS --data-binary @dominios/contas-medicas/despesa-assistencial-mensal/exemplos/contrato-renomeado.yaml localhost:18090/contratos/compatibilidade)"
 echo "Roteiro completo."
