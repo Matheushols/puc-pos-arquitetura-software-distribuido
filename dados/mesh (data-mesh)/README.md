@@ -968,6 +968,7 @@ mesh (data-mesh)/
 │   │   ├── permissoes/      consumos registrados → identidades do SeaweedFS
 │   │   ├── armazenamento/   cliente S3
 │   │   ├── catalogo/        geração do HTML (html/template)
+│   │   ├── api/             API de metadados, contrato OpenAPI e Swagger UI
 │   │   ├── modelos/         modelo de novo produto (embed)
 │   │   ├── relogio/         a data de hoje, para o exemplo se passar em 2027
 │   │   └── integracao/      testes com um SeaweedFS real (Testcontainers)
@@ -1640,6 +1641,23 @@ Depois, siga o roteiro da seção 22.5. O catálogo fica em <http://localhost:80
 
 O exemplo se passa em 12/04/2027 (`MALHA_HOJE` no `.env`). Para simular outro dia num comando: `docker compose run --rm -e MALHA_HOJE=2027-06-20 malha-contas ...`.
 
+### API
+
+O **Swagger UI** fica em <http://localhost:8090/swagger-ui/>, e o contrato, em `plataforma/internal/api/openapi.yaml`. Um teste falha se o contrato e as rotas ficarem diferentes. Publique os produtos antes (seção 22.5, passos 2 a 4): sem nada publicado, as listas vêm vazias.
+
+| Método e rota | Faz |
+|---|---|
+| `GET /produtos?dominio=` | As versões em uso, com dono, classificação e SLO |
+| `GET /produtos/{id}` | Campos, qualidade medida, linhagem e consumidores |
+| `GET /produtos/{id}/versoes/v1/contrato` | O contrato publicado, em YAML |
+| `GET /dominios`, `GET /dominios/{nome}/avisos` | Os domínios, e as versões novas do que cada um consome (RN10) |
+| `GET /politicas` | As políticas em vigor |
+| `POST /contratos/validacao` | Avalia as políticas sobre o contrato enviado, sem gravar |
+| `POST /contratos/compatibilidade` | Compara com o publicado e lista os consumidores afetados, sem gravar |
+| `POST /permissoes` | Refaz as permissões do armazenamento a partir dos consumos registrados |
+
+A API só mostra **metadados** e não pede senha: a porta abre só em `127.0.0.1`. Os dados saem por `malha consultar`, com a credencial de cada domínio.
+
 ### Criar um produto
 
 ```bash
@@ -1746,5 +1764,6 @@ Onde a implementação difere da especificação, ou onde ela era omissa.
 | Go | 1.23 | 1.24 | Exigência do cliente do DuckDB |
 | `go-duckdb` | `marcboeker/go-duckdb` | `duckdb/duckdb-go` | O projeto mudou de endereço, e o antigo foi descontinuado |
 | Imagem da `malha` | 60 MB | 250 MB | Extensões do DuckDB embutidas |
+| API HTTP | — | Metadados e verificação de contratos, com Swagger UI | O processo tem a credencial de administrador: servir dados por ele contornaria as permissões dos consumidores |
 | Catálogo | Opcional | Necessário | Também cria os *buckets* e aplica as permissões |
 | Limite de memória do catálogo | 64 MB | 128 MB | Folga. O uso medido fica abaixo de 10 MB |
