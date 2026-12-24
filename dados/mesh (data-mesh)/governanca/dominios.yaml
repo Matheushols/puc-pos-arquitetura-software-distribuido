@@ -1,0 +1,12 @@
+# Domínios da malha. Decisão do grupo federado (atas/2027-02-15.md).
+# nome: como aparece no contrato e na pasta. bucket: onde publica, prefixo dos produtos e identidade no armazenamento.
+dominios:
+  - { nome: beneficiarios, bucket: beneficiarios, dono: gerente.cadastro }
+  - { nome: rede-credenciada, bucket: rede, dono: gerente.rede }
+  - { nome: autorizacoes, bucket: autorizacoes, dono: gerente.regulacao-medica }
+  - { nome: contas-medicas, bucket: contas, dono: gerente.contas }
+  - { nome: financeiro, bucket: financeiro, dono: gerente.financeiro }
+  - { nome: atuaria, bucket: atuaria, dono: gerente.atuaria }
+  - { nome: prevencao, bucket: prevencao, dono: gerente.prevencao }
+  # Só consome: os relatórios da ANS saem de outro sistema.
+  - { nome: regulacao, bucket: regulacao, dono: gerente.regulacao }
