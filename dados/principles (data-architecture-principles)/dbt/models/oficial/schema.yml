@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: fct_qualidade_mensal
+    description: Qualidade do mês de cada produtor, só com amostras válidas. É a única fonte deste número.
+    meta: { dono: Gerente de Qualidade, termo: Qualidade do mês }
+    data_tests:
+      - uma_linha_por: { colunas: [produtor_id, mes] }
+    columns:
+      - name: produtor_id
+        data_tests: [not_null]
+      - name: mes
+        data_tests: [not_null]
+      - name: analises_validas
+        description: Quantas análises entraram nas médias. O esperado são duas, uma por quinzena.
+      - name: gordura_media
+        description: Média aritmética da gordura, em %.
+        data_tests: [not_null]
+      - name: proteina_media
+        description: Média aritmética da proteína, em %.
+        data_tests: [not_null]
+      - name: ccs_geometrica
+        description: Média geométrica das células somáticas, em mil por mL. Indica a saúde do úbere.
+        data_tests: [not_null]
+      - name: cbt_geometrica
+        description: Média geométrica da contagem bacteriana total, em mil UFC por mL. Indica higiene e resfriamento.
+        data_tests: [not_null]
+  - name: fct_volume_mensal
+    description: Litros coletados por produtor e mês, medidos no caminhão. Quem está aqui é produtor ativo no mês.
+    meta: { dono: Gerente de Captação, termo: Litro coletado }
+    data_tests:
+      - uma_linha_por: { colunas: [produtor_id, mes] }
+    columns:
+      - name: litros
+        description: Soma do volume medido no caminhão, em litros.
+        data_tests: [not_null]
+  - name: fct_rota_mensal
+    description: Perda no transporte e coletas acima de 7 °C por rota, para a Captação e a assistência técnica.
+    meta: { dono: Gerente de Captação }
+    data_tests:
+      - uma_linha_por: { colunas: [rota_id, mes] }
+    columns:
+      - name: perda_transporte_pct
+        description: Quanto o volume medido na plataforma ficou abaixo do coletado, em %.
+      - name: coletas_acima_de_7c
+        description: Coletas com o tanque acima de 7 °C. Costuma indicar resfriador com defeito.
+
+unit_tests:
+  - name: t07_medias_da_qualidade
+    model: fct_qualidade_mensal
+    given:
+      - input: ref('int_amostras_validadas')
+        rows:
+          - { produtor_id: 1042, mes_referencia: 2027-03, gordura_pct: 3.72, proteina_pct: 3.25, ccs_mil: 310, cbt_mil: 45, usada_no_calculo: true }
+          - { produtor_id: 1042, mes_referencia: 2027-03, gordura_pct: 3.68, proteina_pct: 3.21, ccs_mil: 290, cbt_mil: 380, usada_no_calculo: false }
+          - { produtor_id: 1042, mes_referencia: 2027-03, gordura_pct: 3.70, proteina_pct: 3.22, ccs_mil: 300, cbt_mil: 60, usada_no_calculo: true }
+    expect:
+      rows:
+        - { produtor_id: 1042, mes: 2027-03, analises_validas: 2, gordura_media: '3.7100', proteina_media: '3.2350', ccs_geometrica: 304.96, cbt_geometrica: 51.96 }

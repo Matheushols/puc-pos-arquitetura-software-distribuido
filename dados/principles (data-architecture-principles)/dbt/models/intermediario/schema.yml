@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: int_amostras_validadas
+    description: >
+      Situação calculada de cada amostra (RN01, RN03, RN04 e RN05): se é válida, por que não é, e se entra na
+      qualidade do mês.
+    meta: { dono: Gerente de Qualidade, termo: Amostra válida }
+    columns:
+      - name: codigo_barras
+        description: Código de barras da etiqueta da amostra.
+        data_tests: [unique, not_null]
+      - name: produtor_id
+        data_tests: [not_null]
+      - name: valida
+        description: Colhida com o tanque a até 7 °C e analisada em até 7 dias.
+        data_tests: [not_null]
+      - name: motivo_invalida
+        description: Por que a amostra não é válida. Vazio nas válidas.
+      - name: situacao
+        description: VALIDA, INVALIDA, SUBSTITUIDA (inválida com contraprova) ou EM_ANALISE.
+        data_tests:
+          - accepted_values: { values: [VALIDA, INVALIDA, SUBSTITUIDA, EM_ANALISE] }
+      - name: mes_referencia
+        description: Mês da amostra original. A contraprova conta para o mês da amostra que ela substitui.
+        data_tests: [not_null]
+      - name: usada_no_calculo
+        description: Entra na qualidade do mês. A contraprova só entra quando a substituída não é válida.
+        data_tests: [not_null]
+
+unit_tests:
+  - name: t03_t04_validade_das_amostras
+    model: int_amostras_validadas
+    given:
+      - input: ref('prep_coletas')
+        format: sql
+        rows: |
+          select '00000000-0000-0000-0000-000000000001'::uuid as coleta_id, 1 as produtor_id, date '2027-03-05' as dia, '2027-03' as mes, 7.0 as temperatura_c, timestamp '2027-03-05 06:40' as instante_local
+          union all select '00000000-0000-0000-0000-000000000002', 1, date '2027-03-19', '2027-03', 9.0, timestamp '2027-03-19 06:40'
+          union all select '00000000-0000-0000-0000-000000000003', 1, date '2027-03-22', '2027-03', 3.8, timestamp '2027-03-22 06:40'
+          union all select '00000000-0000-0000-0000-000000000004', 2, date '2027-03-05', '2027-03', 4.0, timestamp '2027-03-05 07:00'
+          union all select '00000000-0000-0000-0000-000000000005', 2, date '2027-03-31', '2027-03', 7.1, timestamp '2027-03-31 07:00'
+          union all select '00000000-0000-0000-0000-000000000006', 2, date '2027-04-01', '2027-04', 4.0, timestamp '2027-04-01 07:00'
+          union all select '00000000-0000-0000-0000-000000000007', 1, date '2027-03-06', '2027-03', 4.0, timestamp '2027-03-06 06:40'
+          union all select '00000000-0000-0000-0000-000000000008', 2, date '2027-03-10', '2027-03', 4.0, timestamp '2027-03-10 07:00'
+      - input: source('operacional', 'amostra')
+        rows:
+          - { codigo_barras: NO-LIMITE, coleta_id: 00000000-0000-0000-0000-000000000001, contraprova_de: null }
+          - { codigo_barras: QUENTE, coleta_id: 00000000-0000-0000-0000-000000000002, contraprova_de: null }
+          - { codigo_barras: CONTRAPROVA, coleta_id: 00000000-0000-0000-0000-000000000003, contraprova_de: QUENTE }
+          - { codigo_barras: ATRASADA, coleta_id: 00000000-0000-0000-0000-000000000004, contraprova_de: null }
+          - { codigo_barras: QUENTE-DIA-31, coleta_id: 00000000-0000-0000-0000-000000000005, contraprova_de: null }
+          - { codigo_barras: CONTRAPROVA-DIA-1, coleta_id: 00000000-0000-0000-0000-000000000006, contraprova_de: QUENTE-DIA-31 }
+          - { codigo_barras: DESNECESSARIA, coleta_id: 00000000-0000-0000-0000-000000000007, contraprova_de: NO-LIMITE }
+          - { codigo_barras: SEM-RESULTADO, coleta_id: 00000000-0000-0000-0000-000000000008, contraprova_de: null }
+      - input: ref('prep_analises')
+        rows:
+          - { codigo_barras: NO-LIMITE, analisada_em: 2027-03-12 }
+          - { codigo_barras: QUENTE, analisada_em: 2027-03-23 }
+          - { codigo_barras: CONTRAPROVA, analisada_em: 2027-03-25 }
+          - { codigo_barras: ATRASADA, analisada_em: 2027-03-13 }
+          - { codigo_barras: QUENTE-DIA-31, analisada_em: 2027-04-02 }
+          - { codigo_barras: CONTRAPROVA-DIA-1, analisada_em: 2027-04-05 }
+          - { codigo_barras: DESNECESSARIA, analisada_em: 2027-03-09 }
+    expect:
+      rows:
+        - { codigo_barras: NO-LIMITE, valida: true, motivo_invalida: null, situacao: VALIDA, mes_referencia: 2027-03, usada_no_calculo: true }
+        - { codigo_barras: QUENTE, valida: false, motivo_invalida: "temperatura do tanque 9,0 °C na coleta, acima de 7 °C", situacao: SUBSTITUIDA, mes_referencia: 2027-03, usada_no_calculo: false }
+        - { codigo_barras: CONTRAPROVA, valida: true, motivo_invalida: null, situacao: VALIDA, mes_referencia: 2027-03, usada_no_calculo: true }
+        - { codigo_barras: ATRASADA, valida: false, motivo_invalida: "resultado 8 dias depois da coleta, acima de 7", situacao: INVALIDA, mes_referencia: 2027-03, usada_no_calculo: false }
+        - { codigo_barras: QUENTE-DIA-31, valida: false, motivo_invalida: "temperatura do tanque 7,1 °C na coleta, acima de 7 °C", situacao: SUBSTITUIDA, mes_referencia: 2027-03, usada_no_calculo: false }
+        - { codigo_barras: CONTRAPROVA-DIA-1, valida: true, motivo_invalida: null, situacao: VALIDA, mes_referencia: 2027-03, usada_no_calculo: true }
+        - { codigo_barras: DESNECESSARIA, valida: true, motivo_invalida: null, situacao: VALIDA, mes_referencia: 2027-03, usada_no_calculo: false }
+        - { codigo_barras: SEM-RESULTADO, valida: false, motivo_invalida: sem resultado do laboratório, situacao: EM_ANALISE, mes_referencia: 2027-03, usada_no_calculo: false }

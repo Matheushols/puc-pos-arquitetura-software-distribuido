@@ -1,0 +1,12 @@
+ordenha:
+  target: docker
+  outputs:
+    docker:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      port: 5432
+      dbname: ordenha
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      schema: analitico
+      threads: 4

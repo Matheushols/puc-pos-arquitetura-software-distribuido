@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: prep_coletas
+    description: Coletas com o produtor, a rota e o dia no fuso de São Paulo.
+    meta: { dono: Gerente de Captação }
+    columns:
+      - name: coleta_id
+        data_tests: [unique, not_null]
+      - name: produtor_id
+        data_tests: [not_null]
+  - name: prep_analises
+    description: Análises do laboratório com os tipos usados nas médias.
+    meta: { dono: Gerente de Qualidade }
+    columns:
+      - name: codigo_barras
+        data_tests: [unique, not_null]

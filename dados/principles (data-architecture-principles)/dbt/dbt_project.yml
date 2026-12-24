@@ -1,0 +1,26 @@
+name: ordenha
+version: "1.0.0"
+config-version: 2
+profile: ordenha
+
+model-paths: [models]
+
+flags:
+  send_anonymous_usage_stats: false
+
+# The closing only accepts models whose last build finished without a failure.
+on-run-start: "{{ registrar_inicio() }}"
+on-run-end: "{{ registrar_fim(results) }}"
+
+models:
+  ordenha:
+    +materialized: table
+    # Descriptions become comments in PostgreSQL, where the catalog also reads them.
+    +persist_docs: { relation: true, columns: true }
+    +grants:
+      select: [qualidade, pagamento]
+    preparacao:
+      +materialized: view
+    oficial:
+      # Official calculations live only here (ADR-D01-01).
+      +tags: [oficial]

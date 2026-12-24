@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: operacional
+    schema: operacional
+    description: Dados registrados na origem. Nunca são alterados nem apagados (ADR-D01-03).
+    tables:
+      - name: fazenda
+        description: Fazendas de cada produtor, com a rota do caminhão.
+        meta: { dono: Gerente de Relacionamento }
+      - name: tanque
+        description: Tanques de resfriamento de cada fazenda.
+        meta: { dono: Gerente de Relacionamento }
+      - name: coleta
+        description: Cada parada do caminhão, com volume e temperatura medidos na fazenda.
+        meta: { dono: Gerente de Captação }
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+      - name: amostra
+        description: Amostras colhidas, ligadas à coleta pelo código de barras.
+        meta: { dono: Gerente de Qualidade }
+        columns:
+          - name: codigo_barras
+            data_tests: [unique, not_null]
+          - name: coleta_id
+            data_tests:
+              - relationships: { to: "source('operacional', 'coleta')", field: id }
+      - name: analise
+        description: Resultados do laboratório da RBQL.
+        meta: { dono: Gerente de Qualidade }
+        columns:
+          - name: codigo_barras
+            data_tests:
+              - unique
+              - relationships: { to: "source('operacional', 'amostra')", field: codigo_barras }
+      - name: descarga_plataforma
+        description: Volume medido na chegada à indústria. Só alimenta o indicador de perdas.
+        meta: { dono: Gerente de Captação }
+      - name: tabela_preco
+        description: Tabelas de preço por vigência, aprovadas pelo Gerente Financeiro.
+        meta: { dono: Gerente Financeiro }
