@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo da malha · Cuidar</title>
+<style>
+:root { color-scheme: light dark; --fundo: light-dark(#f7f8f8, #15191a); --folha: light-dark(#fff, #1e2425); --texto: light-dark(#1c2526, #e4eaea);
+  --suave: light-dark(#5b6869, #9babac); --linha: light-dark(#dce2e2, #333d3e); --marca: light-dark(#0b6e69, #62c7c0); --alerta: light-dark(#a3420b, #f0a070); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1 { margin: 0; font-size: 1.75rem; } h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; } h3 { margin: 1.25rem 0 .25rem; font-size: .95rem; }
+p { margin: .5rem 0; max-width: 48rem; } a { color: var(--marca); } .suave { color: var(--suave); }
+article { background: var(--folha); border: 1px solid var(--linha); border-radius: .5rem; padding: 1.25rem; margin-top: 1rem; }
+.rolavel { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; vertical-align: top; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid var(--linha); }
+th { color: var(--suave); font-weight: 600; } code { font-size: .875em; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: .75rem 0; font-size: .9rem; } dt { color: var(--suave); } dd { margin: 0; min-width: 0; }
+summary { cursor: pointer; color: var(--marca); margin-top: .75rem; } .alerta { color: var(--alerta); font-weight: 600; }
+</style>
+</head>
+<body><main>
+<h1>Catálogo da malha de dados</h1>
+<p class="suave">{{.Produtos}} produtos · {{.EmDia}} de {{len .Itens}} versões com o SLO em dia · {{.Consumidores}} consumos registrados · gerado em {{data .GeradoEm}}</p>
+{{if .Itens}}
+<div class="rolavel"><table>
+<thead><tr><th>Produto</th><th>Versão</th><th>Domínio</th><th>Dono</th><th>Tipo</th><th>SLO</th></tr></thead>
+<tbody>{{range .Itens}}
+<tr><td><a href="#{{.Ancora}}">{{.Contrato.ID}}</a></td><td>{{.Contrato.Versao}}</td><td>{{.Dominio.Nome}}</td><td>{{.Contrato.Dono}}</td><td>{{.Contrato.Adicional "tipo"}}</td><td>{{if .EmDia}}em dia{{else}}<span class="alerta">atrasado</span>{{end}}</td></tr>{{end}}
+</tbody></table></div>
+{{else}}<p>Nenhum produto publicado ainda. Comece com <code>malha publicar</code>.</p>{{end}}
+{{range .Itens}}
+<article id="{{.Ancora}}">
+<h2>{{.Contrato.ID}} <span class="suave">{{.Contrato.Versao}}</span></h2>
+<p>{{.Contrato.Descricao.Proposito}}</p>
+{{with .Contrato.Descricao.Limitacoes}}<p class="suave">{{.}}</p>{{end}}
+{{if not .Retirada.IsZero}}<p class="alerta">Substituída por uma versão maior. Pode ser retirada a partir de {{dia .Retirada}}.</p>{{end}}
+<dl>
+<dt>Endereço</dt><dd><code>{{.Publicacao.Caminho}}</code></dd>
+<dt>Dono</dt><dd>{{.Contrato.Dono}}</dd>
+<dt>Classificação</dt><dd>{{.Contrato.Adicional "classificacao"}}{{if eq (.Contrato.Adicional "contemDadoSaude") "true"}}, contém dado de saúde{{end}}</dd>
+<dt>Última publicação</dt><dd>{{data .Publicacao.PublicadaEm}}, {{.Publicacao.Linhas}} linhas, por {{.Publicacao.PublicadoPor}}</dd>
+<dt>Próxima até</dt><dd>{{if .EmDia}}{{data .Validade}}{{else}}<span class="alerta">{{data .Validade}} (atrasada)</span>{{end}}</dd>
+{{with .Publicacao.Entradas}}<dt>Feito a partir de</dt><dd>{{range $i, $e := .}}{{if $i}}, {{end}}<a href="#{{$e.Produto}}-v{{$e.Maior}}">{{$e.Produto}} (v{{$e.Maior}})</a>{{end}}</dd>{{end}}
+{{with .Mudancas}}<dt>O que mudou</dt><dd>{{range $i, $m := .}}{{if $i}}; {{end}}{{$m}}{{end}}</dd>{{end}}
+</dl>
+<h3>Consumidores</h3>
+{{if .Consumidores}}<div class="rolavel"><table><thead><tr><th>Uso</th><th>Domínio</th><th>Para quê</th><th>Campos</th></tr></thead><tbody>{{range .Consumidores}}
+<tr><td>{{.Uso}}</td><td>{{.Dominio}}</td><td>{{.Proposito}}</td><td>{{range $i, $c := .Campos}}{{if $i}}, {{end}}{{$c}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="suave">Nenhum. Para usar: <code>malha consumir {{.Contrato.ID}}</code></p>{{end}}
+<details><summary>Campos e qualidade</summary>
+<div class="rolavel"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Obrigatório</th><th>Significado</th></tr></thead><tbody>{{range .Contrato.Tabela.Campos}}
+<tr><td><code>{{.Nome}}</code></td><td>{{.Tipo}}</td><td>{{if .Obrigatorio}}sim{{else}}não{{end}}</td><td>{{.Descricao}}</td></tr>{{end}}</tbody></table></div>
+<div class="rolavel"><table><thead><tr><th>Verificação</th><th>Esperado</th><th>Medido</th></tr></thead><tbody>{{range .Publicacao.Verificacoes}}
+<tr><td>{{.Verificacao}}</td><td>{{.Esperado}}</td><td>{{.Valor}}</td></tr>{{end}}</tbody></table></div>
+</details>
+</article>{{end}}
+</main></body></html>

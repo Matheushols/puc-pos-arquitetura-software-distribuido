@@ -1,0 +1,54 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: {{.Dominio.Bucket}}.{{.Produto}}
+name: {{.Produto}}
+version: 0.1.0
+status: draft                     # passe para active quando puder ser publicado
+domain: {{.Dominio.Nome}}
+dataProduct: {{.Produto}}
+description:
+  purpose: Descreva para que serve o produto e quem precisa dele.
+  limitations: Descreva o que o consumidor precisa saber antes de usar.
+team:
+  - username: {{.Dominio.Dono}}
+    role: dono
+servers:
+  - server: malha
+    type: s3
+    location: s3://{{.Dominio.Bucket}}/{{.Produto}}/v0/
+    format: parquet
+schema:
+  - name: resultado
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: competencia
+        logicalType: string
+        required: true
+        primaryKey: true
+        partitioned: true
+        description: Mês a que o dado se refere, no formato AAAA-MM
+      - name: quantidade
+        logicalType: integer
+        required: true
+        description: Troque pela medida do produto
+    quality:
+      - type: sql
+        description: Nenhuma quantidade negativa
+        query: SELECT COUNT(*) FROM resultado WHERE quantidade < 0
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
+customProperties:
+  - property: tipo                # fonte, agregado ou consumidor
+    value: fonte
+  - property: classificacao       # publico, interno, confidencial ou restrito
+    value: interno
+  - property: contemDadoSaude
+    value: false
