@@ -1,0 +1,61 @@
+name: Ordenha · Arquitetura de dados
+
+# Runs only when the data platform changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dados/principles (data-architecture-principles)/**"
+      - ".github/workflows/ordenha-dados.yml"
+  pull_request:
+    paths:
+      - "dados/principles (data-architecture-principles)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ordenha-dados-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: "dados/principles (data-architecture-principles)"
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        modulo: [comum, coleta-api, laboratorio-importador, pagamento]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.23"
+          cache-dependency-path: "dados/principles (data-architecture-principles)/servicos/*/go.sum"
+      - run: test -z "$(gofmt -l servicos/${{ matrix.modulo }})"
+      - run: go vet ./servicos/${{ matrix.modulo }}/...
+      # The integration tests start PostgreSQL with Testcontainers.
+      - run: go test -race ./servicos/${{ matrix.modulo }}/...
+
+  gerado:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Código do sqlc em dia com as migrações
+        run: |
+          for servico in coleta-api pagamento; do
+            docker run --rm -v "$PWD:/src" -w "/src/servicos/$servico" sqlc/sqlc:1.27.0 diff
+          done
+      - name: Docker Compose válido
+        run: docker compose --env-file .env.exemplo --profile tarefas --profile catalogo config -q
+
+  # Section 19 with the real services, dbt and Soda. The catalog is left out: it needs 6 GB more.
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/ponta-a-ponta.sh
