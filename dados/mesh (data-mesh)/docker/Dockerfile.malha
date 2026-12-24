@@ -1,0 +1,18 @@
+FROM golang:1.24-bookworm AS build
+WORKDIR /src
+COPY plataforma/go.mod plataforma/go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY plataforma/ .
+# DuckDB is a C++ library: the build needs cgo and gcc.
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o /out/malha ./cmd/malha
+# The extensions that read S3 and PostgreSQL go inside the image: nothing is downloaded when it runs.
+RUN DUCKDB_EXTENSOES=/out/duckdb /out/malha extensoes && mkdir /out/identidades
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=build /out/duckdb /opt/duckdb
+COPY --from=build --chown=nonroot:nonroot /out/identidades /identidades
+COPY --from=build /out/malha /usr/local/bin/malha
+ENV DUCKDB_EXTENSOES=/opt/duckdb
+USER nonroot
+ENTRYPOINT ["/usr/local/bin/malha"]

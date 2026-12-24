@@ -1,0 +1,219 @@
+name: cuidar
+
+x-malha: &malha
+  image: cuidar-malha
+  build: { context: ., dockerfile: docker/Dockerfile.malha }
+  networks: [malha]
+
+x-ambiente: &ambiente
+  S3_ENDPOINT: http://armazenamento:8333
+  S3_REGIAO: local
+  MALHA_HOJE: ${MALHA_HOJE}
+  # Leaves the rest of the container for DuckDB, which has its own limit.
+  GOMEMLIMIT: 128MiB
+
+x-credenciais: &credenciais
+  PLATAFORMA_S3_CHAVE: ${PLATAFORMA_S3_CHAVE}
+  PLATAFORMA_S3_SEGREDO: ${PLATAFORMA_S3_SEGREDO}
+  BENEFICIARIOS_S3_CHAVE: ${BENEFICIARIOS_S3_CHAVE}
+  BENEFICIARIOS_S3_SEGREDO: ${BENEFICIARIOS_S3_SEGREDO}
+  REDE_S3_CHAVE: ${REDE_S3_CHAVE}
+  REDE_S3_SEGREDO: ${REDE_S3_SEGREDO}
+  AUTORIZACOES_S3_CHAVE: ${AUTORIZACOES_S3_CHAVE}
+  AUTORIZACOES_S3_SEGREDO: ${AUTORIZACOES_S3_SEGREDO}
+  CONTAS_S3_CHAVE: ${CONTAS_S3_CHAVE}
+  CONTAS_S3_SEGREDO: ${CONTAS_S3_SEGREDO}
+  FINANCEIRO_S3_CHAVE: ${FINANCEIRO_S3_CHAVE}
+  FINANCEIRO_S3_SEGREDO: ${FINANCEIRO_S3_SEGREDO}
+  ATUARIA_S3_CHAVE: ${ATUARIA_S3_CHAVE}
+  ATUARIA_S3_SEGREDO: ${ATUARIA_S3_SEGREDO}
+  PREVENCAO_S3_CHAVE: ${PREVENCAO_S3_CHAVE}
+  PREVENCAO_S3_SEGREDO: ${PREVENCAO_S3_SEGREDO}
+  REGULACAO_S3_CHAVE: ${REGULACAO_S3_CHAVE}
+  REGULACAO_S3_SEGREDO: ${REGULACAO_S3_SEGREDO}
+  MALHA_IDENTIDADES: /identidades/s3.json
+
+# On demand: runs one command and ends. Each domain has its own credential.
+x-tarefa: &tarefa
+  <<: *malha
+  profiles: [tarefas]
+  volumes:
+    - ./dominios:/malha/dominios
+    - ./governanca:/malha/governanca:ro
+  depends_on:
+    origens: { condition: service_healthy }
+    catalogo: { condition: service_healthy }
+  mem_limit: 512m
+
+services:
+  origens:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${ORIGENS_ADMIN}
+      POSTGRES_PASSWORD: ${ORIGENS_ADMIN_PASSWORD}
+      ORIGENS_LEITURA_PASSWORD: ${ORIGENS_LEITURA_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    volumes:
+      - origens-dados:/var/lib/postgresql/data
+      - ./origens:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server that loads the data only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${ORIGENS_ADMIN} -d postgres"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 90s
+      start_interval: 1s
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [malha]
+
+  # Writes the first identities, so that the storage can start.
+  identidades:
+    <<: *malha
+    command: ["identidades"]
+    environment:
+      <<: *credenciais
+    volumes:
+      - ./governanca:/malha/governanca:ro
+      - identidades:/identidades
+    restart: "no"
+
+  armazenamento:
+    image: chrislusf/seaweedfs:4.59
+    entrypoint: ["sh", "/iniciar.sh"]
+    environment:
+      # One volume at a time for each bucket, and not seven.
+      WEED_MASTER_VOLUME_GROWTH_COPY_1: "1"
+      GOMEMLIMIT: 200MiB
+    volumes:
+      - armazenamento-dados:/data
+      - identidades:/identidades:ro
+      - ./docker/seaweedfs/iniciar.sh:/iniciar.sh:ro
+    depends_on:
+      identidades: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8333 && wget -qO- http://127.0.0.1:8888/ >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+      start_interval: 1s
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [malha]
+
+  # The platform: creates the buckets, serves the catalog and turns the registered consumers into permissions.
+  catalogo:
+    <<: *malha
+    command: ["catalogo", "--servir", ":8090"]
+    environment:
+      <<: [*ambiente, *credenciais]
+      GOMEMLIMIT: 40MiB
+      AWS_ACCESS_KEY_ID: ${PLATAFORMA_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${PLATAFORMA_S3_SEGREDO}
+    volumes:
+      - ./governanca:/malha/governanca:ro
+      - identidades:/identidades
+    ports:
+      - "127.0.0.1:${CATALOGO_PORTA:-8090}:8090"
+    depends_on:
+      armazenamento: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/malha", "saude"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+    mem_limit: 128m
+    restart: unless-stopped
+
+  malha-beneficiarios:
+    <<: *tarefa
+    working_dir: /malha/dominios/beneficiarios
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${BENEFICIARIOS_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${BENEFICIARIOS_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/beneficiarios
+
+  malha-rede:
+    <<: *tarefa
+    working_dir: /malha/dominios/rede-credenciada
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${REDE_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${REDE_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/rede
+
+  malha-autorizacoes:
+    <<: *tarefa
+    working_dir: /malha/dominios/autorizacoes
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${AUTORIZACOES_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${AUTORIZACOES_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/autorizacoes
+      PSEUDONIMO_SEGREDO: ${AUTORIZACOES_PSEUDONIMO_SEGREDO}
+
+  malha-contas:
+    <<: *tarefa
+    working_dir: /malha/dominios/contas-medicas
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${CONTAS_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${CONTAS_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/contas
+      PSEUDONIMO_SEGREDO: ${CONTAS_PSEUDONIMO_SEGREDO}
+
+  malha-financeiro:
+    <<: *tarefa
+    working_dir: /malha/dominios/financeiro
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${FINANCEIRO_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${FINANCEIRO_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/financeiro
+
+  malha-atuaria:
+    <<: *tarefa
+    working_dir: /malha/dominios/atuaria
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${ATUARIA_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${ATUARIA_S3_SEGREDO}
+
+  malha-prevencao:
+    <<: *tarefa
+    working_dir: /malha/dominios/prevencao
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${PREVENCAO_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${PREVENCAO_S3_SEGREDO}
+      ORIGENS_URL: postgres://leitura:${ORIGENS_LEITURA_PASSWORD}@origens:5432/contas
+      PSEUDONIMO_SEGREDO: ${PREVENCAO_PSEUDONIMO_SEGREDO}
+
+  malha-regulacao:
+    <<: *tarefa
+    working_dir: /malha/dominios/regulacao
+    environment:
+      <<: *ambiente
+      MALHA_PLATAFORMA: http://catalogo:8090
+      AWS_ACCESS_KEY_ID: ${REGULACAO_S3_CHAVE}
+      AWS_SECRET_ACCESS_KEY: ${REGULACAO_S3_SEGREDO}
+
+volumes:
+  origens-dados:
+  armazenamento-dados:
+  identidades:
+
+networks:
+  malha:
