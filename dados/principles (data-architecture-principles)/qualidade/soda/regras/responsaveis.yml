@@ -1,0 +1,81 @@
+# What each rule measures, who answers for it and whether it stops the payment.
+# critica + escopo MES: blocks the whole month. critica + escopo PRODUTOR: blocks only the producers in "produtores".
+- regra: Toda coleta tem temperatura
+  dimensao: Completude
+  tabela: operacional.coleta
+  dono: Gerente de Captação
+  critica: true
+  escopo: MES
+- regra: Temperatura dentro da faixa física do sensor
+  dimensao: Validade
+  tabela: operacional.coleta
+  dono: Gerente de Captação
+  critica: false
+  escopo: MES
+- regra: Código de barras único
+  dimensao: Unicidade
+  tabela: operacional.amostra
+  dono: Gerente de Qualidade
+  critica: true
+  escopo: MES
+- regra: Toda amostra tem coleta
+  dimensao: Integridade
+  tabela: operacional.amostra
+  dono: Gerente de Qualidade
+  critica: true
+  escopo: MES
+- regra: Toda análise tem amostra
+  dimensao: Integridade
+  tabela: operacional.analise
+  dono: Gerente de Qualidade
+  critica: true
+  escopo: MES
+- regra: Volume dentro de 40% da média de 30 dias da fazenda
+  dimensao: Exatidão
+  tabela: analitico.prep_coletas
+  dono: Gerente de Captação
+  critica: false
+  escopo: MES
+- regra: Volume da rota igual ao da plataforma, com tolerância de 1%
+  dimensao: Consistência
+  tabela: analitico.prep_coletas
+  dono: Gerente de Captação
+  critica: false
+  escopo: MES
+- regra: Amostras inválidas do mês (para o curador)
+  dimensao: Validade
+  tabela: analitico.int_amostras_validadas
+  dono: Gerente de Qualidade
+  critica: false
+  escopo: MES
+- regra: Resultado do laboratório em até 7 dias
+  dimensao: Atualidade
+  tabela: analitico.int_amostras_validadas
+  dono: Gerente de Qualidade
+  critica: false
+  escopo: MES
+- regra: Todo produtor ativo tem qualidade do mês
+  dimensao: Completude
+  tabela: analitico.fct_qualidade_mensal
+  dono: Gerente de Qualidade
+  critica: true
+  escopo: PRODUTOR
+  produtores: >
+    select v.produtor_id from analitico.fct_volume_mensal v
+    where v.mes = %(mes)s and not exists (
+      select from analitico.fct_qualidade_mensal q where q.produtor_id = v.produtor_id and q.mes = v.mes)
+- regra: Todo produtor ativo tem duas análises válidas
+  dimensao: Completude
+  tabela: analitico.fct_qualidade_mensal
+  dono: Gerente de Qualidade
+  critica: false
+  escopo: MES
+- regra: Gordura média plausível
+  dimensao: Validade
+  tabela: analitico.fct_qualidade_mensal
+  dono: Gerente de Qualidade
+  critica: true
+  escopo: PRODUTOR
+  produtores: >
+    select produtor_id from analitico.fct_qualidade_mensal
+    where mes = %(mes)s and gordura_media not between 2 and 6

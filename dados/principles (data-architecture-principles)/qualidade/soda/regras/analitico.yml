@@ -1,0 +1,59 @@
+filter fct_qualidade_mensal [mes]:
+  where: mes = '${MES}'
+
+checks for prep_coletas:
+  - failed rows:
+      name: Volume dentro de 40% da média de 30 dias da fazenda
+      fail query: |
+        select * from (
+          select coleta_id, fazenda_id, mes, volume_litros,
+                 avg(volume_litros) over anteriores as media, count(*) over anteriores as coletas
+          from analitico.prep_coletas
+          window anteriores as (partition by fazenda_id order by instante_local
+                                range between interval '30 days' preceding and interval '1 second' preceding)
+        ) c
+        where mes = '${MES}' and coletas >= 5 and abs(volume_litros - media) > 0.4 * media
+      warn: when > 0
+  - failed rows:
+      name: Volume da rota igual ao da plataforma, com tolerância de 1%
+      fail query: |
+        select c.rota_id, c.dia, sum(c.volume_litros) as coletado, d.volume_litros as descarregado
+        from analitico.prep_coletas c
+        join operacional.descarga_plataforma d on d.rota_id = c.rota_id and d.dia = c.dia
+        where c.mes = '${MES}'
+        group by c.rota_id, c.dia, d.volume_litros
+        having abs(sum(c.volume_litros) - d.volume_litros) > 0.01 * sum(c.volume_litros)
+      warn: when > 0
+
+checks for int_amostras_validadas:
+  - failed rows:
+      name: Amostras inválidas do mês (para o curador)
+      fail query: |
+        select codigo_barras, motivo_invalida from analitico.int_amostras_validadas
+        where not valida and mes_referencia = '${MES}'
+      warn: when > 0
+  - failed rows:
+      name: Resultado do laboratório em até 7 dias
+      fail query: |
+        select codigo_barras from analitico.int_amostras_validadas
+        where mes_referencia = '${MES}' and (analisada_em is null or analisada_em - colhida_em::date > 7)
+      warn: when > 0
+
+checks for fct_qualidade_mensal [mes]:
+  - failed rows:
+      name: Todo produtor ativo tem qualidade do mês
+      fail query: |
+        select v.produtor_id from analitico.fct_volume_mensal v
+        where v.mes = '${MES}' and not exists (
+          select from analitico.fct_qualidade_mensal q where q.produtor_id = v.produtor_id and q.mes = v.mes)
+  - failed rows:
+      name: Todo produtor ativo tem duas análises válidas
+      fail query: |
+        select v.produtor_id from analitico.fct_volume_mensal v
+        left join analitico.fct_qualidade_mensal q on q.produtor_id = v.produtor_id and q.mes = v.mes
+        where v.mes = '${MES}' and coalesce(q.analises_validas, 0) < 2
+      warn: when > 0
+  - invalid_count(gordura_media) = 0:
+      name: Gordura média plausível
+      valid min: 2
+      valid max: 6

@@ -1,0 +1,26 @@
+filter coleta [mes]:
+  where: to_char(instante at time zone 'America/Sao_Paulo', 'YYYY-MM') = '${MES}'
+
+checks for coleta [mes]:
+  - missing_count(temperatura_c) = 0:
+      name: Toda coleta tem temperatura
+  - invalid_count(temperatura_c) = 0:
+      name: Temperatura dentro da faixa física do sensor
+      valid min: -5
+      valid max: 40
+
+checks for amostra:
+  - duplicate_count(codigo_barras) = 0:
+      name: Código de barras único
+  - failed rows:
+      name: Toda amostra tem coleta
+      fail query: |
+        select a.codigo_barras from operacional.amostra a
+        where not exists (select from operacional.coleta c where c.id = a.coleta_id)
+
+checks for analise:
+  - failed rows:
+      name: Toda análise tem amostra
+      fail query: |
+        select an.codigo_barras from operacional.analise an
+        where not exists (select from operacional.amostra a where a.codigo_barras = an.codigo_barras)

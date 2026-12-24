@@ -1,0 +1,17 @@
+data_source operacional:
+  type: postgres
+  host: ${SODA_HOST}
+  port: "5432"
+  username: ${SODA_USER}
+  password: ${SODA_PASSWORD}
+  database: ordenha
+  schema: operacional
+
+data_source analitico:
+  type: postgres
+  host: ${SODA_HOST}
+  port: "5432"
+  username: ${SODA_USER}
+  password: ${SODA_PASSWORD}
+  database: ordenha
+  schema: analitico
