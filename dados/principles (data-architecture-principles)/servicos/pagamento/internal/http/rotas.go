@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
 
+	"ordenha/comum/documentacao"
 	"ordenha/comum/problema"
 	"ordenha/pagamento/internal/acesso"
 	"ordenha/pagamento/internal/armazenamento"
@@ -46,6 +47,7 @@ func (f rota) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 func (a API) Rotas() nethttp.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
+	documentacao.Publicar(r, "Ordenha - Pagamento", Contrato)
 	r.Get("/saude", func(w nethttp.ResponseWriter, _ *nethttp.Request) {
 		problema.JSON(w, nethttp.StatusOK, map[string]string{"status": "UP"})
 	})

@@ -1,0 +1,329 @@
+openapi: 3.0.3
+info:
+  title: Ordenha - Pagamento
+  version: "1.0"
+  description: |
+    Fechamento do mês, extrato e contestação. Clique em **Authorize** e use a `SENHA_INICIAL` do `.env` com um dos usuários:
+
+    | Usuário | Pode |
+    |---|---|
+    | `financeiro` | Tudo |
+    | `curador` | Painel de qualidade |
+    | `produtor-1042` | O próprio extrato e as próprias contestações |
+
+    Para trocar de usuário: **Authorize**, **Logout** e entre de novo.
+security: [{ basic: [] }]
+tags:
+  - { name: Fechamento, description: "Calcular, aprovar e enviar ao ERP, nesta ordem" }
+  - { name: Produtor }
+  - { name: Contestação }
+  - { name: Qualidade }
+  - { name: Dados pessoais }
+  - { name: Operação }
+paths:
+  /saude:
+    get:
+      tags: [Operação]
+      summary: Saúde do serviço
+      security: []
+      responses:
+        "200": { description: No ar }
+  /fechamentos/{mes}:
+    parameters: [{ $ref: "#/components/parameters/mes" }]
+    post:
+      tags: [Fechamento]
+      summary: Calcula os pagamentos do mês
+      description: Exige o dbt e o Soda rodados para o mês. Só cria versão nova se algo mudou e o pagamento não foi aprovado.
+      responses:
+        "200":
+          description: O que foi feito com cada pagamento
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resumo" }
+        default: { $ref: "#/components/responses/Problema" }
+  /fechamentos/{mes}/aprovacao:
+    parameters: [{ $ref: "#/components/parameters/mes" }]
+    post:
+      tags: [Fechamento]
+      summary: Aprova os pagamentos calculados
+      responses:
+        "200":
+          description: Quantos foram aprovados. Os bloqueados ficam.
+          content:
+            application/json:
+              schema: { type: object, properties: { mes: { type: string }, aprovados: { type: integer } } }
+        default: { $ref: "#/components/responses/Problema" }
+  /fechamentos/{mes}/envio:
+    parameters: [{ $ref: "#/components/parameters/mes" }]
+    post:
+      tags: [Fechamento]
+      summary: Fecha o lote para o ERP
+      description: Reúne os aprovados do mês e as diferenças de meses anteriores. Todos precisam ter conta bancária.
+      responses:
+        "201":
+          description: Lote criado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  mes: { type: string }
+                  pagamentos: { type: integer }
+                  total: { type: string }
+        default: { $ref: "#/components/responses/Problema" }
+  /envios/{envio}/arquivo:
+    get:
+      tags: [Fechamento]
+      summary: Baixa o arquivo do ERP
+      description: Traz contas bancárias, e cada leitura é registrada.
+      parameters:
+        - { name: envio, in: path, required: true, schema: { type: integer }, example: 1 }
+      responses:
+        "200":
+          description: Um pagamento por linha
+          content:
+            text/csv: { schema: { type: string } }
+        default: { $ref: "#/components/responses/Problema" }
+  /produtores/{produtor}/pagamentos/{mes}:
+    parameters: [{ $ref: "#/components/parameters/produtor" }, { $ref: "#/components/parameters/mes" }]
+    get:
+      tags: [Produtor]
+      summary: Extrato com a memória de cálculo e as versões anteriores
+      responses:
+        "200":
+          description: Extrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Extrato" }
+        default: { $ref: "#/components/responses/Problema" }
+  /produtores/{produtor}/pagamentos/{mes}/contestacoes:
+    parameters: [{ $ref: "#/components/parameters/produtor" }, { $ref: "#/components/parameters/mes" }]
+    post:
+      tags: [Produtor]
+      summary: Contesta um pagamento já enviado
+      description: Até o dia 20 do mês seguinte (RN09).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [motivo], properties: { motivo: { type: string, maxLength: 2000 } } }
+            example: { motivo: Minha CBT sempre fica abaixo de 100. }
+      responses:
+        "201":
+          description: Aberta. Copie o id para as rotas de contestação.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contestacao" }
+        default: { $ref: "#/components/responses/Problema" }
+  /contestacoes:
+    get:
+      tags: [Contestação]
+      summary: Lista, da mais antiga para a mais nova
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [ABERTA, EM_ANALISE, RESPONDIDA] } }
+      responses:
+        "200":
+          description: Até 200 contestações
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Contestacao" } }
+        default: { $ref: "#/components/responses/Problema" }
+  /contestacoes/{id}:
+    parameters: [{ $ref: "#/components/parameters/contestacao" }]
+    get:
+      tags: [Contestação]
+      summary: O caso, com extrato, amostras do mês e linhagem
+      responses:
+        "200":
+          description: Contestação
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Contestacao" }
+                  - type: object
+                    properties:
+                      extrato: { $ref: "#/components/schemas/Extrato" }
+                      amostrasDoMes: { type: array, items: { $ref: "#/components/schemas/Amostra" } }
+                      linhagem: { type: object }
+        default: { $ref: "#/components/responses/Problema" }
+  /contestacoes/{id}/analise:
+    parameters: [{ $ref: "#/components/parameters/contestacao" }]
+    post:
+      tags: [Contestação]
+      summary: Assume a contestação
+      responses:
+        "204": { description: Em análise }
+        default: { $ref: "#/components/responses/Problema" }
+  /contestacoes/{id}/resposta:
+    parameters: [{ $ref: "#/components/parameters/contestacao" }]
+    post:
+      tags: [Contestação]
+      summary: Responde ao produtor
+      description: Procedente recalcula e cria a versão seguinte. Se o valor não muda, dá 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resultado, resposta]
+              properties:
+                resultado: { type: string, enum: [PROCEDENTE, IMPROCEDENTE] }
+                resposta: { type: string, maxLength: 2000 }
+            example: { resultado: IMPROCEDENTE, resposta: O cálculo está certo. }
+      responses:
+        "200":
+          description: Respondida
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contestacao" }
+        default: { $ref: "#/components/responses/Problema" }
+  /qualidade/{mes}:
+    parameters: [{ $ref: "#/components/parameters/mes" }]
+    get:
+      tags: [Qualidade]
+      summary: Regras aprovadas por dimensão
+      responses:
+        "200":
+          description: Última verificação do mês
+          content:
+            application/json:
+              schema: { type: object }
+        default: { $ref: "#/components/responses/Problema" }
+  /produtores/{produtor}/dados-pessoais:
+    parameters: [{ $ref: "#/components/parameters/produtor" }]
+    put:
+      tags: [Dados pessoais]
+      summary: Grava CPF e conta bancária
+      description: O CPF vira hash e a conta é cifrada. Use só dados fictícios.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cpf, conta]
+              properties:
+                cpf: { type: string }
+                conta: { $ref: "#/components/schemas/Conta" }
+            example: { cpf: 529.982.247-25, conta: { banco: "001", agencia: "1234", numero: "98765-0" } }
+      responses:
+        "204": { description: Gravados }
+        default: { $ref: "#/components/responses/Problema" }
+  /produtores/{produtor}/conta-bancaria:
+    parameters: [{ $ref: "#/components/parameters/produtor" }]
+    get:
+      tags: [Dados pessoais]
+      summary: Lê a conta bancária
+      description: Só o Financeiro. A leitura e as tentativas negadas são registradas.
+      responses:
+        "200":
+          description: Conta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Conta" }
+        default: { $ref: "#/components/responses/Problema" }
+components:
+  securitySchemes:
+    basic: { type: http, scheme: basic }
+  parameters:
+    mes: { name: mes, in: path, required: true, description: AAAA-MM, schema: { type: string }, example: 2027-03 }
+    produtor: { name: produtor, in: path, required: true, schema: { type: integer }, example: 1042 }
+    contestacao: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problema:
+      description: Problem Details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }
+  schemas:
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        erros:
+          type: array
+          items: { type: object, properties: { campo: { type: string }, mensagem: { type: string } } }
+    Resumo:
+      type: object
+      properties:
+        mes: { type: string }
+        calculados: { type: integer }
+        bloqueados: { type: integer }
+        inalterados: { type: integer }
+        mantidos: { type: integer, description: Já aprovados ou enviados }
+        totalCalculado: { type: string }
+    Conta:
+      type: object
+      required: [banco, agencia, numero]
+      properties:
+        banco: { type: string }
+        agencia: { type: string }
+        numero: { type: string }
+    Amostra:
+      type: object
+      properties:
+        codigo: { type: string }
+        contraprovaDe: { type: string }
+        colhidaEm: { type: string, format: date }
+        temperaturaC: { type: string }
+        analisadaEm: { type: string, format: date, nullable: true }
+        gorduraPct: { type: string, nullable: true }
+        proteinaPct: { type: string, nullable: true }
+        ccsMil: { type: string, nullable: true }
+        cbtMil: { type: string, nullable: true }
+        situacao: { type: string, enum: [VALIDA, INVALIDA, SUBSTITUIDA, EM_ANALISE] }
+        motivoInvalida: { type: string }
+    Versao:
+      type: object
+      properties:
+        versao: { type: integer }
+        status: { type: string, enum: [CALCULADO, BLOQUEADO, APROVADO, ENVIADO, CONTESTADO, RECALCULADO] }
+        origem: { type: string, enum: [ORDENHA, PLANILHA] }
+        litros: { type: string }
+        precoLitro: { type: string, nullable: true }
+        valorBruto: { type: string, nullable: true }
+        valorAPagar: { type: string, nullable: true, description: "Numa versão recalculada, só a diferença" }
+        tabelaPreco: { type: string }
+        motivoBloqueio: { type: string }
+        calculadoEm: { type: string, format: date-time }
+        componentes:
+          type: array
+          items:
+            type: object
+            properties:
+              componente: { type: string, enum: [BASE, GORDURA, PROTEINA, CCS, CBT] }
+              valorMedido: { type: string, nullable: true }
+              faixa: { type: string }
+              valorPorLitro: { type: string }
+        analisesUsadas: { type: array, items: { $ref: "#/components/schemas/Amostra" } }
+    Extrato:
+      allOf:
+        - type: object
+          properties:
+            produtorId: { type: integer }
+            produtor: { type: string }
+            mes: { type: string }
+            versoesAnteriores: { type: array, items: { $ref: "#/components/schemas/Versao" } }
+        - { $ref: "#/components/schemas/Versao" }
+    Contestacao:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        produtorId: { type: integer }
+        mes: { type: string }
+        versaoContestada: { type: integer }
+        motivo: { type: string }
+        status: { type: string, enum: [ABERTA, EM_ANALISE, RESPONDIDA] }
+        resultado: { type: string, enum: [PROCEDENTE, IMPROCEDENTE] }
+        resposta: { type: string }
+        versaoResultante: { type: integer }
+        abertaEm: { type: string, format: date-time }
+        responderAte: { type: string, format: date }
+        respondidaEm: { type: string, format: date-time }
