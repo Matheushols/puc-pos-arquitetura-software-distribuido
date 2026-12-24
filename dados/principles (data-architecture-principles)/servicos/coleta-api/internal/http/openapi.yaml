@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Ordenha - Coletas
+  version: "1.0"
+  description: |
+    Recebe as coletas do caminhão. Clique em **Authorize** e use o usuário `coletor` com a `COLETOR_SENHA` do `.env`.
+security: [{ basic: [] }]
+paths:
+  /saude:
+    get:
+      tags: [Operação]
+      summary: Saúde do serviço
+      security: []
+      responses:
+        "200": { description: No ar }
+  /coletas:
+    post:
+      tags: [Coletas]
+      summary: Registra uma coleta e a amostra dela
+      description: |
+        Recusa só dado malformado. Acima de 7 °C a coleta é aceita, e a resposta avisa para colher a contraprova (RN01).
+        O exemplo só funciona uma vez: enviado de novo, dá 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NovaColeta" }
+            examples:
+              normal:
+                summary: Coleta com amostra
+                value: { fazendaId: 1043, tanqueId: 2, instante: "2027-04-10T07:00:00-03:00", volumeLitros: "300", temperaturaC: "4.0", codigoAmostra: A-0417 }
+              quente:
+                summary: Tanque a 9 °C, sem valor para o pagamento
+                value: { fazendaId: 1043, tanqueId: 2, instante: "2027-04-11T07:00:00-03:00", volumeLitros: "300", temperaturaC: "9.0", codigoAmostra: A-0420 }
+              invalida:
+                summary: Volume zero (422)
+                value: { fazendaId: 1043, tanqueId: 2, instante: "2027-04-09T07:00:00-03:00", volumeLitros: "0", temperaturaC: "4.0" }
+      responses:
+        "201":
+          description: Registrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  recebidaEm: { type: string, format: date-time }
+                  avisos: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/Problema" }
+        "401": { $ref: "#/components/responses/Problema" }
+        "409": { $ref: "#/components/responses/Problema" }
+        "422": { $ref: "#/components/responses/Problema" }
+components:
+  securitySchemes:
+    basic: { type: http, scheme: basic }
+  responses:
+    Problema:
+      description: Problem Details (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }
+  schemas:
+    NovaColeta:
+      type: object
+      required: [fazendaId, tanqueId, instante, volumeLitros, temperaturaC]
+      properties:
+        fazendaId: { type: integer }
+        tanqueId: { type: integer }
+        instante: { type: string, format: date-time, description: Não pode estar no futuro. O relógio do exemplo começa em 12/04/2027. }
+        volumeLitros: { type: string, description: Decimal com até 2 casas }
+        temperaturaC: { type: string, description: Decimal com até 1 casa }
+        caminhao: { type: string, maxLength: 20 }
+        codigoAmostra: { type: string, description: Letra e dígitos. O último é o verificador. Vazio nos dias sem amostra. }
+        contraprovaDe: { type: string, description: Amostra anterior do mesmo tanque que esta substitui }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        erros:
+          type: array
+          items: { type: object, properties: { campo: { type: string }, mensagem: { type: string } } }

@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"ordenha/coleta-api/internal/coleta"
+	"ordenha/comum/documentacao"
 	"ordenha/comum/problema"
 )
 
@@ -28,6 +29,7 @@ type resposta struct {
 func Rotas(registro coleta.Registro, senha string) nethttp.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
+	documentacao.Publicar(r, "Ordenha - Coletas", Contrato)
 	r.Get("/saude", func(w nethttp.ResponseWriter, _ *nethttp.Request) {
 		problema.JSON(w, nethttp.StatusOK, map[string]string{"status": "UP"})
 	})
