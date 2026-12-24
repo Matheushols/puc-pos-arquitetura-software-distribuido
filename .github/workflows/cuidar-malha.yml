@@ -1,0 +1,58 @@
+name: Cuidar · Data Mesh
+
+# Runs only when the data mesh changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dados/mesh (data-mesh)/**"
+      - ".github/workflows/cuidar-malha.yml"
+  pull_request:
+    paths:
+      - "dados/mesh (data-mesh)/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cuidar-malha-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: "dados/mesh (data-mesh)"
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    env:
+      DUCKDB_EXTENSOES: /tmp/duckdb
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24"
+          cache-dependency-path: "dados/mesh (data-mesh)/plataforma/go.sum"
+      - run: test -z "$(gofmt -l plataforma)"
+      - run: go -C plataforma vet ./...
+      - name: Extensões do DuckDB
+        run: go -C plataforma run ./cmd/malha extensoes
+      # The integration tests start SeaweedFS with Testcontainers.
+      - run: go -C plataforma test -race ./...
+
+  politicas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Políticas testadas pelo OPA oficial
+        run: docker run --rm -v "$PWD/governanca:/g:ro" openpolicyagent/opa:1.8.0 test /g/politicas /g/politicas_test
+      - name: Docker Compose válido
+        run: docker compose --env-file .env.exemplo --profile tarefas config -q
+
+  # Section 19 with the real containers, one credential per domain.
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/ponta-a-ponta.sh
