@@ -1,0 +1,218 @@
+name: ordenha
+
+x-go: &go
+  restart: unless-stopped
+  networks: [dados]
+  depends_on:
+    migracoes: { condition: service_completed_successfully }
+  healthcheck:
+    test: ["CMD", "/app", "saude"]
+    interval: 10s
+    timeout: 3s
+    retries: 10
+    start_period: 5s
+    start_interval: 1s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ordenha
+      POSTGRES_USER: ${DB_ADMIN}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}
+      COLETA_DB_PASSWORD: ${COLETA_DB_PASSWORD}
+      LABORATORIO_DB_PASSWORD: ${LABORATORIO_DB_PASSWORD}
+      TRANSFORMACAO_DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD}
+      QUALIDADE_DB_PASSWORD: ${QUALIDADE_DB_PASSWORD}
+      PAGAMENTO_DB_PASSWORD: ${PAGAMENTO_DB_PASSWORD}
+    volumes:
+      - pg-dados:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs the init scripts only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_ADMIN} -d ordenha"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+    networks: [dados]
+
+  migracoes:
+    image: migrate/migrate:v4.18.1
+    command: ["-path", "/migracoes", "-database", "postgres://${DB_ADMIN}:${DB_ADMIN_PASSWORD}@postgres:5432/ordenha?sslmode=disable", "up"]
+    volumes:
+      - ./banco/migracoes:/migracoes:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [dados]
+
+  coleta-api:
+    <<: *go
+    build: { context: ., dockerfile: docker/Dockerfile.go, args: { SERVICO: coleta-api } }
+    environment:
+      DATABASE_URL: postgres://coleta:${COLETA_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
+      PORTA: "8080"
+      COLETOR_SENHA: ${COLETOR_SENHA}
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
+    ports:
+      - "${COLETA_PORTA:-8080}:8080"
+
+  pagamento:
+    <<: *go
+    build: { context: ., dockerfile: docker/Dockerfile.go, args: { SERVICO: pagamento } }
+    environment:
+      DATABASE_URL: postgres://pagamento:${PAGAMENTO_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
+      PORTA: "8080"
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
+      CHAVE_CIFRA_CONTA: ${CHAVE_CIFRA_CONTA}
+      SENHA_INICIAL: ${SENHA_INICIAL}
+      OPENMETADATA_URL: ${OPENMETADATA_URL}
+      OPENMETADATA_TOKEN: ${OPENMETADATA_TOKEN}
+      CATALOGO_URL: http://localhost:8585
+      # Written by the catalog load (profile "catalogo").
+      OPENMETADATA_TOKEN_ARQUIVO: /catalogo/token
+    volumes:
+      - ./exemplos/planilhas:/entrada:ro
+      - om-token:/catalogo:ro
+    working_dir: /entrada
+    ports:
+      - "${PAGAMENTO_PORTA:-8081}:8080"
+
+  laboratorio-importador:
+    build: { context: ., dockerfile: docker/Dockerfile.go, args: { SERVICO: laboratorio-importador } }
+    profiles: [tarefas]
+    environment:
+      DATABASE_URL: postgres://laboratorio:${LABORATORIO_DB_PASSWORD}@postgres:5432/ordenha?sslmode=disable
+      RELOGIO_INICIO: ${RELOGIO_INICIO}
+    volumes:
+      - ./exemplos/laboratorio:/entrada:ro
+    working_dir: /entrada
+    depends_on:
+      migracoes: { condition: service_completed_successfully }
+    networks: [dados]
+
+  dbt:
+    build: { context: ., dockerfile: docker/Dockerfile.dbt }
+    profiles: [tarefas]
+    environment:
+      DBT_HOST: postgres
+      DBT_USER: transformacao
+      DBT_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD}
+    volumes:
+      - ./dbt:/dbt
+    depends_on:
+      migracoes: { condition: service_completed_successfully }
+    networks: [dados]
+
+  soda:
+    build: { context: ./qualidade/soda }
+    profiles: [tarefas]
+    environment:
+      SODA_HOST: postgres
+      SODA_USER: qualidade
+      SODA_PASSWORD: ${QUALIDADE_DB_PASSWORD}
+      MES_REFERENCIA: ${MES_REFERENCIA}
+    depends_on:
+      migracoes: { condition: service_completed_successfully }
+    networks: [dados]
+
+  carga-exemplos:
+    image: postgres:16-alpine
+    profiles: [tarefas]
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/exemplos/coletas-2027-03.sql"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ordenha
+      PGUSER: coleta
+      PGPASSWORD: ${COLETA_DB_PASSWORD}
+    volumes:
+      - ./exemplos:/exemplos:ro
+    depends_on:
+      migracoes: { condition: service_completed_successfully }
+    networks: [dados]
+
+  # ---------- catálogo (opcional) ----------
+  om-db:
+    image: postgres:16-alpine
+    profiles: [catalogo]
+    environment:
+      POSTGRES_DB: openmetadata_db
+      POSTGRES_USER: openmetadata
+      POSTGRES_PASSWORD: ${OM_DB_PASSWORD}
+    volumes:
+      - om-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openmetadata -d openmetadata_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [dados]
+
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    profiles: [catalogo]
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes:
+      - opensearch-dados:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [dados]
+
+  om-migracao:
+    image: docker.getcollate.io/openmetadata/server:${OM_VERSAO}
+    profiles: [catalogo]
+    command: ["./bootstrap/openmetadata-ops.sh", "migrate"]
+    environment: &om-ambiente
+      DB_DRIVER_CLASS: org.postgresql.Driver
+      DB_SCHEME: postgresql
+      DB_HOST: om-db
+      DB_PORT: "5432"
+      DB_USER: openmetadata
+      DB_USER_PASSWORD: ${OM_DB_PASSWORD}
+      OM_DATABASE: openmetadata_db
+      SEARCH_TYPE: opensearch
+      ELASTICSEARCH_HOST: opensearch
+      ELASTICSEARCH_PORT: "9200"
+      ELASTICSEARCH_SCHEME: http
+    depends_on:
+      om-db: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+    restart: "no"
+    networks: [dados]
+
+  openmetadata:
+    image: docker.getcollate.io/openmetadata/server:${OM_VERSAO}
+    profiles: [catalogo]
+    environment:
+      <<: *om-ambiente
+      # The ingestion runs as a task (om-ingestao), without Airflow.
+      PIPELINE_SERVICE_CLIENT_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8585:8585"
+    depends_on:
+      om-migracao: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8586/healthcheck || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+    networks: [dados]
+
+volumes:
+  pg-dados:
+  om-token:
+  om-dados:
+  opensearch-dados:
+
+networks:
+  dados:
