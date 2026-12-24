@@ -1,0 +1,62 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: beneficiarios.vidas-mensais
+name: Vidas por plano e mês
+version: 1.0.0
+status: active
+domain: beneficiarios
+dataProduct: vidas-mensais
+description:
+  purpose: >
+    Quantas pessoas estavam ativas em cada plano no último dia de cada mês.
+  limitations: >
+    Só meses encerrados. Quem entrou e saiu no mesmo mês não aparece.
+team:
+  - username: gerente.cadastro
+    role: dono
+  - username: eng.dados.beneficiarios
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://beneficiarios/vidas-mensais/v1/
+    format: parquet
+schema:
+  - name: vidas_mensais
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: competencia
+        logicalType: string
+        required: true
+        primaryKey: true
+        partitioned: true
+        description: Mês da contagem, no formato AAAA-MM
+      - name: vidas
+        logicalType: integer
+        required: true
+        description: Beneficiários ativos no último dia do mês
+    quality:
+      - type: sql
+        description: Nenhum plano com zero vidas
+        query: >-
+          SELECT COUNT(*) FROM vidas_mensais WHERE vidas <= 0
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: m
+  - property: latency
+    value: 3
+    unit: d
+customProperties:
+  - property: tipo
+    value: fonte
+  - property: classificacao
+    value: interno
+  - property: contemDadoSaude
+    value: false

@@ -1,0 +1,54 @@
+# RN07: um grupo com 7 pessoas. A qualidade reprova, e nada é publicado.
+apiVersion: v3.0.0
+kind: DataContract
+id: prevencao.cronicos-por-plano
+name: Crônicos por plano
+version: 1.0.0
+status: active
+domain: prevencao
+dataProduct: cronicos-por-plano
+description:
+  purpose: >
+    Quantas pessoas de cada plano têm cada diagnóstico do programa.
+  limitations: >
+    Exemplo que não esconde os grupos pequenos.
+team:
+  - username: gerente.prevencao
+    role: dono
+  - username: eng.dados.prevencao
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://prevencao/cronicos-por-plano/v1/
+    format: parquet
+schema:
+  - name: cronicos_por_plano
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: cid
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código CID-10 da condição
+      - name: pessoas
+        logicalType: integer
+        required: true
+        tags: [contagem-pessoas]
+        description: Beneficiários com o diagnóstico no plano
+slaProperties:
+  - property: frequency
+    value: 7
+    unit: d
+customProperties:
+  - property: tipo
+    value: agregado
+  - property: classificacao
+    value: restrito
+  - property: contemDadoSaude
+    value: true

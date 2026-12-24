@@ -1,0 +1,81 @@
+# Seção 19.4: a mesma mudança, em versão maior, ao lado da v1.
+apiVersion: v3.0.0
+kind: DataContract
+id: contas.despesa-assistencial-mensal
+name: Despesa assistencial mensal por plano
+version: 2.0.0
+status: active
+domain: contas-medicas
+dataProduct: despesa-assistencial-mensal
+description:
+  purpose: >
+    Despesa assistencial por plano, mês de atendimento (competência) e tipo de despesa, para cálculo de sinistralidade e acompanhamento de custos.
+  limitations: >
+    Competências com menos de 90 dias estão abertas: prestadores ainda podem enviar contas. Use o campo completude_estimada.
+team:
+  - username: gerente.contas
+    role: dono
+  - username: eng.dados.contas
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://contas/despesa-assistencial-mensal/v2/
+    format: parquet
+schema:
+  - name: despesa_assistencial_mensal
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: competencia
+        logicalType: string
+        required: true
+        primaryKey: true
+        partitioned: true
+        description: Mês do atendimento, no formato AAAA-MM
+      - name: tipo_despesa
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: internacao, consulta, exame ou terapia
+      - name: valor_liquido_pago
+        logicalType: number
+        required: true
+        description: Soma dos valores pagos aos prestadores, em reais, depois das glosas
+      - name: competencia_aberta
+        logicalType: boolean
+        required: true
+        description: Se a competência tem menos de 90 dias e ainda pode receber contas
+      - name: completude_estimada
+        logicalType: number
+        description: Fração estimada das contas da competência já recebidas (0 a 1)
+    quality:
+      - type: sql
+        description: Nenhum valor negativo
+        query: >-
+          SELECT COUNT(*) FROM despesa_assistencial_mensal WHERE valor_liquido_pago < 0
+        mustBe: 0
+      - type: sql
+        description: Toda competência dos últimos 12 meses presente para cada plano ativo
+        query: >-
+          SELECT COUNT(*) FROM planos_ativos_12m p LEFT JOIN despesa_assistencial_mensal d USING (plano_id, competencia) WHERE d.plano_id IS NULL
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
+  - property: latency
+    value: 6
+    unit: h
+customProperties:
+  - property: tipo
+    value: agregado
+  - property: classificacao
+    value: interno
+  - property: contemDadoSaude
+    value: false
+tags: [financeiro-assistencial, sem-dado-pessoal]

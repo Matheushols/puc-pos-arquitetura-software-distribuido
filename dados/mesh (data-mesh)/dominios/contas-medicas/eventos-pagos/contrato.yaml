@@ -1,0 +1,98 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: contas.eventos-pagos
+name: Eventos pagos aos prestadores
+version: 1.0.0
+status: active
+domain: contas-medicas
+dataProduct: eventos-pagos
+description:
+  purpose: >
+    Cada item de guia pago, com o valor cobrado, a glosa e o valor pago.
+  limitations: >
+    Competências com menos de 90 dias estão abertas. O diagnóstico não é publicado aqui.
+team:
+  - username: gerente.contas
+    role: dono
+  - username: eng.dados.contas
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://contas/eventos-pagos/v1/
+    format: parquet
+schema:
+  - name: eventos_pagos
+    physicalType: table
+    properties:
+      - name: evento_id
+        logicalType: integer
+        required: true
+        primaryKey: true
+        description: Número do evento
+      - name: guia
+        logicalType: string
+        required: true
+        description: Número da guia TISS
+      - name: competencia
+        logicalType: string
+        required: true
+        partitioned: true
+        description: Mês do atendimento, no formato AAAA-MM
+      - name: plano_id
+        logicalType: string
+        required: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: beneficiario_pseudonimo
+        logicalType: string
+        required: true
+        tags: [pseudonimizado]
+        description: Código que substitui o beneficiário neste produto
+      - name: prestador_id
+        logicalType: integer
+        required: true
+        description: Código do prestador, igual em todos os produtos da malha
+      - name: tipo_despesa
+        logicalType: string
+        required: true
+        description: internacao, consulta, exame ou terapia
+      - name: procedimento
+        logicalType: string
+        required: true
+        description: Procedimento realizado
+      - name: atendido_em
+        logicalType: date
+        required: true
+        description: Dia do atendimento
+      - name: valor_cobrado
+        logicalType: number
+        required: true
+        description: Valor cobrado pelo prestador, em reais
+      - name: valor_glosado
+        logicalType: number
+        required: true
+        description: Parte recusada na conferência, em reais
+      - name: valor_pago
+        logicalType: number
+        required: true
+        description: Valor cobrado menos a glosa, em reais
+    quality:
+      - type: sql
+        description: Pago é o cobrado menos a glosa
+        query: >-
+          SELECT COUNT(*) FROM eventos_pagos WHERE valor_pago <> valor_cobrado - valor_glosado OR valor_pago < 0
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
+  - property: latency
+    value: 6
+    unit: h
+customProperties:
+  - property: tipo
+    value: fonte
+  - property: classificacao
+    value: restrito
+  - property: contemDadoSaude
+    value: true

@@ -1,0 +1,51 @@
+# Seção 19.5: a primeira versão da Prevenção, que as políticas recusam (RN05 e RN06).
+apiVersion: v3.0.0
+kind: DataContract
+id: prevencao.cronicos-pseudonimizados
+name: Crônicos para acompanhamento
+version: 0.1.0
+status: active
+domain: prevencao
+dataProduct: cronicos-pseudonimizados
+description:
+  purpose: >
+    Beneficiários com diabetes ou hipertensão, para os programas de acompanhamento.
+  limitations: >
+    Primeira versão, ainda sem pseudônimo.
+team:
+  - username: gerente.prevencao
+    role: dono
+  - username: eng.dados.prevencao
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://prevencao/cronicos-pseudonimizados/v0/
+    format: parquet
+schema:
+  - name: cronicos
+    physicalType: table
+    properties:
+      - name: beneficiario_id
+        logicalType: string
+        required: true
+        description: Número do beneficiário
+      - name: cid
+        logicalType: string
+        required: true
+        description: Código CID-10 da condição
+      - name: ultima_consulta
+        logicalType: date
+        required: true
+        description: Dia da última consulta pela condição
+slaProperties:
+  - property: frequency
+    value: 7
+    unit: d
+customProperties:
+  - property: tipo
+    value: consumidor
+  - property: classificacao
+    value: restrito
+  - property: contemDadoSaude
+    value: false

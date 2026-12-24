@@ -1,0 +1,85 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: atuaria.sinistralidade-por-plano
+name: Sinistralidade por plano
+version: 1.0.0
+status: active
+domain: atuaria
+dataProduct: sinistralidade-por-plano
+description:
+  purpose: >
+    Despesa assistencial dividida pela receita de mensalidades (RN01), por plano e mês, para propor reajustes.
+  limitations: >
+    Em competência aberta a sinistralidade ainda tende a subir. Use completude_estimada.
+team:
+  - username: gerente.atuaria
+    role: dono
+  - username: eng.dados.atuaria
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://atuaria/sinistralidade-por-plano/v1/
+    format: parquet
+schema:
+  - name: sinistralidade_por_plano
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: competencia
+        logicalType: string
+        required: true
+        primaryKey: true
+        partitioned: true
+        description: Mês do atendimento e da mensalidade, no formato AAAA-MM
+      - name: despesa_assistencial
+        logicalType: number
+        required: true
+        description: Soma da despesa de todos os tipos, em reais
+      - name: receita_faturada
+        logicalType: number
+        required: true
+        description: Mensalidades faturadas para o mês, em reais
+      - name: vidas
+        logicalType: integer
+        required: true
+        description: Beneficiários ativos no último dia do mês
+      - name: sinistralidade
+        logicalType: number
+        required: true
+        description: Despesa dividida pela receita (0,82 é 82%)
+      - name: custo_por_vida
+        logicalType: number
+        required: true
+        description: Despesa dividida pelas vidas, em reais
+      - name: competencia_aberta
+        logicalType: boolean
+        required: true
+        description: Se ainda podem chegar contas do mês
+      - name: completude_estimada
+        logicalType: number
+        description: Fração estimada das contas do mês já recebidas (0 a 1)
+    quality:
+      - type: sql
+        description: Sinistralidade entre 0 e 3
+        query: >-
+          SELECT COUNT(*) FROM sinistralidade_por_plano WHERE sinistralidade NOT BETWEEN 0 AND 3
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: m
+  - property: latency
+    value: 6
+    unit: d
+customProperties:
+  - property: tipo
+    value: consumidor
+  - property: classificacao
+    value: interno
+  - property: contemDadoSaude
+    value: false

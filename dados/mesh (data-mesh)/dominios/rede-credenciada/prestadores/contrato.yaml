@@ -1,0 +1,72 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: rede.prestadores
+name: Prestadores credenciados
+version: 1.0.0
+status: active
+domain: rede-credenciada
+dataProduct: prestadores
+description:
+  purpose: >
+    Hospitais, clínicas, laboratórios e consultórios da rede, para juntar com despesas e autorizações.
+  limitations: >
+    Inclui os descredenciados, porque eles aparecem em contas antigas. Filtre por credenciado.
+team:
+  - username: gerente.rede
+    role: dono
+  - username: eng.dados.rede
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://rede/prestadores/v1/
+    format: parquet
+schema:
+  - name: prestadores
+    physicalType: table
+    properties:
+      - name: prestador_id
+        logicalType: integer
+        required: true
+        primaryKey: true
+        description: Código do prestador, igual em todos os produtos da malha
+      - name: razao_social
+        logicalType: string
+        required: true
+        description: Nome do prestador
+      - name: tipo
+        logicalType: string
+        required: true
+        description: Hospital, Clínica, Laboratório ou Consultório
+      - name: cidade
+        logicalType: string
+        required: true
+        description: Cidade do prestador
+      - name: uf
+        logicalType: string
+        required: true
+        description: Estado, com duas letras
+      - name: credenciado
+        logicalType: boolean
+        required: true
+        description: Se atende pela operadora hoje
+    quality:
+      - type: sql
+        description: Tipo conhecido
+        query: >-
+          SELECT COUNT(*) FROM prestadores WHERE tipo NOT IN ('Hospital', 'Clínica', 'Laboratório', 'Consultório')
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
+  - property: latency
+    value: 6
+    unit: h
+customProperties:
+  - property: tipo
+    value: fonte
+  - property: classificacao
+    value: interno
+  - property: contemDadoSaude
+    value: false

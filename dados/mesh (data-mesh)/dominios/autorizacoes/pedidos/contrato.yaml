@@ -1,0 +1,76 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: autorizacoes.pedidos
+name: Pedidos de autorização
+version: 1.0.0
+status: active
+domain: autorizacoes
+dataProduct: pedidos
+description:
+  purpose: >
+    Pedidos de exames e procedimentos com a situação e o prazo de resposta.
+  limitations: >
+    O pseudônimo é só deste produto: não dá para cruzar pessoas com outros produtos.
+team:
+  - username: gerente.regulacao-medica
+    role: dono
+  - username: eng.dados.autorizacoes
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://autorizacoes/pedidos/v1/
+    format: parquet
+schema:
+  - name: pedidos
+    physicalType: table
+    properties:
+      - name: pedido_id
+        logicalType: integer
+        required: true
+        primaryKey: true
+        description: Número do pedido
+      - name: beneficiario_pseudonimo
+        logicalType: string
+        required: true
+        tags: [pseudonimizado]
+        description: Código que substitui o beneficiário neste produto
+      - name: prestador_id
+        logicalType: integer
+        required: true
+        description: Código do prestador, igual em todos os produtos da malha
+      - name: procedimento
+        logicalType: string
+        required: true
+        description: Procedimento pedido
+      - name: situacao
+        logicalType: string
+        required: true
+        description: APROVADO, NEGADO ou EM_ANALISE
+      - name: pedido_em
+        logicalType: date
+        required: true
+        description: Dia do pedido
+      - name: dias_para_responder
+        logicalType: integer
+        description: Dias entre o pedido e a resposta. Vazio enquanto está em análise
+    quality:
+      - type: sql
+        description: Pedido respondido tem prazo
+        query: >-
+          SELECT COUNT(*) FROM pedidos WHERE (situacao = 'EM_ANALISE') <> (dias_para_responder IS NULL)
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
+  - property: latency
+    value: 6
+    unit: h
+customProperties:
+  - property: tipo
+    value: fonte
+  - property: classificacao
+    value: restrito
+  - property: contemDadoSaude
+    value: true

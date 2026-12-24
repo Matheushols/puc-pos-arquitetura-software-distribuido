@@ -1,0 +1,66 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: prevencao.cronicos-pseudonimizados
+name: Crônicos para acompanhamento
+version: 1.0.0
+status: active
+domain: prevencao
+dataProduct: cronicos-pseudonimizados
+description:
+  purpose: >
+    Beneficiários com diabetes ou hipertensão, para os programas de acompanhamento.
+  limitations: >
+    O pseudônimo é só deste produto. Só a Prevenção consegue chegar à pessoa, pelo sistema operacional.
+team:
+  - username: gerente.prevencao
+    role: dono
+  - username: eng.dados.prevencao
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://prevencao/cronicos-pseudonimizados/v1/
+    format: parquet
+schema:
+  - name: cronicos
+    physicalType: table
+    properties:
+      - name: beneficiario_pseudonimo
+        logicalType: string
+        required: true
+        primaryKey: true
+        tags: [pseudonimizado]
+        description: Código que substitui o beneficiário neste produto
+      - name: condicao
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: diabetes ou hipertensao
+      - name: cid
+        logicalType: string
+        required: true
+        description: Código CID-10 mais recente da condição
+      - name: ultima_consulta
+        logicalType: date
+        required: true
+        description: Dia da última consulta pela condição
+    quality:
+      - type: sql
+        description: Só as condições do programa
+        query: >-
+          SELECT COUNT(*) FROM cronicos WHERE condicao NOT IN ('diabetes', 'hipertensao')
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 7
+    unit: d
+  - property: latency
+    value: 1
+    unit: d
+customProperties:
+  - property: tipo
+    value: consumidor
+  - property: classificacao
+    value: restrito
+  - property: contemDadoSaude
+    value: true

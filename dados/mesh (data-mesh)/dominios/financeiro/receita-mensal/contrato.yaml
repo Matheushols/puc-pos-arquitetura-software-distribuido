@@ -1,0 +1,62 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: financeiro.receita-mensal
+name: Receita de mensalidades por plano
+version: 1.0.0
+status: active
+domain: financeiro
+dataProduct: receita-mensal
+description:
+  purpose: >
+    Mensalidades faturadas por plano e mês, para sinistralidade e resultado.
+  limitations: >
+    É o valor faturado para o mês, e não o recebido (RN04). Faturas canceladas não entram.
+team:
+  - username: gerente.financeiro
+    role: dono
+  - username: eng.dados.financeiro
+    role: engenheiro
+servers:
+  - server: malha
+    type: s3
+    location: s3://financeiro/receita-mensal/v1/
+    format: parquet
+schema:
+  - name: receita_mensal
+    physicalType: table
+    properties:
+      - name: plano_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        description: Código do plano, igual em todos os produtos da malha
+      - name: competencia
+        logicalType: string
+        required: true
+        primaryKey: true
+        partitioned: true
+        description: Mês da mensalidade, no formato AAAA-MM
+      - name: receita_faturada
+        logicalType: number
+        required: true
+        description: Soma das mensalidades faturadas, em reais
+    quality:
+      - type: sql
+        description: Toda receita é positiva
+        query: >-
+          SELECT COUNT(*) FROM receita_mensal WHERE receita_faturada <= 0
+        mustBe: 0
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: m
+  - property: latency
+    value: 5
+    unit: d
+customProperties:
+  - property: tipo
+    value: fonte
+  - property: classificacao
+    value: interno
+  - property: contemDadoSaude
+    value: false
