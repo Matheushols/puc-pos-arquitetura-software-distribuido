@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: eventos
+    description: Eventos válidos, tipados e sem duplicados (RN01), com o horário em que ocorreram. Dono - time de dados.
+    data_tests:
+      - chave_unica: { arguments: { coluna: evento_id } }
+      - regra: { arguments: { expressao: "evento_id IS NOT NULL AND ocorrido_em IS NOT NULL AND dia = CAST(ocorrido_em AT TIME ZONE 'America/Recife' AS DATE)" } }
+    columns:
+      - { name: evento_id, description: Gerado no equipamento }
+      - { name: tipo, description: "gps, bateria, retirada, devolucao, estado, viagem ou defeito" }
+      - { name: origem_id, description: Bicicleta, estação ou app que publicou }
+      - { name: ocorrido_em, description: Horário no equipamento }
+      - { name: recebido_em, description: Horário em que a ingestão recebeu }
+      - { name: dia, description: Dia local do ocorrido_em. É a partição }
+      - { name: temperatura_bateria_c, description: Só as elétricas do lote novo enviam. Nulo nas outras }
+      - { name: atualizado_em, description: Início da execução que gravou a linha }
+
+  - name: pontos_gps
+    description: Pontos de cada viagem, com a validade por velocidade (RN02). O inválido fica marcado, e não apagado. Dono - time de dados.
+    data_tests:
+      - regra: { arguments: { expressao: "valido = (motivo_invalido IS NULL)" } }
+    columns:
+      - { name: distancia_km, description: Distância até o ponto válido anterior }
+      - { name: velocidade_kmh, description: Velocidade necessária desde o ponto válido anterior }
+      - { name: em_movimento, description: Válido e longe o bastante do anterior para não ser só erro do GPS }
+
+  - name: viagens
+    description: Uma linha por viagem (RN04), com o fim das abandonadas (RN05) e a distância (RN06). Dono - time de dados.
+    data_tests:
+      - chave_unica: { arguments: { coluna: viagem_id } }
+      - regra: { arguments: { expressao: "(fim IS NULL AND tipo_fim IS NULL) OR (fim >= inicio AND tipo_fim IN ('FINALIZADA', 'ABANDONADA'))" } }
+    columns:
+      - { name: usuario_pseudonimo, description: Pseudônimo criado pelo app. A ligação com a pessoa fica fora do lakehouse }
+      - { name: tipo_fim, description: "FINALIZADA, ABANDONADA ou nulo, para a viagem em andamento" }
+      - { name: regra_abandono_versao, description: "Versão da RN05 que gerou a linha: 1 (3 horas) ou 2 (último movimento + 10 min)" }
+      - { name: dia, description: Dia local do início }
+
+  - name: estado_estacoes
+    description: Bicicletas e vagas de cada estação ao longo do tempo. Dono - time de dados.
+    data_tests:
+      - regra: { arguments: { expressao: "bicicletas >= 0 AND vagas >= 0" } }
+
+  - name: eventos_lidos
+    description: Leitura do payload do bronze. Não vira tabela - dá os tipos e o motivo de cada evento inválido.
+
+seeds:
+  - name: estacoes
+    description: Cadastro das 300 estações (fictício).
+  - name: bicicletas
+    description: Cadastro das 4.000 bicicletas (fictício).
