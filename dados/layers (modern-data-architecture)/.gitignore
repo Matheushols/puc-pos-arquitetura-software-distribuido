@@ -1,0 +1,9 @@
+.env
+.env.e2e
+.idea/
+.vscode/
+transformacao/target/
+transformacao/logs/
+transformacao/.user.yml
+__pycache__/
+.pytest_cache/

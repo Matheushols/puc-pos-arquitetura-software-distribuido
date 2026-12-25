@@ -1,0 +1,10 @@
+**
+!go.mod
+!go.sum
+!servicos/**
+!simulador/**
+!transformacao/**
+!docker/transformacao/**
+transformacao/target
+transformacao/logs
+**/__pycache__
