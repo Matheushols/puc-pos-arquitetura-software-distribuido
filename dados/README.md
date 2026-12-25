@@ -46,7 +46,7 @@ Os livros estão no O'Reilly com a conta acadêmica da PUC.
 |---|---|---|---|---|
 | 01 | Princípios de arquitetura de dados | 1 | Ordenha: cooperativa de leite (Go + dbt + Soda + OpenMetadata) | Implementado: [principles (data-architecture-principles)](<principles (data-architecture-principles)/README.md>) |
 | 02 | Data Mesh | 1 | Cuidar: operadora de saúde (Go + DuckDB + Parquet + SeaweedFS + OPA embutido + ODCS; ambiente leve) | Implementado: [mesh (data-mesh)](<mesh (data-mesh)/README.md>) |
-| 03 | Arquitetura de dados moderna (camadas) | 1 | — | Pendente |
+| 03 | Arquitetura de dados moderna (camadas) | 1 | Pedal: bicicletas compartilhadas (Go + MQTT + DuckLake + dbt-duckdb + SeaweedFS; medallion) | Implementado: [layers (modern-data-architecture)](<layers (modern-data-architecture)/README.md>) |
 | 04 | SGBD relacionais e NoSQL | 2 | — | Pendente |
 | 05 | DW, data lake, ETL e ELT | 2 | — | Pendente |
 | 06 | Integração de dados | 2 | — | Pendente |
