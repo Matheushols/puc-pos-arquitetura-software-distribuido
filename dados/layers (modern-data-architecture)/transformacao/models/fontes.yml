@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: lago
+    schema: bronze
+    description: Tudo o que os equipamentos enviaram, como chegou. Só recebe inserções.
+    tables:
+      - name: eventos_brutos
+        description: Gravada pela ingestão em microlotes. Guarda também os duplicados e os inválidos.
+        columns:
+          - { name: evento_id, description: Copiado do payload. Nulo quando o equipamento não enviou }
+          - { name: topico, description: "pedal/<grupo>/<origem>/<tipo>" }
+          - { name: payload, description: Conteúdo original. Texto que não era JSON fica como uma string JSON }
+          - { name: recebido_em, description: Quando a ingestão recebeu a mensagem }
+          - { name: lote_id, description: Microlote que gravou a linha }

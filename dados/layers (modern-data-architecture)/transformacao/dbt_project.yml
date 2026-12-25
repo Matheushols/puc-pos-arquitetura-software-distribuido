@@ -1,0 +1,56 @@
+name: pedal
+version: "1.0.0"
+config-version: 2
+profile: pedal
+
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # RN05: 1 closes an abandoned trip 3 hours after the start; 2 closes it at the last movement plus 10 minutes.
+  regra_abandono: 2
+  # Without movement and without a return for this long, the trip is considered abandoned.
+  abandono_espera_horas: 3
+  velocidade_maxima_kmh: 45
+  # Smaller than this, the change of position is only the error of the GPS.
+  movimento_minimo_km: 0.015
+  # RN03: only the nightly run accepts events that arrived later than this.
+  atraso_maximo_horas: 6
+  atrasados: false
+  # RN07 and RN08, fictitious.
+  tarifa_versao: 1
+  tarifa_por_hora: 8.00
+  minutos_incluidos: 45
+  semanas_da_previsao: 8
+  co2_kg_por_km: 0.12
+  viagens_minimas_por_grupo: 10
+
+# Each run is recorded: the incremental models continue from their last success, and the API shows the failed tests.
+on-run-start: "{{ preparar_execucoes() }}"
+on-run-end: "{{ registrar_execucoes(results) }}"
+
+models:
+  pedal:
+    +materialized: incremental
+    +incremental_strategy: trocar
+    +on_schema_change: append_new_columns
+    prata:
+      +schema: prata
+      +tags: [operacional, noturno]
+    ouro:
+      +schema: ouro
+    plataforma:
+      +schema: plataforma
+
+seeds:
+  pedal:
+    +schema: prata
+    estacoes:
+      +column_types: { estacao_id: integer, docas: integer, latitude: double, longitude: double }
+    bicicletas:
+      +column_types: { versao_firmware: integer }

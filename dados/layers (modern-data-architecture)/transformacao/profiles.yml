@@ -1,0 +1,36 @@
+pedal:
+  target: lago
+  outputs:
+    # The catalog is PostgreSQL in Docker Compose and a local file in the tests: only the environment changes.
+    lago:
+      type: duckdb
+      path: ":memory:"
+      database: lago
+      schema: prata
+      threads: 1
+      extensions: [ducklake, httpfs, postgres]
+      # Only when the database opens: dbt repeats the settings in each connection, and DuckDB refuses to change the folder in use.
+      config_options:
+        temp_directory: /tmp/duckdb
+      settings:
+        extension_directory: "{{ env_var('DUCKDB_EXTENSOES') }}"
+        autoinstall_known_extensions: false
+        memory_limit: "{{ env_var('DUCKDB_MEMORIA_MAX', '256MB') }}"
+        # One thread needs much less memory to remove duplicates and to write the partitions: 3 whole days fit in 256 MB.
+        threads: 1
+        preserve_insertion_order: false
+        TimeZone: America/Recife
+      secrets:
+        - type: s3
+          name: armazenamento
+          key_id: "{{ env_var('S3_CHAVE', '') }}"
+          secret: "{{ env_var('S3_SEGREDO', '') }}"
+          endpoint: "{{ env_var('S3_ENDPOINT', 'localhost') }}"
+          url_style: path
+          use_ssl: false
+      attach:
+        - path: "ducklake:{{ env_var('LAGO_CATALOGO') }}"
+          alias: lago
+          options:
+            data_path: "{{ env_var('LAGO_DADOS') }}"
+            data_inlining_row_limit: 0
