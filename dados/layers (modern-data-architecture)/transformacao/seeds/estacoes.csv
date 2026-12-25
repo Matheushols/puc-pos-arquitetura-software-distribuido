@@ -1,0 +1,301 @@
+estacao_id,slug,nome,bairro,latitude,longitude,docas
+1,marco-zero,Marco Zero,Recife Antigo,-8.0631,-34.8711,24
+2,cais-do-sertao,Cais do Sertão,Recife Antigo,-8.0596,-34.8702,20
+3,paco-alfandega,Paço Alfândega,Recife Antigo,-8.0648,-34.8737,20
+4,recife-antigo-4,Recife Antigo 4,Recife Antigo,-8.06419,-34.87509,16
+5,recife-antigo-5,Recife Antigo 5,Recife Antigo,-8.06645,-34.87278,24
+6,recife-antigo-6,Recife Antigo 6,Recife Antigo,-8.06185,-34.87054,20
+7,recife-antigo-7,Recife Antigo 7,Recife Antigo,-8.06676,-34.8734,16
+8,recife-antigo-8,Recife Antigo 8,Recife Antigo,-8.06493,-34.87269,16
+9,recife-antigo-9,Recife Antigo 9,Recife Antigo,-8.05966,-34.87526,20
+10,recife-antigo-10,Recife Antigo 10,Recife Antigo,-8.06142,-34.8725,16
+11,santo-antonio-1,Santo Antônio 1,Santo Antônio,-8.06431,-34.87962,20
+12,santo-antonio-2,Santo Antônio 2,Santo Antônio,-8.06908,-34.87685,24
+13,santo-antonio-3,Santo Antônio 3,Santo Antônio,-8.06573,-34.87876,30
+14,santo-antonio-4,Santo Antônio 4,Santo Antônio,-8.06672,-34.8771,20
+15,santo-antonio-5,Santo Antônio 5,Santo Antônio,-8.06857,-34.87857,20
+16,santo-antonio-6,Santo Antônio 6,Santo Antônio,-8.06615,-34.87871,16
+17,santo-antonio-7,Santo Antônio 7,Santo Antônio,-8.06442,-34.87829,24
+18,santo-antonio-8,Santo Antônio 8,Santo Antônio,-8.06338,-34.87943,24
+19,santo-antonio-9,Santo Antônio 9,Santo Antônio,-8.06531,-34.87646,24
+20,santo-antonio-10,Santo Antônio 10,Santo Antônio,-8.0668,-34.87723,20
+21,sao-jose-1,São José 1,São José,-8.07476,-34.8842,24
+22,sao-jose-2,São José 2,São José,-8.06762,-34.88162,24
+23,sao-jose-3,São José 3,São José,-8.07002,-34.88556,30
+24,sao-jose-4,São José 4,São José,-8.07174,-34.88146,20
+25,sao-jose-5,São José 5,São José,-8.0671,-34.88347,16
+26,sao-jose-6,São José 6,São José,-8.06862,-34.88256,24
+27,sao-jose-7,São José 7,São José,-8.07244,-34.8839,24
+28,sao-jose-8,São José 8,São José,-8.07028,-34.88326,16
+29,sao-jose-9,São José 9,São José,-8.067,-34.88316,16
+30,sao-jose-10,São José 10,São José,-8.07495,-34.88179,30
+31,boa-vista,Boa Vista,Boa Vista,-8.0615,-34.8895,24
+32,rua-da-aurora,Rua da Aurora,Boa Vista,-8.059,-34.881,30
+33,praca-maciel-pinheiro,Praça Maciel Pinheiro,Boa Vista,-8.0632,-34.8868,16
+34,boa-vista-4,Boa Vista 4,Boa Vista,-8.05556,-34.88607,24
+35,boa-vista-5,Boa Vista 5,Boa Vista,-8.05805,-34.88568,24
+36,boa-vista-6,Boa Vista 6,Boa Vista,-8.0643,-34.88823,20
+37,boa-vista-7,Boa Vista 7,Boa Vista,-8.059,-34.88804,20
+38,boa-vista-8,Boa Vista 8,Boa Vista,-8.05759,-34.89022,20
+39,boa-vista-9,Boa Vista 9,Boa Vista,-8.06092,-34.8855,24
+40,boa-vista-10,Boa Vista 10,Boa Vista,-8.06377,-34.8883,30
+41,santo-amaro-1,Santo Amaro 1,Santo Amaro,-8.05,-34.88218,24
+42,santo-amaro-2,Santo Amaro 2,Santo Amaro,-8.04472,-34.88133,24
+43,santo-amaro-3,Santo Amaro 3,Santo Amaro,-8.04362,-34.8789,24
+44,santo-amaro-4,Santo Amaro 4,Santo Amaro,-8.04388,-34.88209,20
+45,santo-amaro-5,Santo Amaro 5,Santo Amaro,-8.05114,-34.87905,16
+46,santo-amaro-6,Santo Amaro 6,Santo Amaro,-8.04814,-34.87947,24
+47,santo-amaro-7,Santo Amaro 7,Santo Amaro,-8.04996,-34.88213,30
+48,santo-amaro-8,Santo Amaro 8,Santo Amaro,-8.04918,-34.8796,20
+49,santo-amaro-9,Santo Amaro 9,Santo Amaro,-8.04629,-34.87991,30
+50,santo-amaro-10,Santo Amaro 10,Santo Amaro,-8.04661,-34.87856,24
+51,soledade-1,Soledade 1,Soledade,-8.0519,-34.88832,30
+52,soledade-2,Soledade 2,Soledade,-8.05647,-34.89061,16
+53,soledade-3,Soledade 3,Soledade,-8.05567,-34.8906,20
+54,soledade-4,Soledade 4,Soledade,-8.05939,-34.89175,20
+55,soledade-5,Soledade 5,Soledade,-8.05901,-34.8894,16
+56,soledade-6,Soledade 6,Soledade,-8.06,-34.89209,16
+57,soledade-7,Soledade 7,Soledade,-8.05146,-34.88932,16
+58,soledade-8,Soledade 8,Soledade,-8.05213,-34.88932,20
+59,soledade-9,Soledade 9,Soledade,-8.05429,-34.88727,30
+60,soledade-10,Soledade 10,Soledade,-8.05672,-34.89226,24
+61,ilha-do-leite-1,Ilha do Leite 1,Ilha do Leite,-8.06106,-34.8957,24
+62,ilha-do-leite-2,Ilha do Leite 2,Ilha do Leite,-8.06719,-34.89764,24
+63,ilha-do-leite-3,Ilha do Leite 3,Ilha do Leite,-8.06334,-34.89563,20
+64,ilha-do-leite-4,Ilha do Leite 4,Ilha do Leite,-8.06535,-34.89727,30
+65,ilha-do-leite-5,Ilha do Leite 5,Ilha do Leite,-8.06674,-34.89436,16
+66,ilha-do-leite-6,Ilha do Leite 6,Ilha do Leite,-8.06318,-34.89671,16
+67,ilha-do-leite-7,Ilha do Leite 7,Ilha do Leite,-8.06373,-34.89693,24
+68,ilha-do-leite-8,Ilha do Leite 8,Ilha do Leite,-8.06183,-34.89637,20
+69,ilha-do-leite-9,Ilha do Leite 9,Ilha do Leite,-8.06521,-34.89383,24
+70,ilha-do-leite-10,Ilha do Leite 10,Ilha do Leite,-8.06427,-34.89482,20
+71,paissandu-1,Paissandu 1,Paissandu,-8.06025,-34.89809,20
+72,paissandu-2,Paissandu 2,Paissandu,-8.0657,-34.90004,16
+73,paissandu-3,Paissandu 3,Paissandu,-8.05859,-34.89826,24
+74,paissandu-4,Paissandu 4,Paissandu,-8.06517,-34.89884,24
+75,paissandu-5,Paissandu 5,Paissandu,-8.06347,-34.89738,24
+76,paissandu-6,Paissandu 6,Paissandu,-8.0589,-34.90081,20
+77,paissandu-7,Paissandu 7,Paissandu,-8.06658,-34.90018,24
+78,paissandu-8,Paissandu 8,Paissandu,-8.06566,-34.89926,30
+79,paissandu-9,Paissandu 9,Paissandu,-8.05994,-34.90012,24
+80,paissandu-10,Paissandu 10,Paissandu,-8.0603,-34.90249,16
+81,derby-1,Derby 1,Derby,-8.05331,-34.89681,20
+82,derby-2,Derby 2,Derby,-8.0572,-34.90043,24
+83,derby-3,Derby 3,Derby,-8.06072,-34.89582,24
+84,derby-4,Derby 4,Derby,-8.05733,-34.89704,16
+85,derby-5,Derby 5,Derby,-8.05498,-34.90048,20
+86,derby-6,Derby 6,Derby,-8.06125,-34.89796,24
+87,derby-7,Derby 7,Derby,-8.05424,-34.90062,30
+88,derby-8,Derby 8,Derby,-8.05268,-34.89756,24
+89,derby-9,Derby 9,Derby,-8.0601,-34.89821,16
+90,derby-10,Derby 10,Derby,-8.06137,-34.89567,16
+91,gracas-1,Graças 1,Graças,-8.04676,-34.8959,24
+92,gracas-2,Graças 2,Graças,-8.04262,-34.90033,20
+93,gracas-3,Graças 3,Graças,-8.05125,-34.90022,30
+94,gracas-4,Graças 4,Graças,-8.04934,-34.89798,24
+95,gracas-5,Graças 5,Graças,-8.0466,-34.89649,16
+96,gracas-6,Graças 6,Graças,-8.04331,-34.89938,24
+97,gracas-7,Graças 7,Graças,-8.04554,-34.89661,30
+98,gracas-8,Graças 8,Graças,-8.04771,-34.89599,30
+99,gracas-9,Graças 9,Graças,-8.05032,-34.90059,30
+100,gracas-10,Graças 10,Graças,-8.05133,-34.89886,20
+101,espinheiro-1,Espinheiro 1,Espinheiro,-8.04302,-34.89034,20
+102,espinheiro-2,Espinheiro 2,Espinheiro,-8.04695,-34.89216,16
+103,espinheiro-3,Espinheiro 3,Espinheiro,-8.04349,-34.89304,30
+104,espinheiro-4,Espinheiro 4,Espinheiro,-8.04372,-34.89211,16
+105,espinheiro-5,Espinheiro 5,Espinheiro,-8.04055,-34.89466,20
+106,espinheiro-6,Espinheiro 6,Espinheiro,-8.04601,-34.89037,30
+107,espinheiro-7,Espinheiro 7,Espinheiro,-8.04443,-34.89483,16
+108,espinheiro-8,Espinheiro 8,Espinheiro,-8.04451,-34.89132,30
+109,espinheiro-9,Espinheiro 9,Espinheiro,-8.04304,-34.8938,24
+110,espinheiro-10,Espinheiro 10,Espinheiro,-8.04443,-34.8918,24
+111,aflitos-1,Aflitos 1,Aflitos,-8.03993,-34.89851,30
+112,aflitos-2,Aflitos 2,Aflitos,-8.03661,-34.89435,24
+113,aflitos-3,Aflitos 3,Aflitos,-8.03619,-34.89464,20
+114,aflitos-4,Aflitos 4,Aflitos,-8.03694,-34.89918,16
+115,aflitos-5,Aflitos 5,Aflitos,-8.04097,-34.8981,20
+116,aflitos-6,Aflitos 6,Aflitos,-8.04064,-34.89872,24
+117,aflitos-7,Aflitos 7,Aflitos,-8.03744,-34.89462,20
+118,aflitos-8,Aflitos 8,Aflitos,-8.03604,-34.89614,24
+119,aflitos-9,Aflitos 9,Aflitos,-8.04321,-34.8947,24
+120,aflitos-10,Aflitos 10,Aflitos,-8.04252,-34.89428,24
+121,encruzilhada-1,Encruzilhada 1,Encruzilhada,-8.03254,-34.89502,20
+122,encruzilhada-2,Encruzilhada 2,Encruzilhada,-8.03905,-34.89341,30
+123,encruzilhada-3,Encruzilhada 3,Encruzilhada,-8.03687,-34.89347,24
+124,encruzilhada-4,Encruzilhada 4,Encruzilhada,-8.03763,-34.89167,16
+125,encruzilhada-5,Encruzilhada 5,Encruzilhada,-8.03746,-34.89325,16
+126,encruzilhada-6,Encruzilhada 6,Encruzilhada,-8.03704,-34.8929,24
+127,encruzilhada-7,Encruzilhada 7,Encruzilhada,-8.03589,-34.89561,20
+128,encruzilhada-8,Encruzilhada 8,Encruzilhada,-8.03175,-34.89537,24
+129,encruzilhada-9,Encruzilhada 9,Encruzilhada,-8.03805,-34.89056,20
+130,encruzilhada-10,Encruzilhada 10,Encruzilhada,-8.03807,-34.89522,24
+131,rosarinho-1,Rosarinho 1,Rosarinho,-8.03085,-34.89594,24
+132,rosarinho-2,Rosarinho 2,Rosarinho,-8.03485,-34.89678,30
+133,rosarinho-3,Rosarinho 3,Rosarinho,-8.03336,-34.8958,16
+134,rosarinho-4,Rosarinho 4,Rosarinho,-8.03599,-34.8952,20
+135,rosarinho-5,Rosarinho 5,Rosarinho,-8.03467,-34.89957,16
+136,rosarinho-6,Rosarinho 6,Rosarinho,-8.03279,-34.89519,16
+137,rosarinho-7,Rosarinho 7,Rosarinho,-8.03303,-34.89867,24
+138,rosarinho-8,Rosarinho 8,Rosarinho,-8.03074,-34.89728,24
+139,rosarinho-9,Rosarinho 9,Rosarinho,-8.02955,-34.89749,24
+140,rosarinho-10,Rosarinho 10,Rosarinho,-8.0329,-34.89974,20
+141,tamarineira-1,Tamarineira 1,Tamarineira,-8.02706,-34.89918,24
+142,tamarineira-2,Tamarineira 2,Tamarineira,-8.03505,-34.90379,24
+143,tamarineira-3,Tamarineira 3,Tamarineira,-8.02984,-34.90181,20
+144,tamarineira-4,Tamarineira 4,Tamarineira,-8.03289,-34.902,20
+145,tamarineira-5,Tamarineira 5,Tamarineira,-8.03307,-34.90018,24
+146,tamarineira-6,Tamarineira 6,Tamarineira,-8.03517,-34.90489,30
+147,tamarineira-7,Tamarineira 7,Tamarineira,-8.03054,-34.90386,24
+148,tamarineira-8,Tamarineira 8,Tamarineira,-8.03329,-34.90232,24
+149,tamarineira-9,Tamarineira 9,Tamarineira,-8.02959,-34.90172,24
+150,tamarineira-10,Tamarineira 10,Tamarineira,-8.02677,-34.90315,20
+151,jaqueira-1,Jaqueira 1,Jaqueira,-8.03316,-34.90494,20
+152,jaqueira-2,Jaqueira 2,Jaqueira,-8.03836,-34.90491,16
+153,jaqueira-3,Jaqueira 3,Jaqueira,-8.03447,-34.90691,24
+154,jaqueira-4,Jaqueira 4,Jaqueira,-8.03812,-34.90667,24
+155,jaqueira-5,Jaqueira 5,Jaqueira,-8.03417,-34.90298,24
+156,jaqueira-6,Jaqueira 6,Jaqueira,-8.03661,-34.90284,16
+157,jaqueira-7,Jaqueira 7,Jaqueira,-8.03786,-34.90605,24
+158,jaqueira-8,Jaqueira 8,Jaqueira,-8.04197,-34.90482,24
+159,jaqueira-9,Jaqueira 9,Jaqueira,-8.03325,-34.90372,20
+160,jaqueira-10,Jaqueira 10,Jaqueira,-8.04169,-34.90171,20
+161,parnamirim-1,Parnamirim 1,Parnamirim,-8.03629,-34.91299,24
+162,parnamirim-2,Parnamirim 2,Parnamirim,-8.03874,-34.91133,20
+163,parnamirim-3,Parnamirim 3,Parnamirim,-8.03727,-34.90834,16
+164,parnamirim-4,Parnamirim 4,Parnamirim,-8.03712,-34.91246,24
+165,parnamirim-5,Parnamirim 5,Parnamirim,-8.03422,-34.91064,24
+166,parnamirim-6,Parnamirim 6,Parnamirim,-8.03676,-34.9116,30
+167,parnamirim-7,Parnamirim 7,Parnamirim,-8.03088,-34.90788,20
+168,parnamirim-8,Parnamirim 8,Parnamirim,-8.03358,-34.9087,30
+169,parnamirim-9,Parnamirim 9,Parnamirim,-8.03599,-34.91104,24
+170,parnamirim-10,Parnamirim 10,Parnamirim,-8.03815,-34.90866,20
+171,casa-forte-1,Casa Forte 1,Casa Forte,-8.03711,-34.91599,30
+172,casa-forte-2,Casa Forte 2,Casa Forte,-8.03185,-34.9166,30
+173,casa-forte-3,Casa Forte 3,Casa Forte,-8.03625,-34.91786,30
+174,casa-forte-4,Casa Forte 4,Casa Forte,-8.03238,-34.91612,16
+175,casa-forte-5,Casa Forte 5,Casa Forte,-8.03006,-34.9175,20
+176,casa-forte-6,Casa Forte 6,Casa Forte,-8.03673,-34.92075,24
+177,casa-forte-7,Casa Forte 7,Casa Forte,-8.02886,-34.91874,24
+178,casa-forte-8,Casa Forte 8,Casa Forte,-8.03247,-34.91723,30
+179,casa-forte-9,Casa Forte 9,Casa Forte,-8.03137,-34.91806,16
+180,casa-forte-10,Casa Forte 10,Casa Forte,-8.03339,-34.92058,30
+181,poco-da-panela-1,Poço da Panela 1,Poço da Panela,-8.03242,-34.92545,30
+182,poco-da-panela-2,Poço da Panela 2,Poço da Panela,-8.03991,-34.92158,24
+183,poco-da-panela-3,Poço da Panela 3,Poço da Panela,-8.03322,-34.92092,20
+184,poco-da-panela-4,Poço da Panela 4,Poço da Panela,-8.03394,-34.92477,24
+185,poco-da-panela-5,Poço da Panela 5,Poço da Panela,-8.03605,-34.9237,24
+186,poco-da-panela-6,Poço da Panela 6,Poço da Panela,-8.03231,-34.92428,16
+187,poco-da-panela-7,Poço da Panela 7,Poço da Panela,-8.03495,-34.92214,16
+188,poco-da-panela-8,Poço da Panela 8,Poço da Panela,-8.0351,-34.92401,24
+189,poco-da-panela-9,Poço da Panela 9,Poço da Panela,-8.03491,-34.9252,24
+190,poco-da-panela-10,Poço da Panela 10,Poço da Panela,-8.03995,-34.92439,16
+191,casa-amarela-1,Casa Amarela 1,Casa Amarela,-8.02427,-34.91595,24
+192,casa-amarela-2,Casa Amarela 2,Casa Amarela,-8.02412,-34.91829,24
+193,casa-amarela-3,Casa Amarela 3,Casa Amarela,-8.0263,-34.91929,30
+194,casa-amarela-4,Casa Amarela 4,Casa Amarela,-8.02871,-34.91413,24
+195,casa-amarela-5,Casa Amarela 5,Casa Amarela,-8.03034,-34.91725,30
+196,casa-amarela-6,Casa Amarela 6,Casa Amarela,-8.02179,-34.9173,24
+197,casa-amarela-7,Casa Amarela 7,Casa Amarela,-8.02702,-34.9145,20
+198,casa-amarela-8,Casa Amarela 8,Casa Amarela,-8.02983,-34.91946,30
+199,casa-amarela-9,Casa Amarela 9,Casa Amarela,-8.02814,-34.91784,30
+200,casa-amarela-10,Casa Amarela 10,Casa Amarela,-8.02312,-34.91695,16
+201,torre-1,Torre 1,Torre,-8.04417,-34.91261,24
+202,torre-2,Torre 2,Torre,-8.04695,-34.91305,24
+203,torre-3,Torre 3,Torre,-8.04437,-34.91157,20
+204,torre-4,Torre 4,Torre,-8.04675,-34.91174,16
+205,torre-5,Torre 5,Torre,-8.04294,-34.91399,24
+206,torre-6,Torre 6,Torre,-8.04295,-34.91328,20
+207,torre-7,Torre 7,Torre,-8.04408,-34.90859,24
+208,torre-8,Torre 8,Torre,-8.04822,-34.91361,24
+209,torre-9,Torre 9,Torre,-8.04151,-34.91046,24
+210,torre-10,Torre 10,Torre,-8.04217,-34.90947,16
+211,madalena-1,Madalena 1,Madalena,-8.05597,-34.91169,24
+212,madalena-2,Madalena 2,Madalena,-8.05279,-34.91111,24
+213,madalena-3,Madalena 3,Madalena,-8.05457,-34.91011,24
+214,madalena-4,Madalena 4,Madalena,-8.05143,-34.90943,16
+215,madalena-5,Madalena 5,Madalena,-8.05119,-34.90821,30
+216,madalena-6,Madalena 6,Madalena,-8.05356,-34.90768,16
+217,madalena-7,Madalena 7,Madalena,-8.0501,-34.90953,30
+218,madalena-8,Madalena 8,Madalena,-8.05173,-34.90813,24
+219,madalena-9,Madalena 9,Madalena,-8.05413,-34.90653,30
+220,madalena-10,Madalena 10,Madalena,-8.05735,-34.90917,24
+221,cordeiro-1,Cordeiro 1,Cordeiro,-8.05196,-34.92847,24
+222,cordeiro-2,Cordeiro 2,Cordeiro,-8.05084,-34.92857,24
+223,cordeiro-3,Cordeiro 3,Cordeiro,-8.04948,-34.92763,20
+224,cordeiro-4,Cordeiro 4,Cordeiro,-8.04871,-34.92955,30
+225,cordeiro-5,Cordeiro 5,Cordeiro,-8.04635,-34.92702,20
+226,cordeiro-6,Cordeiro 6,Cordeiro,-8.05042,-34.928,24
+227,cordeiro-7,Cordeiro 7,Cordeiro,-8.05065,-34.92671,20
+228,cordeiro-8,Cordeiro 8,Cordeiro,-8.05368,-34.92795,16
+229,cordeiro-9,Cordeiro 9,Cordeiro,-8.05163,-34.92779,30
+230,cordeiro-10,Cordeiro 10,Cordeiro,-8.05268,-34.92988,24
+231,ilha-do-retiro-1,Ilha do Retiro 1,Ilha do Retiro,-8.06505,-34.90352,20
+232,ilha-do-retiro-2,Ilha do Retiro 2,Ilha do Retiro,-8.06511,-34.90597,16
+233,ilha-do-retiro-3,Ilha do Retiro 3,Ilha do Retiro,-8.06402,-34.90455,24
+234,ilha-do-retiro-4,Ilha do Retiro 4,Ilha do Retiro,-8.06737,-34.90498,20
+235,ilha-do-retiro-5,Ilha do Retiro 5,Ilha do Retiro,-8.06767,-34.90262,24
+236,ilha-do-retiro-6,Ilha do Retiro 6,Ilha do Retiro,-8.0649,-34.90532,24
+237,ilha-do-retiro-7,Ilha do Retiro 7,Ilha do Retiro,-8.06086,-34.90276,16
+238,ilha-do-retiro-8,Ilha do Retiro 8,Ilha do Retiro,-8.06735,-34.90545,24
+239,ilha-do-retiro-9,Ilha do Retiro 9,Ilha do Retiro,-8.05979,-34.90506,16
+240,ilha-do-retiro-10,Ilha do Retiro 10,Ilha do Retiro,-8.06498,-34.90244,30
+241,afogados-1,Afogados 1,Afogados,-8.0748,-34.90517,20
+242,afogados-2,Afogados 2,Afogados,-8.07545,-34.90966,20
+243,afogados-3,Afogados 3,Afogados,-8.0778,-34.90691,24
+244,afogados-4,Afogados 4,Afogados,-8.08173,-34.90634,16
+245,afogados-5,Afogados 5,Afogados,-8.07546,-34.9096,16
+246,afogados-6,Afogados 6,Afogados,-8.07669,-34.90918,20
+247,afogados-7,Afogados 7,Afogados,-8.07686,-34.90783,24
+248,afogados-8,Afogados 8,Afogados,-8.07621,-34.91033,16
+249,afogados-9,Afogados 9,Afogados,-8.0798,-34.90534,20
+250,afogados-10,Afogados 10,Afogados,-8.07901,-34.90966,30
+251,cidade-universitaria-1,Cidade Universitária 1,Cidade Universitária,-8.05549,-34.94878,24
+252,cidade-universitaria-2,Cidade Universitária 2,Cidade Universitária,-8.05299,-34.9501,20
+253,cidade-universitaria-3,Cidade Universitária 3,Cidade Universitária,-8.05122,-34.95059,20
+254,cidade-universitaria-4,Cidade Universitária 4,Cidade Universitária,-8.05524,-34.94953,24
+255,cidade-universitaria-5,Cidade Universitária 5,Cidade Universitária,-8.055,-34.95084,24
+256,cidade-universitaria-6,Cidade Universitária 6,Cidade Universitária,-8.05477,-34.95063,24
+257,cidade-universitaria-7,Cidade Universitária 7,Cidade Universitária,-8.04717,-34.95064,16
+258,cidade-universitaria-8,Cidade Universitária 8,Cidade Universitária,-8.04924,-34.94769,24
+259,cidade-universitaria-9,Cidade Universitária 9,Cidade Universitária,-8.04936,-34.95081,24
+260,cidade-universitaria-10,Cidade Universitária 10,Cidade Universitária,-8.04885,-34.94897,20
+261,varzea-1,Várzea 1,Várzea,-8.04804,-34.9618,20
+262,varzea-2,Várzea 2,Várzea,-8.05042,-34.96167,24
+263,varzea-3,Várzea 3,Várzea,-8.05152,-34.95926,30
+264,varzea-4,Várzea 4,Várzea,-8.05081,-34.96166,24
+265,varzea-5,Várzea 5,Várzea,-8.04431,-34.96266,30
+266,varzea-6,Várzea 6,Várzea,-8.05118,-34.96064,20
+267,varzea-7,Várzea 7,Várzea,-8.05229,-34.95942,24
+268,varzea-8,Várzea 8,Várzea,-8.05203,-34.96264,24
+269,varzea-9,Várzea 9,Várzea,-8.04845,-34.95873,24
+270,varzea-10,Várzea 10,Várzea,-8.04591,-34.95701,20
+271,imbiribeira-1,Imbiribeira 1,Imbiribeira,-8.10854,-34.91489,30
+272,imbiribeira-2,Imbiribeira 2,Imbiribeira,-8.10478,-34.91581,24
+273,imbiribeira-3,Imbiribeira 3,Imbiribeira,-8.10395,-34.91009,24
+274,imbiribeira-4,Imbiribeira 4,Imbiribeira,-8.10998,-34.91598,24
+275,imbiribeira-5,Imbiribeira 5,Imbiribeira,-8.11077,-34.91348,16
+276,imbiribeira-6,Imbiribeira 6,Imbiribeira,-8.10645,-34.91145,24
+277,imbiribeira-7,Imbiribeira 7,Imbiribeira,-8.10829,-34.91107,24
+278,imbiribeira-8,Imbiribeira 8,Imbiribeira,-8.11071,-34.91177,20
+279,imbiribeira-9,Imbiribeira 9,Imbiribeira,-8.10815,-34.91048,20
+280,imbiribeira-10,Imbiribeira 10,Imbiribeira,-8.10859,-34.91158,24
+281,pina-1,Pina 1,Pina,-8.09623,-34.88454,24
+282,pina-2,Pina 2,Pina,-8.09613,-34.88679,16
+283,pina-3,Pina 3,Pina,-8.08927,-34.88663,20
+284,pina-4,Pina 4,Pina,-8.08977,-34.88161,24
+285,pina-5,Pina 5,Pina,-8.09323,-34.88499,30
+286,pina-6,Pina 6,Pina,-8.09611,-34.88252,24
+287,pina-7,Pina 7,Pina,-8.08818,-34.88522,30
+288,pina-8,Pina 8,Pina,-8.08825,-34.8832,16
+289,pina-9,Pina 9,Pina,-8.09628,-34.8856,24
+290,pina-10,Pina 10,Pina,-8.09006,-34.88421,24
+291,boa-viagem-1,Boa Viagem 1,Boa Viagem,-8.11739,-34.89752,24
+292,boa-viagem-2,Boa Viagem 2,Boa Viagem,-8.12331,-34.90002,16
+293,boa-viagem-3,Boa Viagem 3,Boa Viagem,-8.11728,-34.89857,20
+294,boa-viagem-4,Boa Viagem 4,Boa Viagem,-8.11903,-34.90103,24
+295,boa-viagem-5,Boa Viagem 5,Boa Viagem,-8.12035,-34.8983,30
+296,boa-viagem-6,Boa Viagem 6,Boa Viagem,-8.12379,-34.90182,20
+297,boa-viagem-7,Boa Viagem 7,Boa Viagem,-8.12227,-34.90261,16
+298,boa-viagem-8,Boa Viagem 8,Boa Viagem,-8.12016,-34.89973,20
+299,boa-viagem-9,Boa Viagem 9,Boa Viagem,-8.11568,-34.8977,16
+300,boa-viagem-10,Boa Viagem 10,Boa Viagem,-8.12212,-34.9025,16
