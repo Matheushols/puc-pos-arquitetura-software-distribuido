@@ -1,0 +1,4 @@
+# The dbt here is docker/transformacao/dbt, which runs one command at a time.
+*/5 * * * * dbt build --select tag:operacional
+0 3 * * *   dbt build --select tag:noturno --vars '{"atrasados": true}' && dbt run-operation manutencao_lago && dbt docs generate
+0 6 1 * *   dbt build --select tag:mensal

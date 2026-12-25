@@ -1,0 +1,15 @@
+# Each kind of equipment writes only its own topics: pedal/<group>/<origin>/<type>
+user bicicletas
+topic write pedal/bicicletas/#
+
+user estacoes
+topic write pedal/estacoes/#
+
+user app
+topic write pedal/app/#
+
+user ingestao
+topic read pedal/#
+
+user saude
+topic read $SYS/broker/uptime

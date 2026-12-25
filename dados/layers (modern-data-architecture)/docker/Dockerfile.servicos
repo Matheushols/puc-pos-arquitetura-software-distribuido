@@ -1,0 +1,21 @@
+FROM golang:1.24-bookworm AS build
+# Package of the program, such as ./servicos/ingestao/cmd/ingestao
+ARG PACOTE
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY servicos/ servicos/
+COPY simulador/ simulador/
+# DuckDB is a C++ library: the build needs cgo and gcc.
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o /out/app "$PACOTE"
+# The extensions go inside the image: nothing is downloaded when it runs. The simulator does not have the command.
+RUN mkdir -p /out/duckdb && case "$PACOTE" in ./servicos/*) DUCKDB_EXTENSOES=/out/duckdb /out/app extensoes ;; esac
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=build /out/duckdb /opt/duckdb
+COPY transformacao/seeds/ /cadastro/
+COPY --from=build /out/app /app
+ENV DUCKDB_EXTENSOES=/opt/duckdb CADASTRO=/cadastro
+USER nonroot
+ENTRYPOINT ["/app"]

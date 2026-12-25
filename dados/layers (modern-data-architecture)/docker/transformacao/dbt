@@ -1,0 +1,3 @@
+#!/bin/sh
+# One dbt at a time: the schedule and the commands typed by a person write the same tables and share 512 MB.
+exec flock /tmp/dbt.lock /usr/local/bin/dbt "$@"

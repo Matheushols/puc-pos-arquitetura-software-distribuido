@@ -1,0 +1,190 @@
+name: pedal
+
+x-lago: &lago
+  LAGO_CATALOGO: postgres:host=catalogo dbname=pedal user=lago
+  LAGO_DADOS: s3://lago/
+  PGPASSWORD: ${CATALOGO_PASSWORD}
+  S3_ENDPOINT: armazenamento:8333
+  RELOGIO_DESLOCAMENTO: ${RELOGIO_DESLOCAMENTO:-0}
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    entrypoint: ["sh", "/iniciar.sh"]
+    environment:
+      MQTT_INGESTAO_SENHA: ${MQTT_INGESTAO_SENHA}
+      MQTT_BICICLETAS_SENHA: ${MQTT_BICICLETAS_SENHA}
+      MQTT_ESTACOES_SENHA: ${MQTT_ESTACOES_SENHA}
+      MQTT_APP_SENHA: ${MQTT_APP_SENHA}
+      MQTT_SAUDE_SENHA: ${MQTT_SAUDE_SENHA}
+    volumes:
+      - ./docker/mosquitto/iniciar.sh:/iniciar.sh:ro
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./docker/mosquitto/acessos:/mosquitto/config/acessos:ro
+      - mosquitto-dados:/mosquitto/data
+    ports:
+      - "127.0.0.1:${MQTT_PORTA:-1883}:1883"
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -u saude -P \"$$MQTT_SAUDE_SENHA\" -t '$$SYS/broker/uptime' -C 1 -W 3"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+    mem_limit: 128m
+    restart: unless-stopped
+    networks: [pedal]
+
+  catalogo:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=40"]
+    environment:
+      POSTGRES_DB: pedal
+      POSTGRES_USER: lago
+      POSTGRES_PASSWORD: ${CATALOGO_PASSWORD}
+      CATALOGO_CONSULTA_PASSWORD: ${CATALOGO_CONSULTA_PASSWORD}
+    volumes:
+      - catalogo-dados:/var/lib/postgresql/data
+      - ./docker/catalogo/leitura.sh:/docker-entrypoint-initdb.d/leitura.sh:ro
+    healthcheck:
+      # Over TCP: the temporary server that creates the roles only listens on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lago -d pedal"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 60s
+      start_interval: 1s
+    mem_limit: 128m
+    restart: unless-stopped
+    networks: [pedal]
+
+  armazenamento:
+    image: chrislusf/seaweedfs:4.59
+    entrypoint: ["sh", "/iniciar.sh"]
+    environment:
+      INGESTAO_S3_CHAVE: ${INGESTAO_S3_CHAVE}
+      INGESTAO_S3_SEGREDO: ${INGESTAO_S3_SEGREDO}
+      TRANSFORMACAO_S3_CHAVE: ${TRANSFORMACAO_S3_CHAVE}
+      TRANSFORMACAO_S3_SEGREDO: ${TRANSFORMACAO_S3_SEGREDO}
+      CONSULTA_S3_CHAVE: ${CONSULTA_S3_CHAVE}
+      CONSULTA_S3_SEGREDO: ${CONSULTA_S3_SEGREDO}
+      # One volume at a time for each bucket, and not seven.
+      WEED_MASTER_VOLUME_GROWTH_COPY_1: "1"
+      GOMEMLIMIT: 200MiB
+    volumes:
+      - armazenamento-dados:/data
+      - ./docker/seaweedfs/iniciar.sh:/iniciar.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8333 && wget -qO- http://127.0.0.1:8888/buckets/lago/ >/dev/null && wget -qO- http://127.0.0.1:8888/buckets/entregas/ >/dev/null"]
+      interval: 30s
+      timeout: 3s
+      retries: 20
+      start_period: 60s
+      start_interval: 1s
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [pedal]
+
+  # Creates the lake on the first start, so the others wait for it.
+  ingestao:
+    build: { context: ., dockerfile: docker/Dockerfile.servicos, args: { PACOTE: ./servicos/ingestao/cmd/ingestao } }
+    environment:
+      <<: *lago
+      S3_CHAVE: ${INGESTAO_S3_CHAVE}
+      S3_SEGREDO: ${INGESTAO_S3_SEGREDO}
+      MQTT_URL: tcp://mosquitto:1883
+      MQTT_USUARIO: ingestao
+      MQTT_SENHA: ${MQTT_INGESTAO_SENHA}
+      LOTE_SEGUNDOS: ${LOTE_SEGUNDOS:-60}
+      LOTE_MAX_EVENTOS: "20000"
+      DUCKDB_MEMORIA_MAX: 128MB
+      GOMEMLIMIT: 64MiB
+    depends_on:
+      mosquitto: { condition: service_healthy }
+      catalogo: { condition: service_healthy }
+      armazenamento: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/app", "saude"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+    # Time to write the last microbatch.
+    stop_grace_period: 30s
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [pedal]
+
+  transformacao:
+    build: { context: ., dockerfile: docker/transformacao/Dockerfile }
+    environment:
+      <<: *lago
+      S3_CHAVE: ${TRANSFORMACAO_S3_CHAVE}
+      S3_SEGREDO: ${TRANSFORMACAO_S3_SEGREDO}
+      ENTREGAS: s3://entregas/
+      DUCKDB_MEMORIA_MAX: 256MB
+      AGENDA: ${AGENDA:-/etc/pedal/crontab}
+    volumes:
+      # The rules are read from here: changing a model does not need a new image.
+      - ./transformacao:/dbt:ro
+      - dbt-saida:/saida
+    depends_on:
+      ingestao: { condition: service_healthy }
+    mem_limit: 512m
+    restart: unless-stopped
+    networks: [pedal]
+
+  consulta:
+    build: { context: ., dockerfile: docker/Dockerfile.servicos, args: { PACOTE: ./servicos/consulta/cmd/consulta } }
+    environment:
+      <<: *lago
+      LAGO_CATALOGO: postgres:host=catalogo dbname=pedal user=consulta
+      PGPASSWORD: ${CATALOGO_CONSULTA_PASSWORD}
+      S3_CHAVE: ${CONSULTA_S3_CHAVE}
+      S3_SEGREDO: ${CONSULTA_S3_SEGREDO}
+      DUCKDB_MEMORIA_MAX: 128MB
+      GOMEMLIMIT: 64MiB
+      DOCS: /docs
+    volumes:
+      - dbt-saida:/docs:ro
+    ports:
+      - "127.0.0.1:${CONSULTA_PORTA:-8080}:8080"
+    depends_on:
+      ingestao: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/app", "saude"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [pedal]
+
+  simulador:
+    build: { context: ., dockerfile: docker/Dockerfile.servicos, args: { PACOTE: ./simulador/cmd/simulador } }
+    profiles: [simulador]
+    environment:
+      MQTT_URL: tcp://mosquitto:1883
+      MQTT_BICICLETAS_SENHA: ${MQTT_BICICLETAS_SENHA}
+      MQTT_ESTACOES_SENHA: ${MQTT_ESTACOES_SENHA}
+      MQTT_APP_SENHA: ${MQTT_APP_SENHA}
+      RELOGIO_DESLOCAMENTO: ${RELOGIO_DESLOCAMENTO:-0}
+      BICICLETAS: "4000"
+      ESTACOES: "300"
+      GOMEMLIMIT: 48MiB
+    depends_on:
+      mosquitto: { condition: service_healthy }
+    mem_limit: 64m
+    networks: [pedal]
+
+volumes:
+  mosquitto-dados:
+  catalogo-dados:
+  armazenamento-dados:
+  dbt-saida:
+
+networks:
+  pedal:
