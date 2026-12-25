@@ -1,0 +1,5 @@
+version: 2
+
+models:
+  - name: sinais
+    description: Volume, duplicados e GPS inválido (seção 14.3 do README). Consumidor - time de dados.
