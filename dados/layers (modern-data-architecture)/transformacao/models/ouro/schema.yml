@@ -1,0 +1,23 @@
+version: 2
+
+# The rules of these tables are in the post_hook of each model: they run before the commit, so a wrong version is never published.
+models:
+  - name: previsao_saldo_estacao
+    description: Previsão de bicicletas por estação para os próximos 60 minutos (RN09) e alerta de estação vazia (RN10). Consumidor - operação.
+    columns:
+      - { name: calculada_em, description: Horário da previsão }
+      - { name: estado_em, description: Horário da última contagem enviada pela estação }
+      - { name: saldo_por_minuto, description: Devoluções menos retiradas por minuto, na média das últimas 8 semanas }
+      - { name: vazia_em, description: Quando a estação fica sem bicicletas. Nulo se não for na próxima hora }
+
+  - name: cobranca_viagens
+    description: Valor de cada viagem encerrada (RN07 e RN08). Consumidor - faturamento.
+    columns:
+      - { name: minutos, description: Minutos iniciados }
+      - { name: regra_versao, description: Versões da tarifa e da regra de abandono que geraram a linha }
+
+  - name: manutencao_bicicletas
+    description: Bicicletas com bateria fraca (menos de 20%), bateria quente (mais de 55 °C) ou defeito relatado. Consumidor - manutenção.
+
+  - name: indicadores_mensais_prefeitura
+    description: Viagens, quilômetros e CO₂ evitado por bairro de origem e faixa horária, com no mínimo 10 viagens por grupo. Consumidor - prefeitura.
