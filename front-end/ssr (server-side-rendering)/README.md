@@ -1,10 +1,42 @@
 # Acervo SSR
 
+**[Read this in English](#english)**
+
 Catálogo do acervo do Art Institute of Chicago, construído em Next.js com renderização híbrida.
 
 O objetivo do projeto não é o catálogo em si: é demonstrar, em código executável, a **arquitetura de renderização híbrida (SSR)** — aquela em que o servidor entrega a primeira visita já renderizada, com o conteúdo dentro do HTML, e o cliente assume a navegação a partir daí, trocando apenas partes da tela.
 
 É o terceiro de uma série. O primeiro projeto renderizava tudo no servidor e recarregava a cada clique. O segundo renderizava tudo no cliente e nunca recarregava. Este busca ficar com as duas vantagens, e o documento registra o que isso custa.
+
+---
+
+## English
+
+**Acervo SSR** is a catalog of the Art Institute of Chicago collection, built with Next.js and hybrid rendering. The first visit arrives as HTML already rendered by the server, and later navigation happens on the client and replaces only the parts that changed.
+
+**Tech stack:** Next.js 16 (App Router), React 19 Server Components, TypeScript, CSS Modules, Turbopack.
+
+### Highlights
+
+- **Streaming with skeletons:** the page appears progressively while the data loads.
+- **Explicit server-side cache:** artwork pages are cached for hours and listings for minutes, while free-text searches are not cached. In the recorded measurement, a cached artwork page dropped from 410 ms to 32 ms.
+- **Request memoization:** the page and its metadata share a single API call.
+- **Indexable content,** with metadata generated for each artwork.
+- **A documented comparison** with the server-rendered (MPA) and client-rendered (SPA) versions in this repository.
+
+### How to run
+
+Requires Node 20.9 or later. No API key is needed.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+
+npm run build      # production build
+npm start
+```
+
+The full documentation below is in Portuguese.
 
 ---
 

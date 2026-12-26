@@ -1,10 +1,41 @@
 # Lente
 
+**[Read this in English](#english)**
+
 Editor de imagem que processa tudo no navegador, com os filtros pesados escritos em Rust e compilados para WebAssembly.
 
 O objetivo do projeto não é o editor: é demonstrar, com medição, **o que WebAssembly resolve e o que ele não resolve** — e a mudança de arquitetura que ele viabiliza, que é trazer processamento pesado do servidor para a máquina de quem usa.
 
 É o oitavo e último de uma série. Os sete anteriores tratam de onde o HTML é produzido e por quem. Este troca a pergunta: **onde o trabalho pesado acontece.**
+
+---
+
+## English
+
+**Lente** is an image editor that does all its processing in the browser. The filters are written in Rust and compiled to WebAssembly, so images never leave the user's device. The project also measures when WebAssembly is worth using, comparing it with TypeScript and with processing on a server.
+
+**Tech stack:** Rust, `wasm-bindgen`, `wasm-pack`, React 19, Vite 8, TypeScript, Web Workers, Comlink.
+
+### Highlights
+
+- **Three operations, each implemented in Rust and TypeScript with the same algorithm:** grayscale, Gaussian blur and dominant color palette (k-means).
+- **Responsive interface:** the processing runs in a Web Worker.
+- **Measured results:** WebAssembly was about 2 times faster than TypeScript for blur and palette, and made almost no difference for grayscale.
+- **Small download:** the WebAssembly module is 10.6 KB with gzip.
+
+### How to run
+
+Requires Node 20 or later, Rust and `wasm-pack`.
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+
+cd nucleo && wasm-pack build --target web --release && cd ..
+cd app && npm install && npm run dev     # http://localhost:5173
+```
+
+The full documentation below is in Portuguese.
 
 ---
 

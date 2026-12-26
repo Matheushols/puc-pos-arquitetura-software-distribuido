@@ -1,10 +1,53 @@
 # Bazar
 
+**[Read this in English](#english)**
+
 Loja online instalável, que continua navegável sem conexão, com carrinho persistente e pagamento via Stripe.
 
 O objetivo do projeto não é a loja: é demonstrar, em código executável, a **arquitetura de Progressive Web App (PWA)** — aquela em que uma aplicação web ganha instalação, funcionamento offline e comportamento de aplicativo nativo, sem deixar de ser um site.
 
 É o sexto de uma série. Os anteriores tratam de onde, quando e por quem o HTML é produzido. Este trata do que acontece **quando a rede não está lá**.
+
+---
+
+## English
+
+**Bazar** is an installable online store that keeps working without a connection. Customers can browse the products they have already visited, search the cached catalog and manage the cart offline. Payment uses Stripe Checkout in test mode and is clearly disabled until the connection returns.
+
+**Tech stack:** React 19, Vite, TypeScript, Workbox (`vite-plugin-pwa`), IndexedDB, Express 5, Stripe Checkout, Vitest.
+
+### Highlights
+
+- **A caching strategy for each type of resource:** the app shell is precached, images are cache-first with a size limit, the catalog is revalidated in the background, and checkout is always network-only.
+- **Persistent cart:** stored in IndexedDB, it survives closing the browser and is checked against the API when the connection returns.
+- **Prices are recalculated on the server:** the client sends only product ids and quantities. An automated test confirms that a tampered price is ignored.
+- **Reliable payment confirmation:** the paid order is recorded by a signature-verified Stripe webhook, not by the redirect back to the store.
+- **Visible updates:** when a new version is available, the store shows a notice with a reload action.
+
+### How to run
+
+You need a Stripe test account. Each process needs its own terminal.
+
+```bash
+# API, on port 3001
+cd servico
+cp .env.example .env     # set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET
+npm install
+npm run dev
+
+# store, on http://localhost:5173
+cd app
+cp .env.example .env
+npm install
+npm run dev
+
+# Stripe webhooks on your machine
+stripe listen --forward-to localhost:3001/api/webhook
+```
+
+To test offline behavior, use the production build: `cd app && npm run build && npm run preview`. Both packages run their tests with `npm test`.
+
+The full documentation below is in Portuguese.
 
 ---
 

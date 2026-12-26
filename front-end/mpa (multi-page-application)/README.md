@@ -1,8 +1,37 @@
 # Acervo
 
+**[Read this in English](#english)**
+
 Aplicação web que percorre o acervo do Art Institute of Chicago, construída em PHP com renderização no servidor.
 
 O objetivo do projeto não é a galeria em si: é demonstrar, em código executável, a **arquitetura Multi Page Application (MPA)** — aquela em que o servidor devolve uma página HTML inteira a cada requisição, o roteamento acontece no servidor e a navegação recarrega o documento por completo.
+
+---
+
+## English
+
+**Acervo** is a gallery for the Art Institute of Chicago collection, built as a Multi Page Application in plain PHP. The server resolves every route, fetches the data and returns a complete HTML page. No JavaScript is sent to the browser.
+
+**Tech stack:** PHP 8.2+ without a framework, cURL, Composer (PSR-4), PHPUnit 11.
+
+### Highlights
+
+- **Front controller, router and templates written from scratch,** which keeps the request cycle visible.
+- **File cache with expiration and atomic writes,** so concurrent requests never read a partial response.
+- **Clear error handling:** 404 for unknown routes and artworks, 502 when the external API is unavailable.
+- **Security basics:** escaped output, validated input and an explicit timeout on external calls.
+- **Tests without network access,** covering routing, cache, API parameters, controllers and error pages.
+
+### How to run
+
+```bash
+composer install          # optional: only registers the autoloader
+php -S localhost:8000 -t public
+```
+
+Open `http://localhost:8000`. There is no database, `.env` file or API key to set up. Run the tests with `composer install && composer test`.
+
+The full documentation below is in Portuguese.
 
 ---
 

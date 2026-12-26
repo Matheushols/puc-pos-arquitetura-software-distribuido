@@ -1,10 +1,49 @@
 # Farol
 
+**[Read this in English](#english)**
+
 Plataforma de feature flags e testes A/B executada na borda, sobre Cloudflare Workers.
 
 O objetivo do projeto não é a plataforma: é demonstrar, em código executável, a **arquitetura serverless na borda** — aquela em que não existe servidor para manter de pé, o código roda próximo de quem pede, e a cobrança é por execução.
 
 É o sétimo de uma série. Os anteriores tratam de onde, quando e por quem o HTML é produzido. Este trata de **decidir, no caminho entre a origem e o navegador, qual versão da página cada pessoa recebe**.
+
+---
+
+## English
+
+**Farol** is a feature-flag and A/B testing platform that runs at the edge, on Cloudflare Workers. A Worker sits between the visitor and a static pricing page, picks each visitor's variant and rewrites the HTML before it reaches the browser, so the page never flickers and needs no tracking script. A small admin panel turns flags on and off, changes traffic percentages and shows conversion results.
+
+**Tech stack:** TypeScript, Cloudflare Workers, Hono, HTMLRewriter, Workers KV, D1, Cloudflare Pages, Wrangler.
+
+### Highlights
+
+- **Deterministic assignment:** the variant is recalculated from a hash, so a visitor keeps the same one across requests.
+- **Conversion tracking without client-side JavaScript:** the call-to-action link goes through the Worker, which records the conversion in D1 and redirects.
+- **Emergency switch that fails closed:** if the configuration cannot be read, conditional blocks are removed from the HTML.
+- **Optimistic concurrency in the panel:** a stale edit gets a 409 response with the current state.
+
+### How to run
+
+Requires Node 20 or later. Each process needs its own terminal.
+
+```bash
+cd worker
+npm install
+cp .dev.vars.example .dev.vars
+npm run migrar      # creates the tables in the local D1
+npm run semente     # loads the flag configuration into the local KV
+npm run site        # terminal 1: static site on http://localhost:8788
+npm run dev         # terminal 2: Worker on http://localhost:8787
+
+cd ../painel
+npm install
+npm run dev         # terminal 3: admin panel on http://localhost:5173
+```
+
+Open the site through the Worker, at `http://localhost:8787/precos`.
+
+The full documentation below is in Portuguese.
 
 ---
 

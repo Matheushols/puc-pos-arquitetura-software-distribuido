@@ -1,10 +1,41 @@
 # Epicentro
 
+**[Read this in English](#english)**
+
 Painel de monitoramento sísmico em tempo real, construído como Single Page Application em React.
 
 O objetivo do projeto não é o painel em si: é demonstrar, em código executável, a **arquitetura Single Page Application (SPA)** — aquela em que o navegador carrega a aplicação uma única vez, assume o roteamento e passa a reescrever apenas partes da tela, sem nunca recarregar o documento.
 
 O domínio foi escolhido para que a arquitetura fosse a resposta certa, e não uma preferência. Os dados mudam de minuto em minuto enquanto a pessoa observa, e a sessão acumula estado que uma recarga destruiria.
+
+---
+
+## English
+
+**Epicentro** is a near-real-time earthquake monitoring dashboard, built as a Single Page Application in React. It polls the USGS feed and updates the map, list and charts without reloading, so the user keeps the filters, map position and selected event.
+
+**Tech stack:** React 18, TypeScript (strict), Vite, React Router 7, TanStack Query, MapLibre GL JS, Recharts, CSS Modules, Vitest.
+
+### Highlights
+
+- **Server state and client state kept apart:** TanStack Query handles polling, caching and revalidation, while a small Flux-style store holds filters and alert thresholds.
+- **Shareable filters:** they are written to the query string and validated when read back.
+- **Typed API boundary** that handles the nullable fields in the USGS GeoJSON.
+- **38 unit tests** for the reducer, API parsing, filters and utilities.
+- **Ready for static hosting,** with the route fallback set up for Netlify, Vercel, GitHub Pages and Nginx.
+
+### How to run
+
+Requires Node 20 or later. No API key is needed.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test
+npm run build
+```
+
+The full documentation below is in Portuguese.
 
 ---
 

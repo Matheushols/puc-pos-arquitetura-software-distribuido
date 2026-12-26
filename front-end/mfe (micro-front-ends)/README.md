@@ -1,10 +1,41 @@
 # Mirante
 
+**[Read this in English](#english)**
+
 Painel diário composto por três módulos independentes, cada um desenvolvido, construído e publicado por conta própria.
 
 O objetivo do projeto não é o painel: é demonstrar, em código executável, a **arquitetura de micro front-ends** — aquela em que a tela que o usuário vê é a composição de aplicações que não compartilham repositório de build, nem framework, nem linguagem, nem ciclo de publicação.
 
 É o quinto de uma série. Os quatro anteriores discutem *onde* e *quando* o HTML é produzido. Este muda o eixo da pergunta: **quem produz cada parte dele**.
+
+---
+
+## English
+
+**Mirante** is a daily dashboard made of three independent micro front-ends: museum artworks, earthquakes and weather. Each one is a vertical slice with its own front-end, back-end service, language and release pipeline. A thin shell composes them at runtime with single-spa and knows nothing about their business rules.
+
+| Slice | Front-end | Service | Data source |
+|---|---|---|---|
+| Artworks (Acervo) | Vue 3 | Laravel (PHP) | Art Institute of Chicago |
+| Earthquakes (Sismos) | React 19 | Express 5 (TypeScript) | USGS |
+| Weather (Clima) | Angular 22 | FastAPI (Python) | Open-Meteo |
+
+### Highlights
+
+- **Independent releases:** four CI pipelines, each triggered only by changes in its own slice, publish container images to GitHub Container Registry.
+- **Fault isolation:** when one module fails, the shell and the other modules keep working.
+- **Runtime discovery:** an import map points to each published bundle, so a module can be released without rebuilding the shell.
+- **Measured cost:** the README compares JavaScript weight and operational effort with the other front-end architectures in this repository, and says when micro front-ends are not worth it.
+
+### How to run
+
+```bash
+docker compose -f infra/docker-compose.yml up --build
+```
+
+Open `http://localhost:4000`. Each front-end also runs on its own, on ports 4101, 4102 and 4103.
+
+The full documentation below is in Portuguese.
 
 ---
 

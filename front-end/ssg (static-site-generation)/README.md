@@ -1,10 +1,40 @@
 # Arquiteturas de Front-end
 
+**[Read this in English](#english)**
+
 Vitrine da série de projetos de arquitetura de front-end, construída em Gatsby com geração estática.
 
 O objetivo do projeto não é a página em si: é demonstrar, em código executável, a **arquitetura de geração estática (SSG)** — aquela em que o HTML é produzido no momento da compilação, não no momento em que alguém acessa. O visitante recebe um arquivo pronto, e nenhum servidor executa código durante a visita.
 
 É o quarto de uma série. Os três anteriores discutem *onde* o HTML é renderizado. Este desloca a pergunta para *quando*.
+
+---
+
+## English
+
+This project is a **showcase site for the front-end series**, generated with Gatsby. The pages are written to disk at build time from Markdown files and GitHub API data, so no server code runs when someone visits.
+
+**Tech stack:** Gatsby 5, React 18, GraphQL data layer, Markdown (`gatsby-transformer-remark`), CSS Modules, ESLint, GitHub Actions.
+
+### Highlights
+
+- **Custom data source:** the build reads repository data and the last commit of each project folder from the GitHub REST API, without a token.
+- **Resilient build:** a network error or rate limit becomes a warning, and the page shows that the data is unavailable.
+- **Self-hosted fonts,** so a visit does not depend on any third party.
+- **CI** installs the dependencies, runs the linter and builds the site on every change.
+
+### How to run
+
+Requires Node 18 to 25.
+
+```bash
+npm install
+npm run develop    # http://localhost:8000
+npm run build      # generates public/
+npm run serve      # serves the build on http://localhost:9000
+```
+
+The full documentation below is in Portuguese.
 
 ---
 
