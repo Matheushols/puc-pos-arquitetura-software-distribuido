@@ -1,5 +1,7 @@
 # Cuidar: a malha de dados de uma operadora de planos de saúde (Data Mesh)
 
+**[Read this in English](#english)**
+
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Conceitos de Data Mesh**
 > Segundo documento da série do Módulo 03. O domínio segue as operadoras de planos de saúde de porte médio do mercado brasileiro: várias áreas com dados próprios, muitos consumidores e dados de saúde sensíveis. O nome "Cuidar", a operadora, os planos, as pessoas e os valores deste documento são fictícios.
 > **Linguagem:** Go (plataforma de autoatendimento e *pipelines* dos domínios).
@@ -9,6 +11,38 @@
 **Status:** implementado e verificado com Docker Compose (Docker Desktop no Windows). Os casos T01 a T15 passam: testes em Go com um SeaweedFS real, 26 testes das políticas em Rego e um roteiro de ponta a ponta que reproduz a seção 19 (sinistralidade de 82,0% e custo por vida de R$ 336,20). Parado, o ambiente usa menos de 200 MB. Como rodar está na seção 27, e as diferenças em relação à especificação, na 28.
 
 > **Aviso regulatório:** os padrões da ANS (TISS) e as regras de dados de saúde aparecem de forma **simplificada e didática**. Uma implementação real precisa de validação com as áreas de regulação e de privacidade.
+
+---
+
+## English
+
+**Cuidar** is a data mesh for a health insurance company. Each business area owns and publishes its data as products, with a contract, quality checks and service levels. A self-service command-line tool written in Go does the work, and governance rules are checked by code.
+
+**Tech stack:** Go 1.24, DuckDB, Parquet, SeaweedFS (S3), Open Policy Agent (Rego), Open Data Contract Standard (ODCS), PostgreSQL, Docker Compose.
+
+### Highlights
+
+- **Policies as code:** publishing is refused when a product exposes identifiable health data.
+- **Safe contract changes:** an incompatible change requires a new major version, and the tool lists the affected consumers.
+- **Least-privilege access:** each area writes only to its own storage, and consumers can read only the versions they registered for.
+- **Pseudonymized data** for analysis, with a separate key for each product.
+- **Data catalog** with owners, measured quality, lineage and consumers.
+- **Light footprint:** less than 200 MB of memory when idle.
+
+The company and people are fictional, and the health sector rules are simplified.
+
+### How to run
+
+Requires Docker with 1 GB of free RAM.
+
+```bash
+cp .env.exemplo .env     # change the passwords and secrets
+docker compose up -d --build --wait
+```
+
+The catalog is at `http://localhost:8090`, and the API documentation is at `http://localhost:8090/swagger-ui/`. Run the end-to-end test with `scripts/ponta-a-ponta.sh`.
+
+The full documentation below is in Portuguese.
 
 ---
 

@@ -1,6 +1,22 @@
 # Módulo 03 - Arquitetura de Gerenciamento de Dados (2026)
 
+**[Read this in English](#english)**
+
 Curso: Pós-graduação EAD - 2026/1 (PUC Minas, Canvas, curso 256760)
+
+## English
+
+Data architecture projects from my postgraduate program at PUC Minas, Brazil. The course module covers data architecture principles, databases and data integration, AI in data platforms, and operations. Three projects are complete, and the other topics listed below are still pending.
+
+| Topic | Project | Main technologies |
+|---|---|---|
+| Data architecture principles | [Ordenha](<principles (data-architecture-principles)/README.md#english>): quality-based payments for a dairy cooperative | Go, PostgreSQL, dbt, Soda, OpenMetadata |
+| Data mesh | [Cuidar](<mesh (data-mesh)/README.md#english>): data products for a health insurer | Go, DuckDB, Parquet, SeaweedFS, Open Policy Agent |
+| Modern data architecture (layers) | [Pedal](<layers (modern-data-architecture)/README.md#english>): bike-sharing data platform | Go, MQTT, DuckLake, dbt, SeaweedFS |
+
+All projects run locally with Docker and use only free, open-source tools. The rest of this document is in Portuguese.
+
+---
 
 ## Estrutura do módulo
 

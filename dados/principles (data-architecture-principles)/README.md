@@ -1,5 +1,7 @@
 # Ordenha: a plataforma de dados de uma cooperativa de leite (princípios de arquitetura de dados)
 
+**[Read this in English](#english)**
+
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Conceitos e princípios de arquitetura de dados**
 > Primeiro documento da série do Módulo 03. O domínio segue as grandes cooperativas de laticínios do mercado mineiro: caminhões coletam leite nas fazendas, um laboratório da rede oficial analisa amostras de cada produtor e a cooperativa **paga pela qualidade**. O nome "Ordenha", a cooperativa, os produtores, a tabela de preços e os valores deste documento são fictícios.
 > **Linguagem:** **Go**, a pedido, no lugar do Java usado na série do Módulo 02.
@@ -8,6 +10,39 @@
 **Status:** implementado e verificado com Docker Compose (Docker Desktop no Windows), inclusive o catálogo. Os casos T01 a T16 passam: testes em Go com PostgreSQL real, 37 modelos e testes no dbt, 12 regras no Soda e um roteiro de ponta a ponta que reproduz a seção 19 (R$ 32.419,80 na versão 1, R$ 32.810,40 na versão 2, diferença de R$ 390,60). Como rodar está na seção 27, e as diferenças em relação à especificação, na 28.
 
 > **Aviso regulatório:** as regras de qualidade do leite deste documento são **simplificações didáticas** inspiradas nas Instruções Normativas 76 e 77/2018 do MAPA. A tabela de pagamento é fictícia. Uma implementação real precisa de validação com o setor de qualidade e com a legislação vigente.
+
+---
+
+## English
+
+**Ordenha** is the data platform of a dairy cooperative that pays 2,400 farms according to milk quality. It records milk collections, imports laboratory results, checks data quality and calculates each payment, with every amount traceable back to the original sample.
+
+**Tech stack:** Go 1.23, PostgreSQL, dbt Core, Soda Core, OpenMetadata, OpenSearch, Docker Compose.
+
+### Highlights
+
+- **Quality rules that matter:** each rule has an owner, and a critical failure blocks the payment.
+- **Traceable payments:** source data is never changed, payments are versioned and each one keeps its calculation details.
+- **Disputes:** when a farmer's claim is accepted, the payment is recalculated and only the difference is sent.
+- **Protected bank details:** encrypted, with every access recorded.
+- **Data catalog** in OpenMetadata, with a glossary, owners, classification and lineage.
+- **Fast closing:** 2,400 payments are calculated in about 1 second, not counting the dbt run.
+
+The cooperative, farmers and prices are fictional.
+
+### How to run
+
+Requires Docker with 2 GB of free RAM, or about 6 GB with the data catalog.
+
+```bash
+cp .env.exemplo .env     # change the passwords; generate CHAVE_CIFRA_CONTA with: openssl rand -base64 32
+docker compose up -d --build --wait
+docker compose --profile catalogo up -d --build     # optional: also starts the data catalog
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui` (collections) and `http://localhost:8081/swagger-ui` (payments). Run the end-to-end test with `scripts/ponta-a-ponta.sh`.
+
+The full documentation below is in Portuguese.
 
 ---
 
