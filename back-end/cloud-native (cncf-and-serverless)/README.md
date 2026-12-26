@@ -1,6 +1,6 @@
 # Largada: inscrições e dia de prova de corridas de rua (plataforma CNCF e *serverless*)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquiteturas de Serviços**
 > Segundo backend da Unidade 4. Cobre a **plataforma CNCF** (Kubernetes e o ecossistema nativo de nuvem) e o ***serverless***. O domínio segue as plataformas de inscrição em corridas de rua que já existem no mercado, como Ticket Sports e Minhas Inscrições: organizadores publicam provas, corredores se inscrevem, correm com chip de cronometragem e depois recebem resultado, fotos e certificado. O nome "Largada", a prova, as pessoas e os valores deste documento são fictícios.
@@ -42,6 +42,10 @@ The API documentation is at `http://localhost:8080/api/provas/swagger-ui.html`. 
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

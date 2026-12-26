@@ -1,6 +1,6 @@
 # Navalha: agenda online para barbearias e salões (padrão MVC)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão MVC**
 > Primeiro backend da Unidade 2. O domínio segue os sistemas de agendamento para barbearias e salões que já existem no mercado, como Trinks, Booksy e AppBarber: o cliente escolhe serviço, profissional e horário numa página do salão, e o salão gerencia a agenda num painel. O nome "Navalha", a barbearia, as pessoas e os preços deste documento são fictícios.
@@ -44,6 +44,10 @@ cp .env.exemplo .env && docker compose up --build
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

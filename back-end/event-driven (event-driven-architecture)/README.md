@@ -1,6 +1,6 @@
 # Volta: plataforma de cashback (backend orientado a eventos)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em eventos**
 > Quinto backend da série do curso. O domínio segue as plataformas de cashback que já existem no mercado, como Méliuz: o usuário compra numa loja parceira, recebe parte do valor de volta e pode sacar por PIX. O nome "Volta", as lojas e as pessoas deste documento são fictícios.
@@ -39,6 +39,10 @@ The API documentation is at `http://localhost:8080/swagger-ui.html`. Click *Auth
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

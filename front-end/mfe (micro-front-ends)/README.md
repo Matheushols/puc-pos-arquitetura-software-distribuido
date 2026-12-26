@@ -1,6 +1,6 @@
 # Mirante
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Painel diário composto por três módulos independentes, cada um desenvolvido, construído e publicado por conta própria.
 
@@ -38,6 +38,10 @@ Open `http://localhost:4000`. Each front-end also runs on its own, on ports 4101
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

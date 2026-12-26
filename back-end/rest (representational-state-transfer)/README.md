@@ -1,6 +1,6 @@
 # Hospeda: API de reservas hoteleiras para parceiros (REST e plataforma de API)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – Estilos arquiteturais de API e REST**
 > Primeiro backend da Unidade 3. O domínio segue os gerenciadores de canais de hotelaria que já existem no mercado, como Omnibees e HBook: o hotel mantém estoque e tarifas num lugar só, e agências e sites de reserva consultam e reservam por uma API. O nome "Hospeda", a pousada, os parceiros e os valores deste documento são fictícios.
@@ -50,6 +50,10 @@ docker compose up --build
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

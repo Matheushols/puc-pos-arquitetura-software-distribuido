@@ -1,6 +1,6 @@
 # Garagem: marketplace de carros usados (GraphQL)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – GraphQL**
 > Terceiro backend da Unidade 3. O domínio segue os classificados de veículos que já existem no mercado, como Webmotors e OLX Autos: lojistas e pessoas físicas anunciam carros, e os compradores buscam, comparam, favoritam e fazem propostas. O nome "Garagem", as lojas, as pessoas e os valores de tabela deste documento são fictícios.
@@ -40,6 +40,10 @@ Open the graph at `http://localhost:4000/graphql`. Run the service tests with `.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

@@ -1,6 +1,6 @@
 # Farol
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Plataforma de feature flags e testes A/B executada na borda, sobre Cloudflare Workers.
 
@@ -46,6 +46,10 @@ Open the site through the Worker, at `http://localhost:8787/precos`.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

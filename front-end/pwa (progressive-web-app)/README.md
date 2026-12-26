@@ -1,6 +1,6 @@
 # Bazar
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Loja online instalável, que continua navegável sem conexão, com carrinho persistente e pagamento via Stripe.
 
@@ -50,6 +50,10 @@ To test offline behavior, use the production build: `cd app && npm run build && 
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

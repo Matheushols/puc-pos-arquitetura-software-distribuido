@@ -1,6 +1,6 @@
 # Rota Viva: rastreamento e telemetria de frotas (RPC com gRPC)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – RPC**
 > Segundo backend da Unidade 3. O domínio segue as plataformas de rastreamento e telemetria de frotas que já existem no mercado, como Cobli e Sascar: cada caminhão tem um rastreador que envia a posição pela rede móvel, a central acompanha a frota em tempo real, recebe alertas e conversa com os motoristas. O nome "Rota Viva", a transportadora, os veículos e as pessoas deste documento são fictícios.
@@ -44,6 +44,10 @@ To try the calls in a browser, add `--profile swagger` to the `docker compose` c
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

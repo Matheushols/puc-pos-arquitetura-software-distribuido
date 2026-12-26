@@ -1,6 +1,6 @@
 # Acervo
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Aplicação web que percorre o acervo do Art Institute of Chicago, construída em PHP com renderização no servidor.
 
@@ -34,6 +34,10 @@ Open `http://localhost:8000`. There is no database, `.env` file or API key to se
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

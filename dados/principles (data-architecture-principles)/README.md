@@ -1,6 +1,6 @@
 # Ordenha: a plataforma de dados de uma cooperativa de leite (princípios de arquitetura de dados)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Conceitos e princípios de arquitetura de dados**
 > Primeiro documento da série do Módulo 03. O domínio segue as grandes cooperativas de laticínios do mercado mineiro: caminhões coletam leite nas fazendas, um laboratório da rede oficial analisa amostras de cada produtor e a cooperativa **paga pela qualidade**. O nome "Ordenha", a cooperativa, os produtores, a tabela de preços e os valores deste documento são fictícios.
@@ -45,6 +45,10 @@ The API documentation is at `http://localhost:8080/swagger-ui` (collections) and
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

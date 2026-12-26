@@ -1,6 +1,6 @@
 # Epicentro
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Painel de monitoramento sísmico em tempo real, construído como Single Page Application em React.
 
@@ -38,6 +38,10 @@ npm run build
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

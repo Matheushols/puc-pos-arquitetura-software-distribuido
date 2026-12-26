@@ -1,6 +1,6 @@
 # Plantão: painel de pronto atendimento com classificação de risco (padrão MVVM)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão MVVM**
 > Segundo backend da Unidade 2. O domínio segue os sistemas de gestão de pronto atendimento que já existem no mercado: o paciente chega, passa pela triagem, recebe uma cor de prioridade e espera ser chamado, enquanto a equipe acompanha tudo num painel que se atualiza sozinho. O nome "Plantão", a unidade de saúde e os pacientes deste documento são fictícios.
@@ -45,6 +45,10 @@ Open `http://localhost:8080` and sign in as `recepcao`, `enfermeiro`, `helena`, 
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

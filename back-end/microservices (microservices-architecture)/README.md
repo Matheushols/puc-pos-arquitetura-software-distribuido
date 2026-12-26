@@ -1,6 +1,6 @@
 # Trilha: plataforma de cursos online (backend em microsserviços)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em microsserviços**
 > Oitavo e último backend da série da Unidade 1. O domínio segue as plataformas de cursos online que já existem no mercado, como Hotmart, Alura e Udemy: instrutores publicam cursos, alunos assinam ou compram, assistem, recebem certificado, e os instrutores recebem repasse. O nome "Trilha", os cursos, as pessoas e os valores deste documento são fictícios.
@@ -44,6 +44,10 @@ All requests go through the gateway at `http://localhost:8080`.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

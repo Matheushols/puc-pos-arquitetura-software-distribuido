@@ -1,6 +1,6 @@
 # Cuidar: a malha de dados de uma operadora de planos de saúde (Data Mesh)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Conceitos de Data Mesh**
 > Segundo documento da série do Módulo 03. O domínio segue as operadoras de planos de saúde de porte médio do mercado brasileiro: várias áreas com dados próprios, muitos consumidores e dados de saúde sensíveis. O nome "Cuidar", a operadora, os planos, as pessoas e os valores deste documento são fictícios.
@@ -45,6 +45,10 @@ The catalog is at `http://localhost:8090`, and the API documentation is at `http
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

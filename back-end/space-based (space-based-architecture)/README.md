@@ -1,6 +1,6 @@
 # Plateia: venda de ingressos para grandes shows (backend baseado em espaços)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em espaços**
 > Sexto backend da série do curso. O domínio segue as plataformas de venda de ingressos que já existem no mercado, como Ticketmaster e Eventim, no momento mais difícil delas: a abertura da venda de um show grande. O nome "Plateia", o show, os preços e as pessoas deste documento são fictícios.
@@ -42,6 +42,10 @@ The API documentation is at `http://localhost:8080/swagger-ui/index.html`.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

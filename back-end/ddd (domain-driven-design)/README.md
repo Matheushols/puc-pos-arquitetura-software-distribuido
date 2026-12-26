@@ -1,6 +1,6 @@
 # Chave: plataforma de aluguel residencial (Domain-Driven Design)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão DDD**
 > Terceiro backend da Unidade 2. O domínio segue as plataformas de aluguel residencial que já existem no mercado, como QuintoAndar e Loft: o proprietário anuncia, o inquilino propõe, a plataforma analisa, formaliza o contrato, cobra o aluguel todo mês, repassa ao proprietário, reajusta uma vez por ano e cuida da saída. O nome "Chave", os imóveis, as pessoas e os valores deste documento são fictícios.
@@ -43,6 +43,10 @@ The application runs on `http://localhost:8080` and the test mailbox on `http://
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

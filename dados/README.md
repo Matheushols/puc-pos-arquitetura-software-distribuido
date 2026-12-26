@@ -1,6 +1,6 @@
 # Módulo 03 - Arquitetura de Gerenciamento de Dados (2026)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Curso: Pós-graduação EAD - 2026/1 (PUC Minas, Canvas, curso 256760)
 
@@ -17,6 +17,10 @@ Data architecture projects from my postgraduate program at PUC Minas, Brazil. Th
 All projects run locally with Docker and use only free, open-source tools. The rest of this document is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Estrutura do módulo
 

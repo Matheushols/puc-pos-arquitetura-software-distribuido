@@ -1,6 +1,6 @@
 # Sol: energia solar por assinatura, arquitetada com IA
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquitetura de software acelerada por IA**
 > Último backend da série. O tópico do curso é **usar IA no trabalho do arquiteto**: modelagem, ADRs, POCs e casos de uso. Por isso este documento tem duas camadas: a **arquitetura de um sistema** (o Sol) e o **processo** de chegar a ela com apoio de IA, etapa por etapa, mostrando o que a IA acelera, onde ela erra e o que continua sendo decisão humana.
@@ -52,6 +52,10 @@ Run the tests with `./mvnw verify`. They need Docker, but not the language model
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

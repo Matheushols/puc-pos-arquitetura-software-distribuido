@@ -1,6 +1,6 @@
 # Arquiteturas de Front-end
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Vitrine da série de projetos de arquitetura de front-end, construída em Gatsby com geração estática.
 
@@ -37,6 +37,10 @@ npm run serve      # serves the build on http://localhost:9000
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

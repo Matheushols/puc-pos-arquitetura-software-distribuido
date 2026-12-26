@@ -1,6 +1,6 @@
 # Balcão: a migração de uma rede de farmácias (padrões de microsserviços)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquiteturas de Serviços**
 > Primeiro backend da Unidade 4. Cobre **padrões arquiteturais de microsserviços**, **gestão descentralizada de dados** e **governança técnica descentralizada**. O domínio segue as grandes redes de farmácias do mercado brasileiro, como Drogasil e Pague Menos, que vendem pelo app com retirada na loja. O nome "Balcão", a rede, as lojas, as pessoas, os produtos e os preços deste documento são fictícios.
@@ -43,6 +43,10 @@ docker compose up --build -d
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

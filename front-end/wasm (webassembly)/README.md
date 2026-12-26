@@ -1,6 +1,6 @@
 # Lente
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Editor de imagem que processa tudo no navegador, com os filtros pesados escritos em Rust e compilados para WebAssembly.
 
@@ -38,6 +38,10 @@ cd app && npm install && npm run dev     # http://localhost:5173
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

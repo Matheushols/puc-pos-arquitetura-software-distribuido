@@ -1,6 +1,6 @@
 # Acervo SSR
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 Catálogo do acervo do Art Institute of Chicago, construído em Next.js com renderização híbrida.
 
@@ -39,6 +39,10 @@ npm start
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

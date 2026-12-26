@@ -1,6 +1,6 @@
 # Aval: concessão de empréstimo pessoal (backend orientado a orquestração de serviços)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em orquestração de serviços**
 > Sétimo backend da série do curso. O domínio segue as plataformas de crédito pessoal digital que já existem no mercado, como as fintechs de crédito e os bancos digitais: o cliente pede um valor pelo app, passa por análise e recebe o dinheiro por PIX. O nome "Aval", as pessoas, as taxas e os sistemas externos deste documento são fictícios.
@@ -44,6 +44,10 @@ The API documentation is at `http://localhost:8080/swagger-ui.html`, and the Tem
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

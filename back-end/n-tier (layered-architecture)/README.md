@@ -1,6 +1,6 @@
 # Rango: plataforma de delivery de comida (backend em camadas)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em camadas**
 > Primeiro backend da série do curso. O domínio segue os marketplaces de delivery de comida que já existem no mercado (iFood, Rappi, Uber Eats). O nome "Rango", os restaurantes, as pessoas e os cupons deste documento são fictícios.
@@ -39,6 +39,10 @@ The API documentation is at `http://localhost:8080/swagger-ui.html`.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

@@ -1,6 +1,6 @@
 # Despacha: cotação e envio de frete multi-transportadora (backend em microkernel)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em microkernel**
 > Terceiro backend da série do curso. O domínio segue as plataformas de frete para lojas online que já existem no mercado, como Melhor Envio e Frenet: a loja informa o pacote e o CEP, e a plataforma devolve as opções de várias transportadoras de uma vez. O nome "Despacha", a loja e as três transportadoras deste documento são fictícios.
@@ -39,6 +39,10 @@ The API documentation is at `http://localhost:8080/swagger-ui.html`.
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

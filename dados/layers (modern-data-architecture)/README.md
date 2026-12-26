@@ -1,6 +1,6 @@
 # Pedal: a plataforma de dados de bicicletas compartilhadas (arquitetura de dados moderna por camadas)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 03 – Arquitetura de Gerenciamento de Dados · Unidade 1 – Componentes e características da arquitetura de dados moderna**
 > Terceiro documento da série do Módulo 03. O domínio segue os serviços de bicicletas compartilhadas que já existem nas capitais brasileiras: bicicletas e estações enviam eventos o tempo todo, e esses dados precisam virar operação, cobrança e relatórios. O nome "Pedal", as estações, as pessoas, as tarifas e os valores deste documento são fictícios.
@@ -42,6 +42,10 @@ The API documentation is at `http://localhost:8080/swagger-ui/`. Run the end-to-
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

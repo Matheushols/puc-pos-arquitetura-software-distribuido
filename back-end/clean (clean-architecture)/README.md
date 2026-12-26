@@ -1,6 +1,6 @@
 # Bloco: gestão financeira de condomínios (Arquitetura Limpa)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Arquitetura Limpa**
 > Quarto e último backend da Unidade 2. O domínio segue os sistemas de gestão de condomínios que já existem no mercado, como Superlógica e TownSq: o rateio mensal das despesas, a emissão de boletos, a cobrança de atrasos e a reserva de áreas comuns. O nome "Bloco", o prédio, as pessoas e os valores deste documento são fictícios.
@@ -42,6 +42,10 @@ The application runs on `http://localhost:8080` and the test mailbox on `http://
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

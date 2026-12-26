@@ -1,6 +1,6 @@
 # Martelo: leilão de gado ao vivo pela internet (WebSocket)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – WebSocket**
 > Quarto e último backend da Unidade 3. O domínio segue os leilões de gado online que já existem no mercado brasileiro, transmitidos por canais do agro: um leiloeiro conduz o pregão e compradores de todo o país dão lances pelo celular ou pelo computador. O nome "Martelo", a leiloeira, os compradores e os valores deste documento são fictícios.
@@ -41,6 +41,10 @@ docker compose up -d --wait                 # three instances behind HAProxy
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 

@@ -1,6 +1,6 @@
 # Pulso: gestão de redes de academias (backend baseado em serviços)
 
-**[Read this in English](#english)**
+**[Read this in English](#english)** · **[Ler em português](#português)**
 
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em serviços**
 > Quarto backend da série do curso. O domínio segue os sistemas de gestão de academias que já existem no mercado, como Tecnofit e EVO: matrículas, planos, grade de aulas, catraca e cobrança recorrente num lugar só. O nome "Pulso", as unidades e os alunos deste documento são fictícios.
@@ -40,6 +40,10 @@ The API documentation is at `http://localhost:8080/swagger-ui.html`. Click *Auth
 The full documentation below is in Portuguese.
 
 ---
+
+## Português
+
+Daqui em diante, o conteúdo está em português.
 
 ## Sumário
 
