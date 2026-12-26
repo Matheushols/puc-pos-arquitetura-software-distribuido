@@ -1,5 +1,7 @@
 # Plantão: painel de pronto atendimento com classificação de risco (padrão MVVM)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão MVVM**
 > Segundo backend da Unidade 2. O domínio segue os sistemas de gestão de pronto atendimento que já existem no mercado: o paciente chega, passa pela triagem, recebe uma cor de prioridade e espera ser chamado, enquanto a equipe acompanha tudo num painel que se atualiza sozinho. O nome "Plantão", a unidade de saúde e os pacientes deste documento são fictícios.
 > **Tecnologias:** Spring Boot, Vaadin Flow (telas escritas em Java, no próprio backend), PostgreSQL e Docker Compose.
@@ -8,6 +10,39 @@
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 106 testes verdes e os casos T01 a T22 cobertos. Os testes de integração rodam contra PostgreSQL de verdade (Testcontainers), com a aplicação conectada pelo seu próprio usuário de banco; as Views são testadas no servidor com Karibu Testing, sem navegador; as regras de dependência da seção 13 são verificadas pelo ArchUnit; e o roteiro da seção 20.6 foi repetido no Compose. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 > **Aviso:** o Protocolo de Manchester é uma metodologia com direitos e treinamento próprios. O Plantão **não implementa** os fluxogramas de decisão do protocolo: ele registra a cor que o enfermeiro definiu na triagem e usa os tempos-alvo de cada cor para ordenar e alertar. A decisão clínica é sempre do profissional.
+
+---
+
+## English
+
+**Plantão** is a live dashboard for emergency care units. Nurses record each patient's triage color, the queue is ordered by risk and target time, and every open screen updates instantly: the staff panel, the triage form and the waiting room TV.
+
+**Tech stack:** Java 21, Spring Boot, Vaadin Flow, PostgreSQL, Karibu Testing, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Real-time screens:** server push updates every open view after each committed change.
+- **Alerts** for patients who have waited longer than the target time for their color.
+- **Safe concurrent calls:** optimistic locking prevents two doctors from calling the same patient.
+- **Privacy:** personal data is encrypted with AES-GCM, the TV shows no personal data, and the application's database user cannot change the audit trail.
+- **ViewModels in plain Java,** testable without a browser or a server.
+- **106 automated tests** for the model, ViewModels, views, integration and architecture.
+
+The system records the color chosen by the nurse. It does not make clinical decisions.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify          # all tests
+cp .env.exemplo .env   # then change the passwords and generate the key: openssl rand -base64 32
+docker compose up --build
+```
+
+Open `http://localhost:8080` and sign in as `recepcao`, `enfermeiro`, `helena`, `coordenador` or `tv`, with the password from `SENHA_INICIAL`.
+
+The full documentation below is in Portuguese.
 
 ---
 

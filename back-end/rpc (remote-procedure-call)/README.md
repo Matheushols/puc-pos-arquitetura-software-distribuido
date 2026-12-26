@@ -1,5 +1,7 @@
 # Rota Viva: rastreamento e telemetria de frotas (RPC com gRPC)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – RPC**
 > Segundo backend da Unidade 3. O domínio segue as plataformas de rastreamento e telemetria de frotas que já existem no mercado, como Cobli e Sascar: cada caminhão tem um rastreador que envia a posição pela rede móvel, a central acompanha a frota em tempo real, recebe alertas e conversa com os motoristas. O nome "Rota Viva", a transportadora, os veículos e as pessoas deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, grpc-java e Protocol Buffers, Spring Boot, PostgreSQL com PostGIS, Envoy (gRPC-Web para o painel), OpenSSL (certificados de teste) e Docker Compose.
@@ -7,6 +9,39 @@
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 128 testes verdes e os casos T01 a T22 cobertos. Os contratos estão em `proto/`. O build roda o `buf lint` e o `buf breaking` contra a versão publicada em `proto-publicados/`. Os três serviços são testados com PostgreSQL e PostGIS de verdade (Testcontainers) e com TLS mútuo real. O roteiro da seção 20.8 e o exemplo da seção 16 foram repetidos pelo Envoy no Compose, com o simulador e `scripts/roteiro.sh`: desvio a 2.390 m na terceira posição fora, buffer da serra com as duplicadas descartadas, ordem confirmada pelo app e Monitoramento retomando pelo cursor depois de reiniciado. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
 
 > **Aviso:** a regra de tempo de direção deste documento é **configurável** e inspirada no art. 67-C do Código de Trânsito Brasileiro (motorista profissional). Os valores usados no exemplo servem para fins didáticos e precisam de conferência jurídica numa implementação real.
+
+---
+
+## English
+
+**Rota Viva** is a fleet tracking and telemetry platform. Trucks send their position every 10 seconds, the control center follows the fleet live, and the system raises alerts for route deviations, risk areas and long driving hours. Operators can also send orders to drivers and see when they are confirmed.
+
+**Tech stack:** Java 21, gRPC (grpc-java), Protocol Buffers, Buf, Spring Boot, PostgreSQL with PostGIS, Envoy (gRPC-Web), Testcontainers, Docker Compose.
+
+### Highlights
+
+- **All four gRPC call types:** unary, client streaming for positions, server streaming for live alerts, and a two-way channel with drivers.
+- **Works with poor signal:** trackers store positions while offline and send them later, and duplicates are discarded.
+- **Geofencing with PostGIS** for planned routes and risk areas.
+- **Resumable streams:** a client that reconnects continues from its last cursor.
+- **Mutual TLS** with a certificate for each vehicle, and internal methods blocked at the edge.
+- **Contract checks:** the build rejects incompatible changes to the `.proto` files.
+- **128 automated tests** and a truck simulator.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify          # all tests
+cp .env.exemplo .env   # for real use, change the password, key and tokens
+docker compose --profile simulador up -d --build
+./scripts/roteiro.sh   # end-to-end walkthrough
+```
+
+To try the calls in a browser, add `--profile swagger` to the `docker compose` command and open `http://localhost:8080/swagger-ui.html`.
+
+The full documentation below is in Portuguese.
 
 ---
 

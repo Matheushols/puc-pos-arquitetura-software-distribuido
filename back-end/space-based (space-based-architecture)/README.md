@@ -1,10 +1,45 @@
 # Plateia: venda de ingressos para grandes shows (backend baseado em espaços)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em espaços**
 > Sexto backend da série do curso. O domínio segue as plataformas de venda de ingressos que já existem no mercado, como Ticketmaster e Eventim, no momento mais difícil delas: a abertura da venda de um show grande. O nome "Plateia", o show, os preços e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Hazelcast (grade de dados em memória), Kafka (bomba de dados), PostgreSQL (banco), Nginx (balanceador) e Docker Compose.
 
 **Status:** implementado. As etapas 1 a 9 do [plano](#20-plano-de-implementação) estão concluídas, com 47 testes verdes cobrindo os casos T01 a T21. As regras da grade rodam num cluster Hazelcast de 3 membros dentro do próprio teste (disputas, cotas e queda de membro), o gravador e o leitor rodam contra PostgreSQL e Kafka de verdade (Testcontainers), e as regras de dependência da seção 12 são verificadas pelo Maven e pelo ArchUnit. O roteiro da seção 19.8 rodou de ponta a ponta no Compose, incluindo a queda de uma unidade no meio da disputa, a queda de todas (T19) e o Kafka fora do ar. A etapa 10 (T22, carga de 30.800 req/s) exige um ambiente dedicado e não foi feita. Para rodar, veja [Como rodar](#24-como-rodar). Onde a implementação difere da especificação, ou onde ela era omissa, está em [Decisões de implementação](#25-decisões-de-implementação).
+
+---
+
+## English
+
+**Plateia** sells tickets for major concerts, focusing on the moment sales open and hundreds of thousands of people compete for the same seats. Seats, reservations and quotas live in an in-memory data grid spread across identical processing units, and the database is updated afterwards.
+
+**Tech stack:** Java 21, Spring Boot, Hazelcast, Apache Kafka, PostgreSQL, Nginx, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **No database in the purchase path,** so it does not become the bottleneck at peak time.
+- **Virtual waiting room** with a random draw for early arrivals, queue position and controlled admission.
+- **One buyer per seat:** when 200 people tried to reserve the same seat, one succeeded and 199 were offered alternatives, even with a unit shut down during the test.
+- **Paid sales survive a full outage:** the grid is rebuilt from PostgreSQL after every unit goes down.
+- **Quotas enforced under concurrency:** tickets per person and half-price tickets.
+- **47 automated tests,** including a three-member Hazelcast cluster.
+
+Payment is simulated. The full load test of 30,800 requests per second needs a dedicated environment and has not been run.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify                    # all tests
+cp .env.exemplo .env
+docker compose up --build -d
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui/index.html`.
+
+The full documentation below is in Portuguese.
 
 ---
 

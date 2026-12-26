@@ -1,5 +1,7 @@
 # Sol: energia solar por assinatura, arquitetada com IA
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquitetura de software acelerada por IA**
 > Último backend da série. O tópico do curso é **usar IA no trabalho do arquiteto**: modelagem, ADRs, POCs e casos de uso. Por isso este documento tem duas camadas: a **arquitetura de um sistema** (o Sol) e o **processo** de chegar a ela com apoio de IA, etapa por etapa, mostrando o que a IA acelera, onde ela erra e o que continua sendo decisão humana.
 > O domínio segue as plataformas de **energia solar por assinatura** (geração distribuída compartilhada) que já existem no mercado brasileiro. O nome "Sol", a cooperativa, as usinas, as pessoas, as tarifas e os valores são fictícios.
@@ -8,6 +10,46 @@
 **Status:** implementado e verificado com Docker Compose (modo completo, só CPU, Docker Desktop no Windows). Os 118 testes passam (64 do sistema e 54 do assistente), entre eles os módulos (T11), o cálculo contra a referência (T10) e 40 mil demonstrativos (T09). O build quebra com uma dependência de licença não permitida (T12). O exemplo da Dona Cida sai com os valores da seção 19, o assistente não tem rota para a internet (A10) e acertou **27 das 30** perguntas com o modelo real (A09), no limite da meta. As medições estão na seção 27, e as diferenças em relação à especificação, na 28.
 
 > **Aviso regulatório:** as regras de compensação de energia deste documento são **simplificações didáticas** inspiradas na Lei 14.300/2022 e nas normas da Aneel. Tarifas e percentuais são fictícios. Uma implementação real precisa de validação com especialista do setor elétrico.
+
+---
+
+## English
+
+This project has two parts. **Sol** is a platform for a solar energy cooperative: it splits energy credits among subscribers, calculates each one's savings and bills them every month. Alongside it, a **private AI assistant** answers questions about the project's own documents and cites its sources. The assistant uses only local models, so no document leaves the machine.
+
+**Tech stack:** Java 21, Spring Boot, Spring Modulith, Spring AI, Ollama, PostgreSQL with pgvector, Structurizr, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Retrieval-augmented generation (RAG) with checked citations:** an answer with a missing or invented citation is discarded, and the assistant says when it cannot find the information.
+- **No route to the internet:** the assistant runs on an isolated network, and a script verifies it.
+- **Measured quality:** the assistant answered 27 of 30 evaluation questions correctly, running on CPU only. The README explains the three mistakes.
+- **Document review:** it finds what a business rule affects and checks new architecture decisions for structure, licenses and conflicts with earlier ones.
+- **Fast monthly billing:** calculating 40,000 subscribers takes 0.6 seconds, and the result is checked against a reference implementation in 1,000 generated cases.
+- **118 automated tests,** plus build checks that block unreviewed AI drafts, personal data in the documents and dependencies with licenses that are not allowed.
+
+The cooperative, people, rates and amounts are fictional, and the energy rules are simplified.
+
+### How to run
+
+Requires Docker with 16 GB of RAM for the full setup and about 10 GB of disk space. No GPU is needed. The first start downloads about 5 GB of models.
+
+```bash
+cp .env.exemplo .env          # change the passwords; generate CHAVE_CIFRA with: openssl rand -base64 32
+docker compose up -d --build
+docker compose logs -f modelos        # first start only: follow the model download
+curl -s -X POST localhost:8090/indexar
+```
+
+| Interface | Address |
+|---|---|
+| Sol API (Swagger UI) | `http://localhost:8080/swagger-ui.html` |
+| AI assistant (Swagger UI) | `http://localhost:8090/swagger-ui.html` |
+| C4 diagrams | `http://localhost:8081` |
+
+Run the tests with `./mvnw verify`. They need Docker, but not the language model.
+
+The full documentation below is in Portuguese.
 
 ---
 

@@ -1,9 +1,42 @@
 # Despacha: cotação e envio de frete multi-transportadora (backend em microkernel)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em microkernel**
 > Terceiro backend da série do curso. O domínio segue as plataformas de frete para lojas online que já existem no mercado, como Melhor Envio e Frenet: a loja informa o pacote e o CEP, e a plataforma devolve as opções de várias transportadoras de uma vez. O nome "Despacha", a loja e as três transportadoras deste documento são fictícios.
 
 **Status:** implementado. As dez etapas do [plano](#20-plano-de-implementação) estão concluídas, com 125 testes verdes, os casos T01 a T28 cobertos, as regras da seção 8.1 verificadas pelo Maven e pelo ArchUnit e 95,7% das linhas do núcleo cobertas. Para rodar, veja [Como rodar](#24-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#25-decisões-de-implementação).
+
+---
+
+## English
+
+**Despacha** is a shipping platform for online stores. It asks several carriers for quotes at the same time, applies the store's own rules, such as free shipping above a certain amount, and creates the shipment with a tracking code and label. Each carrier is a plug-in, so adding one does not change the core.
+
+**Tech stack:** Java 21, Spring Boot 3.5, Maven multi-module, Java `ServiceLoader`, PostgreSQL, H2, Flyway, ArchUnit.
+
+### Highlights
+
+- **Framework-free core:** the quoting rules are plain Java, with a versioned contract for plug-ins.
+- **Parallel quotes** on virtual threads, with a time limit and a circuit breaker for each plug-in, so a slow carrier does not block the checkout.
+- **Shared contract tests** that every new carrier plug-in must pass.
+- **125 automated tests,** covering 95.7% of the core's lines.
+
+The carriers are fictional and calculate prices locally.
+
+### How to run
+
+Requires JDK 21.
+
+```bash
+./mvnw verify                                  # all tests
+./mvnw install -DskipTests
+./mvnw -pl despacha-app spring-boot:run        # http://localhost:8080, with sample data
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`.
+
+The full documentation below is in Portuguese.
 
 ---
 

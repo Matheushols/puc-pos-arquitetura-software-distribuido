@@ -1,5 +1,7 @@
 # Chave: plataforma de aluguel residencial (Domain-Driven Design)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão DDD**
 > Terceiro backend da Unidade 2. O domínio segue as plataformas de aluguel residencial que já existem no mercado, como QuintoAndar e Loft: o proprietário anuncia, o inquilino propõe, a plataforma analisa, formaliza o contrato, cobra o aluguel todo mês, repassa ao proprietário, reajusta uma vez por ano e cuida da saída. O nome "Chave", os imóveis, as pessoas e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Spring Boot, Spring Modulith (Apache 2.0), jMolecules (Apache 2.0), ArchUnit, PostgreSQL, WireMock, Mailpit e Docker Compose.
@@ -7,6 +9,38 @@
 **Status:** implementado. As dez etapas do [plano](#23-plano-de-implementação) estão concluídas, com 97 testes verdes e os casos T01 a T23 cobertos. O exemplo da seção 18 roda inteiro pela API num teste de integração (de proposta a acerto da caução), contra PostgreSQL de verdade (Testcontainers) e WireMock; as fronteiras dos módulos são verificadas pelo Spring Modulith e os papéis do DDD pelo ArchUnit com as regras do jMolecules; e o roteiro da seção 22.7 foi repetido no Compose com `scripts/roteiro.sh`. Para rodar, veja [Como rodar](#26-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#27-decisões-de-implementação).
 
 > **Aviso:** as regras jurídicas deste documento seguem a Lei do Inquilinato (Lei 8.245/1991) no que ela tem de mais conhecido, para fins didáticos. Percentuais de multa por atraso, taxa de administração e índices de reajuste usados no exemplo são **contratuais ou ilustrativos**. Uma implementação real precisa de revisão jurídica.
+
+---
+
+## English
+
+**Chave** is a residential rental platform that covers the whole life of a lease: listing, proposal, tenant screening, contract, monthly billing, payouts to the owner, yearly adjustment, inspections and deposit settlement. It is a modular monolith designed with Domain-Driven Design.
+
+**Tech stack:** Java 21, Spring Boot, Spring Modulith, jMolecules, PostgreSQL, WireMock, Mailpit, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Four bounded contexts** (listings, leasing, finance and inspections), each with its own database schema.
+- **Domain events between contexts,** stored and reprocessed if a consumer fails.
+- **Anti-corruption layers** isolate the domain from the external services for price indexes, digital signature and payment, which are simulated.
+- **Business rules in the domain model:** late fees, yearly adjustment, proportional termination penalty and deposit settlement.
+- **Personal data encrypted** with AES-GCM.
+- **97 automated tests,** including an 18-month lease run from proposal to deposit settlement.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify          # all tests
+cp .env.exemplo .env   # then change the passwords and generate the key: openssl rand -base64 32
+docker compose up --build
+./scripts/roteiro.sh   # end-to-end walkthrough
+```
+
+The application runs on `http://localhost:8080` and the test mailbox on `http://localhost:8025`.
+
+The full documentation below is in Portuguese.
 
 ---
 

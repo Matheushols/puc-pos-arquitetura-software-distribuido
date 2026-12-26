@@ -1,10 +1,43 @@
 # Garagem: marketplace de carros usados (GraphQL)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – GraphQL**
 > Terceiro backend da Unidade 3. O domínio segue os classificados de veículos que já existem no mercado, como Webmotors e OLX Autos: lojistas e pessoas físicas anunciam carros, e os compradores buscam, comparam, favoritam e fazem propostas. O nome "Garagem", as lojas, as pessoas e os valores de tabela deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot, Spring for GraphQL, Federation JVM (MIT), PostgreSQL, Redis, Hive Gateway (MIT), GraphQL Mesh Compose (MIT), Keycloak, WireMock e Docker Compose.
 
 **Status:** implementado. As dez etapas do [plano](#23-plano-de-implementação) estão concluídas, com 175 testes verdes e os casos T01 a T24 cobertos. Os subgrafos são testados com PostgreSQL e Redis de verdade (Testcontainers), e o gateway com a pilha inteira do Compose, nos modos de desenvolvimento e de produção. O exemplo da seção 18 foi repetido com `scripts/roteiro.sh`: busca com 3 consultas SQL, página com custo 26, parcela de R$ 1.526,88, queda de preço entregue por *subscription*, proposta aceita, consultas maliciosas recusadas e resposta parcial com o Preços parado. Para rodar, veja [Como rodar](#27-como-rodar). As diferenças em relação ao texto da especificação e as escolhas feitas onde ela era omissa estão em [Decisões de implementação](#28-decisões-de-implementação).
+
+---
+
+## English
+
+**Garagem** is a used-car marketplace with a single federated GraphQL API. Buyers search listings, compare prices with a reference table, simulate financing, save favorites and send offers. Four services (listings, sellers, prices and interactions) are combined into one graph by a gateway.
+
+**Tech stack:** Java 21, Spring Boot, Spring for GraphQL, Hive Gateway, PostgreSQL, Redis, Keycloak, WireMock, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **No N+1 queries:** a search that returns 20 listings runs only 3 SQL queries, thanks to DataLoader.
+- **Protected API:** limits on query depth and cost, registered queries only in production, and field-level authorization.
+- **Partial responses:** if one service is down, the rest of the page still loads.
+- **Real-time price alerts** through GraphQL subscriptions (WebSocket or SSE).
+- **Schema checks in CI** reject changes that would break the registered queries.
+- **175 automated tests** across the services and the gateway.
+
+### How to run
+
+Requires JDK 21 and Docker. Node 24 is needed only for the gateway tools and tests.
+
+```bash
+cp .env.exemplo .env
+docker compose up -d --build --wait
+./scripts/roteiro.sh                    # end-to-end walkthrough
+```
+
+Open the graph at `http://localhost:4000/graphql`. Run the service tests with `./mvnw verify`.
+
+The full documentation below is in Portuguese.
 
 ---
 

@@ -1,9 +1,43 @@
 # Pulso: gestão de redes de academias (backend baseado em serviços)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em serviços**
 > Quarto backend da série do curso. O domínio segue os sistemas de gestão de academias que já existem no mercado, como Tecnofit e EVO: matrículas, planos, grade de aulas, catraca e cobrança recorrente num lugar só. O nome "Pulso", as unidades e os alunos deste documento são fictícios.
 
 **Status:** implementado. As nove etapas do [plano](#20-plano-de-implementação) estão concluídas, com 125 testes verdes e os casos T01 a T32 cobertos. As regras de posse do banco são verificadas pelo próprio PostgreSQL e as camadas de cada serviço pelo ArchUnit. Para rodar, veja [Como rodar](#24-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#25-decisões-de-implementação).
+
+---
+
+## English
+
+**Pulso** is a management system for gym chains. It covers memberships and plans, group classes with waiting lists, turnstile access and recurring billing. Members with overdue payments are blocked and unblocked automatically.
+
+**Tech stack:** Java 21, Spring Boot 3.5, Spring Cloud Gateway, PostgreSQL 16, Flyway, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Four domain services** (memberships, classes, access and billing) that share one PostgreSQL database.
+- **Data ownership enforced by the database:** each service writes only to its own schema and reads the others through views.
+- **Turnstile that works offline,** using a local list of allowed members.
+- **Billing rules:** late fees, interest, plan freezes and early cancellation penalties.
+- **Independent scaling:** the access service, the most critical one, runs with two instances.
+- **125 automated tests,** including a month in the life of a member from end to end.
+
+Payments are reported by a simulated gateway.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify                 # all tests
+docker compose up --build     # all services, on http://localhost:8080
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`. Click *Authorize* and use the local key `chave-painel-local`.
+
+The full documentation below is in Portuguese.
 
 ---
 

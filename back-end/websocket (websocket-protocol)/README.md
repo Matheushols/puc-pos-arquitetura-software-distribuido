@@ -1,10 +1,44 @@
 # Martelo: leilão de gado ao vivo pela internet (WebSocket)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – WebSocket**
 > Quarto e último backend da Unidade 3. O domínio segue os leilões de gado online que já existem no mercado brasileiro, transmitidos por canais do agro: um leiloeiro conduz o pregão e compradores de todo o país dão lances pelo celular ou pelo computador. O nome "Martelo", a leiloeira, os compradores e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot, Spring WebSocket, PostgreSQL, Redis, HAProxy, Keycloak e Docker Compose.
 
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 86 testes verdes e os casos T01 a T24 cobertos, contra PostgreSQL e Redis de verdade (Testcontainers) e com até três instâncias da aplicação. O exemplo da seção 16 foi repetido em tempo real na pilha do Compose: 14 eventos, 14 lances, 2 recusas, arremate de R$ 100.500,00 e comissão de R$ 5.025,00. Na carga de 3.000 conexões com 2 lances aceitos por segundo, o p95 da entrega ficou em 166 ms (meta: 500 ms). Com uma instância desligada no meio da disputa, os 1.000 clientes dela voltaram pelas outras duas (p95 de 3,0 s) e todos os 3.000 terminaram com todos os eventos. Para rodar, veja [Como rodar](#25-como-rodar). As diferenças em relação ao texto da especificação e as escolhas feitas onde ela era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+
+---
+
+## English
+
+**Martelo** runs live cattle auctions over the internet. Buyers across the country place bids from a phone or computer, and everyone sees each bid at the same moment. The server keeps a WebSocket connection with each participant and uses its own message protocol.
+
+**Tech stack:** Java 21, Spring Boot, Spring WebSocket, PostgreSQL, Redis Pub/Sub, HAProxy, Keycloak, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Fair and ordered bids:** PostgreSQL decides simultaneous bids with a lock for each lot, and every event has a sequence number.
+- **Automatic recovery:** a buyer who loses the connection can return through any instance and receives only the missed events.
+- **Tested with 3,000 connections:** the 95th percentile of delivery time was 166 ms.
+- **Survives losing an instance:** with one of the three shut down during bidding, its 1,000 clients reconnected and nobody missed an event.
+- **Auction rules:** countdown with extensions, credit limits and duplicate-bid protection.
+- **Secure connections:** single-use tickets, origin checks and limits per IP address.
+- **86 automated tests.**
+
+### How to run
+
+Requires Docker, and JDK 21 for the tests.
+
+```bash
+cp .env.exemplo .env
+docker compose --profile carga build
+docker compose up -d --wait                 # three instances behind HAProxy
+./scripts/roteiro.sh                        # end-to-end walkthrough, including the load test
+./mvnw verify                               # application tests
+```
+
+The full documentation below is in Portuguese.
 
 ---
 

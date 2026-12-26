@@ -1,10 +1,47 @@
 # Navalha: agenda online para barbearias e salões (padrão MVC)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Padrão MVC**
 > Primeiro backend da Unidade 2. O domínio segue os sistemas de agendamento para barbearias e salões que já existem no mercado, como Trinks, Booksy e AppBarber: o cliente escolhe serviço, profissional e horário numa página do salão, e o salão gerencia a agenda num painel. O nome "Navalha", a barbearia, as pessoas e os preços deste documento são fictícios.
 > **Tecnologias:** Spring Boot com Spring MVC, Thymeleaf (telas geradas no servidor), HTMX (atualização parcial de página), PostgreSQL, Mailpit (caixa de e-mail de teste) e Docker Compose.
 
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 68 testes verdes e os casos T01 a T25 cobertos. Os testes de integração rodam contra PostgreSQL e Mailpit de verdade (Testcontainers), as regras de dependência da seção 13 são verificadas pelo ArchUnit e o roteiro da seção 20.6 foi repetido no Compose. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação).
+
+---
+
+## English
+
+**Navalha** is an online booking system for barbershops and salons. Customers choose a service, a professional and a free time slot on the salon's public page. The salon manages its schedule, no-shows and commissions in a private panel.
+
+**Tech stack:** Java 21, Spring Boot, Spring MVC, Thymeleaf, HTMX, PostgreSQL, Mailpit, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **No double bookings:** an exclusion constraint in PostgreSQL rejects overlapping appointments.
+- **Free slots calculated** from working hours, service duration and existing bookings.
+- **Server-rendered pages with HTMX,** which update only the part of the screen that changed.
+- **Deposit for customers who often miss appointments,** paid through simulated PIX with a signed webhook.
+- **Emails** for confirmations, cancellations and reminders.
+- **Security:** user roles, CSRF protection and a Content Security Policy.
+- **68 automated tests,** including architecture rules.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify                                        # all tests
+cp .env.exemplo .env && docker compose up --build
+```
+
+| Page | Address |
+|---|---|
+| Public booking page | `http://localhost:8080/s/esquina` |
+| Management panel | `http://localhost:8080/painel` (user `gerente@esquina.com.br`, password from `PAINEL_SENHA`) |
+| Test mailbox | `http://localhost:8025` |
+
+The full documentation below is in Portuguese.
 
 ---
 

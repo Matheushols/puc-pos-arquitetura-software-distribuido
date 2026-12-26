@@ -1,10 +1,42 @@
 # Volta: plataforma de cashback (backend orientado a eventos)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em eventos**
 > Quinto backend da série do curso. O domínio segue as plataformas de cashback que já existem no mercado, como Méliuz: o usuário compra numa loja parceira, recebe parte do valor de volta e pode sacar por PIX. O nome "Volta", as lojas e as pessoas deste documento são fictícios.
 > **Tecnologias combinadas:** Kafka (broker de eventos), PostgreSQL (dados de cada serviço), Redis (contadores, cache e filtros rápidos) e Docker Compose (sobe tudo com um comando).
 
 **Status:** implementado. As dez etapas do [plano](#21-plano-de-implementação) estão concluídas, com 200 testes verdes e os casos T01 a T31 cobertos. Cada serviço roda contra PostgreSQL, Kafka e Redis de verdade (Testcontainers), o isolamento entre serviços é verificado pelo ArchUnit e o roteiro da seção 16 roda de ponta a ponta com e sem Redis. Para rodar, veja [Como rodar](#25-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#26-decisões-de-implementação). A comparação de desempenho com uma versão sem Kafka e Redis, feita na branch `volta-sem-kafka-redis`, está em [Comparação sem Kafka e Redis](#27-comparação-sem-kafka-e-redis).
+
+---
+
+## English
+
+**Volta** is a cashback platform. Users buy from partner stores, receive part of the amount back and withdraw it through PIX, the Brazilian instant payment system. Six services handle purchases, fraud checks, cashback, wallet, engagement and notifications, and they communicate only through Kafka events.
+
+**Tech stack:** Java 21, Spring Boot, Spring Cloud Gateway, Apache Kafka, PostgreSQL, Redis, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Reliable messaging:** transactional outbox, idempotent consumers, retries and a dead-letter queue for each topic.
+- **One database per service,** with the isolation checked by architecture tests.
+- **Redis is optional at runtime:** it speeds up fraud checks, balances and rankings, and the system loses no data if it goes down.
+- **Signed webhooks** for the partner stores and the simulated PIX provider.
+- **200 automated tests,** including the full purchase flow with and without Redis.
+- **Performance comparison** with an experimental version that uses neither Kafka nor Redis.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify                                        # all tests
+cp .env.exemplo .env && docker compose up --build    # the whole system
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`. Click *Authorize* and use one of the local keys, `chave-app-local` or `chave-painel-local`.
+
+The full documentation below is in Portuguese.
 
 ---
 

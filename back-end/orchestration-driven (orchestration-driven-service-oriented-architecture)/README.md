@@ -1,5 +1,7 @@
 # Aval: concessão de empréstimo pessoal (backend orientado a orquestração de serviços)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em orquestração de serviços**
 > Sétimo backend da série do curso. O domínio segue as plataformas de crédito pessoal digital que já existem no mercado, como as fintechs de crédito e os bancos digitais: o cliente pede um valor pelo app, passa por análise e recebe o dinheiro por PIX. O nome "Aval", as pessoas, as taxas e os sistemas externos deste documento são fictícios.
 > **Tecnologias combinadas:** Temporal (motor de orquestração), PostgreSQL, Spring Boot, WireMock (simula birô de crédito, verificação de identidade, assinatura digital e PIX) e Docker Compose.
@@ -7,6 +9,39 @@
 **Status:** implementado. Treze módulos Maven com testes (fluxo no servidor de teste do Temporal com tempo avançado, serviços contra PostgreSQL em Testcontainers e WireMock, regras de arquitetura), sistema completo no Docker Compose e roteiro da seção 19.8 conferido de ponta a ponta. Como rodar na [seção 24](#24-como-rodar); diferenças em relação a esta especificação na [seção 25](#25-decisões-de-implementação).
 
 > **Aviso:** as taxas, regras de política de crédito e alíquotas de IOF deste documento servem para o exemplo didático. Numa implementação real, as alíquotas de IOF e as regras de cálculo do custo efetivo total precisam ser conferidas na legislação e nas normas do Banco Central vigentes.
+
+---
+
+## English
+
+**Aval** is a personal loan platform. It takes a request through identity check, credit bureau, fraud rules, credit decision, offer, contract signature and payout through PIX, the Brazilian instant payment system. The process can take two minutes or three days, and a Temporal workflow keeps its state even if the servers restart.
+
+**Tech stack:** Java 21, Spring Boot, Temporal, PostgreSQL, WireMock, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **Durable workflow:** it waits hours for an analyst or a customer and resumes after a restart.
+- **Saga with compensations:** if a step fails, the previous ones are undone in the right order.
+- **No duplicate payouts:** activities are idempotent, and a parallel test confirms that only one PIX is sent.
+- **Encrypted workflow history,** which protects customer data in the orchestrator.
+- **Time-skipping tests:** a 72-hour wait runs in milliseconds.
+- **Replay tests** detect workflow changes that would break loans already in progress.
+
+The credit bureau, identity check, digital signature and PIX are simulated, and the rates and taxes are examples.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify                 # all tests
+cp .env.exemplo .env          # change the passwords, secrets and keys
+docker compose up --build
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`, and the Temporal dashboard is at `http://localhost:8233`.
+
+The full documentation below is in Portuguese.
 
 ---
 

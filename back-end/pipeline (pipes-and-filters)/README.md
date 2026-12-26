@@ -1,9 +1,51 @@
 # Lastro: conciliação bancária automática (backend em pipeline)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em pipelines**
 > Segundo backend da série do curso. O domínio segue a conciliação bancária oferecida pelos sistemas de gestão financeira para pequenas empresas, como Conta Azul e Omie. O nome "Lastro", a empresa, os clientes, os fornecedores e o banco deste documento são fictícios.
 
 **Status:** implementado. As onze etapas do [plano](#19-plano-de-implementação) estão concluídas, com 111 testes verdes, as regras da seção 10 verificadas por ArchUnit e 97,4% das linhas do pipeline cobertas. Para rodar, veja [Como rodar](#23-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
+
+---
+
+## English
+
+**Lastro** automates bank reconciliation for small businesses. It imports a bank statement, matches each transaction with the corresponding invoice or bill and marks it as paid. When it is not sure about a match, it suggests one or leaves the transaction for a person to review.
+
+**Tech stack:** Java 21 (virtual threads), Spring Boot 3.5, Spring Data JPA, PostgreSQL, H2, Flyway, Apache Commons CSV, OpenAPI (Swagger UI), JUnit 5, ArchUnit, JaCoCo.
+
+### Highlights
+
+- **OFX and CSV import:** OFX 1.x and 2.x, plus CSV with a layout configured for each account. XML files are read with a secure parser.
+- **Seven-step pipeline:** each filter runs on its own virtual thread, connected by bounded queues, so large files do not exhaust memory.
+- **Configurable matching score** based on amount, name and date. Only matches above the threshold are applied automatically.
+- **Safe to retry:** sending the same file again returns 409, and transactions already imported are skipped.
+- **Quarantine for invalid lines,** so one bad record does not stop the import.
+- **111 automated tests,** covering 97.4% of the pipeline's lines.
+
+The company, customers and bank in the sample data are fictional.
+
+### How to run
+
+Requires Java 21.
+
+```bash
+./mvnw verify             # all tests
+./mvnw spring-boot:run    # http://localhost:8080, with an in-memory database and sample data
+```
+
+Try it with the sample statement:
+
+```bash
+curl -i -F "arquivo=@exemplos/extrato-2026-11-09-a-13.ofx" localhost:8080/api/v1/contas/1/importacoes
+curl "localhost:8080/api/v1/contas/1/lancamentos?status=SUGESTAO"     # suggested matches
+curl "localhost:8080/api/v1/contas/1/resumo?mes=2026-11"              # monthly summary
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`.
+
+The full documentation below is in Portuguese.
 
 ---
 

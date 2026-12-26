@@ -1,5 +1,7 @@
 # Balcão: a migração de uma rede de farmácias (padrões de microsserviços)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquiteturas de Serviços**
 > Primeiro backend da Unidade 4. Cobre **padrões arquiteturais de microsserviços**, **gestão descentralizada de dados** e **governança técnica descentralizada**. O domínio segue as grandes redes de farmácias do mercado brasileiro, como Drogasil e Pague Menos, que vendem pelo app com retirada na loja. O nome "Balcão", a rede, as lojas, as pessoas, os produtos e os preços deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21 e Kotlin com Spring Boot, PostgreSQL, OpenSearch, Redis, Apache Kafka, Debezium, Apache APISIX, Resilience4j, Pact, OpenTelemetry, Jaeger, WireMock e Docker Compose.
@@ -7,6 +9,38 @@
 **Status:** implementado. As etapas 1 a 9 do [plano](#23-plano-de-implementação) estão concluídas, com 174 testes verdes cobrindo os casos T01 a T22 junto com o roteiro de ponta a ponta. Os serviços rodam contra PostgreSQL, OpenSearch, Redis e Kafka de verdade (Testcontainers), o CDC é testado com o Debezium e os mesmos conectores do Compose, e os contratos Pact são verificados no build de cada provedor. O exemplo da seção 18 foi reproduzido inteiro no Compose, com o PBM fora, a volta do desconto na retirada e um rastreamento só. Para rodar, veja [Como rodar](#27-como-rodar). Onde a implementação difere da especificação, ou onde ela era omissa, está em [Decisões de implementação](#28-decisões-de-implementação).
 
 > **Aviso regulatório:** as regras sobre medicamentos controlados e antimicrobianos deste documento são **simplificações didáticas** inspiradas na Portaria SVS/MS 344/1998 e nas normas da Anvisa sobre dispensação e venda remota. Uma implementação real precisa de validação regulatória e de um farmacêutico responsável.
+
+---
+
+## English
+
+**Balcão** shows how to migrate a pharmacy chain from a 12-year-old monolith to microservices without stopping the stores. Product search, stock availability and "buy in the app, pick up in 1 hour" move to new services step by step, while the monolith keeps running.
+
+**Tech stack:** Java 21, Kotlin, Spring Boot, PostgreSQL, OpenSearch, Redis, Apache Kafka, Debezium, Apache APISIX, Resilience4j, Pact, OpenTelemetry, Jaeger, WireMock, Docker Compose.
+
+### Highlights
+
+- **Gradual traffic shift (Strangler Fig):** the gateway sends a percentage of customers to the new services, and each customer always stays on the same side.
+- **Change data capture:** Debezium streams stock changes from the old database, and they reach the new API in less than 2 seconds in the integration test.
+- **Anti-corruption layer** checked against 2,400 products recorded from the monolith.
+- **Pickup order saga** with a transactional outbox and compensation at every step.
+- **Resilient discounts:** if the external discount program is down, the order continues with a fallback.
+- **Contract tests with Pact** and 174 automated tests in total.
+
+The pharmacy chain is fictional, and the rules for controlled medicines are simplified.
+
+### How to run
+
+Requires JDK 21 and Docker with about 8 GB of free memory.
+
+```bash
+./mvnw verify                    # all tests
+cp .env.exemplo .env
+docker compose up --build -d
+./scripts/roteiro.sh             # end-to-end walkthrough
+```
+
+The full documentation below is in Portuguese.
 
 ---
 

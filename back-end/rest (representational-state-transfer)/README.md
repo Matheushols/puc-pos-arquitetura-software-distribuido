@@ -1,10 +1,53 @@
 # Hospeda: API de reservas hoteleiras para parceiros (REST e plataforma de API)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 3 – Estilos arquiteturais de API e REST**
 > Primeiro backend da Unidade 3. O domínio segue os gerenciadores de canais de hotelaria que já existem no mercado, como Omnibees e HBook: o hotel mantém estoque e tarifas num lugar só, e agências e sites de reserva consultam e reservam por uma API. O nome "Hospeda", a pousada, os parceiros e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Spring Boot, springdoc-openapi, PostgreSQL, Apache APISIX (gateway), Prometheus, WireMock (receptor de webhooks de teste), Mailpit e Docker Compose.
 
 **Status:** implementado. As dez etapas do [plano](#22-plano-de-implementação) estão concluídas, com 84 testes verdes e os casos T01 a T22 cobertos. O contrato revisado está em `openapi/hospeda-v1.yaml` e o build confere que o código o cumpre e que ele é compatível com a versão publicada; o estoque, a idempotência, o ETag e os webhooks são testados contra PostgreSQL de verdade (Testcontainers) e WireMock; e o roteiro da seção 21.6, junto com o exemplo da seção 17, foi repetido pelo gateway no Compose com `scripts/roteiro.sh`. Para rodar, veja [Como rodar](#26-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#27-decisões-de-implementação).
+
+---
+
+## English
+
+**Hospeda** is a hotel booking API for travel agencies and booking sites. The hotel keeps rooms, prices and rules in one place, and each partner checks availability and makes reservations through the API. It is built as an API product, with versioning, usage plans, webhooks and interactive documentation.
+
+**Tech stack:** Java 21, Spring Boot, OpenAPI 3.1, PostgreSQL, Apache APISIX, Prometheus, WireMock, Mailpit, ArchUnit, Testcontainers, k6, Docker Compose.
+
+### Highlights
+
+- **No overbooking:** in a test with 1,000 simultaneous requests for the last suite, exactly one reservation was created.
+- **Safe retries:** creating and canceling a reservation are idempotent through the `Idempotency-Key` header.
+- **Contract first:** the build checks the code against the reviewed OpenAPI contract and blocks changes that would break partners.
+- **Signed webhooks** (HMAC) with an outbox, retries, a circuit breaker and SSRF protection.
+- **Efficient and safe updates:** ETag caching, and `If-Match` to avoid overwriting someone else's change.
+- **API gateway** with a key for each partner and rate limits for each plan.
+- **Guest data encrypted** with AES-GCM and deleted two years after check-out.
+- **84 automated tests.**
+
+The hotel, partners and prices are fictional.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify          # all tests
+cp .env.exemplo .env   # then change the password and generate the key: openssl rand -base64 32
+docker compose up --build
+./scripts/roteiro.sh   # end-to-end walkthrough through the gateway
+```
+
+| Interface | Address |
+|---|---|
+| API (requires the `apikey` header) | `http://localhost:9080/v1/...` |
+| Swagger UI | `http://localhost:9080/docs` |
+| Prometheus | `http://localhost:9090` |
+| Test mailbox | `http://localhost:8025` |
+
+The full documentation below is in Portuguese.
 
 ---
 

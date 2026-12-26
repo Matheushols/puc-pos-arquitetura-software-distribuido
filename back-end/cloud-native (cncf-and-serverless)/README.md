@@ -1,10 +1,45 @@
 # Largada: inscrições e dia de prova de corridas de rua (plataforma CNCF e *serverless*)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 4 – Arquiteturas de Serviços**
 > Segundo backend da Unidade 4. Cobre a **plataforma CNCF** (Kubernetes e o ecossistema nativo de nuvem) e o ***serverless***. O domínio segue as plataformas de inscrição em corridas de rua que já existem no mercado, como Ticket Sports e Minhas Inscrições: organizadores publicam provas, corredores se inscrevem, correm com chip de cronometragem e depois recebem resultado, fotos e certificado. O nome "Largada", a prova, as pessoas e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21 e Spring Boot (com imagem nativa GraalVM nas funções), k3s, Helm, Argo CD, Argo Rollouts, Istio, Knative, KEDA, NATS, CloudNativePG, SeaweedFS, Sealed Secrets, Prometheus, Grafana, OpenTelemetry, Gitea e Docker Compose.
 
 **Status:** implementado e verificado num cluster k3s local (modo completo, Docker Desktop no Windows, 16 GB). Os testes de todos os módulos passam (unitários, ArchUnit e Testcontainers), assim como as validações dos manifestos e da política de segredos (T20). No cluster foram verificados a pré-escala por horário (T07), o *canary* abortado pela taxa de erro (T13) e promovido na 1.8.1 (T14), a abertura dentro do SLO (p99 de 667 ms e 0% de erro a 100 inscrições por segundo), o processador escalado pelo KEDA a partir da fila e de volta a zero (T09, T10), o resultado oficial com revisões, as funções nativas saindo do zero para ler os peitos de 2.000 fotos e gerar 1.095 certificados (T11, T12) e a `AuthorizationPolicy` de Pagamentos (T16). As diferenças em relação à especificação estão na seção 28.
+
+---
+
+## English
+
+**Largada** manages registration and race day for street races: sign-ups with limited places, chip timing, live results, photos searchable by bib number and PDF certificates. It runs on a Kubernetes cluster that starts inside Docker, with each part scaling on its own metric.
+
+**Tech stack:** Java 21, Spring Boot, GraalVM native images, k3s, Helm, Argo CD, Argo Rollouts, Istio, Knative, KEDA, NATS JetStream, CloudNativePG, SeaweedFS, Prometheus, Grafana, OpenTelemetry.
+
+### Highlights
+
+- **GitOps:** Argo CD installs the whole platform from a Git repository.
+- **Safe releases:** a canary deployment is aborted automatically when the error rate measured in Prometheus rises.
+- **Scaling to fit the load:** capacity is added before registration opens, the timing processor scales with its queue, and serverless functions start from zero.
+- **Tested under load:** at 100 registrations per second, the 99th percentile was 667 ms with no errors.
+- **Secure by default:** service-to-service traffic is encrypted and authorized by Istio, and secrets are sealed in Git.
+
+Payments and timing mats are simulated.
+
+### How to run
+
+Requires Docker with privileged containers and 8 GB of free RAM (4 GB in reduced mode). The first start takes 15 to 25 minutes.
+
+```bash
+cp .env.exemplo .env          # MODO=completo (full) or reduzido (reduced); change the Gitea password
+./subir.sh
+export KUBECONFIG=$(pwd)/kubeconfig.yaml
+kubectl -n argocd get applications            # all should be Synced and Healthy
+```
+
+The API documentation is at `http://localhost:8080/api/provas/swagger-ui.html`. Run the tests with `./mvnw verify`.
+
+The full documentation below is in Portuguese.
 
 ---
 

@@ -1,9 +1,42 @@
 # Rango: plataforma de delivery de comida (backend em camadas)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em camadas**
 > Primeiro backend da série do curso. O domínio segue os marketplaces de delivery de comida que já existem no mercado (iFood, Rappi, Uber Eats). O nome "Rango", os restaurantes, as pessoas e os cupons deste documento são fictícios.
 
 **Status:** implementado. As dez etapas do [plano](#20-plano-de-implementação) estão concluídas, com 180 testes verdes, a arquitetura verificada por ArchUnit e 93,5% das linhas da camada de negócio cobertas. As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#24-decisões-de-implementação).
+
+---
+
+## English
+
+**Rango** is a food delivery marketplace. Customers find restaurants that deliver to their address, build an order, apply a coupon and follow its status. Restaurants manage their menu, pause orders when the kitchen is full and move each order through to delivery.
+
+**Tech stack:** Java 21, Spring Boot 3.5, Spring Data JPA, PostgreSQL, H2, Flyway, OpenAPI (Swagger UI), JUnit 5, Mockito, ArchUnit, JaCoCo.
+
+### Highlights
+
+- **Closed layers** (presentation, business and persistence), checked by architecture tests in every build.
+- **Business rules in plain Java:** delivery area, distance-based fees, minimum order, coupons and opening hours that run past midnight.
+- **Consistent error responses** in the Problem Details format.
+- **Automatic cancellation** of orders the restaurant does not confirm within 10 minutes.
+- **180 automated tests,** covering 93.5% of the lines in the business layer.
+
+Online payment is simulated.
+
+### How to run
+
+Requires Java 21.
+
+```bash
+./mvnw verify             # all tests
+./mvnw spring-boot:run    # http://localhost:8080, with an in-memory database and sample data
+```
+
+The API documentation is at `http://localhost:8080/swagger-ui.html`.
+
+The full documentation below is in Portuguese.
 
 ---
 

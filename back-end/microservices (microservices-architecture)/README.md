@@ -1,10 +1,47 @@
 # Trilha: plataforma de cursos online (backend em microsserviços)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 1 – Estilo baseado em microsserviços**
 > Oitavo e último backend da série da Unidade 1. O domínio segue as plataformas de cursos online que já existem no mercado, como Hotmart, Alura e Udemy: instrutores publicam cursos, alunos assinam ou compram, assistem, recebem certificado, e os instrutores recebem repasse. O nome "Trilha", os cursos, as pessoas e os valores deste documento são fictícios.
 > **Tecnologias combinadas:** Spring Boot e Python (FastAPI), PostgreSQL, MongoDB, Redis, OpenSearch, Kafka, Keycloak, Spring Cloud Gateway, OpenTelemetry, Jaeger, Prometheus, Grafana e Docker Compose.
 
 **Status:** implementado. As dez etapas do [plano](#22-plano-de-implementação) estão concluídas, com 108 testes verdes (88 nos módulos Java e 20 no serviço de Certificados, em Python) e os casos T01 a T22 e T24 cobertos por testes automatizados. Cada serviço roda contra a infraestrutura real em Testcontainers (PostgreSQL, MongoDB, Redis, Kafka, OpenSearch e Mailpit), os contratos de evento são conferidos pelos dois lados e o isolamento entre serviços é verificado pelo Maven e pelo ArchUnit. O roteiro da seção 21.10 foi conferido de ponta a ponta no Docker Compose, inclusive com o OpenSearch parado e com a saga de reembolso, e o T23 foi conferido no Jaeger: a conclusão de um curso aparece num único rastro, do gateway ao e-mail do certificado. Para rodar, veja [Como rodar](#26-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#27-decisões-de-implementação).
+
+---
+
+## English
+
+**Trilha** is an online course platform with subscriptions, single-course purchases, refunds, lesson progress, reviews, search, certificates and instructor payouts. It is split into eight microservices, seven in Java and one in Python, each with its own database.
+
+**Tech stack:** Java 21, Spring Boot, Spring Cloud Gateway, Python, FastAPI, Apache Kafka, PostgreSQL, MongoDB, Redis, OpenSearch, Keycloak, OpenTelemetry, Jaeger, Prometheus, Grafana, Docker Compose.
+
+### Highlights
+
+- **The right database for each service:** documents for the catalog, search index for discovery, relational data for payments.
+- **Reliable events:** transactional outbox, idempotent consumers, dead-letter queues and event contracts tested on both sides.
+- **Graceful degradation:** circuit breakers with a fallback on the two synchronous calls between services.
+- **Refund saga** that coordinates several services.
+- **PDF certificates** with a public verification page.
+- **Full observability:** a single trace follows a course completion from the gateway to the certificate email.
+- **108 automated tests** against real infrastructure in containers.
+
+The payment provider is simulated.
+
+### How to run
+
+Requires JDK 21, Python 3.12 and Docker.
+
+```bash
+./mvnw verify                      # tests for the Java modules
+cp .env.exemplo .env               # change the values before starting
+docker compose up --build          # the core services
+docker compose --profile busca --profile observabilidade up --build     # everything
+```
+
+All requests go through the gateway at `http://localhost:8080`.
+
+The full documentation below is in Portuguese.
 
 ---
 

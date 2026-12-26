@@ -1,5 +1,7 @@
 # Bloco: gestão financeira de condomínios (Arquitetura Limpa)
 
+**[Read this in English](#english)**
+
 > **Módulo 02 – Arquitetura de Back End · Unidade 2 – Arquitetura Limpa**
 > Quarto e último backend da Unidade 2. O domínio segue os sistemas de gestão de condomínios que já existem no mercado, como Superlógica e TownSq: o rateio mensal das despesas, a emissão de boletos, a cobrança de atrasos e a reserva de áreas comuns. O nome "Bloco", o prédio, as pessoas e os valores deste documento são fictícios.
 > **Tecnologias (todas gratuitas e de código aberto):** Java 21, Spring Boot (só no círculo de fora), picocli, PostgreSQL, WireMock, Mailpit, ArchUnit e Docker Compose.
@@ -7,6 +9,37 @@
 **Status:** implementado. As etapas do [plano](#20-plano-de-implementação) estão concluídas, com 106 testes verdes e os casos T01 a T22 cobertos. Cada círculo é um módulo Maven, e o Maven Enforcer impede que entidades e casos de uso tenham qualquer dependência externa; o T20 compila de verdade um caso de uso com `@Transactional` contra esse classpath e confirma que não compila. O exemplo da seção 15 roda de ponta a ponta num teste de integração, pela API, pela linha de comando e pelo *webhook* do provedor, contra PostgreSQL de verdade (Testcontainers) e WireMock; o roteiro da seção 19.6 foi repetido no Compose com `scripts/roteiro.sh`. Para rodar, veja [Como rodar](#24-como-rodar). As escolhas feitas onde a especificação era omissa estão em [Decisões de implementação](#25-decisões-de-implementação).
 
 > **Aviso:** as regras de cobrança seguem o Código Civil (art. 1.336, § 1º: multa de até 2% e juros de 1% ao mês, se a convenção não fixar outros) para fins didáticos. A convenção de cada condomínio pode ter regras próprias, e uma implementação real precisa de revisão jurídica.
+
+---
+
+## English
+
+**Bloco** handles the finances of residential buildings (condominiums). It splits the monthly expenses among the units, issues payment slips, applies late fees and interest, and manages bookings of shared areas. The same use cases are available through a REST API, a command line and a scheduler.
+
+**Tech stack:** Java 21, Spring Boot (outer layer only), picocli, PostgreSQL, WireMock, Mailpit, ArchUnit, Testcontainers, Docker Compose.
+
+### Highlights
+
+- **One Maven module per Clean Architecture circle:** entities and use cases are plain Java with no external dependencies, and the build enforces it.
+- **Exact cost sharing:** each unit pays according to its share of the property, and leftover cents go to the reserve fund.
+- **Signed payment webhooks** (HMAC-SHA256) from a simulated payment provider.
+- **No double bookings:** a partial unique index in PostgreSQL rejects simultaneous reservations.
+- **106 automated tests,** including one that proves a use case with a Spring annotation does not compile.
+
+### How to run
+
+Requires JDK 21 and Docker.
+
+```bash
+./mvnw verify          # all tests
+cp .env.exemplo .env   # then change the password, secret and tokens
+docker compose up --build
+./scripts/roteiro.sh   # end-to-end walkthrough
+```
+
+The application runs on `http://localhost:8080` and the test mailbox on `http://localhost:8025`.
+
+The full documentation below is in Portuguese.
 
 ---
 
