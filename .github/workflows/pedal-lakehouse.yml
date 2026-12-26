@@ -21,6 +21,7 @@ concurrency:
 
 defaults:
   run:
+    shell: bash
     working-directory: "dados/layers (modern-data-architecture)"
 
 jobs:
@@ -39,7 +40,13 @@ jobs:
       - name: Extensões do DuckDB
         run: mkdir -p "$DUCKDB_EXTENSOES" && go run ./servicos/ingestao/cmd/ingestao extensoes
       # The integration tests start PostgreSQL and SeaweedFS with Testcontainers.
-      - run: go test -race ./...
+      # The reason of a failure also appears in the summary of the run, without opening the log.
+      - name: Testes
+        run: |
+          go test -race ./... 2>&1 | tee /tmp/testes.txt || {
+            grep -E -A3 '^ *--- FAIL|_test.go:[0-9]+:|DATA RACE|^panic' /tmp/testes.txt | head -30 | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }' | sed 's/^/::error title=go test::/'
+            exit 1
+          }
 
   # The real dbt project over a DuckLake in local files.
   camadas:
